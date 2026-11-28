@@ -40,8 +40,8 @@ internal static class CombatSystem
         Registry.WorldEventHooksClient.Register<WorldCombatFleeEvent>(OnWorldCombatFlee);
         Registry.WorldEventHooksServer.Register<WorldCombatFleeEvent>(OnWorldCombatFlee);
 
-        Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
-        Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
+        //Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
+        //Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
     }
 
     internal static AttackResult ResolveMeleeHit(Actor attacker, Actor defender)

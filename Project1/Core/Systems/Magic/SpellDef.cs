@@ -1,9 +1,15 @@
-﻿using Project1.Core.Simulation;
+﻿using Project1.Core.Resources;
+using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
 using System;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Magic;
+
+public record struct SpellCost(ResourceDef Resource, int Value)
+{
+    public static readonly SpellCost Free = new(null, 0);
+}
 
 [Flags]
 public enum SpellSubject { Self = 0x1, Other = 0x2, Any = Self | Other }
@@ -14,8 +20,8 @@ public sealed class SpellDef(string name,
                              SpellSubject subject,
                              SpellCategory category,
                              SpellSchoolDef school,
-                             int manaCost,
                              int castTimeInSecs,
+                             SpellCost? cost = null,
                              SimulationDuration? cooldown = null//,
                                                                              //EntityEffectWorker workerOnStart,
                                                                              //EntityEffectWorker[] workers
@@ -28,7 +34,7 @@ public sealed class SpellDef(string name,
 
     public readonly int CastTimeSeconds = castTimeInSecs;
 
-    public readonly int ManaCost = manaCost;
+    public readonly SpellCost? Cost = cost;
 
     //public readonly SimulationDuration Cooldown = (int)Ticks.FromSeconds((float)(cooldown?.TotalSeconds ?? 0));
     public readonly SimulationDuration? Cooldown = cooldown;// ?? SimulationDuration.Zero;/

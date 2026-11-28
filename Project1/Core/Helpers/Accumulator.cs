@@ -126,6 +126,11 @@ public sealed record AccumulatorWithRateNew : ISaveableNewNew<AccumulatorWithRat
 
     public void Tick(out int whole)
     {
+        if (this.Interval == SimulationDuration.Zero)
+        {
+            whole = 0;
+            return;
+        }
         this.Add(1f / this.Interval);
         whole = (int)this._inner;
         if (whole != 0)

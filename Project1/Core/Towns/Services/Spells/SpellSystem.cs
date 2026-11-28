@@ -3,6 +3,7 @@ using Project1.Core.Resources;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
+using Project1.Core.World.Combat;
 using Project1.Framework;
 using System;
 using System.Diagnostics;
@@ -27,6 +28,7 @@ internal static class SpellSystem
             return;
         var actor = world.Resolve<Actor>(e.ActorId);
         var spell = e.SpellDef;
+        Debug.Assert(!actor.Spellbook.IsOnCooldown(spell));
         switch (spell.Category)
         {
             case SpellCategory.Neutral:
@@ -37,6 +39,7 @@ internal static class SpellSystem
             case SpellCategory.Offensive:
                 //var target = world.Resolve<Actor>(e.TargetId);
                 //ResolveMagicHit(actor, target, spell);
+                CombatSystem.ResolveMagicHit(actor, world.Resolve<Actor>(e.TargetId), spell);
                 break;
 
             default:
@@ -45,10 +48,10 @@ internal static class SpellSystem
     }
 
     public static bool CanCastSpell(Actor actor)
-    => true;
+        => true;
 
     public static bool CanCastSpell(Actor actor, SpellDef spell) =>
-        actor.Resources.GetValue(ResourceDefOf.Mana) >= spell.ManaCost &&
+        (spell.Cost is { } cost && actor.Resources.GetValue(cost.Resource) >= cost.Value) &&
         !actor.Spellbook.IsOnCooldown(spell);
 
     [Obsolete]
@@ -59,14 +62,22 @@ internal static class SpellSystem
     static public float Score(Actor caster, Actor target, SpellDef spell)
         => spell.EffectsNew.Sum(e => e.Config.Score(target));
 
-    public static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
+    static void ConsumeResource(Actor caster, SpellDef spell)
+    {
+        if (spell.Cost is { } cost)
+            caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
+    }
+
+    static void TriggerCooldown(Actor caster, SpellDef spell)
+    {
+        var haste = 1f;
+        if (spell.Cooldown is { } cooldown)
+            caster.Spellbook.TriggerCooldown(spell, caster.World.CurrentTick + (int)(cooldown * haste));
+    }
+
+    static void ApplySpellEffects(Actor target, SpellDef spell)
     {
         var world = (StaticWorld)target.World;
-        var cost = spell.ManaCost;
-        caster.Resources.ApplyDelta(ResourceDefOf.Mana, -cost);
-        var haste = 1f;
-        if (spell.Cooldown.HasValue)
-            caster.Spellbook.TriggerCooldown(spell, caster.World.CurrentTick + (int)(spell.Cooldown.Value * haste));
         foreach (var (config, schedule) in spell.EffectsNew)
         {
             world.Events.Post(new ActorEffectAppliedNewNewEvent(world,
@@ -75,6 +86,13 @@ internal static class SpellSystem
                                                                 schedule,//EffectSchedule.Timed(spell.TickPeriod, spell.TickCount),
                                                                 new() { School = spell.School }));
         }
+    }
+
+    public static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
+    {
+        ConsumeResource(caster, spell);
+        TriggerCooldown(caster, spell);
+        ApplySpellEffects(target, spell);
     }
 
     extension(Actor caster)
@@ -127,7 +145,10 @@ internal static class SpellSystem
                                                                            config,
                                                                            schedule));
             }
-            caster.Resources.ApplyDelta(ResourceDefOf.Mana, -spell.ManaCost);
+            //caster.Resources.ApplyDelta(ResourceDefOf.Mana, -spell.Cost);
+            SpellSystem.ConsumeResource(caster, spell);
+            //if (spell.Cost is { } cost)
+            //    caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
         }
     }
 }

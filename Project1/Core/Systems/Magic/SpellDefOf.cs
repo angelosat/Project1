@@ -16,7 +16,7 @@ public static class SpellDefOf
         subject: SpellSubject.Other,
         category: SpellCategory.Offensive,
         school: SpellSchoolDefOf.Fire,
-        manaCost: 20,
+        cost: new(ResourceDefOf.Mana, 20),
         castTimeInSecs: 5,
         cooldown: Ticks.FromSeconds(2)
         )
@@ -31,7 +31,7 @@ public static class SpellDefOf
         subject: SpellSubject.Any,
         category: SpellCategory.Defensive,
         school: SpellSchoolDefOf.Holy,
-        manaCost: 20,
+        cost: new(ResourceDefOf.Mana, 20),
         castTimeInSecs: 5,
         cooldown: Ticks.FromSeconds(2))
     {
@@ -43,7 +43,7 @@ public static class SpellDefOf
         subject: SpellSubject.Any,
         category: SpellCategory.Defensive,
         school: SpellSchoolDefOf.Nature,
-        manaCost: 20,
+        cost: new(ResourceDefOf.Mana, 20),
         castTimeInSecs: 2)
     {
         EffectsNew = [(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Timed(Ticks.FromMinutes(5), 5))]
@@ -54,7 +54,6 @@ public static class SpellDefOf
             subject: SpellSubject.Any,
             category: SpellCategory.Defensive,
             school: SpellSchoolDefOf.Holy,
-            manaCost: 20,
             castTimeInSecs: 5)
     {
         EffectsNew = [
@@ -68,10 +67,10 @@ public static class SpellDefOf
         subject: SpellSubject.Any,
         category: SpellCategory.Defensive,
         SpellSchoolDefOf.Holy,
-        manaCost: 10,
+        cost: new(ResourceDefOf.Mana, 20),
         castTimeInSecs: 1)
     {
-        EffectsNew = [(new EffectConfig_ResourceFortify { Resource = ResourceDefOf.Health, Delta = 10 }, EffectSchedule.Timed(Ticks.FromHours(1), 1))]
+        EffectsNew = [(new EffectConfig_ResourceFortify { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Timed(Ticks.FromHours(1), 1))]
     };
 
     public static readonly SpellDef Teleporting = new("Teleporting",
@@ -79,7 +78,6 @@ public static class SpellDefOf
         subject: SpellSubject.Self,
         category: SpellCategory.Neutral,
         SpellSchoolDefOf.Common,
-        manaCost: 0,
         castTimeInSecs: 5)
     {
         EffectsNew = [(new EffectConfig_TownTeleport(), EffectSchedule.Instant)]

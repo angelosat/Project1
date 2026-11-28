@@ -6,6 +6,7 @@ namespace Project1.Core.Simulation;
 public record struct SimulationDuration(int Value)
 {
     public static SimulationDuration Infinite => new(-1);
+    public static SimulationDuration Zero => new(0);
     public readonly bool IsInfinite => Value == -1;
     public static implicit operator int(SimulationDuration d) => d.Value;
     public static implicit operator SimulationDuration(int i) => new() { Value = i };

@@ -39,6 +39,14 @@ public sealed class EffectData_ResourceDelta : EffectData<EffectConfig_ResourceD
 
     public required int Delta;
 
+    protected override bool Matches(EffectConfig_ResourceDelta inc)
+    {
+        if (this.Resource == inc.Resource)
+            return true;
+
+        return false;
+    }
+
     public override void Write(IDataWriter w)
         => w.Write(Resource)
             .Write(Delta);

@@ -221,6 +221,10 @@ public class EntityEffectRuntime
 
     internal string GetString()
         => this.Dto.GetString();
+
+    internal bool Matches(EffectConfig inc)
+        => this.Dto.Matches(inc);
+
 }
 
 public record struct EntityEffectKey(EffectDef Def, Def? Target);

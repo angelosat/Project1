@@ -17,19 +17,18 @@ public abstract class EntityEffectWorker
     internal virtual float Score(Actor actor, EffectConfig config) => 0f;
     internal virtual IEnumerable<(StatDef statDef, float value)> GetStatModifiers() => [];
     internal abstract string GetString(EffectData dto);
+
+    //internal abstract bool Matches(EffectData existing, EffectConfig incoming);// => false;
 }
 
 public abstract class EntityEffectWorker<TConfig, TData> : EntityEffectWorker 
     where TData : EffectData<TConfig> 
     where TConfig : EffectConfig
 {
-    //public T Dto { get; private set; }
-    //internal override void SetDto(EffectData dto)
-    //    => this.Dto = (T)dto;
-
-    //internal virtual EntityEffectRuntime CreateRuntime(EffectDef def, Def? context, int magnitude)
-    //    => new(def, context, magnitude, 0);
-
+    //internal sealed override bool Matches(EffectData existing, EffectConfig incoming)
+    //    => this.Matches((TData)existing, (TConfig)incoming);
+    //protected virtual bool Matches(TData existing, TConfig incoming) => 
+    //    false;
     protected virtual void OnStart(Actor actor, TData dto) { }
     internal override sealed void Perform(Actor actor, EffectData dto)
     {

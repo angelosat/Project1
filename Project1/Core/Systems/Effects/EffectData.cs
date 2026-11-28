@@ -29,6 +29,8 @@ public abstract class EffectData : ISerializable
 
     internal string GetString()
         => $"{this.Def.LabelReadable}: {this.Def.Worker.GetString(this)}";
+
+    internal abstract bool Matches(EffectConfig inc);
 }
 
 public abstract class EffectData<T> : EffectData where T : EffectConfig
@@ -41,6 +43,12 @@ public abstract class EffectData<T> : EffectData where T : EffectConfig
 
     internal override void Finish(Actor actor)
         => this.Def.Worker.Finish(actor, this);
+
+    internal sealed override bool Matches(EffectConfig inc)
+        => (inc is T typed) && this.Matches(typed);
+
+    protected virtual bool Matches(T inc) 
+        => false;
 
     public abstract ISerializable Read(IDataReader r);
 

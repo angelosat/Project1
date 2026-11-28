@@ -65,7 +65,8 @@ internal static class MagicSystem
     public static SpellDef? ConsiderOffensiveSpell(Actor actor, Actor target)
        => actor.Spellbook.Spells
        .Where(s => CanCastSpell(actor, s))
-       .Where(s => s.Effects.All(e => !target.Effects.Any(e.Key.Def)))
+       //.Where(s => s.Effects.All(e => !target.Effects.Any(e.Key.Def)))
+       .Where(s => s.EffectsNew.All(e => !target.Effects.Any(e.Config)))
        //.FirstOrDefault(s => s.Effects.Keys.Any(e => e.Def == EffectDefOf.SpellDamage && e.Target == ResourceDefOf.Health));
        .FirstOrDefault(s => s.Category == SpellCategory.Offensive);
 }

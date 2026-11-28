@@ -76,9 +76,8 @@ internal static class ConsumableSystem
     internal static void Activate(Entity item, Actor actor, Actor target)
     {
         var family = item.GetProfile<ConsumableDef>();
-
         if (family.TriggersCooldown &&
-            target.Effects.Any(EffectDefOf.ConsumableCooldown, family))
+            target.Effects.Any<EffectData_ConsumableCooldown>(d=>d.Family == family))//(cd))//EffectDefOf.ConsumableCooldown, family))
             throw new InvalidOperationException(
                 $"Tried to activate {item} while {family} cooldown is active.");
 
@@ -101,7 +100,7 @@ internal static class ConsumableSystem
         => CanUseConsumable(actor, ConsumableDefOf.Potion);
 
     internal static bool CanUseConsumable(Actor actor, ConsumableDef family)
-        => !actor.Effects.Any(EffectDefOf.ConsumableCooldown, family);
+        => !actor.Effects.Any<EffectData_ConsumableCooldown>(d => d.Family == family);// (new EffectConfig_ConsumableCooldown { Family = family });//EffectDefOf.ConsumableCooldown, family);
 
     internal static Entity FindInInventory(Actor actor, ResourceDef restore)
         //=> actor.Inventory.First(i => i.Profile == ConsumableDefOf.Potion && i.Consumable.HasEffect(EffectDefOf.RestoreResource, restore));

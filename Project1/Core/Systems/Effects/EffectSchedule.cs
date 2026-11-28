@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Simulation;
+using Project1.Framework.Serialization;
 using System;
 
 #nullable enable
@@ -6,6 +7,7 @@ using System;
 namespace Project1.Core.Systems.Effects;
 
 public readonly record struct EffectSchedule
+    : ISerializableNewNew<EffectSchedule>
 {
     public const int IndefiniteTickCount = -1;
 
@@ -58,6 +60,16 @@ public readonly record struct EffectSchedule
             false,
             tickInterval,
             IndefiniteTickCount);
+
+    public IDataWriter Write(IDataWriter w)
+        => w.Write(this.IsInstant)
+            .Write(this.TickInterval)
+            .Write(this.TickCount);
+
+    public static EffectSchedule Create(IDataReader r)
+        => new(isInstant: r.ReadBoolean(),
+               tickInterval: r.ReadInt32(),
+               tickCount: r.ReadInt32());
 }
 
 //public readonly record struct EffectSchedule : ISerializableNewNew<EffectSchedule>

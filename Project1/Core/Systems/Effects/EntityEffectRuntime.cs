@@ -37,7 +37,7 @@ public class EntityEffectRuntime
 
     internal int TicksRemaining;// = IndefiniteTickCount;
 
-    readonly AccumulatorWithRate Accumulator = new();
+    readonly AccumulatorWithRateNew Accumulator = new();
 
     public SimulationDuration? GetRemainingDuration()
     {
@@ -45,7 +45,8 @@ public class EntityEffectRuntime
             return null;
         float remainingProgress = this.TicksRemaining - this.Accumulator.Progress;
         int remainingTicks = checked((int)Math.Ceiling(
-            remainingProgress / this.Accumulator.Rate));
+            //remainingProgress / this.Accumulator.Rate));
+            remainingProgress * this.Accumulator.Rate));
 
         return new(remainingTicks);
     }
@@ -74,7 +75,8 @@ public class EntityEffectRuntime
     {
         this.Dto = dto;
         this.TicksRemaining = schedule.TickCount;
-        this.Accumulator.Rate = schedule.TickInterval.IsInfinite ? 0 : 1f / schedule.TickInterval;
+        //this.Accumulator.Rate = schedule.TickInterval.IsInfinite ? 0 : 1f / schedule.TickInterval;
+        this.Accumulator.Rate = schedule.TickInterval.IsInfinite ? 0 : schedule.TickInterval;
     }
     
     internal void Tick(Actor actor)
@@ -156,7 +158,8 @@ public class EntityEffectRuntime
             Duration = duration,
             //TicksRemaining = ticksRemaining
         };
-        fx.Accumulator.Rate = accrate;
+        throw new Exception();
+        //fx.Accumulator.Rate = accrate;
         return fx;
     }
 
@@ -220,11 +223,22 @@ public class EntityEffectRuntime
         }
 
     internal string GetString()
-        => this.Dto.GetString();
+    //=> this.Dto.GetString();
+    {
+        var text = new List<string>(2)
+        {
+            $"{this.Dto.GetString()}"
+        };
+        if (this.Accumulator.Rate > 0)
+        {
+            //var span = Ticks.ToTimespan(this.Accumulator.Rate);
+            text.Add($"every {this.Accumulator.Rate.Format()}");
+        }
+        return string.Join(' ', text);
+    }
 
     internal bool Matches(EffectConfig inc)
         => this.Dto.Matches(inc);
-
 }
 
 public record struct EntityEffectKey(EffectDef Def, Def? Target);

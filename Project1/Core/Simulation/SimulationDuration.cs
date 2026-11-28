@@ -14,7 +14,7 @@ public record struct SimulationDuration(int Value)
     public readonly TimeSpan ToTimespan()
         => TimeSpan.FromSeconds(Ticks.PerGameSecond * this.Value);
 
-    public string Format()
+    public readonly string Format()
     {
         List<string> final = new(3);
         var span = this.ToTimespan();
@@ -27,6 +27,7 @@ public record struct SimulationDuration(int Value)
         if (span.Days > 0) final.Add($"{span.Hours / 24} d");
         if (span.Hours > 0) final.Add($"{span.Hours} m");
         if (span.Minutes > 0) final.Add($"{span.Minutes} s");
+        else if (span.Seconds > 0) final.Add($"{span.Seconds / 60f:0.#} s");
         //if (span.Seconds > 0) final.Add($"{span.Seconds} s");
 
         return string.Join(" ", final);

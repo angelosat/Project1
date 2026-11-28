@@ -43,7 +43,7 @@ public sealed class Effect_ResourceDelta
 
     protected override string GetString(EffectData_ResourceDelta dto)
         => string.Join(' ', [
-            $"{dto.Delta}", 
-            $"{(dto.Delta >= 0 ? "healing" : "damage")}"
+            $"{Math.Abs(dto.Delta)}", 
+            $"{(dto.Delta >= 0 ? "healing" : "damage")}" // TODO if branch better
             ]);
 }

@@ -266,13 +266,6 @@ internal static class CombatSystem
 
         // TODO hit chance should only be the deciding factor on whether the spell casts at all
         // TODO and the final magnitude should be calculated by the spell effect itself on application
-        SpellSystem.SpellSuccess(caster, target, spell); 
-        
-        //foreach(var (effectKey, mag) in spell.Effects)
-        //{
-        //    var final = mag * finalMagnitudeMultiplier;
-        //    world.Events.Post(new ActorEffectAppliedNewEvent(world, target.RefId, effectKey.Def, effectKey.Target, (int)final));
-        //}
-        //return new(tick, attackerId, isCrit ? AttackResultTypes.Critical : AttackResultTypes.Hit, finalDamage, rawValue, bodyPartTargetDef);
+        //SpellSystem.SpellSuccess(caster, target, spell); 
     }
 }

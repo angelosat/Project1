@@ -6,10 +6,7 @@ using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Magic;
 
-public record struct SpellCost(ResourceDef Resource, int Value)
-{
-    public static readonly SpellCost Free = new(null, 0);
-}
+public record struct SpellCost(ResourceDef Resource, int Value);
 
 [Flags]
 public enum SpellSubject { Self = 0x1, Other = 0x2, Any = Self | Other }

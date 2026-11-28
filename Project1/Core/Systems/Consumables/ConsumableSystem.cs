@@ -84,7 +84,7 @@ internal static class ConsumableSystem
         item.Consume(1);
         var world = (StaticWorld)item.World;
         //item.Consumable.ApplyEffects(target);
-        SpellSystem.SpellSuccess(null, target, item.Consumable.Spell);
+        SpellSystem.ApplySpellEffects(target, item.Consumable.Spell);
         //foreach (var (key, mag) in item.Consumable.Spell.Effects)
         //    world.Events.Post(new ActorEffectAppliedNewEvent(world, target.RefId, key.Def, key.Target, mag));
 

@@ -27,31 +27,37 @@ internal static class SpellSystem
         if (!world.Net.IsServer)
             return;
         var actor = world.Resolve<Actor>(e.ActorId);
+        var target = world.Resolve<Actor>(e.TargetId);
         var spell = e.SpellDef;
-        Debug.Assert(!actor.Spellbook.IsOnCooldown(spell));
+
+        if (!CanCastSpell(actor, spell))
+            throw new InvalidOperationException(
+                $"{actor} tried to cast unavailable spell {spell}"
+                );
+
         switch (spell.Category)
         {
             case SpellCategory.Neutral:
             case SpellCategory.Defensive:
-                SpellSuccess(actor, actor, spell);
+                ApplySpellEffects(target, spell);
                 break;
 
             case SpellCategory.Offensive:
-                //var target = world.Resolve<Actor>(e.TargetId);
-                //ResolveMagicHit(actor, target, spell);
-                CombatSystem.ResolveMagicHit(actor, world.Resolve<Actor>(e.TargetId), spell);
+                CombatSystem.ResolveMagicHit(actor, target, spell);
                 break;
 
             default:
                 throw new UnreachableException();
         }
+        ConsumeResource(actor, spell);
+        TriggerCooldown(actor, spell);
     }
 
     public static bool CanCastSpell(Actor actor)
         => true;
 
     public static bool CanCastSpell(Actor actor, SpellDef spell) =>
-        (spell.Cost is { } cost && actor.Resources.GetValue(cost.Resource) >= cost.Value) &&
+        (spell.Cost is not { } cost || actor.Resources.GetValue(cost.Resource) >= cost.Value) &&
         !actor.Spellbook.IsOnCooldown(spell);
 
     [Obsolete]
@@ -75,7 +81,7 @@ internal static class SpellSystem
             caster.Spellbook.TriggerCooldown(spell, caster.World.CurrentTick + (int)(cooldown * haste));
     }
 
-    static void ApplySpellEffects(Actor target, SpellDef spell)
+    static internal void ApplySpellEffects(Actor target, SpellDef spell)
     {
         var world = (StaticWorld)target.World;
         foreach (var (config, schedule) in spell.EffectsNew)
@@ -88,12 +94,12 @@ internal static class SpellSystem
         }
     }
 
-    public static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
-    {
-        ConsumeResource(caster, spell);
-        TriggerCooldown(caster, spell);
-        ApplySpellEffects(target, spell);
-    }
+    //public static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
+    //{
+    //    ConsumeResource(caster, spell);
+    //    TriggerCooldown(caster, spell);
+    //    ApplySpellEffects(target, spell);
+    //}
 
     extension(Actor caster)
     {

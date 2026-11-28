@@ -41,31 +41,17 @@ public class EntityEffectRuntime
 
     public SimulationDuration? GetRemainingDuration()
     {
-        if (this.Accumulator.Rate == 0)
+        if (this.TicksRemaining == Ticks.Indefinite
+            || this.Accumulator.Interval == SimulationDuration.Zero)
             return null;
+
         float remainingProgress = this.TicksRemaining - this.Accumulator.Progress;
         int remainingTicks = checked((int)Math.Ceiling(
-            //remainingProgress / this.Accumulator.Rate));
-            remainingProgress * this.Accumulator.Rate));
+            remainingProgress * this.Accumulator.Interval));
 
         return new(remainingTicks);
     }
 
-    public TimeSpan? GetRemainingTimespan()
-    {
-        var remaining = this.GetRemainingDuration();
-        return remaining is { } duration
-            ? Ticks.ToTimespan(duration.Value)
-            : null;
-    }
-
-    int? TotalRemainingSimulationTicks
-        => this.Duration.HasValue ? (int)((this.TicksRemaining - this.Accumulator.Progress) / this.Accumulator.Rate) : null;
-
-    public int SimulationTicksRemaining
-        => (int)((this.TicksRemaining - this.Accumulator.Progress) / this.Accumulator.Rate);
-
-  
     EntityEffectRuntime()
     {
         
@@ -76,7 +62,7 @@ public class EntityEffectRuntime
         this.Dto = dto;
         this.TicksRemaining = schedule.TickCount;
         //this.Accumulator.Rate = schedule.TickInterval.IsInfinite ? 0 : 1f / schedule.TickInterval;
-        this.Accumulator.Rate = schedule.TickInterval.IsInfinite ? 0 : schedule.TickInterval;
+        this.Accumulator.Interval = schedule.TickInterval.IsInfinite ? 0 : schedule.TickInterval;
     }
     
     internal void Tick(Actor actor)
@@ -88,7 +74,8 @@ public class EntityEffectRuntime
             if (this.TicksRemaining is 0)
                 break;
 
-            this.TicksRemaining--;
+            if (this.TicksRemaining != Ticks.Indefinite)
+                this.TicksRemaining--;
             this.Dto.Perform(actor);
         }
 
@@ -229,10 +216,10 @@ public class EntityEffectRuntime
         {
             $"{this.Dto.GetString()}"
         };
-        if (this.Accumulator.Rate > 0)
+        if (this.Accumulator.Interval > 0)
         {
             //var span = Ticks.ToTimespan(this.Accumulator.Rate);
-            text.Add($"every {this.Accumulator.Rate.Format()}");
+            text.Add($"every {this.Accumulator.Interval.FormatRealTime()}");
         }
         return string.Join(' ', text);
     }

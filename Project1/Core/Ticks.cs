@@ -1,10 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Project1.Framework.Helpers;
+using System;
 
 namespace Project1.Core;
 
-static class Ticks
+struct Ticks
 {
+    public const int Indefinite = -1;
+
     public const int IngameMillisecondsPerTick = 1000;// 1440; // one tick is 1.44 ingame seconds
 
     public const int PerSecond = 60;
@@ -50,20 +52,5 @@ static class Ticks
         //if (span.Seconds > 0) final.Add($"{span.Seconds} s");
 
         //return string.Join(" ", final);
-    }
-
-    extension(TimeSpan span)
-    {
-        public string Format()
-        {
-            List<string> final = [];
-
-            if (span.Days > 0) final.Add($"{span.Days} d");
-            if (span.Hours > 0) final.Add($"{span.Hours} h");
-            if (span.Minutes > 0) final.Add($"{span.Minutes} m");
-            if (span.Seconds > 0) final.Add($"{span.Seconds} s");
-
-            return string.Join(" ", final);
-        }
     }
 }

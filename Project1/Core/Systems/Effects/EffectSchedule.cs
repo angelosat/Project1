@@ -9,7 +9,7 @@ namespace Project1.Core.Systems.Effects;
 public readonly record struct EffectSchedule
     : ISerializableNewNew<EffectSchedule>
 {
-    public const int IndefiniteTickCount = -1;
+    //public const int IndefiniteTickCount = -1;
 
     public bool IsInstant { get; }
     public SimulationDuration TickInterval { get; }
@@ -20,7 +20,7 @@ public readonly record struct EffectSchedule
         SimulationDuration tickInterval,
         int tickCount)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(tickCount, IndefiniteTickCount);
+        ArgumentOutOfRangeException.ThrowIfLessThan(tickCount, Ticks.Indefinite);
 
         if (isInstant)
         {
@@ -34,7 +34,7 @@ public readonly record struct EffectSchedule
             if (!tickInterval.IsInfinite && tickInterval <= SimulationDuration.Zero)
                 throw new ArgumentOutOfRangeException(nameof(tickInterval));
 
-            if (tickInterval.IsInfinite && tickCount != IndefiniteTickCount)
+            if (tickInterval.IsInfinite && tickCount != Ticks.Indefinite)
                 throw new ArgumentException("An infinite tick interval requires an indefinite tick count.");
         }
 
@@ -59,7 +59,7 @@ public readonly record struct EffectSchedule
         SimulationDuration tickInterval) => new(
             false,
             tickInterval,
-            IndefiniteTickCount);
+            Ticks.Indefinite);
 
     public IDataWriter Write(IDataWriter w)
         => w.Write(this.IsInstant)

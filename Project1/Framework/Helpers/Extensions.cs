@@ -18,6 +18,21 @@ namespace Project1.Framework.Helpers
             public GlobalCellId Id => new(global);
         }
 
+        extension(TimeSpan span)
+        {
+            public string Format()
+            {
+                List<string> final = [];
+
+                if (span.Days > 0) final.Add($"{span.Days} d");
+                if (span.Hours > 0) final.Add($"{span.Hours} h");
+                if (span.Minutes > 0) final.Add($"{span.Minutes} m");
+                if (span.Seconds > 0) final.Add($"{span.Seconds} s");
+
+                return string.Join(" ", final);
+            }
+        }
+
         public static Vector2 ToVector(this Point point) => new(point.X, point.Y); 
         static public Vector3 ToBlock(this Vector3 global)
         {

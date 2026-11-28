@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Simulation;
 using Project1.Framework;
 using Project1.Framework.Serialization;
+using System;
 
 namespace Project1.Core.Helpers;
 
@@ -104,7 +105,7 @@ public sealed class AccumulatorWithRate : ISaveableNewNew<AccumulatorWithRate>, 
 public sealed record AccumulatorWithRateNew : ISaveableNewNew<AccumulatorWithRateNew>, ISerializableNewNew<AccumulatorWithRateNew>
 {
     float _inner;
-    public SimulationDuration Rate;
+    public SimulationDuration Interval;
 
     public float Progress => this._inner;
 
@@ -113,18 +114,19 @@ public sealed record AccumulatorWithRateNew : ISaveableNewNew<AccumulatorWithRat
 
     }
 
-    public AccumulatorWithRateNew(SimulationDuration rate)
+    public AccumulatorWithRateNew(SimulationDuration interval)
     {
-        this.Rate = rate;
+        ArgumentOutOfRangeException.ThrowIfNegative((int)interval);
+        this.Interval = interval;
     }
 
     public void ApplyRateDelta(SimulationDuration delta)
-        => this.Rate += delta;
+        => this.Interval += delta;
 
 
     public void Tick(out int whole)
     {
-        this.Add(1f / this.Rate);
+        this.Add(1f / this.Interval);
         whole = (int)this._inner;
         if (whole != 0)
             this._inner -= whole;
@@ -136,7 +138,7 @@ public sealed record AccumulatorWithRateNew : ISaveableNewNew<AccumulatorWithRat
     {
         var tag = new SaveTag(SaveTag.Types.Compound, name);
         tag.Save("Inner", this._inner);
-        tag.Save("Rate", this.Rate);
+        tag.Save("Rate", this.Interval);
         return tag;
     }
 
@@ -144,19 +146,19 @@ public sealed record AccumulatorWithRateNew : ISaveableNewNew<AccumulatorWithRat
     {
         var inner = tag.LoadSingle("Inner");
         var rate = tag.LoadInt("Rate");
-        return new() { Rate = rate, _inner = inner };
+        return new() { Interval = rate, _inner = inner };
     }
     public IDataWriter Write(IDataWriter w)
     {
         w.Write(this._inner);
-        w.Write(this.Rate);
+        w.Write(this.Interval);
         return w;
     }
     public static AccumulatorWithRateNew Create(IDataReader r)
     {
         var inner = r.ReadSingle();
         var rate = r.ReadInt32();
-        return new() { Rate = rate, _inner = inner };
+        return new() { Interval = rate, _inner = inner };
     }
     //public override string ToString()
     //    => $"Accumulator({nameof(this._inner)}={this._inner} {nameof(this.Rate)}={this.Rate})";

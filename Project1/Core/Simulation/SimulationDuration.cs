@@ -11,13 +11,13 @@ public record struct SimulationDuration(int Value)
     public static implicit operator int(SimulationDuration d) => d.Value;
     public static implicit operator SimulationDuration(int i) => new() { Value = i };
 
-    public readonly TimeSpan ToTimespan()
+    public readonly TimeSpan ToRealTime()
         => TimeSpan.FromSeconds(Ticks.PerGameSecond * this.Value);
 
-    public readonly string Format()
+    public readonly string FormatRealTime()
     {
         List<string> final = new(3);
-        var span = this.ToTimespan();
+        var span = this.ToRealTime();
 
         //if (span.Days > 0) final.Add($"{span.Days} d");
         //if (span.Hours > 0) final.Add($"{span.Hours} h");

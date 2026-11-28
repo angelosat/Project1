@@ -45,7 +45,9 @@ public abstract class EffectData<T> : EffectData where T : EffectConfig
         => this.Def.Worker.Finish(actor, this);
 
     internal sealed override bool Matches(EffectConfig inc)
-        => (inc is T typed) && this.Matches(typed);
+        => this.Def == inc.Def
+           && (inc is T typed)
+           && this.Matches(typed);
 
     protected virtual bool Matches(T inc) 
         => false;

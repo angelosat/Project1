@@ -40,7 +40,7 @@ static class ActorCombatAISystem
                ConsumableSystem.FindInInventory(actor, ResourceDefOf.Health) is Entity item)
                 return new WorldActionData_Consume(actor) { ItemId = item.RefId };
 
-            if (MagicSystem.CanCastSpell(actor))
+            if (SpellSystem.CanCastSpell(actor))
             {
                 //if (MagicSystem.ConsiderDefensiveSpell(actor, EffectDefOf.RestoreResource, ResourceDefOf.Health) is SpellDef spell)
                 //    return new WorldActionData_CastSpell(actor) { SpellDef = spell, TargetId = actor.RefId };
@@ -60,7 +60,7 @@ static class ActorCombatAISystem
                 return new WorldActionData_Default(actor, WorldActionDefOf.Flee);
         }
 
-        if (MagicSystem.CanCastSpell(actor) &&
+        if (SpellSystem.CanCastSpell(actor) &&
                //MagicSystem.ConsiderOffensiveSpell(actor, target) is SpellDef spellOffensive)
                TryOffensiveSpell(actor, target, out var spellOffensive))
             return new WorldActionData_CastSpell(actor) { SpellDef = spellOffensive, TargetId = target.RefId };
@@ -71,7 +71,7 @@ static class ActorCombatAISystem
     static bool TryOffensiveSpell(Actor caster, Actor target, out SpellDef spell)
     {
         spell = caster.Spellbook.Spells
-            .Where(s => s.Category == SpellCategory.Offensive && MagicSystem.CanCastSpell(caster, s))
+            .Where(s => s.Category == SpellCategory.Offensive && SpellSystem.CanCastSpell(caster, s))
             .Select(s => (spell: s, score: SpellSystem.Score(caster, target, s)))
             .OrderByDescending(r => r.score)
             .FirstOrDefault().spell;

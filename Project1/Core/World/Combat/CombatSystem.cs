@@ -196,21 +196,21 @@ internal static class CombatSystem
         session.MarkResolved();
     }
 
-    internal static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
-    {
-        var world = (StaticWorld)caster.World;
-        var cost = spell.ManaCost;
-        caster.Resources.ApplyDelta(ResourceDefOf.Mana, -cost);
-        // TODO apply instant effect
-        //foreach (var (key, mag) in spell.Effects)
-        //    world.Events.Post(new ActorEffectAppliedNewEvent(world, target.RefId, key.Def, key.Target, mag));
-        SpellSystem.SpellSuccess(caster, target, spell);
-        //foreach (var config in spell.Periodic)
-        //{
-        //    var data = config.CreateData();
-        //    world.Events.Post(new ActorEffectAppliedNewNewEvent(world, target.RefId, data, spell.TickPeriod, spell.TickCount));
-        //}
-    }
+    //internal static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
+    //{
+    //    var world = (StaticWorld)caster.World;
+    //    var cost = spell.ManaCost;
+    //    caster.Resources.ApplyDelta(ResourceDefOf.Mana, -cost);
+    //    // TODO apply instant effect
+    //    //foreach (var (key, mag) in spell.Effects)
+    //    //    world.Events.Post(new ActorEffectAppliedNewEvent(world, target.RefId, key.Def, key.Target, mag));
+    //    SpellSystem.SpellSuccess(caster, target, spell);
+    //    //foreach (var config in spell.Periodic)
+    //    //{
+    //    //    var data = config.CreateData();
+    //    //    world.Events.Post(new ActorEffectAppliedNewNewEvent(world, target.RefId, data, spell.TickPeriod, spell.TickCount));
+    //    //}
+    //}
 
     private static void OnActorCastSpell(ActorCastSpellEvent e)
     {
@@ -225,7 +225,7 @@ internal static class CombatSystem
         {
             case SpellCategory.Neutral:
             case SpellCategory.Defensive:
-                SpellSuccess(actor, actor, spell);
+                //SpellSuccess(actor, actor, spell);
                 break;
 
             case SpellCategory.Offensive:

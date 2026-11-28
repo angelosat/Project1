@@ -1,9 +1,9 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
-using Project1.Core.Resources;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Towns.Services.Spells;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
@@ -34,22 +34,18 @@ internal static class MagicSystem
         actor.World.Events.Post(new ActorLearnSpellEvent((StaticWorld)actor.World, actor.RefId, spell));
     }
 
-    public static bool CanCastSpell(Actor actor)
-        => true;
 
-    public static bool CanCastSpell(Actor actor, SpellDef spell)
-        => actor.Resources.GetValue(ResourceDefOf.Mana) >= spell.ManaCost;
 
     public static SpellDef? ConsiderDefensiveSpell(Actor actor, EffectDef effect, Def? effectTarget)
         => actor.Spellbook.Spells
         .Where(s => s.Category == SpellCategory.Defensive && 
-                    CanCastSpell(actor, s))
+                    SpellSystem.CanCastSpell(actor, s))
         .FirstOrDefault(s => s.Effects.Keys.Any(e => e.Def == effect && e.Target == effectTarget));
 
     public static bool TryConsiderSpellByEffect(Actor actor, EffectDef effect, Def? effectTarget, out SpellDef? spell)
     {
         spell = actor.Spellbook.Spells
-            .Where(s => CanCastSpell(actor, s))
+            .Where(s => SpellSystem.CanCastSpell(actor, s))
             .FirstOrDefault(s => s.Effects.Keys.Any(e => e.Def == effect && e.Target == effectTarget));
         return spell is not null;
     }
@@ -57,14 +53,14 @@ internal static class MagicSystem
     public static bool TryConsiderSpell(Actor actor, Func<SpellDef, bool> filter, out SpellDef? spell)
     {
         spell = actor.Spellbook.Spells
-            .Where(s => CanCastSpell(actor, s))
+            .Where(s => SpellSystem.CanCastSpell(actor, s))
             .FirstOrDefault(filter);
         return spell is not null;
     }
 
     public static SpellDef? ConsiderOffensiveSpell(Actor actor, Actor target)
        => actor.Spellbook.Spells
-       .Where(s => CanCastSpell(actor, s))
+       .Where(s => SpellSystem.CanCastSpell(actor, s))
        //.Where(s => s.Effects.All(e => !target.Effects.Any(e.Key.Def)))
        .Where(s => s.EffectsNew.All(e => !target.Effects.Any(e.Config)))
        //.FirstOrDefault(s => s.Effects.Keys.Any(e => e.Def == EffectDefOf.SpellDamage && e.Target == ResourceDefOf.Health));

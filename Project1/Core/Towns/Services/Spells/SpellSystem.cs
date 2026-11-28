@@ -3,13 +3,54 @@ using Project1.Core.Resources;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
+using Project1.Framework;
 using System;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Project1.Core.Towns.Services.Spells;
 
+[EnsureStaticCtorCall]
 internal static class SpellSystem
 {
+    static SpellSystem()
+    {
+
+        Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
+        Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
+    }
+
+    private static void OnActorCastSpell(ActorCastSpellEvent e)
+    {
+        var world = e.World;
+        if (!world.Net.IsServer)
+            return;
+        var actor = world.Resolve<Actor>(e.ActorId);
+        var spell = e.SpellDef;
+        switch (spell.Category)
+        {
+            case SpellCategory.Neutral:
+            case SpellCategory.Defensive:
+                SpellSuccess(actor, actor, spell);
+                break;
+
+            case SpellCategory.Offensive:
+                //var target = world.Resolve<Actor>(e.TargetId);
+                //ResolveMagicHit(actor, target, spell);
+                break;
+
+            default:
+                throw new UnreachableException();
+        }
+    }
+
+    public static bool CanCastSpell(Actor actor)
+    => true;
+
+    public static bool CanCastSpell(Actor actor, SpellDef spell) =>
+        actor.Resources.GetValue(ResourceDefOf.Mana) >= spell.ManaCost &&
+        !actor.Spellbook.IsOnCooldown(spell);
+
     [Obsolete]
     static public int Score(Actor actor, EffectDef effect, Def target)
         //=> _scorersByEffect[effect].Score(actor, target);
@@ -17,6 +58,24 @@ internal static class SpellSystem
 
     static public float Score(Actor caster, Actor target, SpellDef spell)
         => spell.EffectsNew.Sum(e => e.Config.Score(target));
+
+    public static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
+    {
+        var world = (StaticWorld)target.World;
+        var cost = spell.ManaCost;
+        caster.Resources.ApplyDelta(ResourceDefOf.Mana, -cost);
+        var haste = 1f;
+        if (spell.Cooldown.HasValue)
+            caster.Spellbook.TriggerCooldown(spell, caster.World.CurrentTick + (int)(spell.Cooldown.Value * haste));
+        foreach (var (config, schedule) in spell.EffectsNew)
+        {
+            world.Events.Post(new ActorEffectAppliedNewNewEvent(world,
+                                                                target.RefId,
+                                                                config,
+                                                                schedule,//EffectSchedule.Timed(spell.TickPeriod, spell.TickCount),
+                                                                new() { School = spell.School }));
+        }
+    }
 
     extension(Actor caster)
     {
@@ -69,29 +128,6 @@ internal static class SpellSystem
                                                                            schedule));
             }
             caster.Resources.ApplyDelta(ResourceDefOf.Mana, -spell.ManaCost);
-        }
-    }
-
-    public static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
-    {
-        var world = (StaticWorld)target.World;
-        var cost = spell.ManaCost;
-        caster.Resources.ApplyDelta(ResourceDefOf.Mana, -cost);
-        //foreach (var config in spell.Periodic)
-        //{
-        //    world.Events.Post(new ActorEffectAppliedNewNewEvent(world,
-        //                                                        target.RefId,
-        //                                                        config,
-        //                                                        EffectSchedule.Timed(spell.TickPeriod, spell.TickCount),
-        //                                                        new() { School = spell.School }));
-        //}
-        foreach (var (config, schedule) in spell.EffectsNew)
-        {
-            world.Events.Post(new ActorEffectAppliedNewNewEvent(world,
-                                                                target.RefId,
-                                                                config,
-                                                                schedule,//EffectSchedule.Timed(spell.TickPeriod, spell.TickCount),
-                                                                new() { School = spell.School }));
         }
     }
 }

@@ -15,11 +15,12 @@ public sealed class SpellDef(string name,
                              SpellCategory category,
                              SpellSchoolDef school,
                              int manaCost,
-                             int castTimeInSecs//,
-                             //EntityEffectWorker workerOnStart,
-                             //EntityEffectWorker[] workers
-    //,
-    //                         EntityEffectSpec[] effects = null
+                             int castTimeInSecs,
+                             SimulationDuration? cooldown = null//,
+                                                                             //EntityEffectWorker workerOnStart,
+                                                                             //EntityEffectWorker[] workers
+                                                                             //,
+                                                                             //                         EntityEffectSpec[] effects = null
                              )
     : Def(name)
 {
@@ -28,6 +29,9 @@ public sealed class SpellDef(string name,
     public readonly int CastTimeSeconds = castTimeInSecs;
 
     public readonly int ManaCost = manaCost;
+
+    //public readonly SimulationDuration Cooldown = (int)Ticks.FromSeconds((float)(cooldown?.TotalSeconds ?? 0));
+    public readonly SimulationDuration? Cooldown = cooldown;// ?? SimulationDuration.Zero;/
 
     public readonly OrderedDictionary<EntityEffectKey, int> Effects = [];
     public (EffectConfig Config, EffectSchedule Schedule)[] EffectsNew { get; init; }

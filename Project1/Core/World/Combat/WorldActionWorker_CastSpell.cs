@@ -2,7 +2,6 @@
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Magic;
-using Project1.Core.Towns.Services.Spells;
 using Project1.Core.World.Actions;
 using Project1.Framework.Serialization;
 using System;
@@ -39,15 +38,8 @@ internal sealed class WorldActionWorker_CastSpell : WorldActionWorker
     {
         var typed = (WorldActionData_CastSpell)data;
         var actor = data.Actor;
-        var target = data.World.Resolve<Actor>(typed.TargetId);
         var spell = typed.SpellDef;
-        //SpellSystem.SpellSuccess(actor, target, spell);
-        //CombatSystem.SpellSuccess(actor, target, spell);
         actor.World.Events.Post(new ActorCastSpellEvent((StaticWorld)actor.World, actor.RefId, typed.TargetId, spell));
-        //var cost = spell.ManaCost;
-        //actor.Resources.ApplyDelta(ResourceDefOf.Mana, -cost);
-        //foreach (var (key, mag) in spell.Effects)
-        //    world.Events.Post(new ActorEffectAppliedNewEvent(world, target.RefId, key.Def, key.Target, mag));
     }
 
     internal override string GetStatusText(WorldActionRuntime runtime)

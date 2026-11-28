@@ -17,7 +17,8 @@ public static class SpellDefOf
         category: SpellCategory.Offensive,
         school: SpellSchoolDefOf.Fire,
         manaCost: 20,
-        castTimeInSecs: 5
+        castTimeInSecs: 5,
+        cooldown: Ticks.FromSeconds(2)
         )
     {
         EffectsNew = [
@@ -31,7 +32,8 @@ public static class SpellDefOf
         category: SpellCategory.Defensive,
         school: SpellSchoolDefOf.Holy,
         manaCost: 20,
-        castTimeInSecs: 5)
+        castTimeInSecs: 5,
+        cooldown: Ticks.FromSeconds(2))
     {
         EffectsNew = [(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Instant)]
     };

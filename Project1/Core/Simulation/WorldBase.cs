@@ -102,8 +102,9 @@ public abstract class WorldBase : Inspectable, IEntityProvider
 
     public T? ResolveOrNull<T>(EntityRefId refId) where T : Entity
     {
-        this.EntityRegistry.TryGetValue(refId, out var obj);
-        return obj as T;
+        if (refId == EntityRefId.Null)
+            return null;
+        return this.Resolve<T>(refId);
     }
 
     public T Resolve<T>(EntityRefId refId) where T : Entity

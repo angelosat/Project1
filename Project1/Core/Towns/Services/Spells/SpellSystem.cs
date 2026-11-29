@@ -41,7 +41,7 @@ internal static class SpellSystem
                 );
 
         if(spell.Category != SpellCategory.Offensive || IsHit(caster, spell))
-            ApplySpellEffects(caster, target, spell, CalculateScaling(caster, spell));
+            ApplySpellEffects(caster, target, spell, CalculateScaleBonus(caster, spell));
         //switch (spell.Category)
         //{
         //    case SpellCategory.Neutral:
@@ -71,10 +71,9 @@ internal static class SpellSystem
         return roll;
     }
 
-    private static float CalculateScaling(Actor actor, SpellDef spell)
-    {
-        return 1f + actor.Skills.GetLevel(spell.School.Skill) / 100f;
-    }
+    private static float CalculateScaleBonus(Actor actor, SpellDef spell)
+        => actor.Skills.GetLevel(spell.School.Skill) / 100f;
+    
 
     static void TriggerCooldown(Actor caster, SpellDef spell)
     {

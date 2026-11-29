@@ -76,7 +76,7 @@ internal static class MagicSystem
             final *= resistance;
             final = MathF.Round(final, MidpointRounding.AwayFromZero);
         }
-        ArgumentOutOfRangeException.ThrowIfZero(final);
+        //ArgumentOutOfRangeException.ThrowIfZero(final);
         target.Resources.ApplyDelta(resource, final);
         target.World.Events.Post(new ResourceDeltaApplicationEvent((StaticWorld)target.World, source?.RefId ?? EntityRefId.Null, target.RefId, final, spell, effectApplicationType));
     }

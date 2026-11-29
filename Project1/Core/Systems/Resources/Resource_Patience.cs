@@ -4,9 +4,9 @@ using Project1.Core.Stats;
 
 namespace Project1.Core.Systems.Resources;
 
-internal class ResourceWorker_Patience : ResourceWorker
+internal class Resource_Patience : ResourceWorker
 {
-    public ResourceWorker_Patience(ResourceDef resourceDef) : base(resourceDef)
+    public Resource_Patience(ResourceDef resourceDef) : base(resourceDef)
     {
     }
 

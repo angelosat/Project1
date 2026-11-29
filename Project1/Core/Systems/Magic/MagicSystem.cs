@@ -77,8 +77,9 @@ internal static class MagicSystem
             final = MathF.Round(final, MidpointRounding.AwayFromZero);
         }
         //ArgumentOutOfRangeException.ThrowIfZero(final);
-        target.Resources.ApplyDelta(resource, final);
-        target.World.Events.Post(new ResourceDeltaApplicationEvent((StaticWorld)target.World, source?.RefId ?? EntityRefId.Null, target.RefId, final, spell, effectApplicationType));
+        //target.Resources.ApplyDelta(resource, final);
+        ResourcesSystem.ApplyDelta(target, resource, final);
+        target.World.Events.Post(new ResourceDeltaEffectApplicationEvent((StaticWorld)target.World, source?.RefId ?? EntityRefId.Null, target.RefId, final, spell, effectApplicationType));
     }
 
     internal static float GetResistance(Actor actor, DamageDef damageType)
@@ -88,7 +89,7 @@ internal static class MagicSystem
 
 public enum EffectApplicationType { Direct, Periodic }
 
-public record struct ResourceDeltaApplicationEvent(StaticWorld World,
+public record struct ResourceDeltaEffectApplicationEvent(StaticWorld World,
                                                    EntityRefId Source,
                                                    EntityRefId Target,
                                                    float Delta,

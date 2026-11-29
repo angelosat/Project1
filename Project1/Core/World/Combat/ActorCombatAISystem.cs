@@ -24,7 +24,7 @@ static class ActorCombatAISystem
         var session = world.Combat.Get(actor);
         ArgumentNullException.ThrowIfNull(session);
 
-        if (actor.Biology.IsIncapacitated)
+        if (actor.IsIncapacitated)
             throw new Exception();
 
         if (session.IsUnstarted)

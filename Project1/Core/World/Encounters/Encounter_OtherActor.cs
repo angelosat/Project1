@@ -31,7 +31,7 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         var prevHealth = health.Value;
         ConsumableSystem.Activate(potion, actor, other);
         var heal = health.Value - prevHealth;
-        if (!other.Biology.IsIncapacitated)
+        if (!other.IsIncapacitated)
         {
             actor.World.Events.Post(new ActorHelpedIncapacitatedEvent(actor, other, potion));
             $"{actor} used {potion.LabelReadable} and healed {other} for {heal}".ToConsole();
@@ -58,7 +58,7 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         if (!world.Combat.IsAvailableForNewCombat(actor))
             yield break;
         foreach (var k in frontier.ActorsActiveNew
-            .Where(a => a != actor.RefId && world.Combat.IsAvailableForNewCombat(a) && !actor.Biology.IsIncapacitated)
+            .Where(a => a != actor.RefId && world.Combat.IsAvailableForNewCombat(a) && !actor.IsIncapacitated)
             .Select(id => (EncounterDefOf.ActorEncounter, new Context(id), 1000)))
             yield return k;
     }
@@ -68,7 +68,7 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         var ctx = (Context)context;
         var world = actor.World;
         var other = world.Resolve<Actor>(ctx.Other);
-        if (other.Biology.IsIncapacitated)
+        if (other.IsIncapacitated)
             throw new InvalidOperationException($"{actor} tried to initiate combat against incapacitated actor {other}.");
         if (!ActorCombatAISystem.IsConfident(actor))
             return null;

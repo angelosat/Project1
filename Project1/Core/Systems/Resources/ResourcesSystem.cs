@@ -1,6 +1,10 @@
-﻿using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities;
+using Project1.Core.Entities.Actors;
+using Project1.Core.Events;
+using Project1.Core.Simulation;
 using Project1.Framework;
 using Project1.Framework.Events;
+using System;
 
 namespace Project1.Core.Systems.Resources;
 
@@ -10,11 +14,26 @@ internal static class ResourcesSystem
     static ResourcesSystem()
     {
         Registry.WorldEventHooksServer.Register<ActorResourceDeltaEvent>(OnActorResourceDelta);
+
+        Registry.NetworkReplicate<ResourceDeltaApplicationNewEvent>(OnResourceDeltaApplication);
+    }
+
+    private static void OnResourceDeltaApplication(ResourceDeltaApplicationNewEvent e)
+    {
+        e.World.Resolve(e.EntityId).Resources.ApplyDelta(e.Def, e.Delta);
     }
 
     private static void OnActorResourceDelta(ActorResourceDeltaEvent e)
     {
     }
+
+    internal static void ApplyDelta(Entity entity, ResourceDef resourceDef, int delta)
+        => entity.World.Events.Post(new ResourceDeltaApplicationNewEvent((StaticWorld)entity.World, entity.RefId, resourceDef, delta));
+
+    internal static void ApplyDelta(Entity entity, ResourceDef resourceDef, float delta)
+        => ApplyDelta(entity, resourceDef, (int)MathF.Round(delta, MidpointRounding.AwayFromZero));
 }
 
 internal record struct ActorResourceDeltaEvent(Actor Actor, ResourceDef Resource, int Delta) : IEventPayload;
+
+internal record struct ResourceDepletedEvent(StaticWorld World, EntityRefId ActorId, ResourceDef Resource) : IWorldEvent;

@@ -2,7 +2,7 @@
 
 namespace Project1.Core.Systems.Resources
 {
-    class ResourceWorkerPassive(ResourceDef resourceDef) : ResourceWorker(resourceDef)
+    class ResourcePassive(ResourceDef resourceDef) : ResourceWorker(resourceDef)
     {
         public override string Description => "<placeholder>";
         //public override Color GetBarColor(Resource resource) => Color.LightGray;

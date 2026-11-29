@@ -9,7 +9,7 @@ using Project1.Framework.Serialization;
 namespace Project1.Core.World.Combat;
 
 [NetworkReplicate]
-record struct WorldCombatFleeEvent(StaticWorld World, EntityRefId ActorId)
+record struct WorldCombatFleeEvent(StaticWorld World, EntityRefId ActorId, bool Success)
     : IWorldEvent, ISerializableNewNew<WorldCombatFleeEvent>
 {
     public Actor Actor => field ??= this.World.Resolve<Actor>(this.ActorId);
@@ -20,15 +20,14 @@ record struct WorldCombatFleeEvent(StaticWorld World, EntityRefId ActorId)
     {
         return new()
         {
-            ActorId = r.ReadEntityRefId()
+            ActorId = r.ReadEntityRefId(),
+            Success = r.ReadBoolean()
         };
     }
 
     public readonly IDataWriter Write(IDataWriter w)
-    {
-        w.Write(this.ActorId);
-        return w;
-    }
+        => w.Write(this.ActorId)
+            .Write(this.Success);
 }
 
 [NetworkReplicate]

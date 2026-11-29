@@ -3,6 +3,7 @@ using Project1.Core.Simulation;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
+using Project1.Core.Systems.Resources;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
@@ -23,7 +24,8 @@ internal static class SpellSystem
     static void ConsumeResource(Actor caster, SpellDef spell)
     {
         if (spell.Cost is { } cost)
-            caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
+            //caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
+            ResourcesSystem.ApplyDelta(caster, cost.Resource, -cost.Value);
     }
 
     private static void OnActorCastSpell(ActorCastSpellEvent e)

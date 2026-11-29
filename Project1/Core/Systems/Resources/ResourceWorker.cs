@@ -36,7 +36,7 @@ public abstract class ResourceWorker
     {
         return 0;
     }
-    protected virtual void OnDepleted(ResourceRuntime res) { }
+
     public string GetLabel(ResourceRuntime res)
     {
         return this.GetCurrentThreshold(res)?.Label ?? "";
@@ -79,9 +79,6 @@ public abstract class ResourceWorker
     public virtual void ApplyDelta(ResourceRuntime resource, int delta)
     {
         resource.Value += delta;
-        //resource.SetValue(resource.Value + delta);
-        if (resource.Value <= 0)
-            this.OnDepleted(resource);
     }
 
     public readonly float BaseMax = 100;

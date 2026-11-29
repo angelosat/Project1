@@ -83,6 +83,7 @@ namespace Project1.Core.Networking
             var resDef = r.ReadDef<ResourceDef>();
             var delta = r.ReadInt32();
             var actor = endpoint.World.Resolve(actorid);
+            throw new Exception();
             actor.Resources.ApplyDelta(resDef, delta);
             //endpoint.World
             //    .Get(packet.PacketReader.ReadEntityRefId())

@@ -11,7 +11,7 @@ internal class EntityLifecycleSystem : SimulationSystem
     public EntityLifecycleSystem(MapBase map) : base(map)
     {
         map.Events.ListenTo<EntityKilledEvent>(OnEntityKilled);
-        map.World.Events.ListenTo<ResourceDeltaAppliedEvent>(OnEntityResourceAdjusted);
+        //map.World.Events.ListenTo<ResourceDeltaAppliedEvent>(OnEntityResourceAdjusted);
     }
 
     private void OnEntityResourceAdjusted(ResourceDeltaAppliedEvent e)

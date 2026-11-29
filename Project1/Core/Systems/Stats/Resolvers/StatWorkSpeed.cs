@@ -13,7 +13,7 @@ sealed class StatWorkSpeed : StatResolver
         var toolspeed = actor.Gear.GetGear(GearSlotDefOf.Mainhand)?.GetStat(StatDefOf.ItemSpeed) ?? 0;
         var speed = 1 + toolspeed;
 
-        var stamina = obj.Resources.ViewOld(ResourceDefOf.Stamina);
+        var stamina = obj.Resources.View(ResourceDefOf.Stamina);
         speed *= stamina.CurrentThreshold.Value;
 
         return speed;

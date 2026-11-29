@@ -35,8 +35,8 @@ namespace Project1.Core.World.Frontiers
             var actor = visitor.Actor;
             var rand = visitor.World.Random;
             var dmg = min + rand.Next(max - min);
-            //actor.Resources.AdjustAndSync(ResourceDefOf.Health, -dmg);
-            actor.Resources.ApplyDelta(ResourceDefOf.Health, -dmg);
+            //actor.Resources.ApplyDelta(ResourceDefOf.Health, -dmg);
+            ResourcesSystem.ApplyDelta(actor, ResourceDefOf.Health, -dmg);
             actor.AI.State.Log.Write($"[Lost {dmg} health,{Color.Red}] while exploring {this.Name}");
         }
 

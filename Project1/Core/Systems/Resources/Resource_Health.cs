@@ -10,13 +10,14 @@ using System.Linq;
 
 namespace Project1.Core.Systems.Resources
 {
-    sealed class Health : ResourceWorker
+    sealed class Resource_Health : ResourceWorker
     {
-        public Health(ResourceDef def) : base(def)
+        public Resource_Health(ResourceDef def) : base(def)
         {
-            this.AddThreshold("Dying", .25f);
-            this.AddThreshold("Critical", .5f);
-            this.AddThreshold("Injured", .75f);
+            this.AddThreshold("Dying", .2f);
+            this.AddThreshold("Critical", .4f);
+            this.AddThreshold("Injured", .6f);
+            this.AddThreshold("Scuffed", .8f);
             this.AddThreshold("Healthy", 1f);
         }
         public override string Format { get; } = "##0.00";
@@ -25,11 +26,7 @@ namespace Project1.Core.Systems.Resources
         public float TickRate = Ticks.PerSecond / 2f;
 
         float SpriteFlashTimer;
-        protected override void OnDepleted(ResourceRuntime res)
-        {
-            var entity = res.Owner;
-            entity.Kill();
-        }
+       
         protected override void TickExtra(ResourceRuntime values)
         {
             FlashSprite(values.Owner);

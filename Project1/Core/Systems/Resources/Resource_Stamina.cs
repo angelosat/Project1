@@ -5,9 +5,9 @@ using Project1.Framework.UI.Primitives;
 
 namespace Project1.Core.Systems.Resources
 {
-    class Stamina : ResourceWorker
+    class Resource_Stamina : ResourceWorker
     {
-        public Stamina(ResourceDef def) : base(def)
+        public Resource_Stamina(ResourceDef def) : base(def)
         {
             this.AddThreshold("Out of breath", .25f);
             this.AddThreshold("Exhausted", .5f);

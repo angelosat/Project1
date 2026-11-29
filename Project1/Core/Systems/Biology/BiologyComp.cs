@@ -14,11 +14,11 @@ internal class BiologyComp : EntityComp
     public override EntityCompDef CompDef => EntityCompDefOf.Biology;
 
     public override string Name => "Biology";
-
+    Actor Actor => field ??= (Actor)this.Owner;
     IResourceView Health => field ??= this.Owner.Resources.View(ResourceDefOf.Health);
     Action<float> ApplyMetabolism => field ??= ((Actor)this.Owner).Needs.GetAccumulatorCallback(NeedDefOf.Hunger);
     Action<float> ApplyFatigue => field ??= ((Actor)this.Owner).Needs.GetAccumulatorCallback(NeedDefOf.Energy);
-    public bool IsIncapacitated => this.Health.Value <= 0;
+    //public bool IsIncapacitated => this.Health.Value <= 0;
     bool WasIncapacitated;
     float Regen = 1f / Ticks.FromMinutes(1);
     float Metabolism = 1f / Ticks.FromMinutes(10);
@@ -26,11 +26,13 @@ internal class BiologyComp : EntityComp
     {
         if (this.Owner.Net.IsClient)
             return;
+        var actor = this.Actor;
         this.Health.ApplyAccumulatorDelta(this.Regen);
-        var now = this.IsIncapacitated;
-        if (now && !this.WasIncapacitated)
-            this.World.Events.Post(new ActorIncapacitatedEvent(this.Owner as Actor));
-        else if (!now && this.WasIncapacitated)
+        var now = actor.IsIncapacitated;
+        //if (now && !this.WasIncapacitated)
+        //    this.World.Events.Post(new ActorIncapacitatedEvent(this.Owner as Actor));
+        //else 
+        if (!now && this.WasIncapacitated)
             this.World.Events.Post(new ActorRecoveredEvent(this.Owner as Actor));
         this.WasIncapacitated = now;
 
@@ -44,7 +46,7 @@ internal class BiologyComp : EntityComp
 
     internal override IEnumerable<Control> GetTooltipControls()
     {
-        if (this.IsIncapacitated)
+        if (this.Actor.IsIncapacitated)
             yield return new LabelNew(() => "Incapacitated");
     }
 }

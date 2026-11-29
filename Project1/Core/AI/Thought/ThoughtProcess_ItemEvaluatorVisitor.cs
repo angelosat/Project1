@@ -13,7 +13,7 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
     internal override void TickOffMap(AIState state)
     {
         var actor = state.Owner;
-        if (actor.Biology.IsIncapacitated)
+        if (actor.IsIncapacitated)
             return;
         var world = (StaticWorld)actor.World;
 

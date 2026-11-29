@@ -62,7 +62,7 @@ internal sealed class WorldActionWorker_Attack : WorldActionWorker
         }
 
         CombatSystem.ResolveWeaponAttack(actor, target);
-        if (target.Biology.IsIncapacitated)
+        if (target.IsIncapacitated)
         {
             var invItems = target.Inventory.GetItems();
             var gear = target.Gear.GetItems();

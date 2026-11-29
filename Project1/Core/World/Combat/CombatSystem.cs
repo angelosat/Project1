@@ -131,8 +131,9 @@ internal static class CombatSystem
             case AttackResultTypes.Critical:
             case AttackResultTypes.Hit:
                 var damage = result.Damage;
-                defender.Resources.ApplyDelta(ResourceDefOf.Health, -damage.Value);
-                if (defender.Biology.IsIncapacitated)
+                //defender.Resources.ApplyDelta(ResourceDefOf.Health, -damage.Value);
+                ResourcesSystem.ApplyDelta(defender, ResourceDefOf.Health, -damage.Value);
+                if (defender.IsIncapacitated)
                     runtime.MarkResolved();
                 break;
             default:
@@ -174,6 +175,7 @@ internal static class CombatSystem
         if (!world.Random.Roll100((int)fleeChance))
         {
             // TODO report flee failure
+            world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, false));
             return;
         }
         //actor.Effects.Apply(new EntityEffectRuntime()
@@ -183,7 +185,7 @@ internal static class CombatSystem
         world.Events.Post(new ActorEffectAppliedNewNewEvent(world, actor.RefId,
             new EffectConfig_Flee(),
             EffectSchedule.Timed(Ticks.FromMinutes(30), 1)));
-        world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId));
+        world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, true));
         // TODO report flee success
     }
 

@@ -42,9 +42,9 @@ internal sealed class CombatRuntime(int id, Actor first, Actor second)
         {
             if (!this.IsResolved)
                 return null;
-            if (this.First.Biology.IsIncapacitated)
+            if (this.First.IsIncapacitated)
                 return this.Second;
-            else if (this.Second.Biology.IsIncapacitated)
+            else if (this.Second.IsIncapacitated)
                 return this.First;
             return null;
         }
@@ -56,9 +56,9 @@ internal sealed class CombatRuntime(int id, Actor first, Actor second)
         {
             if (!this.IsResolved)
                 return null;
-            if (this.First.Biology.IsIncapacitated)
+            if (this.First.IsIncapacitated)
                 return this.First;
-            else if (this.Second.Biology.IsIncapacitated)
+            else if (this.Second.IsIncapacitated)
                 return this.Second;
             return null;
         }

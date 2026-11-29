@@ -297,7 +297,7 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
 
     void TriggerEncounter(Actor actor)
     {
-        if (actor.Biology.IsIncapacitated)
+        if (actor.IsIncapacitated)
             return;
         var frontier = this.GetFrontier(actor);
 

@@ -21,7 +21,7 @@ internal class WorldActionWorker_AvoidInjury : WorldActionWorker
         var dmgBase = data.Frontier.Def.Tier * 2;
         var dmg = dmgBase + actor.World.Random.Next(-dmgBase, dmgBase) / 2;
         //dmg += 50;
-        actor.Resources.ApplyDelta(ResourceDefOf.Health, -dmg);
+        ResourcesSystem.ApplyDelta(actor, ResourceDefOf.Health, -dmg);
         actor.World.Events.Post(new ActorOffmapHealthEvent(actor, dmg));
         $"{actor} received {dmg} damage".ToConsole();
     }

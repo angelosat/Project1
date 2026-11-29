@@ -2,9 +2,9 @@
 
 namespace Project1.Core.Systems.Resources
 {
-    class HitPoints : ResourceWorker
+    class Resource_HitPoints : ResourceWorker
     {
-        public HitPoints(ResourceDef def) : base(def)
+        public Resource_HitPoints(ResourceDef def) : base(def)
         {
             this.AddThreshold("Hit points");
         }

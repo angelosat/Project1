@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Resources;
+using System;
 
 namespace Project1.Core.Systems.Magic;
 public sealed class SpellWorker_RestoreHealth() : SpellWorker_RestoreResource(ResourceDefOf.Health);
@@ -11,8 +12,11 @@ public abstract class SpellWorker_RestoreResource(ResourceDef resource) : SpellW
         var targetActor = target.Object as Actor;
         var placeholderMagnitude = 50;
         var placeholderManaCost = 10;
-        targetActor.Resources.ApplyDelta(this.Resource, placeholderMagnitude);
-        caster.Resources.ApplyDelta(this.Resource, -placeholderManaCost);
+        throw new NotImplementedException();
+        ResourcesSystem.ApplyDelta(targetActor, this.Resource, placeholderMagnitude);
+        ResourcesSystem.ApplyDelta(caster, this.Resource, -placeholderMagnitude);
+        //targetActor.Resources.ApplyDelta(this.Resource, placeholderMagnitude);
+        //caster.Resources.ApplyDelta(this.Resource, -placeholderManaCost);
     }
 }
 //public sealed class SpellWorker_FortifyHealth() : SpellWorker_FortifyResource(ResourceDefOf.Health);

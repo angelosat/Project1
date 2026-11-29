@@ -31,15 +31,15 @@ sealed class Thought_Flee : ThoughtSource<WorldCombatFleeEvent>
         if(e.Combat is CombatRuntime combat)
         {
             var other = combat.GetOther(e.Actor);
-            other.Log.Write($"My opponent has fled");
+            other.Log.Write(e.Success ? $"My opponent has fled" : $"My opponent attempted to flee but was unsucessful");
         }
-        e.Actor.Log.Write($"I have successfully fled");
+        e.Actor.Log.Write(e.Success ? $"I have successfully fled" : $"My flee attempt was unsuccessful");
     }
 }
 
-sealed class Thought_ResourceDeltaApplication : ThoughtSource<ResourceDeltaApplicationEvent>
+sealed class Thought_ResourceDeltaApplication : ThoughtSource<ResourceDeltaEffectApplicationEvent>
 {
-    internal override void Handle(ResourceDeltaApplicationEvent e)
+    internal override void Handle(ResourceDeltaEffectApplicationEvent e)
     {
         var world = e.World;
 
@@ -59,21 +59,21 @@ sealed class Thought_ResourceDeltaApplication : ThoughtSource<ResourceDeltaAppli
             var sourceText = $"My [{spellLbl}] {GetText(delta, e.ApplicationType)} [{target.Name}] {udelta} {dmgLbl}";
             source.AI.State.Log.Write(sourceText);
 
-            if(target.Biology.IsIncapacitated)
-                source.AI.State.Log.Write($"I have incapacitated {target.Name}");
+            //if(target.Biology.IsIncapacitated)
+            //    source.AI.State.Log.Write($"I have incapacitated {target.Name}");
         }
 
         var targetText = $"[{spellLbl}] {GetText(delta, e.ApplicationType)} me {udelta} {dmgLbl}";
         if(source is not null)
             targetText = string.Join(' ',[$"[{ source.Name}]'s ", targetText]);
         target.AI.State.Log.Write(targetText);
-        if (target.Biology.IsIncapacitated)
-        {
-            var incapText = $"I was incapacitated";
-            if (source is not null)
-                incapText = string.Join(' ', [incapText, $"by {source.Name}"]);
-            target.AI.State.Log.Write(incapText);
-        }
+        //if (target.Biology.IsIncapacitated)
+        //{
+        //    var incapText = $"I was incapacitated";
+        //    if (source is not null)
+        //        incapText = string.Join(' ', [incapText, $"by {source.Name}"]);
+        //    target.AI.State.Log.Write(incapText);
+        //}
     }
 
     static string GetText(float delta, EffectApplicationType effectApplicationType)

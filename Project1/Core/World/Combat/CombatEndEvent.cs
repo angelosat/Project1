@@ -8,18 +8,21 @@ namespace Project1.Core.World.Combat;
 
 [NetworkReplicate]
 internal record struct CombatEndEvent(StaticWorld World,
-                                      int CombatSessionId) 
+                                      int CombatSessionId//,
+                                      //CombatEndReason Reason
+    ) 
     : IWorldEvent, ISerializableNewNew<CombatEndEvent>
 {
+    public readonly CombatRuntime? Session => this.World.Combat.Get(this.CombatSessionId);
+
     public static CombatEndEvent Create(IDataReader r)
         => new()
         {
-            CombatSessionId = r.ReadInt32()
+            CombatSessionId = r.ReadInt32(), 
+            //Reason = (CombatEndReason)r.ReadInt32()
         };
-        
+
     public readonly IDataWriter Write(IDataWriter w)
-    {
-        w.Write(this.CombatSessionId);
-        return w;
-    }
+        => w.Write(this.CombatSessionId);
+            //.Write((int)this.Reason);
 }

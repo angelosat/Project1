@@ -1,7 +1,10 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Thoughts;
-using System.Linq;
+using System;
+
+#nullable enable
 
 namespace Project1.Core.World.Combat;
 
@@ -21,6 +24,19 @@ sealed class Thought_Combat : ThoughtSource<WorldCombatAttackEvent>
     }
 }
 
+sealed class Thought_Flee : ThoughtSource<WorldCombatFleeEvent>
+{
+    internal override void Handle(WorldCombatFleeEvent e)
+    {
+        if(e.Combat is CombatRuntime combat)
+        {
+            var other = combat.GetOther(e.Actor);
+            other.Log.Write($"My opponent has fled");
+        }
+        e.Actor.Log.Write($"I have successfully fled");
+    }
+}
+
 sealed class Thought_ResourceDeltaApplication : ThoughtSource<ResourceDeltaApplicationEvent>
 {
     internal override void Handle(ResourceDeltaApplicationEvent e)
@@ -33,17 +49,31 @@ sealed class Thought_ResourceDeltaApplication : ThoughtSource<ResourceDeltaAppli
         var source = world.ResolveOrNull<Actor>(e.Source);
         var target = world.Resolve<Actor>(e.Target);
         var dmgType = spell.School.DamageType;
+        var delta = e.Delta;
+        var udelta = Math.Abs(e.Delta);
+        var spellLbl = spell.LabelReadable;
+        var dmgLbl = dmgType.LabelReadable;
 
         if (source is not null)
         {
-            var sourceText = $"My [{spell}] {GetText(e.Delta, e.ApplicationType)} [{target.Name}] {e.Delta} {dmgType.LabelReadable}";
+            var sourceText = $"My [{spellLbl}] {GetText(delta, e.ApplicationType)} [{target.Name}] {udelta} {dmgLbl}";
             source.AI.State.Log.Write(sourceText);
+
+            if(target.Biology.IsIncapacitated)
+                source.AI.State.Log.Write($"I have incapacitated {target.Name}");
         }
 
-        var targetText = $"[{spell}] {GetText(e.Delta, e.ApplicationType)} me {e.Delta} {dmgType.LabelReadable}";
+        var targetText = $"[{spellLbl}] {GetText(delta, e.ApplicationType)} me {udelta} {dmgLbl}";
         if(source is not null)
             targetText = string.Join(' ',[$"[{ source.Name}]'s ", targetText]);
         target.AI.State.Log.Write(targetText);
+        if (target.Biology.IsIncapacitated)
+        {
+            var incapText = $"I was incapacitated";
+            if (source is not null)
+                incapText = string.Join(' ', [incapText, $"by {source.Name}"]);
+            target.AI.State.Log.Write(incapText);
+        }
     }
 
     static string GetText(float delta, EffectApplicationType effectApplicationType)
@@ -58,3 +88,5 @@ sealed class Thought_ResourceDeltaApplication : ThoughtSource<ResourceDeltaAppli
         return "healed";  
     }
 }
+
+

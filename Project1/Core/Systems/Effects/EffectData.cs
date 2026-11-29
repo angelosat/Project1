@@ -10,7 +10,7 @@ public abstract class EffectData : ISerializable
     internal EffectMetaData MetaData;
 
     internal virtual void Perform(Actor actor)
-    => this.Def.Worker.Perform(actor, this);
+        => this.Def.Worker.Perform(actor, this);
 
     internal virtual void Start(Actor actor)
         => this.Def.Worker.Start(actor, this);

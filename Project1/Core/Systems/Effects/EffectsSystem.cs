@@ -35,7 +35,7 @@ static class EffectsSystem
 
         var runtime = new EntityEffectRuntime(data, schedule);
 
-        actor.Effects.Apply(runtime);
+        actor.Effects.Add(runtime);
     }
 
     private static void OnActorEffectIndexedRemoved(ActorEffectRemovedIndexedEvent e)

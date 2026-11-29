@@ -34,7 +34,7 @@ public sealed class EffectsComp : EntityComp
 
     public IReadOnlyList<EntityEffectRuntime> Active => this.ActiveEffects;
 
-    public void Apply(EntityEffectRuntime runtime)
+    public void Add(EntityEffectRuntime runtime)
     {
         if (this.Any(runtime.Def, runtime.Target))
         {

@@ -11,7 +11,6 @@ using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
-using Project1.Core.Towns.Services.Spells;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
@@ -22,6 +21,8 @@ using System.Linq;
 #nullable enable
 
 namespace Project1.Core.World.Combat;
+
+public enum CombatEndReason { Flee, ParticipantIncapacitated }
 
 [EnsureStaticCtorCall]
 internal static class CombatSystem

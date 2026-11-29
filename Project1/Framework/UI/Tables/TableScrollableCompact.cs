@@ -6,12 +6,12 @@ using System.Linq;
 
 namespace Project1.Framework.UI;
 
-class TableScrollableCompact<TObject> : GroupBox where TObject : class
+class TableScrollableCompact<TObject> : GroupBox
 {
-    readonly List<Column> Columns = new();
+    readonly List<Column> Columns = [];
     readonly GroupBox ColumnLabels;
     ListBoxNoScroll<TObject, GroupBox> BoxItems;
-    readonly Dictionary<TObject, Dictionary<object, Control>> Rows = new();
+    readonly Dictionary<TObject, Dictionary<object, Control>> Rows = [];
     public bool ShowColumnLabels = true;
     public Color ClientBoxColor = Color.Black * .5f;
     ObservableCollection<TObject> BoundCollection;
@@ -22,10 +22,7 @@ class TableScrollableCompact<TObject> : GroupBox where TObject : class
     }
     public TableScrollableCompact<TObject> Bind(ObservableCollection<TObject> collection)
     {
-        if (this.BoundCollection != null)
-        {
-            this.BoundCollection.CollectionChanged -= Collection_CollectionChanged;
-        }
+        this.BoundCollection?.CollectionChanged -= Collection_CollectionChanged;
 
         collection.CollectionChanged += Collection_CollectionChanged;
         this.BoundCollection = collection;

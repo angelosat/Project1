@@ -3,7 +3,6 @@ using Project1.Core.Simulation;
 using Project1.Core.Stats;
 using Project1.Core.World.Frontiers;
 using Project1.Framework.Helpers;
-using SharpDX;
 using System.Collections.Generic;
 
 #nullable enable

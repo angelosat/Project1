@@ -45,7 +45,7 @@ namespace Project1.Core.Systems.Effects
             //var ticksPerUnit = r.ReadInt32();
             //var effect = new EntityEffectWrapper(effectdef, targetdef, hasBudget ? budget : null, ticksPerUnit/*, Magnitude: mag*/);
             var effect = EntityEffectRuntime.Create(r);
-            actor.Effects.Apply(effect);
+            actor.Effects.Add(effect);
         }
 
         private static void HandleActorEffectAborted(ActorEffectAbortedEvent e)

@@ -23,7 +23,7 @@ public static class SpellDefOf
     {
         EffectsNew = [
             (new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = -10 }, EffectSchedule.Instant),
-            (new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = -1 }, EffectSchedule.Timed((int)Ticks.FromSeconds(.5f), 10))]
+            (new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = -3 }, EffectSchedule.Timed(Ticks.FromSeconds(2f), tickCount: 3))]
     };
 
     public static readonly SpellDef Healing = new("Healing",

@@ -1,4 +1,6 @@
-﻿using Project1.Core.Entities.Stats;
+﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Entities.Stats;
+using Project1.Core.Simulation;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Effects;
 using Project1.Framework.Serialization;
@@ -29,8 +31,25 @@ public sealed class EffectData_Flee : EffectData<EffectConfig_Flee>
 public sealed class Effect_Flee
     : EntityEffectWorker<EffectConfig_Flee, EffectData_Flee>
 {
+    //protected override void OnPerform(Actor actor, EffectData_Flee dto)
+    //    => actor.World.Events.Post(new ActorFledCombatEvent((StaticWorld)actor.World, actor.RefId));
+
     internal override IEnumerable<(StatDef statDef, float value)> GetStatModifiers(/*Actor actor*//*, EntityEffectWrapper runtime*/)
     {
         yield return (StatDefOf.AvoidCombatEncounter, 100f);
     }
 }
+
+//public record struct ActorFledCombatEvent(StaticWorld World, EntityRefId ActorId) : IWorldEvent, ISerializableNewNew<ActorFledCombatEvent>
+//{
+//    public readonly Actor Actor => this.World.Resolve<Actor>(this.ActorId);
+
+//    public static ActorFledCombatEvent Create(IDataReader r)
+//        => new()
+//        {
+//            ActorId = r.ReadEntityRefId()
+//        };
+
+//    public readonly IDataWriter Write(IDataWriter w)
+//        => w.Write(this.ActorId);
+//}

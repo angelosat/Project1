@@ -1,7 +1,10 @@
-﻿using Project1.Core.Events;
+﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Framework.Serialization;
+
+#nullable enable
 
 namespace Project1.Core.World.Combat;
 
@@ -9,6 +12,10 @@ namespace Project1.Core.World.Combat;
 record struct WorldCombatFleeEvent(StaticWorld World, EntityRefId ActorId)
     : IWorldEvent, ISerializableNewNew<WorldCombatFleeEvent>
 {
+    public Actor Actor => field ??= this.World.Resolve<Actor>(this.ActorId);
+
+    public CombatRuntime? Combat => field ??= this.World.Combat.Get(this.ActorId);
+
     public static WorldCombatFleeEvent Create(IDataReader r)
     {
         return new()

@@ -1,5 +1,4 @@
 ﻿using Project1.Core.Entities;
-using Project1.Core.Resources;
 using Project1.Core.Blocks;
 using Project1.Core.Legacy.Storage;
 using System;
@@ -8,6 +7,7 @@ using System.Linq;
 using Project1.Framework.UI;
 using Project1.Framework;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Legacy.Crafting
 {

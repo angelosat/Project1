@@ -1,8 +1,10 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Entities.Stats;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Resources;
 using Project1.Core.Towns.Services.Spells;
 using Project1.Framework;
 using Project1.Framework.Serialization;
@@ -65,6 +67,21 @@ internal static class MagicSystem
        .Where(s => s.EffectsNew.All(e => !target.Effects.Any(e.Config)))
        //.FirstOrDefault(s => s.Effects.Keys.Any(e => e.Def == EffectDefOf.SpellDamage && e.Target == ResourceDefOf.Health));
        .FirstOrDefault(s => s.Category == SpellCategory.Offensive);
+
+    internal static void ApplyResourceDelta(Actor actor, ResourceDef resource, int delta, DamageDef type)
+    {
+        float final = delta;
+        if(final < 0)
+        {
+            var resistance = Math.Min(.95f, GetResistance(actor, type));
+            final *= resistance;
+            final = MathF.Round(final, MidpointRounding.AwayFromZero);
+        }
+        actor.Resources.ApplyDelta(resource, final);
+    }
+
+    internal static float GetResistance(Actor actor, DamageDef damageType)
+        => actor.Stats.GetFinal(StatSystem.GetDerivedStat(damageType));
 }
 
 [NetworkReplicate]

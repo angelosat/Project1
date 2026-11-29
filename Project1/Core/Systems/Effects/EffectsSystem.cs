@@ -25,7 +25,7 @@ static class EffectsSystem
         var actor = e.World.Resolve<Actor>(e.ActorId);
         var config = e.Config;
         var schedule = e.Schedule;
-        var data = config.CreateData();
+        var data = config.CreateData(e.MetaData);
 
         if (schedule.IsInstant)
         {

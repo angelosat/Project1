@@ -2,13 +2,13 @@
 using Project1.Core.Needs;
 using Project1.Core.Gear;
 using Project1.Core.AI.Behaviors;
-using Project1.Core.Resources;
 using Project1.Core.Skills;
 using Project1.Core.Attributes;
 using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Core.Systems.Materials;
 using Project1.Core.AI.Personality;
 using Project1.Core.Systems.Alchemy;
+using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Entities.Actors;
 
@@ -50,6 +50,8 @@ public class ActorDnaDefOf
             SkillDefOf.Daggers,
             SkillDefOf.Axes,
             SkillDefOf.Maces,
+            SkillDefOf.Holy,
+            SkillDefOf.Fire
             ],
         Gear = [
             GearSlotDefOf.Mainhand,

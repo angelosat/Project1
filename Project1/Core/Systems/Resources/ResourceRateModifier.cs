@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities;
 
-namespace Project1.Core.Resources
+namespace Project1.Core.Systems.Resources
 {
     public class ResourceRateModifier
     {

@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities;
 using Project1.Core.Gear;
-using Project1.Core.Resources;
+using Project1.Core.Systems.Resources;
 using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System.Collections.Generic;

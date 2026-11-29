@@ -1,5 +1,5 @@
 ﻿using Project1.Core.Entities;
-using Project1.Core.Resources;
+using Project1.Core.Systems.Resources;
 using System;
 
 namespace Project1.Core.Systems.Abilities;

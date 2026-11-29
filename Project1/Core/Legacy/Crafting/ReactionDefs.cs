@@ -1,8 +1,8 @@
-﻿using Project1.Core.Resources;
-using Project1.Core.Skills;
+﻿using Project1.Core.Skills;
 using Project1.Core.Legacy.Crafting;
 using Project1.Core.Legacy.Storage;
 using System;
+using Project1.Core.Systems.Resources;
 
 namespace Project1.Core
 {

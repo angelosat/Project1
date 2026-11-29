@@ -10,7 +10,6 @@ using Project1.Core.Interactions;
 using Project1.Core.Legacy.Crafting;
 using Project1.Core.Mood;
 using Project1.Core.Needs;
-using Project1.Core.Resources;
 using Project1.Core.Simulation.Physics;
 using Project1.Core.Skills;
 using Project1.Core.Systems.Abilities;
@@ -24,6 +23,7 @@ using Project1.Core.Systems.MentalState;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Systems.Recipes;
 using Project1.Core.Systems.Relationships;
+using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
 

@@ -16,7 +16,7 @@ public abstract record EffectConfig : ISerializableNewNew<EffectConfig>
 
     public abstract string GetString(float scaling);
 
-    public abstract EffectData CreateData();
+    public abstract EffectData CreateData(EffectMetaData metaData);
 
     public static EffectConfig Create(IDataReader r)
     {

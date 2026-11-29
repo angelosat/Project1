@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Framework;
 
-namespace Project1.Core.Resources;
+namespace Project1.Core.Systems.Resources;
 
 //[EnsureStaticCtorCall]
 public static class ResourceDefOf

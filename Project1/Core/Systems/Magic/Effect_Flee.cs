@@ -10,7 +10,7 @@ public sealed record EffectConfig_Flee : EffectConfig
 {
     public override EffectDef Def => EffectDefOf.Fled;
 
-    public override EffectData CreateData()
+    public override EffectData CreateData(EffectMetaData metaData)
         => new EffectData_Flee();
 
     public override string GetString(float scaling)

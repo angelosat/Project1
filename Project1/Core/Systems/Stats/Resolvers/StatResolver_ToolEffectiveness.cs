@@ -1,13 +1,6 @@
-﻿using Project1.Core.AI.Personality;
-using Project1.Core.Animations;
-using Project1.Core.Attributes;
-using Project1.Core.Entities.Actors;
-using Project1.Core.Resources;
-using Project1.Core.Skills;
+﻿using Project1.Core.Animations;
 using Project1.Core.Systems.Quality;
 using Project1.Core.Systems.Tools;
-using System.Diagnostics;
-using System.Linq;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
 

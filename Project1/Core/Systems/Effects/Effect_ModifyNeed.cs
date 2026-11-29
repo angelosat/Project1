@@ -13,7 +13,7 @@ public sealed record EffectConfig_ModifyNeed : EffectConfig
 
     public required float Delta;
 
-    public override EffectData CreateData()
+    public override EffectData CreateData(EffectMetaData metaData)
         => new EffectData_ModifyNeed() { Need = Need, Delta = Delta };
 
     public override string GetString(float scaling)

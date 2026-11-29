@@ -3,7 +3,7 @@ using Project1.Core.Simulation;
 using Project1.Framework;
 using Project1.Framework.Events;
 
-namespace Project1.Core.Resources;
+namespace Project1.Core.Systems.Resources;
 
 internal record struct ResourceDeltaAppliedEvent(Entity Entity, ResourceDef Def, int Delta) : IEventPayload { }
 internal record struct ResourceRateDeltaAppliedEvent(Entity Entity, ResourceDef Def, float Delta) : IEventPayload { }

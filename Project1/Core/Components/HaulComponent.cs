@@ -4,8 +4,8 @@ using Project1.Framework.Serialization;
 using Project1.Core.Animations;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Stats;
-using Project1.Core.Resources;
 using Project1.Core.Systems.Inventory;
+using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Components
 {

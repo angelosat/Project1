@@ -1,6 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 
-namespace Project1.Core.Resources
+namespace Project1.Core.Systems.Resources
 {
     class ResourceWorkerPassive(ResourceDef resourceDef) : ResourceWorker(resourceDef)
     {

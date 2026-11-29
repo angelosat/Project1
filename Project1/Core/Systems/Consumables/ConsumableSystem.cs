@@ -1,12 +1,12 @@
 ﻿using Project1.Core.Animations;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Resources;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Quality;
+using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Tools;
 using Project1.Core.Towns.Services.Spells;
 using Project1.Framework;
@@ -84,7 +84,8 @@ internal static class ConsumableSystem
         item.Consume(1);
         var world = (StaticWorld)item.World;
         //item.Consumable.ApplyEffects(target);
-        SpellSystem.ApplySpellEffects(target, item.Consumable.Spell);
+        var placeHolderScale = 1f;
+        SpellSystem.ApplySpellEffects(target, item.Consumable.Spell, placeHolderScale);
         //foreach (var (key, mag) in item.Consumable.Spell.Effects)
         //    world.Events.Post(new ActorEffectAppliedNewEvent(world, target.RefId, key.Def, key.Target, mag));
 

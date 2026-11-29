@@ -4,7 +4,7 @@ using Project1.Core.AI.Reservations;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Interactions;
 using Project1.Core.Needs;
-using Project1.Core.Resources;
+using Project1.Core.Systems.Resources;
 using Project1.Core.Towns.Duties;
 using Project1.Framework;
 using Project1.Framework.Helpers;

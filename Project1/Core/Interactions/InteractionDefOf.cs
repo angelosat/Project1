@@ -1,5 +1,4 @@
 ﻿using Project1.Core.Animations;
-using Project1.Core.Resources;
 using Project1.Core.Skills;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Systems.Tools;
@@ -9,6 +8,7 @@ using Project1.Core.Towns.Services.Spells;
 using Project1.Core.Towns.Services.Shops;
 using Project1.Framework;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Interactions;
 

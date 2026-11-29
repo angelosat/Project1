@@ -2,11 +2,11 @@
 using Project1.Core.Assets;
 using Project1.Core.Entities;
 using Project1.Core.Legacy.Crafting;
-using Project1.Core.Resources;
 using Project1.Core.Simulation.Physics;
 using Project1.Core.Skills;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Resources;
 using Project1.Framework;
 using System.Linq;
 

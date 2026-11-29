@@ -88,6 +88,11 @@ public static class SkillDefOf
     static public readonly SkillDef Maces = new("Maces");
     static public readonly SkillDef Daggers = new("Daggers");
 
+    static public readonly SkillDef Holy = new("Holy");
+    static public readonly SkillDef Nature = new("Nature");
+    static public readonly SkillDef Fire = new("Fire");
+
+
     static SkillDefOf()
     {
         Def.Register(typeof(SkillDefOf));

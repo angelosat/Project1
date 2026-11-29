@@ -2,7 +2,7 @@
 using Project1.Core.Entities;
 using Project1.Core.Stats;
 
-namespace Project1.Core.Resources;
+namespace Project1.Core.Systems.Resources;
 
 internal class ResourceWorker_Patience : ResourceWorker
 {

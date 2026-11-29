@@ -1,6 +1,6 @@
 ﻿using Project1.Core.AI.Personality;
-using Project1.Core.Resources;
 using Project1.Core.Stats;
+using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using System.Runtime.CompilerServices;

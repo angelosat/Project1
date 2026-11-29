@@ -1,9 +1,9 @@
 ﻿using Project1.Core.Animations;
 using Project1.Core.Blocks;
 using Project1.Core.Entities;
-using Project1.Core.Resources;
 using Project1.Core.Skills;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Resources;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Crafting;

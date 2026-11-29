@@ -1,12 +1,12 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Resources;
 using Project1.Core.Simulation;
 using Project1.Core.Systems;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
+using Project1.Core.Systems.Resources;
 using Project1.Core.Towns.Services.Spells;
 using Project1.Core.World.Actions;
 using System;

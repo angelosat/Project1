@@ -1,12 +1,11 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Resources;
 using Project1.Core.Simulation;
+using Project1.Core.Stats;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
-using Project1.Core.World.Combat;
 using Project1.Framework;
+using Project1.Framework.Helpers;
 using System;
-using System.Diagnostics;
 using System.Linq;
 
 namespace Project1.Core.Towns.Services.Spells;
@@ -19,6 +18,12 @@ internal static class SpellSystem
 
         Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
         Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
+    }
+
+    static void ConsumeResource(Actor caster, SpellDef spell)
+    {
+        if (spell.Cost is { } cost)
+            caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
     }
 
     private static void OnActorCastSpell(ActorCastSpellEvent e)
@@ -35,22 +40,67 @@ internal static class SpellSystem
                 $"{actor} tried to cast unavailable spell {spell}"
                 );
 
-        switch (spell.Category)
-        {
-            case SpellCategory.Neutral:
-            case SpellCategory.Defensive:
-                ApplySpellEffects(target, spell);
-                break;
+        if(spell.Category != SpellCategory.Offensive || IsHit(actor, spell))
+            ApplySpellEffects(target, spell, CalculateScaling(actor, spell));
+        //switch (spell.Category)
+        //{
+        //    case SpellCategory.Neutral:
+        //    case SpellCategory.Defensive:
+        //        //ApplySpellEffects(target, spell);
+        //        break;
 
-            case SpellCategory.Offensive:
-                CombatSystem.ResolveMagicHit(actor, target, spell);
-                break;
+        //    case SpellCategory.Offensive:
+        //        var hit = IsHit(actor, spell);
+        //        //scale = CombatSystem.ResolveMagicHit(actor, target, spell);
+        //        break;
 
-            default:
-                throw new UnreachableException();
-        }
+        //    default:
+        //        throw new UnreachableException();
+        //}
+        //ApplySpellEffects(target, spell, scale);
         ConsumeResource(actor, spell);
         TriggerCooldown(actor, spell);
+    }
+
+    static bool IsHit(Actor caster, SpellDef spell)
+    {
+        var random = caster.World.Random;
+        var toHit = (int)caster.Stats.GetFinal(StatDefOf.SpellHitChance);
+        toHit = 100;
+        var roll = random.Roll100(toHit);
+        return roll;
+    }
+
+    private static float CalculateScaling(Actor actor, SpellDef spell)
+    {
+        return 1f + actor.Skills.GetLevel(spell.School.Skill) / 100f;
+    }
+
+    static void TriggerCooldown(Actor caster, SpellDef spell)
+    {
+        var haste = 1f;
+        if (spell.Cooldown is { } cooldown)
+            caster.Spellbook.TriggerCooldown(spell, caster.World.CurrentTick + (int)(cooldown * haste));
+    }
+
+    //static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell)
+    //    => ApplySpellEffects(target, spell, CalculateScaling(caster, spell));
+
+    static internal void ApplySpellEffects(Actor target, SpellDef spell, float scale)
+    {
+        var world = (StaticWorld)target.World;
+        foreach (var (config, schedule) in spell.EffectsNew)
+        {
+            world.Events.Post(new ActorEffectAppliedNewNewEvent(world,
+                                                                target.RefId,
+                                                                config,
+                                                                schedule,//EffectSchedule.Timed(spell.TickPeriod, spell.TickCount),
+                                                                new EffectMetaData
+                                                                {
+                                                                    School = spell.School,
+                                                                    Scale = scale
+                                                                }));
+        }
     }
 
     public static bool CanCastSpell(Actor actor)
@@ -67,32 +117,6 @@ internal static class SpellSystem
 
     static public float Score(Actor caster, Actor target, SpellDef spell)
         => spell.EffectsNew.Sum(e => e.Config.Score(target));
-
-    static void ConsumeResource(Actor caster, SpellDef spell)
-    {
-        if (spell.Cost is { } cost)
-            caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
-    }
-
-    static void TriggerCooldown(Actor caster, SpellDef spell)
-    {
-        var haste = 1f;
-        if (spell.Cooldown is { } cooldown)
-            caster.Spellbook.TriggerCooldown(spell, caster.World.CurrentTick + (int)(cooldown * haste));
-    }
-
-    static internal void ApplySpellEffects(Actor target, SpellDef spell)
-    {
-        var world = (StaticWorld)target.World;
-        foreach (var (config, schedule) in spell.EffectsNew)
-        {
-            world.Events.Post(new ActorEffectAppliedNewNewEvent(world,
-                                                                target.RefId,
-                                                                config,
-                                                                schedule,//EffectSchedule.Timed(spell.TickPeriod, spell.TickCount),
-                                                                new() { School = spell.School }));
-        }
-    }
 
     //public static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
     //{

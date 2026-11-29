@@ -3,7 +3,7 @@ using Project1.Core.Systems.Presentation;
 using Project1.Core.UI;
 using Project1.Framework.UI;
 
-namespace Project1.Core.Resources;
+namespace Project1.Core.Systems.Resources;
 
 internal sealed class PresentationResources : IPresentationWorker
 {

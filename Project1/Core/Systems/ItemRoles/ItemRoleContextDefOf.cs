@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities.Stats;
 using Project1.Core.Needs;
-using Project1.Core.Resources;
+using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
 

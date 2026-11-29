@@ -1,9 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
-using Project1.Core.Resources;
-using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Resources;
 using Project1.Framework.Serialization;
 
 namespace Project1.Core.Systems.Magic;
@@ -16,7 +15,7 @@ public sealed record EffectConfig_ResourceFortify : EffectConfig
 
     public required int Delta { get; init; }
 
-    public override EffectData CreateData()
+    public override EffectData CreateData(EffectMetaData metaData)
         => new EffectData_ResourceFortify() { Delta = Delta, Resource = Resource };
 
     public override string GetString(float scaling)

@@ -8,7 +8,7 @@ using Project1.Framework.UI.Primitives;
 using System;
 using System.Linq;
 
-namespace Project1.Core.Resources
+namespace Project1.Core.Systems.Resources
 {
     sealed class Health : ResourceWorker
     {

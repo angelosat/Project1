@@ -1,5 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
-using Project1.Core.Resources;
+using Project1.Core.Systems.Resources;
 using Project1.Framework;
 
 namespace Project1.Core.Systems.Materials;

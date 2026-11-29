@@ -1,6 +1,6 @@
 ﻿using Project1.Framework.Serialization;
 
-namespace Project1.Core.Resources;
+namespace Project1.Core.Systems.Resources;
 
 public interface IResourceView
 {

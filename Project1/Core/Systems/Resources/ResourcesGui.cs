@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.UI;
 
-namespace Project1.Core.Resources;
+namespace Project1.Core.Systems.Resources;
 
 internal class ResourcesGui : SelectionBoundControl
 {

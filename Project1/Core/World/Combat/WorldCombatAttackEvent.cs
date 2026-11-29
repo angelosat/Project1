@@ -28,7 +28,7 @@ record struct WorldCombatFleeEvent(StaticWorld World, EntityRefId ActorId)
 record struct WorldCombatAttackEvent(StaticWorld World,
                                int CombatId,
                                EntityRefId AttackerId,
-                               AttackResult Result) 
+                               MeleeAttackResult Result) 
     : IWorldEvent, ISerializableNewNew<WorldCombatAttackEvent>
 {
     public static WorldCombatAttackEvent Create(IDataReader r)
@@ -37,7 +37,7 @@ record struct WorldCombatAttackEvent(StaticWorld World,
         {
             CombatId = r.ReadInt32(),
             AttackerId = r.ReadEntityRefId(),
-            Result = AttackResult.Create(r)
+            Result = MeleeAttackResult.Create(r)
         };
     }
 

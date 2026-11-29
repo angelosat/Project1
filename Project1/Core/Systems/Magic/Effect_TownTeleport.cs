@@ -10,7 +10,7 @@ public sealed record EffectConfig_TownTeleport : EffectConfig
 {
     public override EffectDef Def => EffectDefOf.TownTeleport;
 
-    public override EffectData CreateData()
+    public override EffectData CreateData(EffectMetaData metaData)
         => new EffectData_TownTeleport();
 
     public override string GetString(float scaling)

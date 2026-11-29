@@ -10,7 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Project1.Core.Resources;
+namespace Project1.Core.Systems.Resources;
 
 public sealed class ResourceRuntime : IProgressBar, ISaveableNewNew<ResourceRuntime>, IDefWrapper<ResourceDef>, ISerializableNew<ResourceRuntime>, INamed
 {

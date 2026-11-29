@@ -3,7 +3,7 @@ using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Needs;
-using Project1.Core.Resources;
+using Project1.Core.Systems.Resources;
 using System.Linq;
 
 namespace Project1.Core.Towns.Services.Inns;

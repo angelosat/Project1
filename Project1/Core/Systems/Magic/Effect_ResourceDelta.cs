@@ -15,7 +15,10 @@ public sealed class Effect_ResourceDelta
         => $"Restore {dto.Delta} {dto.Resource.LabelReadable}";
 
     protected override void OnPerform(Actor actor, EffectData_ResourceDelta dto)
-        => actor.Resources.ApplyDelta(dto.Resource, dto.Delta);
+    //=> actor.Resources.ApplyDelta(dto.Resource, dto.Delta);
+    {
+        MagicSystem.ApplyResourceDelta(actor, dto.Resource, dto.Delta, dto.School.DamageType);
+    }
 
     protected override float Score(Actor actor, EffectConfig_ResourceDelta dto)
     {

@@ -19,7 +19,7 @@ internal sealed class CombatRuntime(int id, Actor first, Actor second)
 
     StaticWorld World => field ??= (StaticWorld)this.First.World;
 
-    readonly List<AttackResult> Log = [];
+    readonly List<MeleeAttackResult> Log = [];
 
     readonly HashSet<EntityRefId> FleeAttempts = [];
 
@@ -126,7 +126,7 @@ internal sealed class CombatRuntime(int id, Actor first, Actor second)
         this.IsResolved = true;
     }
 
-    internal void Record(AttackResult result)
+    internal void Record(MeleeAttackResult result)
     {
         this.Log.Add(result);
         if(!this.Started)

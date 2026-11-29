@@ -1,10 +1,10 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Resources;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Thoughts;
 using Project1.Core.World.Combat;
 using Project1.Core.World.Encounters;

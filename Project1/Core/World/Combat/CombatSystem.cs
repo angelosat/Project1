@@ -2,13 +2,13 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
 using Project1.Core.Gear;
-using Project1.Core.Resources;
 using Project1.Core.Simulation;
 using Project1.Core.Skills;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
+using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using Project1.Core.Towns.Services.Spells;
@@ -44,7 +44,7 @@ internal static class CombatSystem
         //Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
     }
 
-    internal static AttackResult ResolveMeleeHit(Actor attacker, Actor defender)
+    internal static MeleeAttackResult ResolveMeleeHit(Actor attacker, Actor defender)
     {
         var tick = attacker.World.CurrentTick;
         var attackerId = attacker.RefId;
@@ -238,17 +238,34 @@ internal static class CombatSystem
         }
     }
 
-    internal static void ResolveMagicHit(Actor caster, Actor target, SpellDef spell)
+    static bool IsHit(Actor caster, SpellDef spell, Random random)
+    {
+        var toHit = (int)caster.Stats.GetFinal(StatDefOf.SpellHitChance);
+        toHit = 100;
+        var roll = random.Roll100(toHit);
+        return roll;
+    }
+    internal static bool ResolveMagicHitOrMiss(Actor caster, Actor target, SpellDef spell)
+    {
+        var world = (StaticWorld)caster.World;
+
+        if (!IsHit(caster, spell, world.Random))
+            return false;
+        return true;
+    }
+    internal static float ResolveMagicHit(Actor caster, Actor target, SpellDef spell)
     {
         var tick = caster.World.CurrentTick;
         var attackerId = caster.RefId;
-
-        var toHit = (int)caster.Stats.GetFinal(StatDefOf.SpellHitChance);
-        toHit = 100;
         var world = (StaticWorld)caster.World;
-        var random = world.Random;
-        if (!random.Roll100(toHit))
-            return;// new(tick, attackerId, AttackResultTypes.Miss, DamageInfo.Empty, 0, null);
+
+        //var toHit = (int)caster.Stats.GetFinal(StatDefOf.SpellHitChance);
+        //toHit = 100;
+        //var random = world.Random;
+        //if (!random.Roll100(toHit))
+        //    return;// new(tick, attackerId, AttackResultTypes.Miss, DamageInfo.Empty, 0, null);
+        if (!IsHit(caster, spell, world.Random))
+            return 0;
 
         // TODO create spell crit chance stat
         //var toCrit = (int)caster.Stats.GetFinal(StatDefOf.CriticalChance);
@@ -263,7 +280,7 @@ internal static class CombatSystem
         var multiplier = 1f;// isCrit ? 1.5f : 1f;
 
         var finalMagnitudeMultiplier = multiplier * (1f - resistance);
-
+        return finalMagnitudeMultiplier;
         // TODO hit chance should only be the deciding factor on whether the spell casts at all
         // TODO and the final magnitude should be calculated by the spell effect itself on application
         //SpellSystem.SpellSuccess(caster, target, spell); 

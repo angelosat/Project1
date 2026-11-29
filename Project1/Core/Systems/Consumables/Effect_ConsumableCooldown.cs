@@ -1,5 +1,4 @@
 ﻿using Project1.Core.Helpers;
-using Project1.Core.Resources;
 using Project1.Core.Systems.Effects;
 using Project1.Framework.Serialization;
 
@@ -13,7 +12,7 @@ public sealed record EffectConfig_ConsumableCooldown : EffectConfig
 
     public required ConsumableDef Family { get; init; }
 
-    public override EffectData CreateData()
+    public override EffectData CreateData(EffectMetaData metaData)
         => new EffectData_ConsumableCooldown() { Family = Family };
 
     public override string GetString(float scaling)

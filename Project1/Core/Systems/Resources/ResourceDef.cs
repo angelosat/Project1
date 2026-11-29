@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
 
-namespace Project1.Core.Resources;
+namespace Project1.Core.Systems.Resources;
 
 public sealed class ResourceDef(string name, Type workerClass, float baseRegenRate = 0) : Def(name)
 {

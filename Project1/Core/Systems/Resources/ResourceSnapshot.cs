@@ -1,4 +1,4 @@
-﻿namespace Project1.Core.Resources;
+﻿namespace Project1.Core.Systems.Resources;
 
 public readonly record struct ResourceSnapshot(ResourceDef Def, float Value, float Max)
 {

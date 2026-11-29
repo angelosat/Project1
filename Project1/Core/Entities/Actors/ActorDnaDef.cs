@@ -4,9 +4,9 @@ using Project1.Core.AI.Personality;
 using Project1.Core.Attributes;
 using Project1.Core.Gear;
 using Project1.Core.Needs;
-using Project1.Core.Resources;
 using Project1.Core.Skills;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Resources;
 using System.Collections.Generic;
 
 namespace Project1.Core.Entities.Actors;

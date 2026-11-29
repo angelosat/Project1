@@ -1,6 +1,6 @@
-﻿using Project1.Core.Resources;
-using Project1.Core.Simulation;
+﻿using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Resources;
 using System;
 using System.Collections.Generic;
 

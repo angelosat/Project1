@@ -2,7 +2,7 @@
 using Project1.Core.Stats;
 using System;
 
-namespace Project1.Core.Resources
+namespace Project1.Core.Systems.Resources
 {
     public sealed class ResourceRateModifierDef : Def
     {

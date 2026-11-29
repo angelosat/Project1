@@ -8,7 +8,7 @@ using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 
-namespace Project1.Core.Resources;
+namespace Project1.Core.Systems.Resources;
 public sealed class ResourcesComp : EntityComp
 {
     public override EntityCompDef CompDef => EntityCompDefOf.Resources;
@@ -145,6 +145,9 @@ public sealed class ResourcesComp : EntityComp
         //foreach (var res in dna.Resources.Where(r => !this.Resources.ContainsKey(r)))
         //    this.Add(res);
     }
+    internal void ApplyDelta(ResourceDef def, float delta)
+        => this.ApplyDelta(def, MathF.Round(delta, MidpointRounding.AwayFromZero));
+
     internal void ApplyDelta(ResourceDef def, int delta)
     {
         var res = this.Resources[def];

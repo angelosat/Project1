@@ -5,8 +5,10 @@ using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Stats;
 using Project1.Core.Towns.Services.Spells;
 using Project1.Framework;
+using Project1.Framework.Events;
 using Project1.Framework.Serialization;
 using System;
 using System.Linq;
@@ -36,8 +38,6 @@ internal static class MagicSystem
         actor.World.Events.Post(new ActorLearnSpellEvent((StaticWorld)actor.World, actor.RefId, spell));
     }
 
-
-
     public static SpellDef? ConsiderDefensiveSpell(Actor actor, EffectDef effect, Def? effectTarget)
         => actor.Spellbook.Spells
         .Where(s => s.Category == SpellCategory.Defensive && 
@@ -63,26 +63,38 @@ internal static class MagicSystem
     public static SpellDef? ConsiderOffensiveSpell(Actor actor, Actor target)
        => actor.Spellbook.Spells
        .Where(s => SpellSystem.CanCastSpell(actor, s))
-       //.Where(s => s.Effects.All(e => !target.Effects.Any(e.Key.Def)))
        .Where(s => s.EffectsNew.All(e => !target.Effects.Any(e.Config)))
-       //.FirstOrDefault(s => s.Effects.Keys.Any(e => e.Def == EffectDefOf.SpellDamage && e.Target == ResourceDefOf.Health));
        .FirstOrDefault(s => s.Category == SpellCategory.Offensive);
 
-    internal static void ApplyResourceDelta(Actor actor, ResourceDef resource, int delta, DamageDef type)
+    internal static void ApplyResourceDelta(Actor? source, Actor target, ResourceDef resource, int delta, SpellDef? spell, EffectApplicationType effectApplicationType)
     {
         float final = delta;
-        if(final < 0)
+        if(final < 0 && spell is not null)
         {
-            var resistance = Math.Min(.95f, GetResistance(actor, type));
+            var type = spell.School.DamageType;
+            var resistance = 1f - Math.Min(.95f, GetResistance(target, type));
             final *= resistance;
             final = MathF.Round(final, MidpointRounding.AwayFromZero);
         }
-        actor.Resources.ApplyDelta(resource, final);
+        ArgumentOutOfRangeException.ThrowIfZero(final);
+        target.Resources.ApplyDelta(resource, final);
+        target.World.Events.Post(new ResourceDeltaApplicationEvent((StaticWorld)target.World, source?.RefId ?? EntityRefId.Null, target.RefId, final, spell, effectApplicationType));
     }
 
     internal static float GetResistance(Actor actor, DamageDef damageType)
-        => actor.Stats.GetFinal(StatSystem.GetDerivedStat(damageType));
+        //=> actor.Stats.GetFinal(StatSystem.GetDerivedStat(damageType));
+        => actor.Stats.GetFinal(StatSystem.GetDerivedStat(DamageDefOf.GetResistanceDef(damageType)));
 }
+
+public enum EffectApplicationType { Direct, Periodic }
+
+public record struct ResourceDeltaApplicationEvent(StaticWorld World,
+                                                   EntityRefId Source,
+                                                   EntityRefId Target,
+                                                   float Delta,
+                                                   SpellDef? Spell,
+                                                   EffectApplicationType ApplicationType) 
+    : IWorldEvent;
 
 [NetworkReplicate]
 public record struct ActorLearnSpellEvent(StaticWorld World, EntityRefId ActorId, SpellDef SpellDef)

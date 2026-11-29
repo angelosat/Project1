@@ -8,22 +8,26 @@ namespace Project1.Core.Systems.Effects;
 
 public readonly record struct EffectMetaData : ISerializableNewNew<EffectMetaData>
 {
-    public EffectMetaData()
-    {
-    }
-
     public SpellSchoolDef? School { get; init; }
 
-    public float Scale { get; init; } = 1f;
+    public float ScaleBonus { get; init; }
+
+    public float Scale => 1f + this.ScaleBonus;
+
+    public EntityRefId Caster { get; init; }
+
+    public SpellDef? Spell { get; init; }
+
+    public EffectApplicationType ApplicationType { get; init; }
 
     public static EffectMetaData Create(IDataReader r)
         => new()
         {
             School = r.ReadDef<SpellSchoolDef>(),
-            Scale = r.ReadSingle()
+            ScaleBonus = r.ReadSingle()
         };
 
     public IDataWriter Write(IDataWriter w)
         => w.Write(this.School)
-            .Write(this.Scale);
+            .Write(this.ScaleBonus);
 }

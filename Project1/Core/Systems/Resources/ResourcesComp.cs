@@ -146,7 +146,7 @@ public sealed class ResourcesComp : EntityComp
         //    this.Add(res);
     }
     internal void ApplyDelta(ResourceDef def, float delta)
-        => this.ApplyDelta(def, MathF.Round(delta, MidpointRounding.AwayFromZero));
+        => this.ApplyDelta(def, (int)MathF.Round(delta, MidpointRounding.AwayFromZero));
 
     internal void ApplyDelta(ResourceDef def, int delta)
     {

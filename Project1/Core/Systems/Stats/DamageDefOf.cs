@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Entities.Stats;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Project1.Core.Systems.Stats;
@@ -27,8 +28,16 @@ public static class DamageDefOf
 
         var toRegister = Def.Get<DamageDef>().Select(d => new DamageResistanceDef($"{d.LabelReadable}", d)).ToArray();
         foreach (var def in toRegister)
+        {
             Def.Register(def);
+            _mapping.Add(def.Source, def);
+        }
     }
+
+    static readonly Dictionary<DamageDef, DamageResistanceDef> _mapping = [];
+
+    static public DamageResistanceDef GetResistanceDef(DamageDef def)
+        => _mapping[def];
 }
 
 public sealed class DamageResistanceDef(string name, DamageDef source) : Def(name)

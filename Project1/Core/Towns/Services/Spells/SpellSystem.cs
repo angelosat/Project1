@@ -31,17 +31,17 @@ internal static class SpellSystem
         var world = e.World;
         if (!world.Net.IsServer)
             return;
-        var actor = world.Resolve<Actor>(e.ActorId);
+        var caster = world.Resolve<Actor>(e.ActorId);
         var target = world.Resolve<Actor>(e.TargetId);
         var spell = e.SpellDef;
 
-        if (!CanCastSpell(actor, spell))
+        if (!CanCastSpell(caster, spell))
             throw new InvalidOperationException(
-                $"{actor} tried to cast unavailable spell {spell}"
+                $"{caster} tried to cast unavailable spell {spell}"
                 );
 
-        if(spell.Category != SpellCategory.Offensive || IsHit(actor, spell))
-            ApplySpellEffects(target, spell, CalculateScaling(actor, spell));
+        if(spell.Category != SpellCategory.Offensive || IsHit(caster, spell))
+            ApplySpellEffects(caster, target, spell, CalculateScaling(caster, spell));
         //switch (spell.Category)
         //{
         //    case SpellCategory.Neutral:
@@ -58,8 +58,8 @@ internal static class SpellSystem
         //        throw new UnreachableException();
         //}
         //ApplySpellEffects(target, spell, scale);
-        ConsumeResource(actor, spell);
-        TriggerCooldown(actor, spell);
+        ConsumeResource(caster, spell);
+        TriggerCooldown(caster, spell);
     }
 
     static bool IsHit(Actor caster, SpellDef spell)
@@ -86,7 +86,7 @@ internal static class SpellSystem
     //static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell)
     //    => ApplySpellEffects(target, spell, CalculateScaling(caster, spell));
 
-    static internal void ApplySpellEffects(Actor target, SpellDef spell, float scale)
+    static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell, float scale)
     {
         var world = (StaticWorld)target.World;
         foreach (var (config, schedule) in spell.EffectsNew)
@@ -98,7 +98,10 @@ internal static class SpellSystem
                                                                 new EffectMetaData
                                                                 {
                                                                     School = spell.School,
-                                                                    Scale = scale
+                                                                    ScaleBonus = scale,
+                                                                    Caster = caster.RefId,
+                                                                    Spell = spell,
+                                                                    ApplicationType = schedule.TickInterval > 0 ? EffectApplicationType.Periodic : EffectApplicationType.Direct
                                                                 }));
         }
     }

@@ -29,22 +29,6 @@ public sealed class EffectData_Flee : EffectData<EffectConfig_Flee>
 public sealed class Effect_Flee
     : EntityEffectWorker<EffectConfig_Flee, EffectData_Flee>
 {
-
-    //protected override void OnStart(Actor actor, EntityEffectRuntime wrapper)
-    //{
-    //    //actor.World.Events.Post(new ActorStatBonusModifiedEvent((StaticWorld)actor.World,
-    //    //                                                        actor.RefId,
-    //    //                                                        StatDefOf.AvoidCombatEncounter,
-    //    //                                                        100f));
-    //}
-    //protected override void OnFinish(Actor actor, EntityEffectWrapper wrapper)
-    //{
-    //    actor.World.Events.Post(new ActorStatBonusModifiedEvent((StaticWorld)actor.World,
-    //                                                            actor.RefId,
-    //                                                            StatDefOf.AvoidCombatEncounter,
-    //                                                            -100f));
-    //}
-
     internal override IEnumerable<(StatDef statDef, float value)> GetStatModifiers(/*Actor actor*//*, EntityEffectWrapper runtime*/)
     {
         yield return (StatDefOf.AvoidCombatEncounter, 100f);

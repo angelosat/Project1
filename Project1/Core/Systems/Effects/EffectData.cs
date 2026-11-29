@@ -1,12 +1,13 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Framework.Serialization;
-using System;
 
 namespace Project1.Core.Systems.Effects;
 
 public abstract class EffectData : ISerializable
 {
     public abstract EffectDef Def { get; }
+
+    internal EffectMetaData MetaData;
 
     internal virtual void Perform(Actor actor)
     => this.Def.Worker.Perform(actor, this);
@@ -19,12 +20,13 @@ public abstract class EffectData : ISerializable
 
     public virtual ISerializable Read(IDataReader r)
     {
-        throw new NotImplementedException();
+        this.MetaData = EffectMetaData.Create(r);
+        return this;
     }
 
     public virtual void Write(IDataWriter w)
     {
-        throw new NotImplementedException();
+        w.Write(this.MetaData);
     }
 
     internal string GetString()

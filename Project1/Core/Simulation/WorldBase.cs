@@ -99,12 +99,19 @@ public abstract class WorldBase : Inspectable, IEntityProvider
             return null!; // dont throw because return might be null for early snapshots
         return obj;
     }
-    
+
+    public T? ResolveOrNull<T>(EntityRefId refId) where T : Entity
+    {
+        this.EntityRegistry.TryGetValue(refId, out var obj);
+        return obj as T;
+    }
+
     public T Resolve<T>(EntityRefId refId) where T : Entity
     {
         this.EntityRegistry.TryGetValue(refId, out var obj);
         return (T)obj;// as T;
     }
+
     public IEnumerable<Entity> GetEntities()
     {
         foreach (var o in this.EntityRegistry.Values)

@@ -17,7 +17,12 @@ public sealed class Effect_ResourceDelta
     protected override void OnPerform(Actor actor, EffectData_ResourceDelta dto)
     //=> actor.Resources.ApplyDelta(dto.Resource, dto.Delta);
     {
-        MagicSystem.ApplyResourceDelta(actor, dto.Resource, dto.Delta, dto.School.DamageType);
+        MagicSystem.ApplyResourceDelta(actor.World.ResolveOrNull<Actor>(dto.MetaData.Caster),
+                                       actor,
+                                       dto.Resource,
+                                       dto.Delta,
+                                       dto.MetaData.Spell,
+                                       dto.MetaData.ApplicationType);
     }
 
     protected override float Score(Actor actor, EffectConfig_ResourceDelta dto)

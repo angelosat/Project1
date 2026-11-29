@@ -1,5 +1,4 @@
 ﻿using Project1.Core.Helpers;
-using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Resources;
 using Project1.Framework.Serialization;
 using System;
@@ -20,7 +19,7 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
         {
             Delta = (int)MathF.Round(metaData.Scale * Delta, MidpointRounding.AwayFromZero),
             Resource = Resource,
-            School = metaData.School
+            MetaData = metaData
         };
     }
 
@@ -43,8 +42,6 @@ public sealed class EffectData_ResourceDelta : EffectData<EffectConfig_ResourceD
     public override EffectDef Def => EffectDefOf.ResourceDelta;
 
     public required ResourceDef Resource;
-
-    public required SpellSchoolDef School;
 
     public required int Delta;
 

@@ -314,7 +314,7 @@ public sealed class Interaction : Inspectable
         if (tool is null)
             return;
         //tool.Resources.ApplyDelta(ResourceDefOf.Durability , - 1);
-        ResourcesSystem.ApplyDelta(tool, ResourceDefOf.Durability, -1);
+        ResourcesSystem.RequestApplyDelta(tool, ResourceDefOf.Durability, -1);
     }
 
     private void DegradeTool()

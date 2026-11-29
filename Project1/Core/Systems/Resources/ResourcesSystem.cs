@@ -20,20 +20,33 @@ internal static class ResourcesSystem
 
     private static void OnResourceDeltaApplication(ResourceDeltaApplicationNewEvent e)
     {
-        e.World.Resolve(e.EntityId).Resources.ApplyDelta(e.Def, e.Delta);
+        var world = e.World;
+        var entityId = e.EntityId;
+        var resDef = e.Def;
+        var entity = world.Resolve(entityId);
+        var runtime = entity.Resources.View(e.Def);
+        var oldVal = runtime.Value;
+        entity.Resources.ApplyDelta(e.Def, e.Delta);
+        var newVal = runtime.Value;
+        if(oldVal > 0 && newVal <= 0)
+            world.Events.Post(new ResourceDepletedEvent(world, entityId, resDef));
+        else if (oldVal <= 0 && newVal > 0) 
+            world.Events.Post(new ResourceRecoveredEvent(world, entityId, resDef));
+
     }
 
     private static void OnActorResourceDelta(ActorResourceDeltaEvent e)
     {
     }
 
-    internal static void ApplyDelta(Entity entity, ResourceDef resourceDef, int delta)
+    internal static void RequestApplyDelta(Entity entity, ResourceDef resourceDef, int delta)
         => entity.World.Events.Post(new ResourceDeltaApplicationNewEvent((StaticWorld)entity.World, entity.RefId, resourceDef, delta));
 
-    internal static void ApplyDelta(Entity entity, ResourceDef resourceDef, float delta)
-        => ApplyDelta(entity, resourceDef, (int)MathF.Round(delta, MidpointRounding.AwayFromZero));
+    internal static void RequestApplyDelta(Entity entity, ResourceDef resourceDef, float delta)
+        => RequestApplyDelta(entity, resourceDef, (int)MathF.Round(delta, MidpointRounding.AwayFromZero));
 }
 
 internal record struct ActorResourceDeltaEvent(Actor Actor, ResourceDef Resource, int Delta) : IEventPayload;
 
-internal record struct ResourceDepletedEvent(StaticWorld World, EntityRefId ActorId, ResourceDef Resource) : IWorldEvent;
+internal record struct ResourceDepletedEvent(StaticWorld World, EntityRefId EntityId, ResourceDef Resource) : IWorldEvent;
+internal record struct ResourceRecoveredEvent(StaticWorld World, EntityRefId EntityId, ResourceDef Resource) : IWorldEvent;

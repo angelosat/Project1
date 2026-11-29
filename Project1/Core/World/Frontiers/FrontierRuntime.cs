@@ -2,7 +2,6 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Skills;
-using Project1.Core.World.Actions;
 using Project1.Core.World.PointsOfInterest;
 using Project1.Core.World.Rooms;
 using Project1.Framework.Events;
@@ -23,7 +22,6 @@ public class FrontierRuntime : WorldRoom
     //internal HashSet<Actor> ActorsActive = [];
     //internal HashSet<EntityRefId> ActorsActive = [];
     //internal readonly Dictionary<MaterialDef, int> Resources = [];
-
     internal List<PoIRuntime> PoIs = [];
     int PoITargetCount = 1;
 

@@ -132,7 +132,7 @@ internal static class CombatSystem
             case AttackResultTypes.Hit:
                 var damage = result.Damage;
                 //defender.Resources.ApplyDelta(ResourceDefOf.Health, -damage.Value);
-                ResourcesSystem.ApplyDelta(defender, ResourceDefOf.Health, -damage.Value);
+                ResourcesSystem.RequestApplyDelta(defender, ResourceDefOf.Health, -damage.Value);
                 if (defender.IsIncapacitated)
                     runtime.MarkResolved();
                 break;

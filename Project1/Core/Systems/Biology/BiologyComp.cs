@@ -28,13 +28,13 @@ internal class BiologyComp : EntityComp
             return;
         var actor = this.Actor;
         this.Health.ApplyAccumulatorDelta(this.Regen);
-        var now = actor.IsIncapacitated;
+        //var now = actor.IsIncapacitated;
         //if (now && !this.WasIncapacitated)
         //    this.World.Events.Post(new ActorIncapacitatedEvent(this.Owner as Actor));
         //else 
-        if (!now && this.WasIncapacitated)
-            this.World.Events.Post(new ActorRecoveredEvent(this.Owner as Actor));
-        this.WasIncapacitated = now;
+        //if (!now && this.WasIncapacitated)
+        //    this.World.Events.Post(new ActorRecoveredEvent(this.Owner as Actor));
+        //this.WasIncapacitated = now;
 
         this.ApplyMetabolism(-this.Metabolism);
         this.ApplyFatigue(-this.Metabolism);

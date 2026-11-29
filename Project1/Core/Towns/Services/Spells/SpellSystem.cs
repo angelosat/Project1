@@ -25,7 +25,7 @@ internal static class SpellSystem
     {
         if (spell.Cost is { } cost)
             //caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
-            ResourcesSystem.ApplyDelta(caster, cost.Resource, -cost.Value);
+            ResourcesSystem.RequestApplyDelta(caster, cost.Resource, -cost.Value);
     }
 
     private static void OnActorCastSpell(ActorCastSpellEvent e)

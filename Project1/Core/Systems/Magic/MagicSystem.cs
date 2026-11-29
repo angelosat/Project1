@@ -78,7 +78,7 @@ internal static class MagicSystem
         }
         //ArgumentOutOfRangeException.ThrowIfZero(final);
         //target.Resources.ApplyDelta(resource, final);
-        ResourcesSystem.ApplyDelta(target, resource, final);
+        ResourcesSystem.RequestApplyDelta(target, resource, final);
         target.World.Events.Post(new ResourceDeltaEffectApplicationEvent((StaticWorld)target.World, source?.RefId ?? EntityRefId.Null, target.RefId, final, spell, effectApplicationType));
     }
 

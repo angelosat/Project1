@@ -146,7 +146,7 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
     public void Explore(FrontierRuntime room, Actor actor)
     {
         // TODO account for actor's exploration skill/stat?
-        room.Exploration.ApplyDelta(.1f);
+        room.Exploration.ApplyDelta(.01f);
         room.World.Events.Post(new WorldExplorationEvent(room, actor));
         room.Notifier.Notify();
     }

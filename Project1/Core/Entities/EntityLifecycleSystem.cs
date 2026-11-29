@@ -23,11 +23,11 @@ internal class EntityLifecycleSystem : SimulationSystem
         this.KilledEntities.Enqueue(e.Entity);
     }
 
-    private void OnEntityKilled(EntityKilledEvent @event)
+    private void OnEntityKilled(EntityKilledEvent e)
     {
         if (this.Map.Net.IsClient)
             return;
-        this.KilledEntities.Enqueue(@event.Entity);
+        this.KilledEntities.Enqueue(e.Entity);
     }
 
     public override void Tick()

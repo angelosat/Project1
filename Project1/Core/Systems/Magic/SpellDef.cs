@@ -33,19 +33,12 @@ public sealed class SpellDef(string name,
 
     public readonly SpellCost? Cost = cost;
 
-    //public readonly SimulationDuration Cooldown = (int)Ticks.FromSeconds((float)(cooldown?.TotalSeconds ?? 0));
     public readonly SimulationDuration? Cooldown = cooldown;// ?? SimulationDuration.Zero;/
 
     public readonly OrderedDictionary<EntityEffectKey, int> Effects = [];
-    public (EffectConfig Config, EffectSchedule Schedule)[] EffectsNew { get; init; }
-    //new(effects.Select(e =>
-    //    KeyValuePair.Create(
-    //        new EntityEffectKey(e.Def, e.Target),
-    //        e.Magnitude)));
+    //public (EffectConfig Config, EffectSchedule Schedule)[] EffectsNew { get; init; }
+    public SpellEffectConfig[] EffectsNew { get; init; }
 
-    //public EffectConfig Instant { get; init; }
-
-    //public EffectConfig[] Periodic { get; init; }
 
     public readonly TargetType TargetType = targetType;
 

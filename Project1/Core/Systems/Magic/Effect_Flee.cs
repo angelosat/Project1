@@ -4,6 +4,7 @@ using Project1.Core.Simulation;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Effects;
 using Project1.Framework.Serialization;
+using System;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Magic;

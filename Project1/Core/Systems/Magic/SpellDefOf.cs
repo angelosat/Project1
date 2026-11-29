@@ -8,6 +8,13 @@ using Project1.Framework;
 
 namespace Project1.Core.Systems.Magic;
 
+public record struct SpellEffectConfig(
+    EffectConfig Config,
+    EffectSchedule Schedule
+    //,
+    //int RandomVariance = 0
+    );
+
 [EnsureStaticCtorCall]
 public static class SpellDefOf
 {
@@ -22,8 +29,8 @@ public static class SpellDefOf
         )
     {
         EffectsNew = [
-            (new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = -10 }, EffectSchedule.Instant),
-            (new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = -3 }, EffectSchedule.Timed(Ticks.FromSeconds(2f), tickCount: 3))]
+            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = -10, RandomVariance = 3 }, EffectSchedule.Instant),
+            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = -3 }, EffectSchedule.Timed(Ticks.FromSeconds(2f), tickCount: 3))]
     };
 
     public static readonly SpellDef Healing = new("Healing",
@@ -35,7 +42,7 @@ public static class SpellDefOf
         castTimeInSecs: 5,
         cooldown: Ticks.FromSeconds(2))
     {
-        EffectsNew = [(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Instant)]
+        EffectsNew = [new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Instant)]
     };
 
     public static readonly SpellDef Mending = new("Mending",
@@ -46,7 +53,7 @@ public static class SpellDefOf
         cost: new(ResourceDefOf.Mana, 20),
         castTimeInSecs: 2)
     {
-        EffectsNew = [(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Timed(Ticks.FromMinutes(5), 5))]
+        EffectsNew = [new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Timed(Ticks.FromMinutes(5), 5))]
     };
 
     public static readonly SpellDef HealingPotion = new("HealingPotion",
@@ -57,8 +64,8 @@ public static class SpellDefOf
             castTimeInSecs: 5)
     {
         EffectsNew = [
-            (new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 10 }, EffectSchedule.Instant),
-            (new EffectConfig_ConsumableCooldown { Family = ConsumableDefOf.Potion }, EffectSchedule.Timed(Ticks.FromMinutes(30), 1))
+            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 10 }, EffectSchedule.Instant),
+            new(new EffectConfig_ConsumableCooldown { Family = ConsumableDefOf.Potion }, EffectSchedule.Timed(Ticks.FromMinutes(30), 1))
         ]
     };
 
@@ -70,7 +77,7 @@ public static class SpellDefOf
         cost: new(ResourceDefOf.Mana, 20),
         castTimeInSecs: 1)
     {
-        EffectsNew = [(new EffectConfig_ResourceFortify { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Timed(Ticks.FromHours(1), 1))]
+        EffectsNew = [new(new EffectConfig_ResourceFortify { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Timed(Ticks.FromHours(1), 1))]
     };
 
     public static readonly SpellDef Teleporting = new("Teleporting",
@@ -80,7 +87,7 @@ public static class SpellDefOf
         SpellSchoolDefOf.Common,
         castTimeInSecs: 5)
     {
-        EffectsNew = [(new EffectConfig_TownTeleport(), EffectSchedule.Instant)]
+        EffectsNew = [new(new EffectConfig_TownTeleport(), EffectSchedule.Instant)]
     };
 
     static public readonly PlanDef PlanCastSpell = new("CastSpell", typeof(BehaviorExecutePlanNew), InteractionDefOf.CastSpell);

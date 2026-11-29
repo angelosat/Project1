@@ -16,7 +16,6 @@ internal static class SpellSystem
 {
     static SpellSystem()
     {
-
         Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
         Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
     }
@@ -90,19 +89,21 @@ internal static class SpellSystem
     static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell, float scale)
     {
         var world = (StaticWorld)target.World;
-        foreach (var (config, schedule) in spell.EffectsNew)
+        var varianceRoll = world.Random.NextSingle();
+        foreach (var spConfig in spell.EffectsNew)
         {
             world.Events.Post(new ActorEffectAppliedNewNewEvent(world,
                                                                 target.RefId,
-                                                                config,
-                                                                schedule,//EffectSchedule.Timed(spell.TickPeriod, spell.TickCount),
+                                                                spConfig.Config,
+                                                                spConfig.Schedule,
                                                                 new EffectMetaData
                                                                 {
                                                                     School = spell.School,
                                                                     ScaleBonus = scale,
                                                                     Caster = caster.RefId,
                                                                     Spell = spell,
-                                                                    ApplicationType = schedule.TickInterval > 0 ? EffectApplicationType.Periodic : EffectApplicationType.Direct
+                                                                    ApplicationType = spConfig.Schedule.TickInterval > 0 ? EffectApplicationType.Periodic : EffectApplicationType.Direct,
+                                                                    RandomVarianceRoll = varianceRoll
                                                                 }));
         }
     }

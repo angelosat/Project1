@@ -13,11 +13,17 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
 
     public required int Delta;
 
+    public int RandomVariance;
+
     public override EffectData CreateData(EffectMetaData metaData)
     {
+        var scaledDelta = metaData.Scale * Delta;
+        var scaledVariance = metaData.Scale * this.RandomVariance;
+        var offset = scaledVariance * (2 * metaData.RandomVarianceRoll - 1);
+        var final = scaledDelta - offset;
         return new EffectData_ResourceDelta()
         {
-            Delta = (int)MathF.Round(metaData.Scale * Delta, MidpointRounding.AwayFromZero),
+            Delta = (int)MathF.Round(final, MidpointRounding.AwayFromZero),
             Resource = Resource,
             MetaData = metaData
         };

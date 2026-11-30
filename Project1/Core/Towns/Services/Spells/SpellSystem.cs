@@ -68,9 +68,9 @@ internal static class SpellSystem
             caster.Spellbook.TriggerCooldown(spell, caster.World.CurrentTick + (int)(cooldown * haste));
     }
 
-    static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell, float scale)
+    static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell, float scaleBonus)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(1f + scaleBonus);
         var world = (StaticWorld)target.World;
         foreach (var spConfig in spell.EffectsNew)
         {
@@ -81,7 +81,7 @@ internal static class SpellSystem
                                                                 new EffectMetaData
                                                                 {
                                                                     School = spell.School,
-                                                                    ScaleBonus = scale,
+                                                                    ScaleBonus = scaleBonus,
                                                                     Source = caster.RefId,
                                                                     Spell = spell,
                                                                     ApplicationType = spConfig.Schedule.TickInterval > 0 ? EffectApplicationType.Periodic : EffectApplicationType.Direct,

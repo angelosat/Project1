@@ -16,9 +16,6 @@ public abstract record EffectConfig : ISerializableNewNew<EffectConfig>
 
     public abstract string GetString(float scale);
 
-    public override string ToString()
-        => this.GetString(1f);
-
     internal string ToString(Actor actor) => this.GetString(actor.Stats.GetResolved(StatDefOf.SpellPowerBonus));
 
     public abstract EffectData CreateData(EffectMetaData metaData);

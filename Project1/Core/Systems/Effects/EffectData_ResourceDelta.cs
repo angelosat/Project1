@@ -2,7 +2,6 @@
 using Project1.Core.Helpers;
 using Project1.Core.Systems.Resources;
 using Project1.Framework.Serialization;
-using SharpDX.Direct2D1.Effects;
 using System;
 using System.Collections.Generic;
 
@@ -24,7 +23,7 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
     {
         var a = Math.Abs(scale * (this.Delta - this.RandomVariance));
         var b = Math.Abs(scale * (this.Delta + this.RandomVariance));
-        return (Round(Math.Min(a, b)), Round((Math.Max(a, b))));
+        return (Round(Math.Min(a, b)), Round(Math.Max(a, b)));
     }
 
     protected override void ReadInt(IDataReader r)
@@ -52,26 +51,26 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
 
     public override EffectData CreateData(EffectMetaData metaData)
     {
-        var scaledDelta = metaData.Scale * this.Delta;
-        var scaledVariance = metaData.Scale * this.RandomVariance;
+        var scale = 1 + metaData.ScaleBonus;
+        var scaledDelta = scale * this.Delta;
+        var scaledVariance = scale * this.RandomVariance;
         var offset = scaledVariance * (2 * metaData.RandomSample - 1);
         var final = scaledDelta - offset;
         return new EffectData_ResourceDelta()
         {
-            Delta = this.Round(final),//(int)MathF.Round(final, MidpointRounding.AwayFromZero),
+            Delta = Round(final),//(int)MathF.Round(final, MidpointRounding.AwayFromZero),
             Resource = this.Resource,
             DamageType = this.DamageType,
             MetaData = metaData
         };
     }
 
-    int RoundScaledDelta(float scale) => (int)MathF.Round(this.Delta * scale, MidpointRounding.AwayFromZero);
-    int RoundScaled(float value, float scale) => (int)MathF.Round(value * scale, MidpointRounding.AwayFromZero);
-    int Round(float value) => (int)MathF.Round(value, MidpointRounding.AwayFromZero);
+    static int Round(float value) => (int)MathF.Round(value, MidpointRounding.AwayFromZero);
 
-    public override string GetString(float scale)
+    public override string GetString(float scaleBonus)
     {
-        var final = this.Round(this.Delta * scale);
+        var scale = 1 + scaleBonus;
+        var final = Round(this.Delta * scale);
         var (min, max) = this.GetRange(scale);
         return $"{(final >= 0 ? "Restores" : "Damages")} {(this.RandomVariance > 0 ? $"{min} - {max}" : $"{Math.Abs(final)}")} {this.Resource.LabelReadable} [{this.DamageType.LabelReadable}]";
     }

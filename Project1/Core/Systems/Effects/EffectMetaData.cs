@@ -11,7 +11,7 @@ public readonly record struct EffectMetaData : ISerializableNewNew<EffectMetaDat
     public SpellSchoolDef? School { get; init; }
 
     //public float ScaleBonus { get; init; }
-    public float Scale { get; init; }
+    public float ScaleBonus { get; init; }
 
     //public float Scale => 1f + this.ScaleBonus;
 
@@ -27,12 +27,12 @@ public readonly record struct EffectMetaData : ISerializableNewNew<EffectMetaDat
         => new()
         {
             School = r.ReadDef<SpellSchoolDef>(),
-            Scale = r.ReadSingle(),
+            ScaleBonus = r.ReadSingle(),
             RandomSample = r.ReadSingle()
         };
 
     public IDataWriter Write(IDataWriter w)
         => w.Write(this.School)
-            .Write(this.Scale)
+            .Write(this.ScaleBonus)
             .Write(this.RandomSample);
 }

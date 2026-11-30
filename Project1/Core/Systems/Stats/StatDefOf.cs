@@ -168,7 +168,7 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         Type = StatDef.Types.Percentile
     };
 
-    public static readonly StatDef SpellPower = new("Spell Power", typeof(StatResolver_SpellPower))
+    public static readonly StatDef SpellPowerBonus = new("Spell Power Bonus", typeof(StatResolver_SpellPowerBonus))
     {
         Type = StatDef.Types.Percentile
     };

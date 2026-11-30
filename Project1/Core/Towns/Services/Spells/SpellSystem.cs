@@ -20,11 +20,22 @@ internal static class SpellSystem
         Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
     }
 
+    private static float CalculateScaleBonus(Actor actor, SpellDef spell)
+        => actor.Skills.GetLevel(spell.School.Skill) / 100f;
+
     static void ConsumeResource(Actor caster, SpellDef spell)
     {
         if (spell.Cost is { } cost)
-            //caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
             ResourcesSystem.RequestApplyDelta(caster, cost.Resource, -cost.Value, caster);
+    }
+
+    static bool IsHit(Actor caster, SpellDef spell)
+    {
+        var random = caster.World.Random;
+        var toHit = (int)caster.Stats.GetResolved(StatDefOf.SpellHitChance);
+        toHit = 100;
+        var roll = random.Roll100(toHit);
+        return roll;
     }
 
     private static void OnActorCastSpell(ActorCastSpellEvent e)
@@ -41,26 +52,14 @@ internal static class SpellSystem
                 $"{caster} tried to cast unavailable spell {spell}"
                 );
 
-        if(spell.Category != SpellCategory.Offensive || IsHit(caster, spell))
+        if (spell.Category != SpellCategory.Offensive || IsHit(caster, spell))
             //ApplySpellEffects(caster, target, spell, CalculateScaleBonus(caster, spell));
-            ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPower));
- 
+            ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPowerBonus));
+
         ConsumeResource(caster, spell);
         TriggerCooldown(caster, spell);
     }
 
-    static bool IsHit(Actor caster, SpellDef spell)
-    {
-        var random = caster.World.Random;
-        var toHit = (int)caster.Stats.GetResolved(StatDefOf.SpellHitChance);
-        toHit = 100;
-        var roll = random.Roll100(toHit);
-        return roll;
-    }
-
-    private static float CalculateScaleBonus(Actor actor, SpellDef spell)
-        => actor.Skills.GetLevel(spell.School.Skill) / 100f;
-    
 
     static void TriggerCooldown(Actor caster, SpellDef spell)
     {
@@ -68,9 +67,6 @@ internal static class SpellSystem
         if (spell.Cooldown is { } cooldown)
             caster.Spellbook.TriggerCooldown(spell, caster.World.CurrentTick + (int)(cooldown * haste));
     }
-
-    //static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell)
-    //    => ApplySpellEffects(target, spell, CalculateScaling(caster, spell));
 
     static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell, float scale)
     {
@@ -85,7 +81,7 @@ internal static class SpellSystem
                                                                 new EffectMetaData
                                                                 {
                                                                     School = spell.School,
-                                                                    Scale = scale,
+                                                                    ScaleBonus = scale,
                                                                     Source = caster.RefId,
                                                                     Spell = spell,
                                                                     ApplicationType = spConfig.Schedule.TickInterval > 0 ? EffectApplicationType.Periodic : EffectApplicationType.Direct,
@@ -103,18 +99,10 @@ internal static class SpellSystem
 
     [Obsolete]
     static public int Score(Actor actor, EffectDef effect, Def target)
-        //=> _scorersByEffect[effect].Score(actor, target);
         => throw new Exception();
 
     static public float Score(Actor caster, Actor target, SpellDef spell)
         => spell.EffectsNew.Sum(e => e.Config.Score(target));
-
-    //public static void SpellSuccess(Actor caster, Actor target, SpellDef spell)
-    //{
-    //    ConsumeResource(caster, spell);
-    //    TriggerCooldown(caster, spell);
-    //    ApplySpellEffects(target, spell);
-    //}
 
     extension(Actor caster)
     {
@@ -125,7 +113,7 @@ internal static class SpellSystem
                 case TargetType.Null:
                     break;
                 case TargetType.Entity:
-                    caster.Cast(spell, target.Entity as Actor);
+                    caster.World.Events.Post(new ActorCastSpellEvent((StaticWorld)caster.World, caster.RefId, target.Entity.RefId, spell));
                     break;
                 case TargetType.Slot:
                     break;
@@ -140,36 +128,6 @@ internal static class SpellSystem
                 default:
                     break;
             }
-        }
-
-        public void Cast(SpellDef spell, Actor target)
-        {
-            //spell.Instant.CreateData().Perform(target);
-            //var placeholderMagnitude = 50;
-            //var effects = spell.Periodic;
-            //foreach (var config in effects)
-            //{
-            //    var data = config.CreateData();
-            //    var runtime = new EntityEffectRuntime()
-            //    {
-            //        Dto = data,
-            //        TickInterval = spell.TickPeriod,
-            //        TicksRemaining = spell.TickCount
-            //    };
-            //    target.Effects.Apply(runtime);
-            //}
-            //caster.Resources.ApplyDelta(ResourceDefOf.Mana, -spell.ManaCost);
-            foreach (var (config, schedule) in spell.EffectsNew)
-            {
-                target.World.Events.Post(new ActorEffectAppliedNewNewEvent((StaticWorld)target.World,
-                                                                           target.RefId,
-                                                                           config,
-                                                                           schedule));
-            }
-            //caster.Resources.ApplyDelta(ResourceDefOf.Mana, -spell.Cost);
-            SpellSystem.ConsumeResource(caster, spell);
-            //if (spell.Cost is { } cost)
-            //    caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
         }
     }
 }

@@ -2,21 +2,18 @@
 using Project1.Core.Systems.Resources;
 using Project1.Framework.Serialization;
 using System;
+using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Effects;
 
 public sealed record EffectConfig_ResourceDelta : EffectConfig
 {
-    public override EffectDef Def => EffectDefOf.ResourceDelta;
-
-    public required ResourceDef Resource;
 
     public required int Delta;
 
     public int RandomVariance;
 
-    //int Min => this.Delta - this.RandomVariance;
-    //int Max => this.Delta + this.RandomVariance;
+    public required ResourceDef Resource;
 
     (int min, int max) Range
     {
@@ -26,6 +23,24 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
             var b = Math.Abs(this.Delta + this.RandomVariance);
             return (Math.Min(a, b), Math.Max(a, b));
         }
+    }
+
+    protected override void ReadInt(IDataReader r)
+    {
+        this.Resource = r.ReadDef<ResourceDef>();
+        this.Delta = r.ReadInt32();
+        this.RandomVariance = r.ReadInt32();
+    }
+
+    protected override void WriteInt(IDataWriter w)
+        => w.Write(this.Resource)
+            .Write(this.Delta)
+            .Write(this.RandomVariance);
+
+    internal override IEnumerable<string> ConfigErrors()
+    {
+        if (this.RandomVariance > Math.Abs(this.Delta))
+            yield return "Random variance cannot exceed the absolute delta.";
     }
 
     public override EffectData CreateData(EffectMetaData metaData)
@@ -45,26 +60,15 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
     public override string GetString(float scaling) =>
         $"{(this.Delta >= 0 ? "Restores" : "Deals")} {this.Range.min} - {this.Range.max} {this.Resource.LabelReadable}";
 
-    protected override void WriteInt(IDataWriter w)
-        => w.Write(this.Resource)
-            .Write(this.Delta)
-            .Write(this.RandomVariance);
-
-    protected override void ReadInt(IDataReader r)
-    {
-        this.Resource = r.ReadDef<ResourceDef>();
-        this.Delta = r.ReadInt32();
-        this.RandomVariance = r.ReadInt32();
-    }
+    public override EffectDef Def => EffectDefOf.ResourceDelta;
 }
 
 public sealed class EffectData_ResourceDelta : EffectData<EffectConfig_ResourceDelta>
 {
-    public override EffectDef Def => EffectDefOf.ResourceDelta;
-
-    public required ResourceDef Resource;
 
     public required int Delta;
+
+    public required ResourceDef Resource;
 
     protected override bool Matches(EffectConfig_ResourceDelta inc)
     {
@@ -74,14 +78,16 @@ public sealed class EffectData_ResourceDelta : EffectData<EffectConfig_ResourceD
         return false;
     }
 
-    public override void Write(IDataWriter w)
-        => w.Write(Resource)
-            .Write(Delta);
-
     public override ISerializable Read(IDataReader r)
     {
         Resource = r.ReadDef<ResourceDef>();
         Delta = r.ReadInt32();
         return this;
     }
+
+    public override void Write(IDataWriter w)
+        => w.Write(Resource)
+            .Write(Delta);
+
+    public override EffectDef Def => EffectDefOf.ResourceDelta;
 }

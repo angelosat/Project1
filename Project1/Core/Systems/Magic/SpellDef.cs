@@ -50,4 +50,13 @@ public sealed class SpellDef(string name,
     public int TickCount { get; init; }
     public SimulationDuration TickPeriod { get; init; }
 
+    public override IEnumerable<string> ConfigErrors()
+    {
+        foreach (var error in base.ConfigErrors())
+            yield return error;
+
+        foreach (var effect in this.EffectsNew)
+            foreach (var error in effect.Config.ConfigErrors())
+                yield return error;
+    }
 }

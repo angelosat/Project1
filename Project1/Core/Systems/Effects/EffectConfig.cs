@@ -2,6 +2,8 @@
 using Project1.Core.Helpers;
 using Project1.Framework.Serialization;
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Project1.Core.Systems.Effects;
 
@@ -39,5 +41,7 @@ public abstract record EffectConfig : ISerializableNewNew<EffectConfig>
     }
 
     protected virtual void ReadInt(IDataReader r) { }
+
+    internal virtual IEnumerable<string> ConfigErrors() => [];
 }
 

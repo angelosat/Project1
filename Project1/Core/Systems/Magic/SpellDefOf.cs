@@ -8,12 +8,8 @@ using Project1.Framework;
 
 namespace Project1.Core.Systems.Magic;
 
-public record struct SpellEffectConfig(
-    EffectConfig Config,
-    EffectSchedule Schedule
-    //,
-    //int RandomVariance = 0
-    );
+public record struct SpellEffectConfig(EffectConfig Config,
+                                       EffectSchedule Schedule);
 
 [EnsureStaticCtorCall]
 public static class SpellDefOf

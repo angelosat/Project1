@@ -12,7 +12,7 @@ namespace Project1.Core.Systems.Resources
         static public IResourceView GetResource(this Entity entity, ResourceDef def) => entity.GetComponent<ResourcesComp>()?.View(def);
 
         static public IResourceView GetHealth(this Actor actor) => actor.GetResource(ResourceDefOf.Health);
-        static public void AdjustHealth(this Actor actor, int value) => actor.GetResource(ResourceDefOf.Health).ApplyDelta(value);
+        //static public void AdjustHealth(this Actor actor, int value) => actor.GetResource(ResourceDefOf.Health).ApplyDelta(value);
         static public IResourceView GetStamina(this Actor actor) => actor.GetResource(ResourceDefOf.Stamina);
     }
 }

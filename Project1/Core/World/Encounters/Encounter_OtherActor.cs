@@ -45,7 +45,7 @@ internal sealed class Encounter_OtherActor : EncounterWorker
     {
         var health = other.Resources.View(ResourceDefOf.Health);
         var heal = -health.Value + 10;
-        health.ApplyDelta(heal);
+        health.ApplyDelta(heal, actor);
         actor.World.Events.Post(new ActorHelpedIncapacitatedEvent(actor, other, null));
         $"{actor} healed {other} for {heal}".ToConsole();
         if (actor.World.Resolve((EntityRefId)other.RefId) is null)

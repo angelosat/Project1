@@ -198,7 +198,7 @@ public sealed class ResourcesComp : EntityComp
             item.Tick();
             item.Accumulator.Tick(out var delta);
             if (delta != 0)
-                ResourcesSystem.RequestApplyDelta(this.Owner, item.Def, delta);
+                ResourcesSystem.RequestApplyDelta(this.Owner, item.Def, delta, null);
         }
     }
 

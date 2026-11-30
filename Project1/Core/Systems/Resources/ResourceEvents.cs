@@ -11,21 +11,27 @@ namespace Project1.Core.Systems.Resources;
 internal record struct ResourceDeltaAppliedEvent(Entity Entity, ResourceDef Def, int Delta) : IEventPayload { }
 
 [NetworkReplicate]
-internal record struct ResourceDeltaApplicationNewEvent(StaticWorld World, EntityRefId EntityId, ResourceDef Def, int Delta)
+internal record struct ResourceDeltaApplicationNewEvent(StaticWorld World,
+                                                        EntityRefId TargetId,
+                                                        ResourceDef Def,
+                                                        int Delta,
+                                                        EntityRefId SourceId)
     : IWorldEvent, ISerializableNewNew<ResourceDeltaApplicationNewEvent>
 {
     public static ResourceDeltaApplicationNewEvent Create(IDataReader r)
         => new()
         {
-            EntityId = r.ReadEntityRefId(),
+            TargetId = r.ReadEntityRefId(),
             Def = r.ReadDef<ResourceDef>(),
-            Delta = r.ReadInt32()
+            Delta = r.ReadInt32(),
+            SourceId = r.ReadEntityRefId(),
         };
 
     public IDataWriter Write(IDataWriter w)
-        => w.Write(this.EntityId)
+        => w.Write(this.TargetId)
             .Write(this.Def)
-            .Write(this.Delta);
+            .Write(this.Delta)
+            .Write(this.SourceId);
 }
 
 internal record struct ResourceRateDeltaAppliedEvent(Entity Entity, ResourceDef Def, float Delta) : IEventPayload { }

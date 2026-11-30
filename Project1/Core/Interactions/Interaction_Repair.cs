@@ -15,6 +15,6 @@ sealed internal class Interaction_Repair : InteractionLogic
         var actor = i.Actor;
         if (actor.Net.IsClient) return;
         var ctx = (Context)i.Context;
-        ctx.Durability.ApplyDelta(100);
+        ctx.Durability.ApplyDelta(100, ctx.Actor);
     }
 }

@@ -210,15 +210,13 @@ public class EntityEffectRuntime
         }
 
     internal string GetString()
-    //=> this.Dto.GetString();
     {
         var text = new List<string>(2)
         {
             $"{this.Dto.GetString()}"
         };
-        if (this.Accumulator.Interval > 0)
+        if (this.Accumulator.Interval > 0 && this.TicksRemaining > 1)
         {
-            //var span = Ticks.ToTimespan(this.Accumulator.Rate);
             text.Add($"every {this.Accumulator.Interval.FormatRealTime()}");
         }
         return string.Join(' ', text);

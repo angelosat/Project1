@@ -17,7 +17,7 @@ public sealed class Effect_ResourceDelta
     protected override void OnPerform(Actor actor, EffectData_ResourceDelta dto)
     //=> actor.Resources.ApplyDelta(dto.Resource, dto.Delta);
     {
-        MagicSystem.ApplyResourceDelta(actor.World.ResolveOrNull<Actor>(dto.MetaData.Caster),
+        MagicSystem.ApplyResourceDelta(actor.World.ResolveOrNull<Actor>(dto.MetaData.Source),
                                        actor,
                                        dto.Resource,
                                        dto.Delta,

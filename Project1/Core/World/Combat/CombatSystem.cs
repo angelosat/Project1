@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
+using Project1.Core.Events;
 using Project1.Core.Gear;
 using Project1.Core.Simulation;
 using Project1.Core.Skills;
@@ -21,6 +22,8 @@ using System.Linq;
 #nullable enable
 
 namespace Project1.Core.World.Combat;
+
+internal record struct KillingBlowEvent(StaticWorld World, EntityRefId SourceId, EntityRefId TargetId) : IWorldEvent;
 
 public enum CombatEndReason { Flee, ParticipantIncapacitated }
 
@@ -43,6 +46,15 @@ internal static class CombatSystem
 
         //Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
         //Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
+        Registry.WorldRegister<ResourceDepletedEvent>(OnResourceDepleted);
+    }
+
+    private static void OnResourceDepleted(ResourceDepletedEvent e)
+    {
+        if (e.Resource != ResourceDefOf.Health)
+            return;
+        if (e.World.ResolveOrNull<Actor>(e.SourceId) is Actor actor)
+            actor.Log.Write($"I defeated [{e.World.ResolveOrNull<Actor>(e.EntityId)}] !");
     }
 
     internal static MeleeAttackResult ResolveMeleeHit(Actor attacker, Actor defender)
@@ -132,7 +144,7 @@ internal static class CombatSystem
             case AttackResultTypes.Hit:
                 var damage = result.Damage;
                 //defender.Resources.ApplyDelta(ResourceDefOf.Health, -damage.Value);
-                ResourcesSystem.RequestApplyDelta(defender, ResourceDefOf.Health, -damage.Value);
+                ResourcesSystem.RequestApplyDelta(defender, ResourceDefOf.Health, -damage.Value, attacker);
                 if (defender.IsIncapacitated)
                     runtime.MarkResolved();
                 break;

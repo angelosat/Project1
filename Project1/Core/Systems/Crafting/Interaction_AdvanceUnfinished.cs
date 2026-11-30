@@ -33,7 +33,7 @@ sealed class Interaction_AdvanceUnfinished : InteractionLogic
             return;
         var ctxTyped = (Context)ctx;
         ArgumentNullException.ThrowIfNull(ctxTyped.UnfinishedItem);
-        ctxTyped.Assembly.ApplyDelta(workAmount);
+        ctxTyped.Assembly.ApplyDelta(workAmount, ctx.Actor);
     }
     internal override void OnFinish(Interaction i)
     {

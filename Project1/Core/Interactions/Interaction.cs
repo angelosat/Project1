@@ -309,20 +309,12 @@ public sealed class Interaction : Inspectable
         }
     }
 
-    private static void DegradeTool(Entity tool)
-    {
-        if (tool is null)
-            return;
-        //tool.Resources.ApplyDelta(ResourceDefOf.Durability , - 1);
-        ResourcesSystem.RequestApplyDelta(tool, ResourceDefOf.Durability, -1);
-    }
-
     private void DegradeTool()
     {
         var tool = this.Actor.Gear.GetGear(GearSlotDefOf.Mainhand);
         if (tool is null)
             return;
-        DegradeTool(tool);
+        ResourcesSystem.RequestApplyDelta(tool, ResourceDefOf.Durability, -1, this.Actor);
     }
 
     internal void SetNextSwingSpeed(float speed)

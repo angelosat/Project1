@@ -9,8 +9,6 @@ public abstract record EffectConfig : ISerializableNewNew<EffectConfig>
 {
     public abstract EffectDef Def { get; }
 
-    //public required EffectSchedule Schedule;// { get; init; }
-
     public float Score(Actor actor)
         => this.Def.Worker.Score(actor, this);
 

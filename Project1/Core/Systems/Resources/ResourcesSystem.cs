@@ -6,6 +6,8 @@ using Project1.Framework;
 using Project1.Framework.Events;
 using System;
 
+#nullable enable
+
 namespace Project1.Core.Systems.Resources;
 
 [EnsureStaticCtorCall]
@@ -15,38 +17,41 @@ internal static class ResourcesSystem
     {
         Registry.WorldEventHooksServer.Register<ActorResourceDeltaEvent>(OnActorResourceDelta);
 
-        Registry.NetworkReplicate<ResourceDeltaApplicationNewEvent>(OnResourceDeltaApplication);
+        Registry.WorldRegister<ResourceDeltaApplicationNewEvent>(OnResourceDeltaApplication);
     }
 
     private static void OnResourceDeltaApplication(ResourceDeltaApplicationNewEvent e)
     {
         var world = e.World;
-        var entityId = e.EntityId;
+        var entityId = e.TargetId;
         var resDef = e.Def;
         var entity = world.Resolve(entityId);
         var runtime = entity.Resources.View(e.Def);
         var oldVal = runtime.Value;
         entity.Resources.ApplyDelta(e.Def, e.Delta);
         var newVal = runtime.Value;
-        if(oldVal > 0 && newVal <= 0)
-            world.Events.Post(new ResourceDepletedEvent(world, entityId, resDef));
-        else if (oldVal <= 0 && newVal > 0) 
-            world.Events.Post(new ResourceRecoveredEvent(world, entityId, resDef));
-
+        if (oldVal > 0 && newVal <= 0)
+        {
+            world.Events.Post(new ResourceDepletedEvent(world, entityId, resDef, e.SourceId));
+        }
+        else if (oldVal <= 0 && newVal > 0)
+        {
+            world.Events.Post(new ResourceRecoveredEvent(world, entityId, resDef, e.SourceId));
+        }
     }
 
     private static void OnActorResourceDelta(ActorResourceDeltaEvent e)
     {
     }
 
-    internal static void RequestApplyDelta(Entity entity, ResourceDef resourceDef, int delta)
-        => entity.World.Events.Post(new ResourceDeltaApplicationNewEvent((StaticWorld)entity.World, entity.RefId, resourceDef, delta));
+    internal static void RequestApplyDelta(Entity target, ResourceDef resourceDef, int delta, Entity? source)
+        => target.World.Events.Post(new ResourceDeltaApplicationNewEvent((StaticWorld)target.World, target.RefId, resourceDef, delta, source?.RefId ?? EntityRefId.Null));
 
-    internal static void RequestApplyDelta(Entity entity, ResourceDef resourceDef, float delta)
-        => RequestApplyDelta(entity, resourceDef, (int)MathF.Round(delta, MidpointRounding.AwayFromZero));
+    internal static void RequestApplyDelta(Entity target, ResourceDef resourceDef, float delta, Entity? source)
+        => RequestApplyDelta(target, resourceDef, (int)MathF.Round(delta, MidpointRounding.AwayFromZero), source);
 }
 
 internal record struct ActorResourceDeltaEvent(Actor Actor, ResourceDef Resource, int Delta) : IEventPayload;
 
-internal record struct ResourceDepletedEvent(StaticWorld World, EntityRefId EntityId, ResourceDef Resource) : IWorldEvent;
-internal record struct ResourceRecoveredEvent(StaticWorld World, EntityRefId EntityId, ResourceDef Resource) : IWorldEvent;
+internal record struct ResourceDepletedEvent(StaticWorld World, EntityRefId EntityId, ResourceDef Resource, EntityRefId SourceId) : IWorldEvent;
+internal record struct ResourceRecoveredEvent(StaticWorld World, EntityRefId EntityId, ResourceDef Resource, EntityRefId SourceId) : IWorldEvent;

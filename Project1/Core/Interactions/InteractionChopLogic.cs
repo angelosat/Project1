@@ -38,7 +38,7 @@ namespace Project1.Core.Interactions
             ctx.Target.Map.Events.Post(new PlantChoppedEvent(ctx.Actor, ctx.Target, workAmount));
             if (ctx.Actor.Net.IsClient)
                 return;
-            ctx.HitPoints.ApplyDelta(-workAmount);
+            ctx.HitPoints.ApplyDelta(-workAmount, ctx.Actor);
         }
     }
 }

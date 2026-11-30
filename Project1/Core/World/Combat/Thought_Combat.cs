@@ -37,9 +37,9 @@ sealed class Thought_Flee : ThoughtSource<WorldCombatFleeEvent>
     }
 }
 
-sealed class Thought_ResourceDeltaApplication : ThoughtSource<ResourceDeltaEffectApplicationEvent>
+sealed class Thought_ResourceDeltaApplication : ThoughtSource<EffectResourceDeltaAppliedEvent>
 {
-    internal override void Handle(ResourceDeltaEffectApplicationEvent e)
+    internal override void Handle(EffectResourceDeltaAppliedEvent e)
     {
         var world = e.World;
 

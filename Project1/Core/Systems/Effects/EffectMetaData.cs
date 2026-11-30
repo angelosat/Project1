@@ -14,7 +14,7 @@ public readonly record struct EffectMetaData : ISerializableNewNew<EffectMetaDat
 
     public float Scale => 1f + this.ScaleBonus;
 
-    public EntityRefId Caster { get; init; }
+    public EntityRefId Source { get; init; }
 
     public SpellDef? Spell { get; init; }
 

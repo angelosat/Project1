@@ -16,7 +16,7 @@ public sealed class Registry
     public static readonly EventHooks EndpointHooks = new();
     public static readonly EventHooks PlayerInputEventHooks = new();
 
-    public static void NetworkReplicate<T>(Action<T> handler) 
+    public static void WorldRegister<T>(Action<T> handler) 
         where T : IWorldEvent
     {
         WorldEventHooksServer.Register(handler);

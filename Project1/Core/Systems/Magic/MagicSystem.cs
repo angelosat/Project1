@@ -78,8 +78,13 @@ internal static class MagicSystem
         }
         //ArgumentOutOfRangeException.ThrowIfZero(final);
         //target.Resources.ApplyDelta(resource, final);
-        ResourcesSystem.RequestApplyDelta(target, resource, final);
-        target.World.Events.Post(new ResourceDeltaEffectApplicationEvent((StaticWorld)target.World, source?.RefId ?? EntityRefId.Null, target.RefId, final, spell, effectApplicationType));
+        ResourcesSystem.RequestApplyDelta(target, resource, final, source);
+        target.World.Events.Post(new EffectResourceDeltaAppliedEvent((StaticWorld)target.World,
+                                                                     source?.RefId ?? EntityRefId.Null,
+                                                                     target.RefId,
+                                                                     final,
+                                                                     spell,
+                                                                     effectApplicationType));
     }
 
     internal static float GetResistance(Actor actor, DamageDef damageType)
@@ -89,12 +94,12 @@ internal static class MagicSystem
 
 public enum EffectApplicationType { Direct, Periodic }
 
-public record struct ResourceDeltaEffectApplicationEvent(StaticWorld World,
-                                                   EntityRefId Source,
-                                                   EntityRefId Target,
-                                                   float Delta,
-                                                   SpellDef? Spell,
-                                                   EffectApplicationType ApplicationType) 
+public record struct EffectResourceDeltaAppliedEvent(StaticWorld World,
+                                                     EntityRefId Source,
+                                                     EntityRefId Target,
+                                                     float Delta,
+                                                     SpellDef? Spell,
+                                                     EffectApplicationType ApplicationType) 
     : IWorldEvent;
 
 [NetworkReplicate]

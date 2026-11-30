@@ -1,4 +1,7 @@
-﻿using Project1.Framework.Serialization;
+﻿using Project1.Core.Entities;
+using Project1.Framework.Serialization;
+
+#nullable enable
 
 namespace Project1.Core.Systems.Resources;
 
@@ -29,8 +32,8 @@ public record class EntityResourceView(ResourcesComp Comp, ResourceDef Def) : IR
          => Comp.GetDeficit(Def);
 
     //public void ApplyDelta(int delta) => this.Comp.ApplyDelta(this.Def, delta);
-    public void ApplyDelta(int delta) =>
-        ResourcesSystem.RequestApplyDelta(Comp.Owner, Def, delta);
+    public void ApplyDelta(int delta, Entity? source) =>
+        ResourcesSystem.RequestApplyDelta(Comp.Owner, Def, delta, source);
 
     public void ApplyAccumulatorRateDelta(float delta) => Comp.ApplyAccumulatorRateDelta(Def, delta);
 

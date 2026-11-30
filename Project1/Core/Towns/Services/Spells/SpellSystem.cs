@@ -24,7 +24,7 @@ internal static class SpellSystem
     {
         if (spell.Cost is { } cost)
             //caster.Resources.ApplyDelta(cost.Resource, -cost.Value);
-            ResourcesSystem.RequestApplyDelta(caster, cost.Resource, -cost.Value);
+            ResourcesSystem.RequestApplyDelta(caster, cost.Resource, -cost.Value, caster);
     }
 
     private static void OnActorCastSpell(ActorCastSpellEvent e)
@@ -89,7 +89,6 @@ internal static class SpellSystem
     static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell, float scale)
     {
         var world = (StaticWorld)target.World;
-        var varianceRoll = world.Random.NextSingle();
         foreach (var spConfig in spell.EffectsNew)
         {
             world.Events.Post(new ActorEffectAppliedNewNewEvent(world,
@@ -100,10 +99,10 @@ internal static class SpellSystem
                                                                 {
                                                                     School = spell.School,
                                                                     ScaleBonus = scale,
-                                                                    Caster = caster.RefId,
+                                                                    Source = caster.RefId,
                                                                     Spell = spell,
                                                                     ApplicationType = spConfig.Schedule.TickInterval > 0 ? EffectApplicationType.Periodic : EffectApplicationType.Direct,
-                                                                    RandomVarianceRoll = varianceRoll
+                                                                    RandomVarianceRoll = world.Random.NextSingle()
                                                                 }));
         }
     }

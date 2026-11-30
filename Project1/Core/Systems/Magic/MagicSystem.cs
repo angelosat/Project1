@@ -74,8 +74,9 @@ internal static class MagicSystem
             var type = spell.School.DamageType;
             var resistance = 1f - Math.Min(.95f, GetResistance(target, type));
             final *= resistance;
-            final = MathF.Round(final, MidpointRounding.AwayFromZero);
         }
+        final = MathF.Round(final, MidpointRounding.AwayFromZero);
+
         //ArgumentOutOfRangeException.ThrowIfZero(final);
         //target.Resources.ApplyDelta(resource, final);
         ResourcesSystem.RequestApplyDelta(target, resource, final, source);

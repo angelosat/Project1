@@ -102,7 +102,7 @@ internal static class SpellSystem
                                                                     Source = caster.RefId,
                                                                     Spell = spell,
                                                                     ApplicationType = spConfig.Schedule.TickInterval > 0 ? EffectApplicationType.Periodic : EffectApplicationType.Direct,
-                                                                    RandomVarianceRoll = world.Random.NextSingle()
+                                                                    RandomSample = world.Random.NextSingle()
                                                                 }));
         }
     }

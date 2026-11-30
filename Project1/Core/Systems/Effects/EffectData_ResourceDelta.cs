@@ -15,14 +15,24 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
 
     public int RandomVariance;
 
-    int Min => this.Delta - this.RandomVariance;
-    int Max => this.Delta + this.RandomVariance;
+    //int Min => this.Delta - this.RandomVariance;
+    //int Max => this.Delta + this.RandomVariance;
+
+    (int min, int max) Range
+    {
+        get
+        {
+            var a = Math.Abs(this.Delta - this.RandomVariance);
+            var b = Math.Abs(this.Delta + this.RandomVariance);
+            return (Math.Min(a, b), Math.Max(a, b));
+        }
+    }
 
     public override EffectData CreateData(EffectMetaData metaData)
     {
         var scaledDelta = metaData.Scale * Delta;
         var scaledVariance = metaData.Scale * this.RandomVariance;
-        var offset = scaledVariance * (2 * metaData.RandomVarianceRoll - 1);
+        var offset = scaledVariance * (2 * metaData.RandomSample - 1);
         var final = scaledDelta - offset;
         return new EffectData_ResourceDelta()
         {
@@ -33,7 +43,7 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
     }
 
     public override string GetString(float scaling) =>
-        $"{(this.Delta >= 0 ? "Restores" : "Deals")} {this.Min} - {this.Max} {this.Resource.LabelReadable}";
+        $"{(this.Delta >= 0 ? "Restores" : "Deals")} {this.Range.min} - {this.Range.max} {this.Resource.LabelReadable}";
 
     protected override void WriteInt(IDataWriter w)
         => w.Write(this.Resource)

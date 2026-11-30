@@ -20,18 +20,18 @@ public readonly record struct EffectMetaData : ISerializableNewNew<EffectMetaDat
 
     public EffectApplicationType ApplicationType { get; init; }
 
-    public float RandomVarianceRoll { get; init; }
+    public float RandomSample { get; init; }
 
     public static EffectMetaData Create(IDataReader r)
         => new()
         {
             School = r.ReadDef<SpellSchoolDef>(),
             ScaleBonus = r.ReadSingle(),
-            RandomVarianceRoll = r.ReadSingle()
+            RandomSample = r.ReadSingle()
         };
 
     public IDataWriter Write(IDataWriter w)
         => w.Write(this.School)
             .Write(this.ScaleBonus)
-            .Write(this.RandomVarianceRoll);
+            .Write(this.RandomSample);
 }

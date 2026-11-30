@@ -37,6 +37,15 @@ sealed class Thought_Flee : ThoughtSource<WorldCombatFleeEvent>
     }
 }
 
+sealed class Thought_KillingBlow : ThoughtSource<KillingBlowEvent>
+{
+    internal override void Handle(KillingBlowEvent e)
+    {
+        if(e.World.Resolve(e.SourceId) is Actor actor)
+            actor.Log.Write($"I defeated [{e.World.ResolveOrNull<Actor>(e.TargetId)}] !");
+    }
+}
+
 sealed class Thought_ResourceDeltaApplication : ThoughtSource<EffectResourceDeltaAppliedEvent>
 {
     internal override void Handle(EffectResourceDeltaAppliedEvent e)

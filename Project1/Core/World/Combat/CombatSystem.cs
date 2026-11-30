@@ -53,8 +53,8 @@ internal static class CombatSystem
     {
         if (e.Resource != ResourceDefOf.Health)
             return;
-        if (e.World.ResolveOrNull<Actor>(e.SourceId) is Actor actor)
-            actor.Log.Write($"I defeated [{e.World.ResolveOrNull<Actor>(e.EntityId)}] !");
+        if (e.SourceId != e.EntityId && e.World.ResolveOrNull<Actor>(e.SourceId) is Actor actor)
+            e.World.Events.Post(new KillingBlowEvent(e.World, e.SourceId, e.EntityId));
     }
 
     internal static MeleeAttackResult ResolveMeleeHit(Actor attacker, Actor defender)

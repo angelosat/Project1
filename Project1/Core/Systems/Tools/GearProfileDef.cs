@@ -8,16 +8,10 @@ using Project1.Core.Skills;
 using Project1.Core.Systems.Gear;
 using System.Collections.Generic;
 
+#nullable enable
+
 namespace Project1.Core.Systems.Tools;
 
-//public class WeaponCategoryDef(string name, bool trainable) : Def(name)
-//{
-//    public readonly bool Trainable = trainable;
-//}
-
-
-
-#nullable enable
 public class GearProfileDef(string name, GearRoleDef role) : Def(name), IItemDefVariator
 {
     public GearRoleDef Role = role;

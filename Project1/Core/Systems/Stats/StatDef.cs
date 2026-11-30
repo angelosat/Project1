@@ -19,6 +19,8 @@ public sealed class StatDef : Def
     public GearRoleDef[]? EligibleBonusTargets;// = [];
     public float BaseValue;
     public string Description;
+
+    public bool IsActorStat {  get; init; }
     public Types Type = Types.Scalar;
     public string
         StringFormat = "",

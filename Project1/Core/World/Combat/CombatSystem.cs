@@ -14,6 +14,7 @@ using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
 using Project1.Framework.Helpers;
+using SharpDX.MediaFoundation;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -80,7 +81,7 @@ internal static class CombatSystem
         var isCrit = random.Roll100((int)toCrit);
       
         var (damageValue, damageType) = GetAttackDamage(attacker);
-        damageValue = 30;
+        //damageValue = 30;
 
         var bodyPartTargetDef = AttackTargets.SelectRandomWeighted(random, s => s.AttackTargetWeight); // TODO make bodypart selection weighted
         var bodyPartGear = defender.Gear.GetGear(bodyPartTargetDef);
@@ -108,10 +109,16 @@ internal static class CombatSystem
         var weapon = gear.Weapon;
         if (weapon is null)
             return ((int)actor.Stats.GetResolved(StatDefOf.Unarmed), DamageDefOf.Blunt);
-        var value = (int)weapon.ToolComponent.IntrinsicStats.GetValueOrDefault(StatDefOf.ItemPower).Value;
-        var profile = weapon.Profile as GearProfileDef;
+        //var value = (int)weapon.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.ItemPower);
+        var value = actor.Stats.GetResolved(StatDefOf.Damage);
+        var variance = weapon.ToolComponent.ActorStatBonuses[StatDefOf.Variance];
+        var sample = actor.World.Random.NextSingle();
+        var offset = variance * (2 * sample - 1);
+        var final = (int)MathF.Round(value + offset, MidpointRounding.AwayFromZero); 
+        var profile = (GearProfileDef)weapon.Profile;
+        ArgumentNullException.ThrowIfNull(profile.Damage);
         var type = profile.Damage;
-        return (value, type);
+        return (final, type);
     }
 
     static public void ResolveWeaponAttack(Actor attacker, Actor defender)

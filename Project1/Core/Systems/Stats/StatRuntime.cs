@@ -1,9 +1,5 @@
-﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Entities.Stats;
-using Project1.Core.Stats;
-using Project1.Framework;
+﻿using Project1.Core.Entities.Stats;
 using Project1.Framework.Events;
-using System;
 
 namespace Project1.Core.Systems.Stats;
 

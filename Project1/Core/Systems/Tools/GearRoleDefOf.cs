@@ -3,10 +3,8 @@ using Project1.Core.Systems.Gear;
 
 namespace Project1.Core.Systems.Tools;
 
-//[EnsureStaticCtorCall]
 static class GearRoleDefOf
 {
-    //public static readonly GearRoleDef Tool = new("Tool", slot: GearSlotDefOf.Mainhand, bones: BoneStructureDefOf.Tool, stats: [StatDefOf.ToolSpeed, StatDefOf.ToolEffectiveness]);
     public static readonly GearRoleDef MainHand = new("MainHand", slot: GearSlotDefOf.Mainhand, bones: BoneStructureDefOf.Tool, stats: [/*StatDefOf.ItemSpeed, StatDefOf.ItemPower*/])
     { 
         Worker = new GearRoleWorker_MainHand()

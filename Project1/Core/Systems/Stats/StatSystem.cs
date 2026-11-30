@@ -74,7 +74,7 @@ public static class StatSystem
 
         AllStats = [.. statdefs];
 
-        ActorStats = [.. AllStats.Where(s => s.Worker.IsApplicable(s, ActorDnaDefOf.Npc))];
+        ActorStats = [.. AllStats.Where(s => s.IsActorStat && s.Worker.IsApplicable(s, ActorDnaDefOf.Npc))];
 
         foreach (var stat in statdefs.Where(s => s.TargetDef is not null))
             DerivedStats[stat.TargetDef] = stat;

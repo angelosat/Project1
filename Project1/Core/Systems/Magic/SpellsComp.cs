@@ -56,11 +56,16 @@ public class SpellsComp : EntityComp
             {
                 var text = string.Join('\n', [
                     spell.LabelReadable,
-                    spell.Cost
-                    ,
+                    spell.Cost,
                     string.Join('\n', spell.EffectsNew.Select(e=>
                     e.ToString((Actor)this.Owner)))
                 ]);
+                if(spell.Cooldown is { } cd)
+                {
+                    text = string.Join('\n', [
+                        text,
+                        $"{cd.FormatRealTime()} Cooldown"]);
+                }
                 return text;
             }
         });

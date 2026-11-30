@@ -351,11 +351,12 @@ internal static class ToolSystem
 
     public static float? CalculateStat(Entity item, StatDef stat)
     {
-        var comp = item.ToolComponent;
-        var stats = comp.IntrinsicStats;
-        if (!stats.TryGetValue(stat, out var runtime))
-            return null;
-        return runtime.Value;
+        return item.ToolComponent.ActorStatBonuses.GetValueOrDefault(stat);
+        //var comp = item.ToolComponent;
+        //var stats = comp.ActorStatBonuses;
+        //if (!stats.TryGetValue(stat, out var runtime))
+        //    return null;
+        //return runtime.Value;
     }
 
     public static IEnumerable<StatDef> GetSupportedStats(Entity item)
@@ -400,8 +401,8 @@ internal static class ToolSystem
     {
         var comp = item.ToolComponent;
         var profile = item.Profile as GearProfileDef;
-        var stats = comp.IntrinsicStats;
-        var magnitude = stats[StatDefOf.ItemPower].Value;
+        var stats = comp.ActorStatBonuses;
+        var magnitude = stats[StatDefOf.ItemPower];
         var profileMod = profile.ToolUsesModifiers[capability];
         return magnitude * profileMod;
     }

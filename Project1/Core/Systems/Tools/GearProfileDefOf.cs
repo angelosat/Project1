@@ -8,23 +8,6 @@ using Project1.Framework;
 
 namespace Project1.Core.Systems.Tools;
 
-//[EnsureStaticCtorCall]
-//public static class WeaponCategoryDefOf
-//{
-//    public static readonly WeaponCategoryDef Shovel = new("Shovel", trainable: false);
-//    public static readonly WeaponCategoryDef Sword = new("Sword", trainable: true);
-//    public static readonly WeaponCategoryDef Hammer = new("Hammer", trainable: true);
-//    public static readonly WeaponCategoryDef Mace = new("Mace", trainable: true);
-//    public static readonly WeaponCategoryDef Axe = new("Axe", trainable: true);
-
-//    static WeaponCategoryDefOf()
-//    {
-//        Def.Register(typeof(WeaponCategoryDefOf));
-//    }
-//}
-
-
-
 [EnsureStaticCtorCall]
 static class GearProfileDefOf
 {
@@ -37,7 +20,6 @@ static class GearProfileDefOf
         ToolUses = [ToolUseDefOf.Digging],
         Damage = DamageDefOf.Blunt,
         BaseSpeed = 1.3f,
-        //WeaponSkill = SkillDefOf.Digging,
         ExampleBone = BoneDefOf.ToolHandle,
         BoneSprites =
         {

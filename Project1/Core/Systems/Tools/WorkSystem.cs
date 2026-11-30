@@ -42,7 +42,7 @@ public static class WorkSystem
         else
         {
             var profile = mainHand.Profile as GearProfileDef;
-            var power = mainHand.ToolComponent.IntrinsicStats[StatDefOf.ItemPower].Value;
+            var power = mainHand.ToolComponent.ActorStatBonuses[StatDefOf.ItemPower];
             foreach(var (capability, mod) in profile.ToolUsesModifiers)
             {
                 var final = power * mod;
@@ -64,7 +64,7 @@ public static class WorkSystem
             return unarmedStatValue;
         }
         var profile = mainHand.Profile as GearProfileDef;
-        var power = mainHand.ToolComponent.IntrinsicStats[StatDefOf.ItemPower].Value;
+        var power = mainHand.ToolComponent.ActorStatBonuses[StatDefOf.ItemPower];
         var itemMod = profile.ToolUsesModifiers.GetValueOrDefault(capability);
         var actorMod = actor.Stats.GetResolved(StatSystem.GetDerivedStat(capability));
         var final = power * itemMod * actorMod;

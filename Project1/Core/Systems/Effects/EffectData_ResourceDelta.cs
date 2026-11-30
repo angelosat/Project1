@@ -58,7 +58,7 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
         var final = scaledDelta - offset;
         return new EffectData_ResourceDelta()
         {
-            Delta = Round(final),//(int)MathF.Round(final, MidpointRounding.AwayFromZero),
+            Delta = Round(final),
             Resource = this.Resource,
             DamageType = this.DamageType,
             MetaData = metaData

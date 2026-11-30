@@ -148,6 +148,12 @@ public sealed class EffectsComp : EntityComp
     internal bool Any<T>(Func<T, bool> condition) where T : EffectData
         => this.ActiveEffects.Any(e => (e.Dto is T typed) && condition(typed));
 
+    internal bool Any<T>() where T : EffectData
+        => this.ActiveEffects.Any(e => e.Dto is T typed);
+
+    internal bool Any(EffectDef def)
+      => this.ActiveEffects.Any(e => e.Dto.Def == def);
+
     internal void RemoveAt(int effectIndex)
     {
         var f = this.ActiveEffects[effectIndex];

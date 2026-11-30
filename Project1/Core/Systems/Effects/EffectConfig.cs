@@ -1,9 +1,9 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
+using Project1.Core.Stats;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 
 namespace Project1.Core.Systems.Effects;
 
@@ -14,7 +14,12 @@ public abstract record EffectConfig : ISerializableNewNew<EffectConfig>
     public float Score(Actor actor)
         => this.Def.Worker.Score(actor, this);
 
-    public abstract string GetString(float scaling);
+    public abstract string GetString(float scale);
+
+    public override string ToString()
+        => this.GetString(1f);
+
+    internal string ToString(Actor actor) => this.GetString(1f + actor.Stats.GetFinal(StatDefOf.SpellPower));
 
     public abstract EffectData CreateData(EffectMetaData metaData);
 
@@ -43,5 +48,7 @@ public abstract record EffectConfig : ISerializableNewNew<EffectConfig>
     protected virtual void ReadInt(IDataReader r) { }
 
     internal virtual IEnumerable<string> ConfigErrors() => [];
+
+    
 }
 

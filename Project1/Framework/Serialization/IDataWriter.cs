@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using Microsoft.Xna.Framework;
+using Project1.Core;
+using System.Collections.Generic;
 using System.IO;
-using Microsoft.Xna.Framework;
 
 namespace Project1.Framework.Serialization
 {

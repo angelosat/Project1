@@ -1,15 +1,24 @@
 ﻿using Project1.Core.AI;
 using Project1.Core.AI.Behaviors;
+using Project1.Core.Entities.Actors;
 using Project1.Core.Interactions;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Stats;
 using Project1.Framework;
 
 namespace Project1.Core.Systems.Magic;
 
 public record struct SpellEffectConfig(EffectConfig Config,
-                                       EffectSchedule Schedule);
+                                       EffectSchedule Schedule)
+{
+    public override readonly string ToString()
+       => $"{this.Config} {this.Schedule}";
+
+    public readonly string ToString(Actor actor)
+        => $"{this.Config.ToString(actor)} {this.Schedule}";
+}
 
 [EnsureStaticCtorCall]
 public static class SpellDefOf
@@ -25,8 +34,8 @@ public static class SpellDefOf
         )
     {
         EffectsNew = [
-            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = -10, RandomVariance = 3 }, EffectSchedule.Instant),
-            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = -3 }, EffectSchedule.Timed(Ticks.FromSeconds(2f), tickCount: 3))]
+            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, DamageType = DamageDefOf.Fire, Delta = -10, RandomVariance = 3 }, EffectSchedule.Instant),
+            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, DamageType = DamageDefOf.Fire, Delta = -3 }, EffectSchedule.Timed(Ticks.FromSeconds(2f), tickCount: 3))]
     };
 
     public static readonly SpellDef Healing = new("Healing",
@@ -38,7 +47,7 @@ public static class SpellDefOf
         castTimeInSecs: 5,
         cooldown: Ticks.FromSeconds(2))
     {
-        EffectsNew = [new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Instant)]
+        EffectsNew = [new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, DamageType = DamageDefOf.Holy, Delta = 50 }, EffectSchedule.Instant)]
     };
 
     public static readonly SpellDef Mending = new("Mending",
@@ -49,7 +58,7 @@ public static class SpellDefOf
         cost: new(ResourceDefOf.Mana, 20),
         castTimeInSecs: 2)
     {
-        EffectsNew = [new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 50 }, EffectSchedule.Timed(Ticks.FromMinutes(5), 5))]
+        EffectsNew = [new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, DamageType = DamageDefOf.Nature, Delta = 50 }, EffectSchedule.Timed(Ticks.FromMinutes(5), 5))]
     };
 
     public static readonly SpellDef HealingPotion = new("HealingPotion",
@@ -60,7 +69,7 @@ public static class SpellDefOf
             castTimeInSecs: 5)
     {
         EffectsNew = [
-            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, Delta = 10 }, EffectSchedule.Instant),
+            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, DamageType = DamageDefOf.Nature, Delta = 10 }, EffectSchedule.Instant),
             new(new EffectConfig_ConsumableCooldown { Family = ConsumableDefOf.Potion }, EffectSchedule.Timed(Ticks.FromMinutes(30), 1))
         ]
     };

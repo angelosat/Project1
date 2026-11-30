@@ -181,24 +181,18 @@ internal static class CombatSystem
         var world = (StaticWorld)actor.World;
         var session = world.Combat.Get(actor);
         ArgumentNullException.ThrowIfNull(session);
-        session.MarkFlee(actor);
+        //session.MarkFlee(actor);
         var fleeChance = actor.Stats.GetFinal(StatDefOf.FleeChance);
-        fleeChance = 100f;// 50f;
+        fleeChance = 100f;// PLACEHOLDER
         if (!world.Random.Roll100((int)fleeChance))
         {
-            // TODO report flee failure
             world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, false));
             return;
         }
-        //actor.Effects.Apply(new EntityEffectRuntime()
-        //{
-        //    Dto = new EffectConfig_Flee().CreateData()
-        //});
         world.Events.Post(new ActorEffectAppliedNewNewEvent(world, actor.RefId,
             new EffectConfig_Flee(),
             EffectSchedule.Timed(Ticks.FromMinutes(30), 1)));
         world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, true));
-        // TODO report flee success
     }
 
     private static void OnWorldCombatFlee(WorldCombatFleeEvent e)

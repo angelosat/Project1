@@ -6,7 +6,11 @@ using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Magic;
 
-public record struct SpellCost(ResourceDef Resource, int Value);
+public record struct SpellCost(ResourceDef Resource, int Value)
+{
+    public override readonly string ToString() => 
+        $"{this.Value} {this.Resource.LabelReadable}";
+}
 
 [Flags]
 public enum SpellSubject { Self = 0x1, Other = 0x2, Any = Self | Other }

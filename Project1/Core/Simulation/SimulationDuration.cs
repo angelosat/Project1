@@ -11,6 +11,12 @@ public record struct SimulationDuration(int Value)
     public static implicit operator int(SimulationDuration d) => d.Value;
     public static implicit operator SimulationDuration(int i) => new() { Value = i };
 
+    public static SimulationDuration operator *(SimulationDuration duration, int multiplier)
+        => new(duration.Value * multiplier);
+
+    public static SimulationDuration operator *(int multiplier, SimulationDuration duration)
+        => duration * multiplier;
+
     public readonly TimeSpan ToRealTime()
         => TimeSpan.FromSeconds(Ticks.PerGameSecond * this.Value);
 

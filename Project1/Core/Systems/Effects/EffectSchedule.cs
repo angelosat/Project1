@@ -10,6 +10,10 @@ public readonly record struct EffectSchedule
     : ISerializableNewNew<EffectSchedule>
 {
     //public const int IndefiniteTickCount = -1;
+    public override string ToString() => 
+        this.IsInstant ? 
+        string.Empty :
+        $"every {this.TickInterval.FormatRealTime()} for {(this.TickInterval * this.TickCount).FormatRealTime()}";
 
     public bool IsInstant { get; }
     public SimulationDuration TickInterval { get; }

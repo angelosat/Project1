@@ -30,7 +30,8 @@ namespace Project1.Core.UI
             //this.AddControls(this.GuiList);
             this.AddControlsVertically(
                 this.GuiList, 
-                scrollable.ToPanelLabeled("Recipe masteries"));
+                scrollable.ToPanelLabeled("Recipe masteries"),
+                actor.Spellbook.GetDetailedGui());
         }
     }
 }

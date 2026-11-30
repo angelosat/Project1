@@ -21,7 +21,7 @@ internal sealed class CombatRuntime(int id, Actor first, Actor second)
 
     readonly List<MeleeAttackResult> Log = [];
 
-    readonly HashSet<EntityRefId> FleeAttempts = [];
+    //readonly HashSet<EntityRefId> FleeAttempts = [];
 
     readonly static int BaseCooldown = Ticks.FromMinutes(1);
 
@@ -181,12 +181,12 @@ internal sealed class CombatRuntime(int id, Actor first, Actor second)
         throw new UnreachableException();
     }
 
-    internal bool HasAttemptedFlee(EntityRefId refId)
-        => this.FleeAttempts.Contains(refId);
+    //internal bool HasAttemptedFlee(EntityRefId refId)
+    //    => this.FleeAttempts.Contains(refId);
 
-    internal void MarkFlee(Actor actor)
-        => this.FleeAttempts.Add(actor.RefId);
+    //internal void MarkFlee(Actor actor)
+    //    => this.FleeAttempts.Add(actor.RefId);
 
-    internal bool CanFlee(Actor actor)
-        => !this.HasAttemptedFlee(actor.RefId);
+    //internal bool CanFlee(Actor actor)
+    //    => !this.HasAttemptedFlee(actor.RefId);
 }

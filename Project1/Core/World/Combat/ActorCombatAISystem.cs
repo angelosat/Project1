@@ -51,7 +51,7 @@ static class ActorCombatAISystem
             }
         }
 
-        if (session.CanFlee(actor))
+        if (CanFlee(actor))
         {
             var healthThreshold = .5f;
             var health = actor.Resources.Get(ResourceDefOf.Health);
@@ -86,4 +86,7 @@ static class ActorCombatAISystem
 
     static bool IsInDanger(Actor actor)
         => actor.Resources.Get(ResourceDefOf.Health).Percentage < .5f;
+
+    static bool CanFlee(Actor actor)
+        => !actor.Effects.Any(EffectDefOf.Fled);
 }

@@ -1,19 +1,29 @@
-﻿using Project1.Core.Helpers;
+﻿using Project1.Core.Entities.Stats;
+using Project1.Core.Helpers;
 using Project1.Core.Systems.Resources;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
 
+#nullable enable
+
 namespace Project1.Core.Systems.Effects;
 
 public sealed record EffectConfig_ResourceDelta : EffectConfig
 {
+    public required DamageDef DamageType;
 
     public required int Delta;
 
     public int RandomVariance;
 
     public required ResourceDef Resource;
+
+    (int min, int max) GetRange(float scale)
+    {
+        var (min, max) = Range;
+        return ((int)(min * scale), (int)(max * scale));
+    }
 
     (int min, int max) Range
     {
@@ -30,12 +40,14 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
         this.Resource = r.ReadDef<ResourceDef>();
         this.Delta = r.ReadInt32();
         this.RandomVariance = r.ReadInt32();
+        this.DamageType = r.ReadDef<DamageDef>();
     }
 
     protected override void WriteInt(IDataWriter w)
         => w.Write(this.Resource)
             .Write(this.Delta)
-            .Write(this.RandomVariance);
+            .Write(this.RandomVariance)
+            .Write(this.DamageType);
 
     internal override IEnumerable<string> ConfigErrors()
     {
@@ -57,8 +69,15 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
         };
     }
 
-    public override string GetString(float scaling) =>
-        $"{(this.Delta >= 0 ? "Restores" : "Deals")} {this.Range.min} - {this.Range.max} {this.Resource.LabelReadable}";
+    public override string GetString(float scale)
+    {
+        var final = (int)(this.Delta * scale);
+        var (min, max) = this.GetRange(scale);
+        return $"{(final >= 0 ? "Restores" : "Damages")} {(this.RandomVariance > 0 ? $"{min} - {max}" : $"{Math.Abs(final)}")} {this.Resource.LabelReadable} [{this.DamageType.LabelReadable}]";
+    }
+
+    public override string ToString()
+        => this.GetString(1f);
 
     public override EffectDef Def => EffectDefOf.ResourceDelta;
 }

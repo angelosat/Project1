@@ -69,12 +69,6 @@ internal static class MagicSystem
     internal static void ApplyResourceDelta(Actor? source, Actor target, ResourceDef resource, DamageDef dmgType, int delta, SpellDef? spell, EffectApplicationType effectApplicationType)
     {
         float final = delta;
-        //if(final < 0 && spell is not null)
-        //{
-        //    var type = spell.School.DamageType;
-        //    var resistance = 1f - Math.Min(.95f, GetResistance(target, type));
-        //    final *= resistance;
-        //}
         if (final < 0 && dmgType is not null)
         {
             var resistance = 1f - Math.Min(.95f, GetResistance(target, dmgType));
@@ -82,8 +76,6 @@ internal static class MagicSystem
         }
         final = MathF.Round(final, MidpointRounding.AwayFromZero);
 
-        //ArgumentOutOfRangeException.ThrowIfZero(final);
-        //target.Resources.ApplyDelta(resource, final);
         ResourcesSystem.RequestApplyDelta(target, resource, final, source);
         target.World.Events.Post(new EffectResourceDeltaAppliedEvent((StaticWorld)target.World,
                                                                      source?.RefId ?? EntityRefId.Null,

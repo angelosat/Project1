@@ -22,18 +22,9 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
 
     (int min, int max) GetRange(float scale)
     {
-        var (min, max) = Range;
-        return ((int)(min * scale), (int)(max * scale));
-    }
-
-    (int min, int max) Range
-    {
-        get
-        {
-            var a = Math.Abs(this.Delta - this.RandomVariance);
-            var b = Math.Abs(this.Delta + this.RandomVariance);
-            return (Math.Min(a, b), Math.Max(a, b));
-        }
+        var a = Math.Abs(scale * (this.Delta - this.RandomVariance));
+        var b = Math.Abs(scale * (this.Delta + this.RandomVariance));
+        return (Round(Math.Min(a, b)), Round((Math.Max(a, b))));
     }
 
     protected override void ReadInt(IDataReader r)

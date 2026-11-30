@@ -59,7 +59,7 @@ public class SpellsComp : EntityComp
 
     public override string Name => "Spellbook";
 
-    public ICollection<SpellDef> Spells => this.Runtimes.Keys;
+    public IReadOnlyCollection<SpellDef> Spells => this.Runtimes.Keys;
 
     internal override GroupBox GetDetailedGui()
     {

@@ -44,22 +44,7 @@ internal static class SpellSystem
         if(spell.Category != SpellCategory.Offensive || IsHit(caster, spell))
             //ApplySpellEffects(caster, target, spell, CalculateScaleBonus(caster, spell));
             ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPower));
-        //switch (spell.Category)
-        //{
-        //    case SpellCategory.Neutral:
-        //    case SpellCategory.Defensive:
-        //        //ApplySpellEffects(target, spell);
-        //        break;
-
-        //    case SpellCategory.Offensive:
-        //        var hit = IsHit(actor, spell);
-        //        //scale = CombatSystem.ResolveMagicHit(actor, target, spell);
-        //        break;
-
-        //    default:
-        //        throw new UnreachableException();
-        //}
-        //ApplySpellEffects(target, spell, scale);
+ 
         ConsumeResource(caster, spell);
         TriggerCooldown(caster, spell);
     }
@@ -89,6 +74,7 @@ internal static class SpellSystem
 
     static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell, float scale)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
         var world = (StaticWorld)target.World;
         foreach (var spConfig in spell.EffectsNew)
         {
@@ -99,7 +85,7 @@ internal static class SpellSystem
                                                                 new EffectMetaData
                                                                 {
                                                                     School = spell.School,
-                                                                    ScaleBonus = scale,
+                                                                    Scale = scale,
                                                                     Source = caster.RefId,
                                                                     Spell = spell,
                                                                     ApplicationType = spConfig.Schedule.TickInterval > 0 ? EffectApplicationType.Periodic : EffectApplicationType.Direct,

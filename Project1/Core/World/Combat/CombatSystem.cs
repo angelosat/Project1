@@ -62,21 +62,21 @@ internal static class CombatSystem
         var tick = attacker.World.CurrentTick;
         var attackerId = attacker.RefId;
 
-        var toHit = (int)attacker.Stats.GetFinal(StatDefOf.MeleeHitChance);
+        var toHit = (int)attacker.Stats.GetResolved(StatDefOf.MeleeHitChance);
         toHit = 100;
         var random = attacker.World.Random;
         if (!random.Roll100(toHit))
             return new(tick, attackerId, AttackResultTypes.Miss, DamageInfo.Empty, 0, null);
 
-        var dodge = defender.Stats.GetFinal(StatDefOf.DodgeChance);
+        var dodge = defender.Stats.GetResolved(StatDefOf.DodgeChance);
         if (random.Roll100((int)dodge))
             return new(tick, attackerId, AttackResultTypes.Dodge, DamageInfo.Empty, 0, null);
 
-        var parry = defender.Stats.GetFinal(StatDefOf.ParryChance);
+        var parry = defender.Stats.GetResolved(StatDefOf.ParryChance);
         if (random.Roll100((int)parry))
             return new(tick, attackerId, AttackResultTypes.Parry, DamageInfo.Empty, 0, null);
 
-        var toCrit = (int)attacker.Stats.GetFinal(StatDefOf.CriticalChance);
+        var toCrit = (int)attacker.Stats.GetResolved(StatDefOf.CriticalChance);
         var isCrit = random.Roll100((int)toCrit);
       
         var (damageValue, damageType) = GetAttackDamage(attacker);
@@ -88,7 +88,7 @@ internal static class CombatSystem
 
         var resistandeDef = DamageToResistanceDefs[damageType];
         var resistanceStat = StatSystem.GetDerivedStat(resistandeDef);
-        var resistance = defender.Stats.GetFinal(resistanceStat);
+        var resistance = defender.Stats.GetResolved(resistanceStat);
 
         var multiplier = isCrit ? 1.5f : 1f;
 
@@ -107,7 +107,7 @@ internal static class CombatSystem
         var gear = actor.Gear;
         var weapon = gear.Weapon;
         if (weapon is null)
-            return ((int)actor.Stats.GetFinal(StatDefOf.Unarmed), DamageDefOf.Blunt);
+            return ((int)actor.Stats.GetResolved(StatDefOf.Unarmed), DamageDefOf.Blunt);
         var value = (int)weapon.ToolComponent.IntrinsicStats.GetValueOrDefault(StatDefOf.ItemPower).Value;
         var profile = weapon.Profile as GearProfileDef;
         var type = profile.Damage;
@@ -182,7 +182,7 @@ internal static class CombatSystem
         var session = world.Combat.Get(actor);
         ArgumentNullException.ThrowIfNull(session);
         //session.MarkFlee(actor);
-        var fleeChance = actor.Stats.GetFinal(StatDefOf.FleeChance);
+        var fleeChance = actor.Stats.GetResolved(StatDefOf.FleeChance);
         fleeChance = 100f;// PLACEHOLDER
         if (!world.Random.Roll100((int)fleeChance))
         {
@@ -249,7 +249,7 @@ internal static class CombatSystem
 
     static bool IsHit(Actor caster, SpellDef spell, Random random)
     {
-        var toHit = (int)caster.Stats.GetFinal(StatDefOf.SpellHitChance);
+        var toHit = (int)caster.Stats.GetResolved(StatDefOf.SpellHitChance);
         toHit = 100;
         var roll = random.Roll100(toHit);
         return roll;
@@ -284,7 +284,7 @@ internal static class CombatSystem
 
         var resistandeDef = DamageToResistanceDefs[damageType];
         var resistanceStat = StatSystem.GetDerivedStat(resistandeDef);
-        var resistance = target.Stats.GetFinal(resistanceStat);
+        var resistance = target.Stats.GetResolved(resistanceStat);
 
         var multiplier = 1f;// isCrit ? 1.5f : 1f;
 

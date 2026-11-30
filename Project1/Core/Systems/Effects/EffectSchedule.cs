@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Simulation;
 using Project1.Framework.Serialization;
 using System;
+using System.Collections.Generic;
 
 #nullable enable
 
@@ -10,10 +11,22 @@ public readonly record struct EffectSchedule
     : ISerializableNewNew<EffectSchedule>
 {
     //public const int IndefiniteTickCount = -1;
-    public override string ToString() => 
-        this.IsInstant ? 
-        string.Empty :
-        $"every {this.TickInterval.FormatRealTime()} for {(this.TickInterval * this.TickCount).FormatRealTime()}";
+    public override string ToString()
+    //=>
+    //this.IsInstant ? 
+    //string.Empty :
+    //$"every {this.TickInterval.FormatRealTime()} for {(this.TickInterval * this.TickCount).FormatRealTime()}";
+    {
+        if (this.IsInstant)
+            return string.Empty;
+        var text = new List<string>(2)
+        {
+            $"every {this.TickInterval.FormatRealTime()}"
+        };
+        if (this.TickCount != Ticks.Indefinite)
+            text.Add($"for {(this.TickInterval * this.TickCount).FormatRealTime()}");
+        return string.Join(' ', text);
+    }
 
     public bool IsInstant { get; }
     public SimulationDuration TickInterval { get; }

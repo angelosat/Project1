@@ -41,7 +41,7 @@ public sealed class ActorStatTracker(Actor actor)
     //    this.MarkStatsDirty();
     //}
 
-    public float GetFinal(StatDef def)
+    public float GetResolved(StatDef def)
     {
         var runtime = this.Stats[def];
         if (runtime.Dirty)
@@ -62,7 +62,7 @@ public sealed class ActorStatTracker(Actor actor)
     internal string ResolveAndFormat(StatDef def)
     {
         var runtime = this.Stats[def];
-        var value = this.GetFinal(def);
+        var value = this.GetResolved(def);
         return $"{StatSystem.Format(def, value)}"; // +{StatSystem.Format(def, runtime.Bonus)}";
     }
 
@@ -74,7 +74,7 @@ public sealed class ActorStatTracker(Actor actor)
 
     internal string Breakdown(StatDef def)
     {
-        this.GetFinal(def);
+        this.GetResolved(def);
         var runtime = this.Stats[def];
 
         return $"{def.LabelReadable}: {StatSystem.Format(def, runtime.Value)} (base) + {StatSystem.Format(def, runtime.Mod)} (bonus)";

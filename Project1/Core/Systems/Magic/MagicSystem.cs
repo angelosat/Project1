@@ -66,13 +66,18 @@ internal static class MagicSystem
        .Where(s => s.EffectsNew.All(e => !target.Effects.Any(e.Config)))
        .FirstOrDefault(s => s.Category == SpellCategory.Offensive);
 
-    internal static void ApplyResourceDelta(Actor? source, Actor target, ResourceDef resource, int delta, SpellDef? spell, EffectApplicationType effectApplicationType)
+    internal static void ApplyResourceDelta(Actor? source, Actor target, ResourceDef resource, DamageDef dmgType, int delta, SpellDef? spell, EffectApplicationType effectApplicationType)
     {
         float final = delta;
-        if(final < 0 && spell is not null)
+        //if(final < 0 && spell is not null)
+        //{
+        //    var type = spell.School.DamageType;
+        //    var resistance = 1f - Math.Min(.95f, GetResistance(target, type));
+        //    final *= resistance;
+        //}
+        if (final < 0 && dmgType is not null)
         {
-            var type = spell.School.DamageType;
-            var resistance = 1f - Math.Min(.95f, GetResistance(target, type));
+            var resistance = 1f - Math.Min(.95f, GetResistance(target, dmgType));
             final *= resistance;
         }
         final = MathF.Round(final, MidpointRounding.AwayFromZero);
@@ -90,7 +95,7 @@ internal static class MagicSystem
 
     internal static float GetResistance(Actor actor, DamageDef damageType)
         //=> actor.Stats.GetFinal(StatSystem.GetDerivedStat(damageType));
-        => actor.Stats.GetFinal(StatSystem.GetDerivedStat(DamageDefOf.GetResistanceDef(damageType)));
+        => actor.Stats.GetResolved(StatSystem.GetDerivedStat(DamageDefOf.GetResistanceDef(damageType)));
 }
 
 public enum EffectApplicationType { Direct, Periodic }

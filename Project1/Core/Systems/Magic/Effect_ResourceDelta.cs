@@ -20,6 +20,7 @@ public sealed class Effect_ResourceDelta
         MagicSystem.ApplyResourceDelta(actor.World.ResolveOrNull<Actor>(dto.MetaData.Source),
                                        actor,
                                        dto.Resource,
+                                       dto.DamageType,
                                        dto.Delta,
                                        dto.MetaData.Spell,
                                        dto.MetaData.ApplicationType);

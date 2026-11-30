@@ -13,30 +13,53 @@ namespace Project1.Core.Systems.Magic;
 
 public class SpellsComp : EntityComp
 {
-    readonly Dictionary<SpellDef, SimulationTick> Cooldowns = [];
-
-    HashSet<SpellDef> Spellbook = [];
-
-    internal void Add(SpellDef spell)
-        => this.Spellbook.Add(spell);
-
-    internal bool IsOnCooldown(SpellDef spell)
+    sealed class SpellbookEntry(SpellDef spell, SimulationTick cooldown, int experience = 0)
+        : ISerializableNewNew<SpellbookEntry>
     {
-        if (this.Cooldowns.TryGetValue(spell, out var tick) && 
-            this.Owner.World.CurrentTick < tick)
-            return true;
-        this.Cooldowns.Remove(spell);
-        return false;
+        internal SpellDef Spell = spell;
+        internal SimulationTick Cooldown = cooldown;
+        internal int Experience = experience;
+
+        public static SpellbookEntry Create(IDataReader r)
+            => new(r.ReadDef<SpellDef>(), (SimulationTick)r.ReadUInt64(), r.ReadInt32());
+
+        public IDataWriter Write(IDataWriter w)
+            => w.Write(this.Spell)
+                .Write(this.Cooldown)
+                .Write(this.Experience);
     }
 
+    readonly Dictionary<SpellDef, SimulationTick> Cooldowns = [];
+    Dictionary<SpellDef, SpellbookEntry> Runtimes = [];
+
+    //HashSet<SpellDef> Spellbook = [];
+
+    internal void Add(SpellDef spell)
+        //=> this.Spellbook.Add(spell);
+        => this.Runtimes.Add(spell, new(spell, cooldown: 0));
+
+    internal bool IsOnCooldown(SpellDef spell)
+        => this.Owner.World.CurrentTick < this.Runtimes[spell].Cooldown;
+    //{
+
+
+    //    if (this.Cooldowns.TryGetValue(spell, out var tick) && 
+    //        this.Owner.World.CurrentTick < tick)
+    //        return true;
+    //    this.Cooldowns.Remove(spell);
+    //    return false;
+    //}
+
     internal void TriggerCooldown(SpellDef spell, SimulationTick finishTick)
-        => this.Cooldowns[spell] = finishTick;
+        //=> this.Cooldowns[spell] = finishTick;
+        => this.Runtimes[spell].Cooldown = finishTick;
+        //=> this.Runtimes.Update(spell, s=>new(s, s.Cooldown = finishTick, s.Experience));
 
     public override EntityCompDef CompDef => EntityCompDefOf.Abilities;
 
     public override string Name => "Spellbook";
 
-    public IReadOnlySet<SpellDef> Spells => this.Spellbook;
+    public ICollection<SpellDef> Spells => this.Runtimes.Keys;
 
     internal override GroupBox GetDetailedGui()
     {
@@ -59,10 +82,12 @@ public class SpellsComp : EntityComp
     }
 
     public override void Write(IDataWriter w)
-        => w.Write(this.Spellbook);
+        //=> w.Write(this.Spellbook);
+        => w.WriteNew(this.Runtimes.Values);
 
     public override void Read(IDataReader r)
     {
-        this.Spellbook = [.. r.ReadListDef<SpellDef>()];
+        //this.Spellbook = [.. r.ReadListDef<SpellDef>()];
+        this.Runtimes = r.ReadListNewNew<SpellbookEntry>().ToDictionary(e => e.Spell);
     }
 }

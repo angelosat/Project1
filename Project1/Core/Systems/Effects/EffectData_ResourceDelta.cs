@@ -2,6 +2,7 @@
 using Project1.Core.Helpers;
 using Project1.Core.Systems.Resources;
 using Project1.Framework.Serialization;
+using SharpDX.Direct2D1.Effects;
 using System;
 using System.Collections.Generic;
 
@@ -51,33 +52,38 @@ public sealed record EffectConfig_ResourceDelta : EffectConfig
 
     internal override IEnumerable<string> ConfigErrors()
     {
-        if (this.RandomVariance > Math.Abs(this.Delta))
+        if (this.RandomVariance < 0)
+            yield return "Random variance cannot be negative.";
+
+        if (this.RandomVariance > Math.Abs((long)this.Delta))
             yield return "Random variance cannot exceed the absolute delta.";
     }
 
     public override EffectData CreateData(EffectMetaData metaData)
     {
-        var scaledDelta = metaData.Scale * Delta;
+        var scaledDelta = metaData.Scale * this.Delta;
         var scaledVariance = metaData.Scale * this.RandomVariance;
         var offset = scaledVariance * (2 * metaData.RandomSample - 1);
         var final = scaledDelta - offset;
         return new EffectData_ResourceDelta()
         {
-            Delta = (int)MathF.Round(final, MidpointRounding.AwayFromZero),
-            Resource = Resource,
+            Delta = this.Round(final),//(int)MathF.Round(final, MidpointRounding.AwayFromZero),
+            Resource = this.Resource,
+            DamageType = this.DamageType,
             MetaData = metaData
         };
     }
 
+    int RoundScaledDelta(float scale) => (int)MathF.Round(this.Delta * scale, MidpointRounding.AwayFromZero);
+    int RoundScaled(float value, float scale) => (int)MathF.Round(value * scale, MidpointRounding.AwayFromZero);
+    int Round(float value) => (int)MathF.Round(value, MidpointRounding.AwayFromZero);
+
     public override string GetString(float scale)
     {
-        var final = (int)(this.Delta * scale);
+        var final = this.Round(this.Delta * scale);
         var (min, max) = this.GetRange(scale);
         return $"{(final >= 0 ? "Restores" : "Damages")} {(this.RandomVariance > 0 ? $"{min} - {max}" : $"{Math.Abs(final)}")} {this.Resource.LabelReadable} [{this.DamageType.LabelReadable}]";
     }
-
-    public override string ToString()
-        => this.GetString(1f);
 
     public override EffectDef Def => EffectDefOf.ResourceDelta;
 }
@@ -88,6 +94,8 @@ public sealed class EffectData_ResourceDelta : EffectData<EffectConfig_ResourceD
     public required int Delta;
 
     public required ResourceDef Resource;
+
+    public required DamageDef DamageType;
 
     protected override bool Matches(EffectConfig_ResourceDelta inc)
     {
@@ -101,12 +109,14 @@ public sealed class EffectData_ResourceDelta : EffectData<EffectConfig_ResourceD
     {
         Resource = r.ReadDef<ResourceDef>();
         Delta = r.ReadInt32();
+        DamageType = r.ReadDef<DamageDef>();
         return this;
     }
 
     public override void Write(IDataWriter w)
         => w.Write(Resource)
-            .Write(Delta);
+            .Write(Delta)
+            .Write(this.DamageType);
 
     public override EffectDef Def => EffectDefOf.ResourceDelta;
 }

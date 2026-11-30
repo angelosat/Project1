@@ -42,7 +42,8 @@ internal static class SpellSystem
                 );
 
         if(spell.Category != SpellCategory.Offensive || IsHit(caster, spell))
-            ApplySpellEffects(caster, target, spell, CalculateScaleBonus(caster, spell));
+            //ApplySpellEffects(caster, target, spell, CalculateScaleBonus(caster, spell));
+            ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPower));
         //switch (spell.Category)
         //{
         //    case SpellCategory.Neutral:
@@ -66,7 +67,7 @@ internal static class SpellSystem
     static bool IsHit(Actor caster, SpellDef spell)
     {
         var random = caster.World.Random;
-        var toHit = (int)caster.Stats.GetFinal(StatDefOf.SpellHitChance);
+        var toHit = (int)caster.Stats.GetResolved(StatDefOf.SpellHitChance);
         toHit = 100;
         var roll = random.Roll100(toHit);
         return roll;

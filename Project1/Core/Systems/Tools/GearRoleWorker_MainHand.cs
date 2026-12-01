@@ -1,4 +1,6 @@
 ﻿using Project1.Core.Entities;
+using Project1.Core.Gear;
+using Project1.Core.Simulation;
 using Project1.Core.Stats;
 using Project1.Core.World.Combat;
 using Project1.Framework.UI;
@@ -17,26 +19,34 @@ sealed class GearRoleWorker_MainHand : GearRoleWorker
         comp.IntrinsicStats[StatDefOf.ItemPower] = power;
         comp.IntrinsicStats[StatDefOf.ItemSpeed] = speed;
         //comp.IntrinsicStats[StatDefOf.Variance] = 3;
+
+        comp.AddAttribute(GearAttributeDefOf.Damage);
+        comp.AddAttribute(GearAttributeDefOf.Speed);
     }
     public override IEnumerable<LabelNew> GetControls(Entity item)
     {
         var comp = item.ToolComponent;
         var profile = item.Profile as GearProfileDef;
-        var stats = comp.IntrinsicStats;
+        //var stats = comp.IntrinsicStats;
+        //if (profile.Damage is not null)
+        //{
+        //    var magnitude = stats[StatDefOf.ItemPower];
+        //    var variance = CombatSystem.DamageVariance;
+        //    var min = MathF.Round(magnitude * (1 - variance), MidpointRounding.AwayFromZero);
+        //    var max = MathF.Round(magnitude * (1 + variance), MidpointRounding.AwayFromZero);
+        //    yield return new LabelNew($"{min} - {max} {profile.Damage.LabelReadable}");
 
+        //}
         if (profile.Damage is not null)
         {
-            var magnitude = stats[StatDefOf.ItemPower];
-            //var variance = stats[StatDefOf.Variance];
+            var magnitude = comp.GetAttribute(GearAttributeDefOf.Damage);
             var variance = CombatSystem.DamageVariance;
-            //(float min, float max) = (magnitude * (1 - variance), magnitude * (1 + variance));
-            //yield return new LabelNew($"{MathF.Round(min, MidpointRounding.AwayFromZero)} - {MathF.Round(max, MidpointRounding.AwayFromZero)} {profile.Damage.LabelReadable}");
             var min = MathF.Round(magnitude * (1 - variance), MidpointRounding.AwayFromZero);
             var max = MathF.Round(magnitude * (1 + variance), MidpointRounding.AwayFromZero);
-            yield return new LabelNew($"{min} - {max} {profile.Damage.LabelReadable}");
-
+            yield return new LabelNew(() => $"{min} - {max} {profile.Damage.LabelReadable}");
         }
-
+        var speed = comp.GetAttribute(GearAttributeDefOf.Speed);
+        yield return new LabelNew(() => $"Speed: {new SimulationDuration(Ticks.FromSeconds(speed)).FormatRealTime()}");
         if (profile.ToolUses is not null)
             foreach (var usage in profile.ToolUses)
             {

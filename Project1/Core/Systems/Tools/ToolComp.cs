@@ -26,13 +26,13 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
 
     readonly List<ToolUseDef> Skills = [];
 
+    Dictionary<GearAttributeDef, GearAttributeRuntime> Attributes = [];
+
     public readonly Dictionary<StatBonusDef, float> ActorEnhancements = [];
 
     public CraftsmanshipDef Craftsmanship = CraftsmanshipDefOf.Standard;
 
     public readonly Dictionary<StatDef, float> IntrinsicStats = [];
-
-    internal readonly Dictionary<GearAttributeDef, GearAttributeRuntime> Attributes = [];
 
     public readonly Dictionary<StatDef, float> StatContributions = [];
 
@@ -100,6 +100,8 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
         //foreach (var (stat, runtime) in this.ActorStatBonuses)
         //    //yield return new LabelNew($"{runtime.Format()} {stat.Worker.GetName(stat, this.Owner)}");
         //    yield return new LabelNew($"{StatSystem.Format(stat, runtime)} {stat.Worker.GetName(stat, this.Owner)}");
+        foreach (var (def, runtime) in this.Attributes)
+            yield return new LabelNew($"Attribute: {def.LabelReadable} {runtime.GetResolved(this.Owner)}");
     }
 
     internal float? GetWorkValue(ToolUseDef toolUse)
@@ -159,23 +161,7 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
     public override void Randomize(GameObject parent, RandomThreaded random)
         => ToolSystem.Randomize(this.Owner);
 
-    public override void Read(IDataReader r)
-    {
-        this.Craftsmanship = r.ReadDef<CraftsmanshipDef>();
-        var actorBonuses = r.ReadListDef<StatBonusDef>();
-        foreach (var b in actorBonuses)
-            this.ActorEnhancements.Add(b, b.Worker.Calculate(this.Owner));
-        var statMods = r.ReadListDef<StatDef>();
-        var statModsValues = r.ReadListSingle();
-        var dic = statMods.Zip(statModsValues);
-        foreach (var (stat, value) in dic)
-            this.StatContributions[stat] = value;
-
-        var intrinsicStatDefs = r.ReadListDef<StatDef>();
-        var intrinsicStatValues = r.ReadListSingle();
-        foreach (var (stat, val) in intrinsicStatDefs.Zip(intrinsicStatValues))
-            this.IntrinsicStats[stat] = val;
-    }
+  
 
     public override string ToString()
     {
@@ -195,9 +181,40 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
         w.Write(this.StatContributions.Values);
         w.Write(this.IntrinsicStats.Keys.ToArray());
         w.Write(this.IntrinsicStats.Values.ToArray());
+        w.Write(this.Attributes.Keys);
     }
 
-    public float Armor => this.IntrinsicStats.GetValueOrDefault(StatDefOf.Armor);
+    public override void Read(IDataReader r)
+    {
+        this.Craftsmanship = r.ReadDef<CraftsmanshipDef>();
+        var actorBonuses = r.ReadListDef<StatBonusDef>();
+        foreach (var b in actorBonuses)
+            this.ActorEnhancements.Add(b, b.Worker.Calculate(this.Owner));
+        var statMods = r.ReadListDef<StatDef>();
+        var statModsValues = r.ReadListSingle();
+        var dic = statMods.Zip(statModsValues);
+        foreach (var (stat, value) in dic)
+            this.StatContributions[stat] = value;
+
+        var intrinsicStatDefs = r.ReadListDef<StatDef>();
+        var intrinsicStatValues = r.ReadListSingle();
+        foreach (var (stat, val) in intrinsicStatDefs.Zip(intrinsicStatValues))
+            this.IntrinsicStats[stat] = val;
+
+        var attributes = r.ReadListDef<GearAttributeDef>();
+        this.Attributes = attributes.ToDictionary(def => def, def => new GearAttributeRuntime(def));
+    }
+
+    internal void AddAttribute(GearAttributeDef def)
+        => this.Attributes.Add(def, new(def));
+
+    internal int GetAttribute(GearAttributeDef def)
+        => this.Attributes[def].GetResolved(this.Owner);
+
+    //public float Armor => this.IntrinsicStats.GetValueOrDefault(StatDefOf.Armor);
+    public float Armor => this.Attributes.GetValueOrDefault(GearAttributeDefOf.Armor).GetResolved(this.Owner);
+
+    public float Damage => this.Attributes.GetValueOrDefault(GearAttributeDefOf.Damage).GetResolved(this.Owner);
 
     public float BaseSpeed => this.baseSpeed ??= this.CalculateBaseSpeed();
 

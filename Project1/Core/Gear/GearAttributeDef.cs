@@ -1,6 +1,8 @@
 ﻿using Project1.Core.Animations;
 using Project1.Core.Entities;
+using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Quality;
+using Project1.Core.Systems.Tools;
 using System;
 using System.Collections.Generic;
 
@@ -26,6 +28,7 @@ public static class GearAttributeDefOf
 {
     public static readonly GearAttributeDef Damage = new("Damage", typeof(GearAttributeWorker_Damage));
     public static readonly GearAttributeDef Armor = new("Armor", typeof(GearAttributeWorker_Armor));
+    public static readonly GearAttributeDef Speed = new("Speed", typeof(GearAttributeWorker_Speed));
 
     static GearAttributeDefOf()
     {
@@ -59,13 +62,35 @@ internal sealed class GearAttributeWorker_Damage : GearAttributeWorker
     }
 }
 
+internal sealed class GearAttributeWorker_Speed : GearAttributeWorker
+{
+    internal override int Resolve(Entity item)
+    {
+        var tool = item;
+        var material = tool?.GetMaterial(BoneDefOf.ToolHandle);
+        if (material is null)
+            return 1;
+        //var aa = 20f; // what is this?
+        //var density = Math.Max(aa, material.Density); // in case for some reason the material is air
+        //                                              //var total = density / 100f; // density should add ticks between each tool hit (NOT POSSIBLE THE WAY I HAVE ANIMATIONS SET UP)
+        //var total = aa / density;
+
+        var baseline = (float)MaterialDefOf.LightWood.Density;
+        var baseSpeed = (item.Profile as GearProfileDef).BaseSpeed.Value;
+        var matModifier = 1 + .2f * material.Density / baseline;
+        var total = baseSpeed * matModifier;
+        total /= item.QualityComp.Tier.Multiplier;
+        return (int)MathF.Round(total, MidpointRounding.AwayFromZero);
+    }
+}
+
 internal sealed class GearAttributeRuntime(GearAttributeDef def)
 {
     internal readonly GearAttributeDef Def = def;
 
     bool Dirty = true;
 
-    int Value;
+    internal int Value;
 
     internal int GetResolved(Entity item)
     {

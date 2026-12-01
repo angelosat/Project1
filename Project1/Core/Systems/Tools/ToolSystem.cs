@@ -279,7 +279,7 @@ internal static class ToolSystem
         //var selectedBonuses = StatSystem.RollBonuses(ActorDnaDefOf.Npc, role, bonusCount);
         var selectedBonuses = StatSystem.RollBonuses(role, bonusCount, r);
         foreach (var bonus in selectedBonuses)
-            item.ToolComponent.Modifiers[bonus] = 0;
+            item.ToolComponent.StatContributions[bonus] = 0;
         CalculateEnhancements(comp);
         role.Worker.InitIntrinsicStats(item);
     }
@@ -288,7 +288,7 @@ internal static class ToolSystem
     {
         var profile = (GearProfileDef)item.Profile;
         var comp = item.ToolComponent;
-        var existing = comp.Modifiers.Keys;
+        var existing = comp.StatContributions.Keys;
         var eligible = StatSystem
             .GetEligibleBonuses(profile.Role)
             .Except(existing)
@@ -302,7 +302,7 @@ internal static class ToolSystem
     }
     internal static void AddEnhancement(Entity item, StatDef statDef, float value)
     {
-        item.ToolComponent.Modifiers.Add(statDef, value);
+        item.ToolComponent.StatContributions.Add(statDef, value);
     }
 
     private static void OnItemRarityUpgraded(ItemRarityUpgradedEvent e)
@@ -321,9 +321,9 @@ internal static class ToolSystem
     public static void CalculateEnhancements(ToolComp comp)
     {
         var random = new Random(GetBonusSeed(comp.Owner.RefId, 1));
-        var hack = comp.Modifiers.Count;
-        foreach (var mod in comp.Modifiers.Keys)
-            comp.Modifiers[mod] = 1 + random.Next(hack);
+        var hack = comp.StatContributions.Count;
+        foreach (var mod in comp.StatContributions.Keys)
+            comp.StatContributions[mod] = 1 + random.Next(hack);
     }
 
     public static void PostLoad(Entity item)
@@ -351,7 +351,7 @@ internal static class ToolSystem
 
     public static float? CalculateStat(Entity item, StatDef stat)
     {
-        return item.ToolComponent.ActorStatBonuses.GetValueOrDefault(stat);
+        return item.ToolComponent.IntrinsicStats.GetValueOrDefault(stat);
         //var comp = item.ToolComponent;
         //var stats = comp.ActorStatBonuses;
         //if (!stats.TryGetValue(stat, out var runtime))
@@ -401,7 +401,7 @@ internal static class ToolSystem
     {
         var comp = item.ToolComponent;
         var profile = item.Profile as GearProfileDef;
-        var stats = comp.ActorStatBonuses;
+        var stats = comp.IntrinsicStats;
         var magnitude = stats[StatDefOf.ItemPower];
         var profileMod = profile.ToolUsesModifiers[capability];
         return magnitude * profileMod;

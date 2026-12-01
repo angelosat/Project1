@@ -9,6 +9,6 @@ sealed class GearRoleWorker_Apparel : GearRoleWorker
     {
         var comp = item.ToolComponent;
         var power = StatDefOf.Armor.Worker.CalculateItemStat(item);
-        comp.ActorStatBonuses[StatDefOf.Armor] = power;
+        comp.IntrinsicStats[StatDefOf.Armor] = power;
     }
 }

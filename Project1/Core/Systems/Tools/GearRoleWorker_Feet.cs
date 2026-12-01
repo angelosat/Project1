@@ -10,7 +10,7 @@ sealed class GearRoleWorker_Feet : GearRoleWorker
         var comp = item.ToolComponent;
         var armor = StatDefOf.Armor.Worker.CalculateItemStat(item);
         var speed = StatDefOf.MoveSpeed.Worker.CalculateItemStat(item);
-        comp.ActorStatBonuses[StatDefOf.Armor] = armor;
-        comp.ActorStatBonuses[StatDefOf.MoveSpeed] = speed;
+        comp.IntrinsicStats[StatDefOf.Armor] = armor;
+        comp.IntrinsicStats[StatDefOf.MoveSpeed] = speed;
     }
 }

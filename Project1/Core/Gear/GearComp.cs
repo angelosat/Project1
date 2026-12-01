@@ -28,7 +28,7 @@ public sealed class GearComp : EntityComp
 
     public Container Equipment = new() { Name = "Equipment" };
 
-    readonly Dictionary<StatDef, StatRuntime> StatsCache = [];
+    //readonly Dictionary<StatDef, StatRuntime> StatsCache = [];
 
     public override string Name { get; } = "Gear";
     public Entity this[GearSlotDef gearDef] => this.Gear.GetSlot(gearDef).Object as Entity;
@@ -46,14 +46,14 @@ public sealed class GearComp : EntityComp
         this.Owner.RegisterContainer(this.Equipment);
         foreach(var slot in this.GetSlots())
             slot.Subscribe(OnSlotItemChanged);
-        this.InitStats();
+        //this.InitStats();
     }
 
-    void InitStats()
-    {
-        foreach (var stat in StatSystem.AllStats)
-            this.StatsCache.Add(stat, new StatRuntime(stat));
-    }
+    //void InitStats()
+    //{
+    //    foreach (var stat in StatSystem.AllStats)
+    //        this.StatsCache.Add(stat, new StatRuntime(stat));
+    //}
 
     private void OnSlotItemChanged()
     {
@@ -193,16 +193,20 @@ public sealed class GearComp : EntityComp
         => this.Gear.SlotDefs;
 
     public float GetModifier(StatDef stat)
-        => this.GetItems().Sum(g => g.ToolComponent.Modifiers.GetValueOrDefault(stat));
+        => this.GetItems().Sum(g => g.ToolComponent.StatContributions.GetValueOrDefault(stat));
 
     public float GetArmor()
         => this.GetItems().Sum(g => g.ToolComponent.Armor);
 
-    public float GetDamage()
-      => this.GetItems().Sum(g => g.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.ItemPower));
+    //public float GetDamage()
+    //  => this.GetItems().Sum(g => g.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.ItemPower));
 
-    public float GetMoveSpeed()
-     => this.GetItems().Sum(g => g.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.MoveSpeed));
+    public float GetDamage() => 
+        this.Weapon?.ToolComponent.IntrinsicStats.GetValueOrDefault(StatDefOf.ItemPower) ?? 0f;
+
+    public float GetMoveSpeed() =>
+     //=> this.GetItems().Sum(g => g.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.MoveSpeed));
+        this.GetGear(GearSlotDefOf.Feet)?.ToolComponent.IntrinsicStats.GetValueOrDefault(StatDefOf.MoveSpeed) ?? 0f;
 
     public DamageDef GetDamageType()
     {

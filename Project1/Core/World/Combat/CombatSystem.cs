@@ -14,7 +14,6 @@ using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
 using Project1.Framework.Helpers;
-using SharpDX.MediaFoundation;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -31,6 +30,7 @@ public enum CombatEndReason { Flee, ParticipantIncapacitated }
 [EnsureStaticCtorCall]
 internal static class CombatSystem
 {
+    internal static readonly float DamageVariance = .05f;
     static readonly Dictionary<DamageDef, DamageResistanceDef> DamageToResistanceDefs;
     static readonly GearSlotDef[] AttackTargets;
 
@@ -109,12 +109,10 @@ internal static class CombatSystem
         var weapon = gear.Weapon;
         if (weapon is null)
             return ((int)actor.Stats.GetResolved(StatDefOf.Unarmed), DamageDefOf.Blunt);
-        //var value = (int)weapon.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.ItemPower);
         var value = actor.Stats.GetResolved(StatDefOf.Damage);
-        var variance = weapon.ToolComponent.ActorStatBonuses[StatDefOf.Variance];
         var sample = actor.World.Random.NextSingle();
-        var offset = variance * (2 * sample - 1);
-        var final = (int)MathF.Round(value + offset, MidpointRounding.AwayFromZero); 
+        var varianceMultiplier = 1f + DamageVariance * (sample - .5f);
+        var final = (int)MathF.Round(value * varianceMultiplier, MidpointRounding.AwayFromZero); 
         var profile = (GearProfileDef)weapon.Profile;
         ArgumentNullException.ThrowIfNull(profile.Damage);
         var type = profile.Damage;

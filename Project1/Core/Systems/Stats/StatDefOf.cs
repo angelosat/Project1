@@ -158,7 +158,7 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         Format = "#"
     };
 
-    public static readonly StatDef Variance = new("Variance", typeof(StatResolver), null);
+    //public static readonly StatDef Variance = new("Variance", typeof(StatResolver), null);
     
     public static readonly StatDef ItemSpeed = new("Speed", typeof(StatToolSwingSpeed), typeof(ToolComp))
     {

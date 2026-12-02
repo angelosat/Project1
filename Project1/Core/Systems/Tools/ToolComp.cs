@@ -209,13 +209,25 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
     internal void AddAttribute(GearAttributeDef def)
         => this.Attributes.Add(def, new(def));
 
-    internal int GetAttribute(GearAttributeDef def)
+    internal float GetAttribute(GearAttributeDef def)
         => this.Attributes[def].GetResolved(this.Owner);
 
-    //public float Armor => this.IntrinsicStats.GetValueOrDefault(StatDefOf.Armor);
-    public float Armor => this.Attributes.GetValueOrDefault(GearAttributeDefOf.Armor).GetResolved(this.Owner);
+    internal bool TryGetAttribute(GearAttributeDef def, out float value)
+    //=> this.Attributes[def].GetResolved(this.Owner);
+    {
+        if (this.Attributes.TryGetValue(def, out var att))
+        {
+            value = att.GetResolved(this.Owner);
+            return true;
+        }
+        value = default;
+        return false;
+    }
 
-    public float Damage => this.Attributes.GetValueOrDefault(GearAttributeDefOf.Damage).GetResolved(this.Owner);
+    //public float Armor => this.IntrinsicStats.GetValueOrDefault(StatDefOf.Armor);
+    public float Armor => this.Attributes.GetValueOrDefault(GearAttributeDefOf.Armor)?.GetResolved(this.Owner) ?? 0f;
+
+    public float Damage => this.Attributes.GetValueOrDefault(GearAttributeDefOf.Damage)?.GetResolved(this.Owner) ?? 0f;
 
     //public float BaseSpeed => this.baseSpeed ??= this.CalculateBaseSpeed();
 

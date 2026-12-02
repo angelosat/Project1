@@ -204,9 +204,13 @@ public sealed class GearComp : EntityComp
     public float GetDamage() =>
         this.Weapon?.ToolComponent.Damage ?? 0f;
 
+    //public float GetMoveSpeed() =>
+    // //=> this.GetItems().Sum(g => g.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.MoveSpeed));
+    //    this.GetGear(GearSlotDefOf.Feet)?.ToolComponent.IntrinsicStats.GetValueOrDefault(StatDefOf.MoveSpeed) ?? 0f;
+
     public float GetMoveSpeed() =>
-     //=> this.GetItems().Sum(g => g.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.MoveSpeed));
-        this.GetGear(GearSlotDefOf.Feet)?.ToolComponent.IntrinsicStats.GetValueOrDefault(StatDefOf.MoveSpeed) ?? 0f;
+        this.GetGear(GearSlotDefOf.Feet)?.ToolComponent
+            .GetAttribute(GearAttributeDefOf.MoveSpeed) ?? 0f;
 
     public DamageDef GetDamageType()
     {

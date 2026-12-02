@@ -16,10 +16,7 @@ namespace Project1.Core.Entities.Stats.Resolvers
 
         }
         readonly ResourceDef Target;
-        public override float CalculateItemStat(Entity owner)
-        {
-            return 100;
-        }
+    
         public override float CalculateActorStat(StatDef def, Actor actor)
         {
             return 100;

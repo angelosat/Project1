@@ -5,30 +5,29 @@ namespace Project1.Core.Entities.Stats.Resolvers;
 
 sealed class StatResolver_ActorUnarmedWorkAmount : StatResolver
 {
-    readonly ToolUseDef ToolUse;
+    //readonly ToolUseDef ToolUse;
 
-    public StatResolver_ActorUnarmedWorkAmount(ToolUseDef toolUse)
-    {
-        this.ToolUse = toolUse;
-    }
+    //public StatResolver_ActorUnarmedWorkAmount(ToolUseDef toolUse)
+    //{
+    //    this.ToolUse = toolUse;
+    //}
 
-    public StatResolver_ActorUnarmedWorkAmount()
-    {
+    //public StatResolver_ActorUnarmedWorkAmount()
+    //{
 
-    }
-    public override float CalculateItemStat(Entity owner)
-    {
-        var actor = (Actor)owner;
-        var skill = actor.Skills[ToolUse.Skill];
-        return skill.Level * .01f;
-    }
+    //}
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
-        return 0f;
+        var toolUseUnarmed = (ToolUseUnarmedDef)def.TargetDef;
+        var toolUse = toolUseUnarmed.Source;
+        var skill = actor.Skills[toolUse.Skill];
+        return skill.Level * .01f;
     }
 
     internal override string Format(StatDef def, Entity item)
     {
-        return $"Unarmed {this.ToolUse.LabelReadable}";
+        var toolUseUnarmed = (ToolUseUnarmedDef)def.TargetDef;
+        var toolUse = toolUseUnarmed.Source;
+        return $"Unarmed {toolUse.LabelReadable}";
     }
 }

@@ -1,22 +1,22 @@
-﻿using Project1.Core.Animations;
-using Project1.Core.Systems.Quality;
-using Project1.Core.Systems.Tools;
+﻿using Project1.Core.Systems.Tools;
+using System;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
 
+[Obsolete]
 sealed class StatResolver_ToolEffectiveness : StatResolver
 {
     public StatResolver_ToolEffectiveness()
     {
         
     }
-    public override float CalculateItemStat(Entity owner)
-    {
-        var material = owner.GetMaterial(BoneDefOf.ToolHead);
-        if (material is null)
-            return 1; // is it ever possible for this to be null?
-        return material.Density * owner.QualityComp.Tier.Multiplier;
-    }
+    //public override float CalculateItemStat(Entity owner)
+    //{
+    //    var material = owner.GetMaterial(BoneDefOf.ToolHead);
+    //    if (material is null)
+    //        return 1; // is it ever possible for this to be null?
+    //    return material.Density * owner.QualityComp.Tier.Multiplier;
+    //}
 
     internal override string Format(StatDef def, Entity item)
     {

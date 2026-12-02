@@ -14,10 +14,10 @@ sealed class GearRoleWorker_MainHand : GearRoleWorker
     public override void InitIntrinsicStats(Entity item)
     {
         var comp = item.ToolComponent;
-        var power = StatDefOf.ItemPower.Worker.CalculateItemStat(item);
-        var speed = StatDefOf.ItemSpeed.Worker.CalculateItemStat(item);
-        comp.IntrinsicStats[StatDefOf.ItemPower] = power;
-        comp.IntrinsicStats[StatDefOf.ItemSpeed] = speed;
+        //var power = StatDefOf.ItemPower.Worker.CalculateItemStat(item);
+        //var speed = StatDefOf.ItemSpeed.Worker.CalculateItemStat(item);
+        //comp.IntrinsicStats[StatDefOf.ItemPower] = power;
+        //comp.IntrinsicStats[StatDefOf.ItemSpeed] = speed;
         //comp.IntrinsicStats[StatDefOf.Variance] = 3;
 
         comp.AddAttribute(GearAttributeDefOf.Damage);

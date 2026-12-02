@@ -33,13 +33,13 @@ public static class StatDefOf
         IsActorStat = true
     };
 
-public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(StatWorkEffectiveness), typeof(InventoryComp))
+public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(StatResolver_WorkEffectiveness), typeof(InventoryComp))
     {
         Description = "Exceeding the limit will drain stamina",
         IsActorStat = true
     };
 
-    public static readonly StatDef Encumberance = new("Encumberance", typeof(StatEncumberance), typeof(InventoryComp))
+    public static readonly StatDef Encumberance = new("Encumberance", typeof(StatResolver_Encumberance), typeof(InventoryComp))
     {
         Description = "Being encumbered affects walking speed.",
         IsActorStat = true
@@ -106,13 +106,13 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         IsActorStat = true
     };
 
-    public static readonly StatDef StaminaThresholdForWork = new("Stamina Threshold For Work", typeof(StatStaminaWorkThreshold), typeof(ResourcesComp))
+    public static readonly StatDef StaminaThresholdForWork = new("Stamina Threshold For Work", typeof(StatResolver_StaminaWorkThreshold), typeof(ResourcesComp))
     {
         Description = "Won't start new tasks if stamina below this percentage.",
         IsActorStat = true
     };
 
-    public static readonly StatDef MoodChangeRate = new("Mood Change Rate", typeof(StatMoodChangeRate), typeof(AIComp))
+    public static readonly StatDef MoodChangeRate = new("Mood Change Rate", typeof(StatResolver_MoodChangeRate), typeof(AIComp))
     {
         Description = "The speed at which mood changes to reach target value.",
         IsActorStat = true
@@ -160,22 +160,22 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
 
     //public static readonly StatDef Variance = new("Variance", typeof(StatResolver), null);
     
-    public static readonly StatDef ItemSpeed = new("Speed", typeof(StatToolSwingSpeed), typeof(ToolComp))
-    {
-        Description = "Determines time between each tool strike.",
-        Type = StatDef.Types.Scalar,
-        StringFormat = "0.##",
-        Format = "0.#0"
-    };
+    //public static readonly StatDef ItemSpeed = new("Speed", typeof(StatResolver_ToolSwingSpeed), typeof(ToolComp))
+    //{
+    //    Description = "Determines time between each tool strike.",
+    //    Type = StatDef.Types.Scalar,
+    //    StringFormat = "0.##",
+    //    Format = "0.#0"
+    //};
 
-    public static readonly StatDef WorkSpeed = new("Work Speed", typeof(StatWorkSpeed), typeof(WorkComponent))
-    {
-        Description = "Work speed",
-        Type = StatDef.Types.Scalar,
-        StringFormat = "+##0%",
-        Format = "#.#0"
-    };
-    public static readonly StatDef WorkEffectiveness = new("Work Effectiveness", typeof(StatWorkEffectiveness), typeof(ToolComp))
+    //public static readonly StatDef WorkSpeed = new("Work Speed", typeof(StatResolver_WorkSpeed), typeof(WorkComponent))
+    //{
+    //    Description = "Work speed",
+    //    Type = StatDef.Types.Scalar,
+    //    StringFormat = "+##0%",
+    //    Format = "#.#0"
+    //};
+    public static readonly StatDef WorkEffectiveness = new("Work Effectiveness", typeof(StatResolver_WorkEffectiveness), typeof(ToolComp))
     {
         Description = "Work effectiveness",
         Type = StatDef.Types.Scalar,

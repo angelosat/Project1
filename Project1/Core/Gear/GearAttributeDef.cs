@@ -5,6 +5,7 @@ using Project1.Core.Systems.Quality;
 using Project1.Core.Systems.Tools;
 using System;
 using System.Collections.Generic;
+using System.Security.Principal;
 
 namespace Project1.Core.Gear;
 
@@ -29,6 +30,7 @@ public static class GearAttributeDefOf
     public static readonly GearAttributeDef Damage = new("Damage", typeof(GearAttributeWorker_Damage));
     public static readonly GearAttributeDef Armor = new("Armor", typeof(GearAttributeWorker_Armor));
     public static readonly GearAttributeDef Speed = new("Speed", typeof(GearAttributeWorker_Speed));
+    public static readonly GearAttributeDef MoveSpeed = new("MoveSpeed", typeof(GearAttributeWorker_MoveSpeed));
 
     static GearAttributeDefOf()
     {
@@ -81,6 +83,23 @@ internal sealed class GearAttributeWorker_Speed : GearAttributeWorker
         var total = baseSpeed * matModifier;
         total /= item.QualityComp.Tier.Multiplier;
         return (int)MathF.Round(total, MidpointRounding.AwayFromZero);
+    }
+}
+
+internal sealed class GearAttributeWorker_MoveSpeed : GearAttributeWorker
+{
+    const float
+       DensityMultiplier = .1f,
+       DensityReference = 20f,
+       DexterityMultiplier = .01f;
+
+    internal override int Resolve(Entity item)
+    {
+        var material = item.PrimaryMaterial;
+        var densityMod = 1 + DensityMultiplier * (1 - material.Density / DensityReference);
+        var craftsmanshipBonus = item.ToolComponent.Craftsmanship.Tier;
+        var final = 100f * densityMod + craftsmanshipBonus;
+        return (int)final;
     }
 }
 

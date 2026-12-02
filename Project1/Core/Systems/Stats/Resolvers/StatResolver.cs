@@ -9,7 +9,7 @@ public class StatResolver
         
     }
 
-    public virtual float CalculateItemStat(Entity item) => 1f;
+    //public virtual float CalculateItemStat(Entity item) => 1f;
     public virtual float CalculateActorStat(StatDef def, Actor actor) => def.BaseValue;
 
     public virtual string GetName(StatDef def, Entity item) => def.LabelReadable;

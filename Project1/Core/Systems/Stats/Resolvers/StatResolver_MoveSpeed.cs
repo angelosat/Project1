@@ -10,14 +10,14 @@ sealed class StatResolver_MoveSpeed : StatResolver
         DensityReference = 20f, 
         DexterityMultiplier = .01f;
 
-    public override float CalculateItemStat(Entity item)
-    {
-        var material = item.PrimaryMaterial;
-        var densityMod = 1 + DensityMultiplier * (1 - material.Density / DensityReference);
-        var craftsmanshipBonus = item.ToolComponent.Craftsmanship.Tier;
-        var final = 100f * densityMod + craftsmanshipBonus;
-        return final;
-    }
+    //public override float CalculateItemStat(Entity item)
+    //{
+    //    var material = item.PrimaryMaterial;
+    //    var densityMod = 1 + DensityMultiplier * (1 - material.Density / DensityReference);
+    //    var craftsmanshipBonus = item.ToolComponent.Craftsmanship.Tier;
+    //    var final = 100f * densityMod + craftsmanshipBonus;
+    //    return final;
+    //}
 
     public override float CalculateActorStat(StatDef def, Actor actor)
     {

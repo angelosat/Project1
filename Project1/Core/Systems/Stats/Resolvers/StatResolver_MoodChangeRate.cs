@@ -3,11 +3,10 @@ using Project1.Core.Entities.Actors;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
 
-sealed class StatMoodChangeRate : StatResolver
+sealed class StatResolver_MoodChangeRate : StatResolver
 {
-    public override float CalculateItemStat(Entity obj)
+    public override float CalculateActorStat(StatDef def, Actor actor)
     {
-        var actor = obj as Actor;
         var resilience = actor.GetTrait(TraitDefOf.Resilience).Normalized;
         var value = 1 + resilience * .5f;
         return value;

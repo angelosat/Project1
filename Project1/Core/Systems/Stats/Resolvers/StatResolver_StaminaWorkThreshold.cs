@@ -1,15 +1,13 @@
-﻿using Project1.Core.Entities;
+﻿using Project1.Core.AI.Personality;
 using Project1.Core.Entities.Actors;
-using Project1.Core.AI.Personality;
 using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
 
-sealed class StatStaminaWorkThreshold : StatResolver
+sealed class StatResolver_StaminaWorkThreshold : StatResolver
 {
-    public override float CalculateItemStat(Entity obj)
+    public override float CalculateActorStat(StatDef def, Actor actor)
     {
-        var actor = obj as Actor;
         var staminaBaseThreshold = .25f; //placeholder?
         var stamina = actor.GetResource(ResourceDefOf.Stamina);
         staminaBaseThreshold = stamina.GetThresholdValue(0);

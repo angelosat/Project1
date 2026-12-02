@@ -38,17 +38,17 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
 
     public GearProfileDef ToolDef;
 
-    float CalculateBaseSpeed()
-    {
-        var tool = this.Owner;
-        var material = tool.GetMaterial(BoneDefOf.ToolHandle);
-        var aa = 20f; // what is this?
-        var density = Math.Max(aa, material.Density); // in case for some reason the material is air
-        var total = aa / density;
-        total *= tool.QualityComp.Tier.Multiplier;
-        total = StatDefOf.ItemSpeed.Worker.CalculateItemStat(this.Owner);
-        return total;
-    }
+    //float CalculateBaseSpeed()
+    //{
+    //    var tool = this.Owner;
+    //    var material = tool.GetMaterial(BoneDefOf.ToolHandle);
+    //    var aa = 20f; // what is this?
+    //    var density = Math.Max(aa, material.Density); // in case for some reason the material is air
+    //    var total = aa / density;
+    //    total *= tool.QualityComp.Tier.Multiplier;
+    //    total = StatDefOf.ItemSpeed.Worker.CalculateItemStat(this.Owner);
+    //    return total;
+    //}
 
     float CalculateBaseWorkAmount()
     {
@@ -121,6 +121,7 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
             }
         if (tag.TryLoadDefs<StatDef>("Enhancements", out var modifiers))
             foreach (var mod in modifiers)
+                if(mod is not null) // HACK
                 this.StatContributions.Add(mod, 0f);
     }
 
@@ -216,7 +217,7 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
 
     public float Damage => this.Attributes.GetValueOrDefault(GearAttributeDefOf.Damage).GetResolved(this.Owner);
 
-    public float BaseSpeed => this.baseSpeed ??= this.CalculateBaseSpeed();
+    //public float BaseSpeed => this.baseSpeed ??= this.CalculateBaseSpeed();
 
     public float BaseWork => this.baseWork ??= this.CalculateBaseWorkAmount();
 

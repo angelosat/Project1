@@ -149,7 +149,7 @@ internal static class ToolSystem
     static internal void BakeStats(Entity tool)
     {
         var comp = tool.GetComponent<StatsComp>();
-        comp.Bake(StatDefOf.ItemSpeed, BoneDefOf.ToolHandle);
+        //comp.Bake(StatDefOf.ItemSpeed, BoneDefOf.ToolHandle);
         comp.Bake(StatDefOf.ItemPower, BoneDefOf.ToolHead);
     }
 
@@ -402,7 +402,8 @@ internal static class ToolSystem
         var comp = item.ToolComponent;
         var profile = item.Profile as GearProfileDef;
         var stats = comp.IntrinsicStats;
-        var magnitude = stats[StatDefOf.ItemPower];
+        //var magnitude = stats[StatDefOf.ItemPower];
+        var magnitude = comp.GetAttribute(GearAttributeDefOf.Damage);
         var profileMod = profile.ToolUsesModifiers[capability];
         return magnitude * profileMod;
     }

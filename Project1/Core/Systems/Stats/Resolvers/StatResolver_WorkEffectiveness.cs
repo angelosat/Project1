@@ -2,14 +2,15 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Gear;
 using Project1.Core.Stats;
+using System;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
 
-sealed class StatWorkEffectiveness : StatResolver
+[Obsolete]
+sealed class StatResolver_WorkEffectiveness : StatResolver
 {
-    public override float CalculateItemStat(Entity obj)
+    public override float CalculateActorStat(StatDef def, Actor actor)
     {
-        var actor = obj as Actor;
         var val = actor.GetEquipmentSlot(GearSlotDefOf.Mainhand)?.GetStat(StatDefOf.ItemPower) ?? actor.GetMaterial(BoneDefOf.RightHand).Density;
         return val;
     }

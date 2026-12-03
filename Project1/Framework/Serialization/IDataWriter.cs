@@ -1,5 +1,4 @@
 ﻿using Microsoft.Xna.Framework;
-using Project1.Core;
 using System.Collections.Generic;
 using System.IO;
 

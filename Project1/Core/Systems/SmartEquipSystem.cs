@@ -11,21 +11,19 @@ namespace Project1.Core.Systems;
 
 static internal class SmartEquipSystem
 {
-    static internal EquipStatusDecision EvaluateEquipmentChange(Actor actor)
+    static internal EquipStatusDecision EvaluateEquipmentChangeNew(Actor actor)
     {
         var manager = actor.ItemPreferences;
         var world = actor.World;
-        Dictionary<GearSlotDef, (GearSlotDef slot, Entity? currentItem, Entity? newItem, int score)> mostImpactfulPerSlot = [];
-        Dictionary<GearSlotDef, (GearSlotDef slot, Entity? item, int score)> currentPerSlot = [];
+        Dictionary<GearSlotDef, (GearSlotDef slot, Entity? currentItem, Entity? newItem, float score)> mostImpactfulPerSlot = [];
+        Dictionary<GearSlotDef, (GearSlotDef slot, Entity? item, float score)> currentPerSlot = [];
         foreach (var gt in actor.GetGearTypes())
         {
-            (GearSlotDef slot, Entity? item, int score) mostImpactfulInSlot = (gt, null, 0);
+            (GearSlotDef slot, Entity? item, float score) mostImpactfulInSlot = (gt, null, 0);
 
             var current = actor.GetEquipmentSlot(gt);
-            var currentItemScore = current is not null ? manager.GetTotalSituationalScoreFor(current) : 0;
-            //var candidates = manager.GetItemsBySituationalScore(actor, i => i.Def.GearType == gt);
-            //var candidates = manager.GetItemsBySituationalScoreNewNew(actor, i => i.Def.GearType == gt);
-            var candidates = manager.GetItemsBySituationalScoreNewNew(actor, i => (i.Profile as GearProfileDef)?.Role.Slot == gt);
+            var currentItemScore = current is not null ? manager.GetTotalSituationalScoreForNew(current) : 0;
+            var candidates = manager.GetItemsBySituationalScoreNewNewNew(actor, i => (i.Profile as GearProfileDef)?.Role.Slot == gt);
             currentPerSlot[gt] = (gt, current, currentItemScore);
             if (currentItemScore > 0)
                 mostImpactfulInSlot = (slot: gt, item: current, score: currentItemScore);
@@ -53,7 +51,7 @@ static internal class SmartEquipSystem
             mostImpactfulPerSlot[gt] = new(gt, current, mostImpactfulInSlot.item, mostImpactfulInSlot.score);
         }
 
-        (Entity? item, int delta) mostImpactful = (null, 0);
+        (Entity? item, float delta) mostImpactful = (null, 0);
         foreach (var (slot, currentItem, newItem, newScore) in mostImpactfulPerSlot.Values)
         {
             var current = currentPerSlot[slot];

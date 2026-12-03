@@ -6,7 +6,21 @@ using System;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-internal record struct ItemPrefNew(ItemRoleKey Key, EntityRefId ItemId, float InventoryScore);
+internal record struct ItemPrefNew(ItemRoleKey Key, EntityRefId ItemId, float InventoryScore) : ISerializable
+{
+    public ISerializable Read(IDataReader r)
+    {
+        this.Key = ItemRoleKey.Create(r);
+        this.ItemId = r.ReadEntityRefId();
+        this.InventoryScore = r.ReadSingle();
+        return this;
+    }
+
+    public void Write(IDataWriter w)
+    {
+        w.Write(this.Key);
+    }
+}
 
 public record struct ItemPreference : ISaveable, ISaveableNewNew<ItemPreference>, IDictionarySyncable<ItemRoleDef, ItemPreference>
 {

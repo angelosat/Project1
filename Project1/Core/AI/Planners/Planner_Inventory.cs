@@ -46,13 +46,13 @@ sealed class Planner_Inventory : Planner
         //manager.EvaluateOne();
         if (evaluations.IsScanning)
             return null;
-        var potentialAll = manager.TryGetPotential();
+        var potentialAll = manager.TryGetPotentialNew();
         foreach (var (role, item, score) in potentialAll)
         {
             if (!actor.CanReachAndReserve(item))
                 continue;
 
-            manager.Commit(role, item, score);
+            manager.CommitNew(role, item.RefId, score);
             return new Plan(PlanDefOf.GoHaul) { TargetA = item };
         }
 

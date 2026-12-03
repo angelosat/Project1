@@ -60,15 +60,26 @@ public static class ItemEvaluationSystem
 
         return new ItemEvaluation(item.RefId, [.. results]);
     }
-    
-    public static ItemEvaluation GetOrEvaluate(Actor actor, Entity item)
+
+    //[Obsolete]
+    //public static ItemEvaluation GetOrEvaluate(Actor actor, Entity item)
+    //{
+    //    var knowledge = actor.AI.State.Knowledge;
+
+    //    if (knowledge.TryQuery(item, out var evaluation))
+    //        return evaluation;
+
+    //    return Evaluate(actor, item);
+    //}
+
+    internal static ItemEvalNew GetOrEvaluateNew(Actor actor, Entity item)
     {
         var knowledge = actor.AI.State.Knowledge;
 
-        if (knowledge.TryQuery(item, out var evaluation))
+        if (knowledge.TryQueryNew(item, out var evaluation))
             return evaluation;
 
-        return Evaluate(actor, item);
+        return EvaluateNew(actor, item);
     }
 
     internal static ItemEvalNew GetOrEvaluateAndRegisterNew(Actor actor, Entity item)
@@ -80,20 +91,6 @@ public static class ItemEvaluationSystem
 
         evaluation = EvaluateNew(actor, item);
         knowledge.RegisterNew(item, evaluation);
-
-        return evaluation;
-    }
-
-    [Obsolete]
-    internal static ItemEvaluation GetOrEvaluateAndRegister(Actor actor, Entity item)
-    {
-        var knowledge = actor.AI.State.Knowledge;
-
-        if (knowledge.TryQuery(item, out var evaluation))
-            return evaluation;
-
-        evaluation = Evaluate(actor, item);
-        knowledge.Register(item, evaluation);
 
         return evaluation;
     }

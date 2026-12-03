@@ -49,7 +49,7 @@ sealed class ItemRoleWorker_Restore : ItemRoleWorker<ItemRoleWorker_Restore.Key>
         return Math.Min(deficit, magnitude);
         //return deficit > magnitude ? deficit : -1;
     }
-    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
+    protected override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         var comp = item.GetComponent<ConsumableComp>();
         var magnitude = comp.GetMagnitude(EffectDefOf.ResourceDelta, key.Resource);

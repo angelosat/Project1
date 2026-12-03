@@ -17,7 +17,7 @@ sealed class ShoppingList(Actor actor, List<Entity> items)
     readonly SortedList<int, Entity> Results = [];
     readonly List<(Entity item, int score, int price)> ResultsUnsorted = [];
     internal List<(Entity item, int score, int price)> PotentialImpulseBuysList = [];
-    readonly Dictionary<Entity, ItemEvaluation> AllResultsPerItem = [];
+    readonly Dictionary<Entity, ItemEvalNew> AllResultsPerItem = [];
     //readonly Dictionary<Entity, ProgressInt> Interest = [];
     readonly Dictionary<Entity, ProgressFloat> Interest = [];
     
@@ -42,7 +42,7 @@ sealed class ShoppingList(Actor actor, List<Entity> items)
     //    this.Interest.Add(item, new ProgressFloat(0, evaluation.MaxScore * Ticks.PerGameMinute, 0));
     //    this.AllResultsPerItem.Add(item, evaluation);
     //}
-    internal void Add(Entity item, ItemEvaluation evaluation, int maxInterest)
+    internal void Add(Entity item, ItemEvalNew evaluation, float maxInterest)
     {
         if (this.ItemsToBrowse.Contains(item))
             throw new System.Exception();
@@ -75,7 +75,7 @@ sealed class ShoppingList(Actor actor, List<Entity> items)
     internal float GetInterest(Entity item)
         => this.Interest[item].Value;
     const int rampup = 500;
-    internal ItemEvaluation GetCachedResult(Entity item)
+    internal ItemEvalNew GetCachedResult(Entity item)
         => this.AllResultsPerItem[item];
 
     internal void MarkFulfilled()

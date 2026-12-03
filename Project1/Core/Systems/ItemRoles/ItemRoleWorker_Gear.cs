@@ -64,7 +64,7 @@ sealed class ItemRoleWorker_Gear : ItemRoleWorker<ItemRoleWorker_Gear.Key>
         //return (int)statValue;
     }
 
-    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
+    protected override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         var profile = (GearProfileDef)item.Profile;
         var gearRole = profile.Role;

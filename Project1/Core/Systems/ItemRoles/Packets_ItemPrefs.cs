@@ -57,7 +57,8 @@ internal static class Packets_ItemPrefs
             //var olditem = olditemid > 0 ? actor.World.Resolve(olditemid) : null;
             //var newitem = newitemid > 0 ? actor.World.Resolve(newitemid) : null;
             var score = r.ReadInt32();
-            manager.ApplyPreferenceDelta(role, newitemid, score);
+            throw new Exception();
+            //manager.ApplyPreferenceDelta(role, newitemid, score);
         }
     }
 }

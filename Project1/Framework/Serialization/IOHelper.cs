@@ -10,6 +10,29 @@ namespace Project1.Framework.Serialization;
 
 static class IOHelper
 {
+    extension(IDataWriter w)
+    {
+        public void WriteNewNew<T>(ICollection<T> values) where T : ISerializable
+        {
+            w.Write(values.Count);
+            foreach (var v in values)
+                w.Write(v);
+        }
+    }
+
+    extension(IDataReader r)
+    {
+        public T[] ReadArrayNewNew<T>() where T : ISerializable, new()
+        {
+            var count = r.ReadInt32();
+            var list = new T[count];
+            for (int i = 0; i < count; i++)
+                list[i] = (T)(new T().Read(r));
+            return list;
+        }
+    }
+
+
     public static byte[] GetBytes(this Vector2 vector)
     {
         byte[] data =
@@ -142,6 +165,7 @@ static class IOHelper
         }
         return dic;
     }
+
     public static Dictionary<T, U> Read<T, U>(this Dictionary<T, U> dic, IDataReader r, Func<U, T> keySelector, params object[] constructorArgs)
         where U : class, ISerializableNew<U>, new()
     {
@@ -152,12 +176,14 @@ static class IOHelper
         }
         return dic;
     }
+
     public static void ReadImmutable<T>(this T[] list, IDataReader r) where T : ISerializable
     {
         var count = r.ReadInt32();
         for (int i = 0; i < count; i++)
             list[i].Read(r);
     }
+
     public static T[] ReadArray<T>(this IDataReader r, params object[] constructorParams) where T : class, ISerializable
     {
         var count = r.ReadInt32();
@@ -178,10 +204,29 @@ static class IOHelper
             list[i] = new T().Read(r);
         return list;
     }
+
+    
+    //public static void WriteNewNew<T>(this IDataWriter w, ICollection<T> values) where T : ISerializable
+    //{
+    //    w.Write(values.Count);
+    //    foreach (var v in values)
+    //        w.Write(v);
+    //}
+
+    //public static T[] ReadArrayNewNew<T>(this IDataReader r) where T : ISerializable, new()
+    //{
+    //    var count = r.ReadInt32();
+    //    var list = new T[count];
+    //    for (int i = 0; i < count; i++)
+    //        list[i] = (T)(new T().Read(r));
+    //    return list;
+    //}
+
     public static string ReadASCII(this BinaryReader reader)
     {
         return Encoding.ASCII.GetString(reader.ReadBytes(reader.ReadInt32()));
     }
+
     public static Dictionary<T, U> ReadByValueAbstractTypes<T, U>(this Dictionary<T, U> dic, IDataReader r, Func<U, T> keySelector, params object[] ctorArgs) where U : class, ISerializable
     {
         var items = r.ReadListAbstract<U>(ctorArgs);
@@ -189,6 +234,7 @@ static class IOHelper
             dic.Add(keySelector(i), i);
         return dic;
     }
+
     public static ObservableDictionary<T, U> ReadByValueAbstractTypes<T, U>(this ObservableDictionary<T, U> dic, IDataReader r, Func<U, T> keySelector, params object[] ctorArgs) where U : class, ISerializable
     {
         var items = r.ReadListAbstract<U>(ctorArgs);
@@ -208,6 +254,7 @@ static class IOHelper
         }
         return dic;
     }
+
     public static void ReadImmutable<T>(this IList<T> collection, IDataReader r)
         where T : class, ISerializable//, new()
     {
@@ -215,6 +262,7 @@ static class IOHelper
         for (int i = 0; i < collection.Count; i++)
             collection[i].Read(r);
     }
+
     public static int[] ReadIntArray(this BinaryReader r)
     {
         var count = r.ReadInt32();
@@ -225,14 +273,17 @@ static class IOHelper
         }
         return list;
     }
+
     public static IntVec2 ReadIntVec2(this BinaryReader reader)
     {
         return new IntVec2(reader.ReadInt32(), reader.ReadInt32());
     }
+
     public static IntVec3 ReadIntVec3(this BinaryReader reader)
     {
         return new Vector3(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
     }
+
     public static T ReadIntVec3<T>(this T collection, IDataReader r)
        where T : ICollection<IntVec3>, new()
     {
@@ -241,6 +292,7 @@ static class IOHelper
             collection.Add(r.ReadIntVec3());
         return collection;
     }
+
     public static List<T> ReadList<T>(this IDataReader r) where T : ISerializableNew<T>
     {
         var count = r.ReadInt32();
@@ -249,6 +301,7 @@ static class IOHelper
             list.Add(T.Create(r));
         return list;
     }
+
     public static T[] ReadListAbstract<T>(this IDataReader r, params object[] constructorParams) where T : class, ISerializable
     {
         var count = r.ReadInt32();
@@ -261,6 +314,7 @@ static class IOHelper
         }
         return list;
     }
+
     public static void ReadListAbstract<T>(this ICollection<T> list, IDataReader r, params object[] constructorParams) where T : class, ISerializable
     {
         var count = r.ReadInt32();
@@ -271,6 +325,7 @@ static class IOHelper
             list.Add(instance.Read(r) as T);
         }
     }
+
     public static List<int> ReadListInt(this BinaryReader r)
     {
         var count = r.ReadInt32();
@@ -281,6 +336,7 @@ static class IOHelper
         }
         return list;
     }
+
     public static List<float> ReadListSingle(this BinaryReader r)
     {
         var count = r.ReadInt32();
@@ -291,6 +347,7 @@ static class IOHelper
         }
         return list;
     }
+
     public static List<IntVec3> ReadListIntVec3(this BinaryReader r)
     {
         var count = r.ReadInt32();
@@ -299,6 +356,7 @@ static class IOHelper
             list.Add(r.ReadIntVec3());
         return list;
     }
+
     public static List<T> ReadListNew<T>(this IDataReader r) where T : class, ISerializableNew<T>, new()
     {
         var count = r.ReadInt32();
@@ -310,6 +368,7 @@ static class IOHelper
         }
         return list;
     }
+
     public static List<T> ReadListNewNew<T>(this IDataReader r) where T : ISerializableNewNew<T>
     {
         var count = r.ReadInt32();
@@ -318,6 +377,7 @@ static class IOHelper
             list.Add(T.Create(r));
         return list;
     }
+
     public static List<string> ReadListString(this BinaryReader r)
     {
         var count = r.ReadInt32();
@@ -337,6 +397,7 @@ static class IOHelper
             list.Add(r.ReadVector2());
         return list;
     }
+
     public static List<Vector3> ReadListVector3(this BinaryReader r)
     {
         var count = r.ReadInt32();

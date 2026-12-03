@@ -28,11 +28,9 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
             return;
         if (world.Combat.IsEngaged(actor))
             return;
-        var result = SmartEquipSystem.EvaluateEquipmentChange(actor);
+        var result = SmartEquipSystem.EvaluateEquipmentChangeNew(actor);
         if (result.ItemId != EntityRefId.Null)
         {
-            //world.Actions.Begin(WorldActionDefOf.Equip, new WorldActionData_Equip(actor) { Decision = result });
-            //var action = WorldActionWorker_Equip.Create(actor, result);
             var data = new WorldActionData_Equip(actor) { Decision = result };
             world.Actions.Begin(data);
         }
@@ -55,7 +53,7 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
             //var tempEvaluation = preferences.EvaluateWithoutRegistering(nextEntity);
             //if (!state.Knowledge.TryQuery(nextEntity, out var tempEvaluation))
             //    tempEvaluation = ItemEvaluationSystem.Evaluate(actor, nextEntity);
-            var tempEvaluation = ItemEvaluationSystem.GetOrEvaluate(actor, nextEntity);
+            var tempEvaluation = ItemEvaluationSystem.GetOrEvaluateNew(actor, nextEntity);
 
             if (tempEvaluation.Roles.Length == 0)
                 continue;
@@ -63,7 +61,7 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
             var evaluationSum = tempEvaluation.SumScore;
 
             // consider the difference of the sums? or the difference of scores of the best role the item fulfils?
-            var existingRolesScoreSum = 0;
+            float existingRolesScoreSum = 0;
             foreach (var (Role, Score) in tempEvaluation.Roles)
                 existingRolesScoreSum += preferences.GetExistingScore(Role);
             var scoreDiff = evaluationSum - existingRolesScoreSum;

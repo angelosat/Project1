@@ -18,7 +18,7 @@ internal class Planner_Consumables : Planner
         // 2) do i want to activate if it's not but it has a situational score > 0?
         // 3) do i want to activate directly without score, if no same beneficial effect is currently active?
         // let's do 2 for now.
-        var score = actor.AI.State.ItemPreferences.GetTotalSituationalScoreFor(carried);
+        var score = actor.AI.State.ItemPreferences.GetTotalSituationalScoreForNew(carried);
         if (score <= 0)
             return null;
         return new Plan(ConsumableDefOf.PlanActivate) { Continuation = PlanContinuationPolicy.Yield };

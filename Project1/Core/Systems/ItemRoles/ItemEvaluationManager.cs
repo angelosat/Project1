@@ -36,7 +36,12 @@ internal sealed class ItemEvaluationManager : EventOwner
 
     internal bool TryEnqueue(Entity item)
     {
-        if (this.Actor.AI.State.Knowledge.TryQuery(item, out _))
+        //if (this.Actor.AI.State.Knowledge.TryQuery(item, out _))
+        //{
+        //    $"{this.Actor} tried to enqueue already known item {item}".ToConsole();
+        //    return false;
+        //}
+        if (this.Actor.AI.State.Knowledge.TryQueryNew(item, out _))
         {
             $"{this.Actor} tried to enqueue already known item {item}".ToConsole();
             return false;

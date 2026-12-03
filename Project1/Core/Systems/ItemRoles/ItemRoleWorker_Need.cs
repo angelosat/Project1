@@ -46,7 +46,7 @@ sealed class ItemRoleWorker_Need : ItemRoleWorker<ItemRoleWorker_Need.Key>
         return (int)(needRestore * needDeficit);
     }
 
-    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
+    protected override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         if (actor.Needs.GetPercentage(key.Need) > .9f)
             return -100;

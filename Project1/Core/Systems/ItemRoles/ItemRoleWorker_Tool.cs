@@ -33,7 +33,7 @@ sealed class ItemRoleWorker_Tool : ItemRoleWorker<ItemRoleWorker_Tool.Key>
         
     }
 
-    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
+    protected override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         var task = actor.AI.State.Behavior?.Plan;
         if (task is null)

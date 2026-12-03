@@ -1,7 +1,6 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Events;
-using Project1.Core.Helpers;
 using Project1.Core.Networking;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Inventory;
@@ -24,26 +23,22 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
     protected override StaticWorld World => field ??= (StaticWorld)this.Actor.World;
     protected override MapBase Map => this.Actor.Map;
 
-    event Action<ItemPreference> PrefUpdated;
+    event Action<ItemPrefNew> PrefUpdated;
 
-    event Action<ItemPreference> PrefRemoved;
+    event Action<ItemPrefNew> PrefRemoved;
 
     readonly ChangeNotifier Notifier = new();
 
     readonly Actor Actor;
 
-    readonly Dictionary<ItemRoleDef, (Entity item, int score)> PreCommitScanCache = [];
     readonly Dictionary<ItemRoleKey, (Entity item, float score)> PreCommitScanCacheNew = [];
 
     readonly Dictionary<EntityRefId, ItemBias> ItemBiases = [];
 
     public Control Gui => field ??= this.GetGui();
 
-    readonly Dictionary<ItemRoleDef, ItemPreference> PrefsInternal = [];
+    Dictionary<ItemRoleKey, ItemPrefNew> PrefsNew = [];
 
-    readonly Dictionary<ItemRoleKey, ItemPrefNew> PrefsNew = [];
-
-    readonly Dictionary<EntityRefId, List<ItemPreference>> ItemsToPrefs = [];
     readonly Dictionary<EntityRefId, List<ItemPrefNew>> ItemsToPrefsNew = [];
 
     readonly Dictionary<EntityRefId, int> TempIgnore = [];
@@ -68,17 +63,17 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
 
     Window GetGui()
     {
-        var table = new Table<ItemPreference>()
-            .AddColumn("role", 128, p => new Label(p.Role.LabelReadable))
+        var table = new Table<ItemPrefNew>()
+            .AddColumn("role", 128, p => new Label(p.Key.RoleDef.LabelReadable))
             //.AddColumn("item", 64, p => new Label(() => p.Item?.LabelReadable ?? "none", () => p.Item?.Select()))
-            .AddColumn("item", 64, p => new Label(() => this.Actor.World.Resolve(p.ItemRefId)?.LabelReadable ?? "none", () => this.Actor.World.Resolve(p.ItemRefId)?.Select()))
+            .AddColumn("item", 64, p => new Label(() => this.Actor.World.Resolve(p.ItemId)?.LabelReadable ?? "none", () => this.Actor.World.Resolve(p.ItemId)?.Select()))
             .AddColumn("score", 32, p => new Label(() => p.InventoryScore.ToString()));
-        table.AddItems(this.PrefsInternal.Values);
+        table.AddItems(this.PrefsNew.Values);
 
         this.PrefUpdated += addOrUpdate;
         this.PrefRemoved += table.RemoveItem;
 
-        void addOrUpdate(ItemPreference pref)
+        void addOrUpdate(ItemPrefNew pref)
         {
             if (table.GetControlFromItem(pref) is Control control) 
                 control.Invalidate(true);
@@ -96,15 +91,6 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         return box;
     }
 
-    internal void TryPreCommit(Entity item, ItemEvaluation result)
-    {
-        if (this.IsIgnored(item))
-            return;
-
-        foreach (var (role, score) in result.Roles)
-            if (this.Compare(role, score))
-                this.PreCommitScanCache[role] = (item, score);
-    }
 
     internal void TryPreCommitNew(Entity item, ItemEvalNew result)
     {
@@ -116,23 +102,17 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
                 this.PreCommitScanCacheNew[key] = (item, score);
     }
 
-
-    private bool Compare(ItemRoleDef role, int score)
-    {
-        if (!this.PreCommitScanCache.TryGetValue(role, out var cached) || score > cached.score)
-            return true;
-        if (!this.PrefsInternal.TryGetValue(role, out var committed) || score > committed.InventoryScore)
-            return true;
-        return false;
-    }
-
     private bool CompareNew(ItemRoleKey key, float score)
     {
-        if (!this.PreCommitScanCacheNew.TryGetValue(key, out var cached) || score > cached.score)
-            return true;
-        if (!this.PrefsNew.TryGetValue(key, out var committed) || score > committed.InventoryScore)
-            return true;
-        return false;
+        if (this.PreCommitScanCacheNew.TryGetValue(key, out var cached)
+            && score <= cached.score)
+            return false;
+
+        if (this.PrefsNew.TryGetValue(key, out var committed)
+            && score <= committed.InventoryScore)
+            return false;
+
+        return true;
     }
 
     public bool Wants(Entity item)
@@ -141,10 +121,10 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         if (this.IsIgnored(item))
             return false;
 
-        var result = ItemEvaluationSystem.GetOrEvaluate(this.Actor, item);
+        var result = ItemEvaluationSystem.GetOrEvaluateNew(this.Actor, item);
         foreach (var (role, score) in result.Roles)
         {
-            if (this.Compare(role, score))
+            if (this.CompareNew(role, score))
                 return true;
         }
         return false;
@@ -215,52 +195,6 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         return commited;
     }
 
-    [Obsolete]
-    internal bool TryCommit(Entity item)
-    {
-        if (this.IsIgnored(item))
-            return false;
-
-        if (item.World is null)
-            throw new InvalidOperationException($"Tried to evaluate disposed item {item}");
-        //var results = this.EvaluateAndRegister(item);
-        var results = ItemEvaluationSystem.GetOrEvaluateAndRegister(this.Actor, item);
-        bool commited = false;
-        // commit item for roles where it scores higher than existing items
-        foreach (var (Role, Score) in results.Roles)
-        {
-            if (this.PrefsInternal.TryGetValue(Role, out var existing) && existing.InventoryScore >= Score)
-                continue;
-            commited = true;
-            this.Commit(Role, item, Score);
-        }
-        return commited;
-    }
-    
-    internal void Commit(ItemRoleDef role, Entity item, int score)
-    {
-        EntityRefId oldItemId = EntityRefId.Null;
-        if (this.PrefsInternal.TryGetValue(role, out var oldPref))
-        {
-            oldItemId = oldPref.ItemRefId;
-            //var oldItem = this.Actor.World.Resolve(oldItemId);
-            //this.ItemsToPrefs.Remove(oldItem);
-            var existingList = this.ItemsToPrefs[oldItemId];
-            existingList.RemoveAll(p => p.Role == oldPref.Role);
-            if (existingList.Count == 0)
-                this.ItemsToPrefs.Remove(oldItemId);
-        }
-        var pref = new ItemPreference(role, item, score);
-        this.PrefsInternal[role] = pref;
-        if (!this.ItemsToPrefs.TryGetValue(item.RefId, out var list))
-            this.ItemsToPrefs[item.RefId] = list = [];
-        list.Add(pref);
-        this.Notifier.Notify();
-        //Packets_ItemPrefs.SyncDeltas(this.Actor, [(role, oldItem, item, score)]);
-        this.Actor.World.Events.Post(new ItemPrefsDeltaEvent(this.Actor, [(role, oldItemId, item.RefId, score)]));
-        this.PreCommitScanCache.Remove(role);
-    }
-
     internal void CommitNew(ItemRoleKey key, EntityRefId itemId, float score)
     {
         EntityRefId oldItemId = EntityRefId.Null;
@@ -270,7 +204,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
             var existingList = this.ItemsToPrefsNew[oldItemId];
             existingList.RemoveAll(p => p.Key == oldPref.Key);
             if (existingList.Count == 0)
-                this.ItemsToPrefs.Remove(oldItemId);
+                this.ItemsToPrefsNew.Remove(oldItemId);
         }
         var pref = new ItemPrefNew(key, itemId, score);
         this.PrefsNew[key] = pref;
@@ -281,15 +215,15 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         this.PreCommitScanCacheNew.Remove(key);
     }
 
-    internal void ApplyPreferenceDelta(ItemRoleDef role, EntityRefId itemId, int score)
+    internal void ApplyPreferenceDelta(ItemRoleKey role, EntityRefId itemId, int score)
     {
-        if (this.PrefsInternal.TryGetValue(role, out var existing))
+        if (this.PrefsNew.TryGetValue(role, out var existing))
         {
-            this.RemoveFromItemsToPrefs(existing);
+            this.RemoveFromItemsToPrefsNew(existing);
 
             if (score <= 0)
             {
-                this.PrefsInternal.Remove(role);
+                this.PrefsNew.Remove(role);
                 this.PrefRemoved?.Invoke(existing);
                 this.Notifier.Notify();
                 return;
@@ -302,10 +236,10 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         if (itemId == EntityRefId.Null)
             throw new InvalidCastException(
                 $"Tried to assign a preference with a null {nameof(itemId)} for role '{role}' with score '{score}'.");
-        var pref = new ItemPreference(role, itemId, score);
-        this.PrefsInternal[role] = pref;
-        if (!this.ItemsToPrefs.TryGetValue(itemId, out var list))
-            this.ItemsToPrefs[itemId] = list = [];
+        var pref = new ItemPrefNew(role, itemId, score);
+        this.PrefsNew[role] = pref;
+        if (!this.ItemsToPrefsNew.TryGetValue(itemId, out var list))
+            this.ItemsToPrefsNew[itemId] = list = [];
 
         list.Add(pref);
 
@@ -313,20 +247,20 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         this.Notifier.Notify();
     }
 
-    void RemoveFromItemsToPrefs(ItemPreference pref)
+    void RemoveFromItemsToPrefsNew(ItemPrefNew pref)
     {
         //var item = this.Resolve(pref.ItemRefId);
-        if (!this.ItemsToPrefs.TryGetValue(pref.ItemRefId, out var list))
+        if (!this.ItemsToPrefsNew.TryGetValue(pref.ItemId, out var list))
             return;
 
-        list.RemoveAll(p => p.Role == pref.Role);
+        list.RemoveAll(p => p.Key == pref.Key);
 
         if (list.Count == 0)
-            this.ItemsToPrefs.Remove(pref.ItemRefId);
+            this.ItemsToPrefsNew.Remove(pref.ItemId);
     }
 
-    internal int GetExistingScore(ItemRoleDef role)
-        => this.PrefsInternal.TryGetValue(role, out var pref) ? pref.InventoryScore : 0;
+    internal float GetExistingScore(ItemRoleKey role)
+        => this.PrefsNew.TryGetValue(role, out var pref) ? pref.InventoryScore : 0;
 
     [Obsolete]
     internal (ItemRoleDef role, int score) FindBestRole(Entity item)
@@ -337,34 +271,18 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         //return allRoles.OrderByDescending(i => i.score).FirstOrDefault();
     }
 
-    internal Entity? GetExistingPreference(ItemRoleDef role, out int score)
+    internal IEnumerable<(ItemRoleKey role, Entity item, float score)> TryGetPotentialNew()
     {
-        if (this.PrefsInternal.TryGetValue(role, out var existing))
-        {
-            score = existing.InventoryScore;
-            //return existing.Item;
-            return this.Resolve(existing.ItemRefId);
-        }
-        score = 0;
-        return null;
-    }
-
-    internal IEnumerable<(ItemRoleDef role, Entity item, int score)> TryGetPotential()
-    {
-        //if (this.IsScanning)
-        //{
-        //    yield break;
-        //}
-        foreach (var v in this.GetPotentialInt())
+        foreach (var v in this.GetPotentialIntNew())
             yield return v;
     }
 
-    internal IEnumerable<(ItemRoleDef role, Entity item, int score)> GetPotentialInt()
+    internal IEnumerable<(ItemRoleKey role, Entity item, float score)> GetPotentialIntNew()
     {
-        if (this.PreCommitScanCache.Count == 0)
+        if (this.PreCommitScanCacheNew.Count == 0)
             yield break;
-        var toRemove = new List<ItemRoleDef>();
-        foreach (var (con, (i, score)) in this.PreCommitScanCache)
+        var toRemove = new List<ItemRoleKey>();
+        foreach (var (con, (i, score)) in this.PreCommitScanCacheNew)
         {
             if (!StillValid(i))
                 toRemove.Add(con);
@@ -378,28 +296,29 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         //        this.TryEnqueue(item);
         //}
         foreach (var r in toRemove)
-            this.PreCommitScanCache.Remove(r);
+            this.PreCommitScanCacheNew.Remove(r);
     }
 
     private void RemovePreferencesForItem(EntityRefId itemId)
     {
-        if (!this.ItemsToPrefs.TryGetValue(itemId, out var prefs))
+        if (!this.ItemsToPrefsNew.TryGetValue(itemId, out var prefs))
             return;
 
-        List<(ItemRoleDef role, EntityRefId oldItem, EntityRefId newItem, int score)> deltas = [];
+        List<(ItemRoleKey role, EntityRefId oldItem, EntityRefId newItem, int score)> deltas = [];
 
         foreach (var pref in prefs)
         {
-            this.PrefsInternal.Remove(pref.Role);
+            this.PrefsNew.Remove(pref.Key);
             this.PrefRemoved?.Invoke(pref);
 
-            deltas.Add((pref.Role, itemId, EntityRefId.Null, 0));
+            deltas.Add((pref.Key, itemId, EntityRefId.Null, 0));
         }
 
-        this.ItemsToPrefs.Remove(itemId);
+        this.ItemsToPrefsNew.Remove(itemId);
 
         this.Notifier.Notify();
-        this.Actor.World.Events.Post(new ItemPrefsDeltaEvent(this.Actor, [.. deltas]));
+        throw new NotImplementedException();
+        //this.Actor.World.Events.Post(new ItemPrefsDeltaEvent(this.Actor, [.. deltas]));
     }
 
     public IEnumerable<Entity> GetJunk()
@@ -431,13 +350,6 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
     }
     // TODO decide how to display multiple roles for one item
 
-    public ItemRoleDef? GetPreference(Entity item)
-    {
-        //var pref = this.PrefsInternal.Values.FirstOrDefault(p => p.Item == item);
-        var pref = this.PrefsInternal.Values.FirstOrDefault(p => p.ItemRefId == item.RefId);
-        return pref.Role;
-        // if itempreferences are struct, then the default returned will have role == null
-    }
     //// TODO decide how to display multiple roles for one item
     internal ItemRoleKey? GetPreferenceNew(Entity item)
     {
@@ -460,15 +372,9 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
                 yield return i;
     }
 
-    public bool IsPreference(Entity item)
-    {
-        //return this.PrefsInternal.Values.Any(p => item == p.Item);
-        return this.PrefsInternal.Values.Any(p => item.RefId == p.ItemRefId);
-    }
-
     public bool IsUseful(Entity item)
     {
-        if (this.ItemsToPrefs.ContainsKey(item.RefId))
+        if (this.ItemsToPrefsNew.ContainsKey(item.RefId))
             return true;
         return false;
     }
@@ -495,48 +401,30 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
     {
         this.ModifyBias(item, -200);
 
-        foreach(var key in this.PreCommitScanCache.Keys.ToArray())
+        foreach(var key in this.PreCommitScanCacheNew.Keys.ToArray())
         {
-            if (this.PreCommitScanCache[key].item == item)
-                this.PreCommitScanCache.Remove(key);
+            if (this.PreCommitScanCacheNew[key].item == item)
+                this.PreCommitScanCacheNew.Remove(key);
         }
     }
 
-    public IEnumerable<(Entity item, int score)> GetItemsBySituationalScore(Actor actor, Func<Entity, bool> filter)
+    internal IEnumerable<EquipStatusDecision> GetItemsBySituationalScoreNewNewNew(Actor actor, Func<Entity, bool> filter)
     {
-        // TODO: maybe filter out items that are not in inventory??
-        var potential = this.ItemsToPrefs
-                .Where(e => filter(this.Resolve(e.Key)))
-                .SelectMany(e => e.Value);
-
-        var scored = potential
-            //.Select(pref => (pref.Item, pref.Role.Worker.GetSituationalScore(actor, pref.Item, pref.Role)))
-            .Select(pref => (this.Resolve(pref.ItemRefId), pref.Role.Worker.GetSituationalScore(actor, this.Resolve(pref.ItemRefId))))
-            .Where(t => t.Item2 != 0)
-            .ToList();
-        scored.Sort((a, b) => b.Item2.CompareTo(a.Item2));
-        foreach (var t in scored)
-            yield return t;
-    }
-
-    internal IEnumerable<EquipStatusDecision> GetItemsBySituationalScoreNewNew(Actor actor, Func<Entity, bool> filter)
-    {
-        var potential = this.ItemsToPrefs
+        var potential = this.ItemsToPrefsNew
                 .Select(entry => (item: this.Resolve(entry.Key), scores: entry.Value))
                 .Where(e => filter(e.item))
-                .Select(e => (e.item, sum: e.scores.Sum(p => p.Role.Worker.GetSituationalScore(actor, e.item))));
+                .Select(e => (e.item, sum: e.scores.Sum(p => p.Key.GetSituationalScore(actor, e.item))));
 
         foreach (var t in potential.OrderByDescending(a => a.sum))
             yield return new(t.item.RefId, t.sum);
     }
 
-    public int GetTotalSituationalScoreFor(Entity item)
+    public float GetTotalSituationalScoreForNew(Entity item)
     {
-        //var relevantRoles = this.PrefsInternal.Where(pref => pref.Value.Item == item);
-        var relevantRoles = this.PrefsInternal.Where(pref => pref.Value.ItemRefId == item.RefId);
-        int total = 0;
-        foreach(var (role, pref) in relevantRoles)
-            total += role.Worker.GetSituationalScore(this.Actor, item);
+        var relevantRoles = this.PrefsNew.Where(pref => pref.Value.ItemId == item.RefId);
+        float total = 0;
+        foreach (var (key, pref) in relevantRoles)
+            total += key.GetSituationalScore(this.Actor, item);
         return total;
     }
 
@@ -553,14 +441,14 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
 
     public ISaveable Load(SaveTag tag)
     {
-        tag.TryGetTag("Preferences", pt =>
-        {
-            foreach (var p in pt.LoadListNew<ItemPreference>())
-            {
-                this.PrefsInternal.Add(p.Role, p);
-            }
-        });
-        this.BuildItemsToPrefsCache();
+        //tag.TryGetTag("Preferences", pt =>
+        //{
+        //    foreach (var p in pt.LoadListNew<ItemPreference>())
+        //    {
+        //        this.PrefsInternal.Add(p.Role, p);
+        //    }
+        //});
+        //this.BuildItemsToPrefsCache();
         return this;
     }
 
@@ -581,14 +469,13 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
             return;
         if (e.Actor != this.Actor)
             return;
-        //this.EnqueueItemInt(e.Item);
-        this.TryCommit(e.Item);
+        this.TryCommitNew(e.Item);
     }
 
     public SaveTag Save(string name = "")
     {
         var tag = new SaveTag(SaveTag.Types.Compound, name);
-        tag.Add(this.PrefsInternal.Values.Save("Preferences"));
+        //tag.Add(this.PrefsInternal.Values.Save("Preferences"));
         return tag;
     }
 
@@ -596,23 +483,26 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
 
     public void Write(IDataWriter w)
     {
-        w.WriteValues(this.PrefsInternal);
+        //w.WriteValues(this.PrefsInternal);
+        w.WriteNewNew(this.PrefsNew.Values);
     }
 
     public ItemPreferenceManager Read(IDataReader r)
     {
-        r.ReadValuesWithInferredKeys(this.PrefsInternal, r => r.Role);
+        //r.ReadValuesWithInferredKeys(this.PrefsInternal, r => r.Role);
+        var prefs = r.ReadArrayNewNew<ItemPrefNew>();
+        this.PrefsNew = prefs.ToDictionary(p => p.Key);
         this.BuildItemsToPrefsCache();
         return this;
     }
 
     void BuildItemsToPrefsCache()
     {
-        this.ItemsToPrefs.Clear();
-        foreach (var pref in this.PrefsInternal.Values)
+        this.ItemsToPrefsNew.Clear();
+        foreach (var pref in this.PrefsNew.Values)
         {
-            if (!this.ItemsToPrefs.TryGetValue(pref.ItemRefId, out var roleList))
-                this.ItemsToPrefs[pref.ItemRefId] = roleList = [];
+            if (!this.ItemsToPrefsNew.TryGetValue(pref.ItemId, out var roleList))
+                this.ItemsToPrefsNew[pref.ItemId] = roleList = [];
             roleList.Add(pref);
         }
     }

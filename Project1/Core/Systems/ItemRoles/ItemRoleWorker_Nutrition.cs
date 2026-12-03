@@ -32,7 +32,7 @@ sealed class ItemRoleWorker_Nutrition : ItemRoleWorker<ItemRoleWorker_Nutrition.
         return nutrition * needDeficit;
     }
 
-    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
+    protected override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         if (item.Def != ItemDefOf.Ingredient)
             return -100;

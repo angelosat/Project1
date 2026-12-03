@@ -29,7 +29,7 @@ static class ActorCombatAISystem
 
         if (session.IsUnstarted)
         {
-            var result = SmartEquipSystem.EvaluateEquipmentChange(actor);
+            var result = SmartEquipSystem.EvaluateEquipmentChangeNew(actor);
             if (result.ItemId != EntityRefId.Null)
                 return new WorldActionData_Equip(actor) { Decision = result };
         }

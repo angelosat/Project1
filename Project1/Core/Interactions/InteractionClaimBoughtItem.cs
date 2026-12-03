@@ -24,7 +24,7 @@ sealed class InteractionClaimBoughtItem : InteractionLogic
         //if (role is null)
         //    throw new Exception();
         //manager.Commit(role, item, score);
-        manager.TryCommit(item);
+        manager.TryCommitNew(item);
         actor.Map.Town.Shops.FinishTransaction(actor);
     }
 }

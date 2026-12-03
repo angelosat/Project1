@@ -2,9 +2,7 @@
 using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Gear;
-using System;
-using System.Collections.Generic;
+using Project1.Core.Systems;
 
 namespace Project1.Core.Towns.AI.Behaviors;
 
@@ -12,80 +10,23 @@ internal class Planner_SmartEquip : Planner
 {
     protected override Plan TryPlan(Actor actor)
     {
-        var manager = actor.ItemPreferences;
-        var world = actor.World;
-        Dictionary<GearSlotDef, (GearSlotDef slot, Entity currentItem, Entity newItem, int score)> mostImpactfulPerSlot = [];
-        Dictionary<GearSlotDef, (GearSlotDef slot, Entity item, int score)> currentPerSlot = [];
-        foreach (var gt in actor.GetGearTypes())
+        var result = SmartEquipSystem.EvaluateEquipmentChangeNew(actor);
+        if (result.ItemId != EntityRefId.Null)
         {
-            (GearSlotDef slot, Entity item, int score) mostImpactfulInSlot = (null, null, 0);
-
-            var current = actor.GetEquipmentSlot(gt);
-            var currentItemScore = current is not null ? manager.GetTotalSituationalScoreFor(current) : 0;
-            //var candidates = manager.GetItemsBySituationalScore(actor, i => i.Def.GearType == gt);
-            var candidates = manager.GetItemsBySituationalScoreNewNew(actor, i => i.Def.GearType == gt);
-            currentPerSlot[gt] = (gt, current, currentItemScore);
-            if (currentItemScore > 0)
-                mostImpactfulInSlot = (slot: gt, item: current, score: currentItemScore);
-
-            foreach (var (itemId, score) in candidates)
-            {
-                var item = world.Resolve(itemId);
-                if (score > 0)
-                {
-                    if (!actor.Inventory.Contains(item))
-                        continue;
-                    //do more checks here if necessary
-                    if (score > mostImpactfulInSlot.score)
-                        mostImpactfulInSlot = (gt, item, score);
-                }
-                if(score < 0)
-                {
-                    if (!actor.Inventory.Contains(item))
-                        continue;
-                    //do more checks here if necessary
-                    if (score < mostImpactfulInSlot.score)
-                        mostImpactfulInSlot = (gt, item, score);
-                }
-            }
-            mostImpactfulPerSlot[gt] = new(gt, current, mostImpactfulInSlot.item, mostImpactfulInSlot.score);
+            var item = actor.World.Resolve(result.ItemId);
+            if (result.Delta > 0)
+                return new Plan(PlanDefOf.Equip, new InteractionTarget(item)) { Continuation = PlanContinuationPolicy.Yield };
+            else if (result.Delta < 0)
+                return new Plan(PlanDefOf.Unequip, new InteractionTarget(item)) { Continuation = PlanContinuationPolicy.Yield };
         }
 
-        (Entity item, int score) mostImpactful = (null, 0);
-
-        foreach (var (slot, currentItem, newItem, newScore) in mostImpactfulPerSlot.Values)
-        {
-            var current = currentPerSlot[slot];
-            if (newScore > 0)
-            {
-                if (newScore > current.score && newScore > mostImpactful.score)
-                    mostImpactful = (newItem, newScore);
-                continue;
-            }
-            if (current.score < 0)
-            {
-                var harm = Math.Abs(current.score);
-                if (harm > mostImpactful.score)
-                    mostImpactful = (current.item, current.score);
-            }
-        }
-
-        if (mostImpactful.item is not null)
-        {
-            if (mostImpactful.score > 0)
-                return new Plan(PlanDefOf.Equip, new InteractionTarget(mostImpactful.item)) { Continuation = PlanContinuationPolicy.Yield };
-            else if (mostImpactful.score < 0)
-                return new Plan(PlanDefOf.Unequip, new InteractionTarget(mostImpactful.item)) { Continuation = PlanContinuationPolicy.Yield };
-        }
-
-        if (actor.Hauled is Entity carried)
-            return null;
 
         // evaluate if there's an item to be moved from inventory to the haul/carry slot
-        (Entity item, int score) best = default; 
-        foreach(var item in actor.Inventory.Contents)
+        var manager = actor.ItemPreferences;
+        (Entity item, float score) best = default;
+        foreach (var item in actor.Inventory.Contents)
         {
-            var score = manager.GetTotalSituationalScoreFor(item);
+            var score = manager.GetTotalSituationalScoreForNew(item);
             if (score <= 0)
                 continue;
             if (score < best.score)

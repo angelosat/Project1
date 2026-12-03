@@ -27,7 +27,7 @@ sealed class Planner_Shop_Browse : Planner
             return null;
         while (list.Dequeue() is Entity item)
         {
-            if (actor.AI.State.Knowledge.TryQuery(item, out _))
+            if (actor.AI.State.Knowledge.TryQueryNew(item, out _))
                 continue;
             if (item.Map != map)
                 continue;

@@ -7,6 +7,8 @@ namespace Project1.Core.Systems.ItemRoles;
 
 sealed class ItemRoleWorker_TownScroll : ItemRoleWorker
 {
+    sealed record Key() : ItemRoleKey(ItemRoleDefOf.TownPortal);
+
     public override int GetInventoryScore(Actor actor, Entity item)
     {
         if (item.Def != ItemDefOf.Consumable)
@@ -19,5 +21,14 @@ sealed class ItemRoleWorker_TownScroll : ItemRoleWorker
     public override int GetSituationalScore(Actor actor, Entity item)
     {
         return -1;
+    }
+
+    internal override IEnumerable<(ItemRoleKey identity, float score)> GetRoleScores(Actor actor, Entity item)
+    {
+        if (item.Def != ItemDefOf.Consumable)
+            yield break;
+        if (item.Profile != ConsumableDefOf.Scroll)
+            yield break;
+        yield return (new Key(), 100);
     }
 }

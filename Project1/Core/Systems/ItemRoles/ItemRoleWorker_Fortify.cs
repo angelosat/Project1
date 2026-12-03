@@ -4,16 +4,29 @@ using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Resources;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-sealed class ItemRoleWorker_Fortify(ResourceDef resource) : ItemRoleWorker
+sealed class ItemRoleWorker_Fortify : ItemRoleWorker
 {
+    ResourceDef Resource;
+    public ItemRoleWorker_Fortify(ResourceDef resource)
+    {
+        this.Resource = resource;
+    }
+    public ItemRoleWorker_Fortify()
+    {
+        
+    }
+    sealed record Key(ResourceDef Resource) : ItemRoleKey(ItemRoleDefOf.Fortify);
+
     public override int GetInventoryScore(Actor actor, Entity item)
     {
         if (!item.TryGetComponent<ConsumableComp>(out var comp))
             return -1;
-        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceFortify, resource);
+        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceFortify, this.Resource);
         return magnitude;
     }
 
@@ -23,10 +36,31 @@ sealed class ItemRoleWorker_Fortify(ResourceDef resource) : ItemRoleWorker
         //    return 0;
         //if (actor.Effects.Any(new EffectConfig_ResourceFortify { Resource = resource, Delta = 0 }))
         //    return 0;
-        if (actor.Effects.Any<EffectData_ResourceFortify>(d => d.Resource == resource))
+        if (actor.Effects.Any<EffectData_ResourceFortify>(d => d.Resource == this.Resource))
             return 0;
         var comp = item.GetComponent<ConsumableComp>();
-        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceFortify, resource);
+        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceFortify, this.Resource);
         return magnitude;
+    }
+
+    internal override IEnumerable<(ItemRoleKey identity, float score)> GetRoleScores(Actor actor, Entity item)
+    {
+        //if (!item.TryGetComponent<ConsumableComp>(out var comp))
+        //    yield break;
+        //var magnitude = comp.GetMagnitude(EffectDefOf.ResourceFortify, resource);
+        //yield return (new Key(), magnitude);
+        if (!item.TryGetComponent<ConsumableComp>(out var comp))
+            yield break;
+
+        var spell = comp.Spell;
+        var effects = spell.EffectsNew;
+
+        var groups = effects
+            .Where(e => e.Config is EffectConfig_ResourceFortify)
+            .Select(e => (EffectConfig_ResourceFortify)e.Config)
+            .GroupBy(e => e.Resource, e => e.Delta);
+
+        foreach (var group in groups)
+            yield return (new Key(group.Key), group.Sum());
     }
 }

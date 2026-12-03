@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Animations;
+using Project1.Core.Attributes;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Stats;
 using Project1.Core.Gear;
@@ -211,6 +212,9 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
 
     internal float GetAttribute(GearAttributeDef def)
         => this.Attributes[def].GetResolved(this.Owner);
+
+    internal IEnumerable<(GearAttributeDef attribute, float value)> GetAttributes()
+        => this.Attributes.Values.Select(r => (r.Def, r.GetResolved(this.Owner)));
 
     internal bool TryGetAttribute(GearAttributeDef def, out float value)
     //=> this.Attributes[def].GetResolved(this.Owner);

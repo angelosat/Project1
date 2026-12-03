@@ -1,12 +1,15 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Needs;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Project1.Core.Systems.ItemRoles;
 
 sealed class ItemRoleWorker_Nutrition : ItemRoleWorker
 {
+    sealed record Key() : ItemRoleKey(ItemRoleDefOf.Nutrition);
+
     public override int GetSituationalScore(Actor actor, Entity item)
     {
         if (item.Def != ItemDefOf.Ingredient)
@@ -24,4 +27,11 @@ sealed class ItemRoleWorker_Nutrition : ItemRoleWorker
 
     public override int GetInventoryScore(Actor actor, Entity item)
         => HungerUtility.GetNutrition(actor, item) * item.StackMax;
+
+    internal override IEnumerable<(ItemRoleKey identity, float score)> GetRoleScores(Actor actor, Entity item)
+    {
+        var value = HungerUtility.GetNutrition(actor, item) * item.StackMax;
+        if(value == 0) yield break;
+        yield return (new Key(), value);
+    }
 }

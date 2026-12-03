@@ -1,13 +1,29 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Gear;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Tools;
+using System.Collections.Generic;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-sealed class ItemRoleWorker_Tool(ToolUseDef toolUse) : ItemRoleWorker
+sealed class ItemRoleWorker_Tool : ItemRoleWorker
 {
+    sealed record Key(ToolUseDef ToolUse) : ItemRoleKey(ItemRoleDefOf.Tool);
+
+    ToolUseDef ToolUse;
+
+    public ItemRoleWorker_Tool(ToolUseDef toolUse)
+    {
+        this.ToolUse = toolUse;
+    }
+
+    public ItemRoleWorker_Tool()
+    {
+        
+    }
+
     public override int GetSituationalScore(Actor actor, Entity item)
     {
         var task = actor.AI.State.Behavior?.Plan;
@@ -22,7 +38,7 @@ sealed class ItemRoleWorker_Tool(ToolUseDef toolUse) : ItemRoleWorker
         //if (durability.Percentage < 1)
         //        return (int)(100 * (durability.Percentage - 1));
         var tooluse = interaction.ToolUse;
-        if (tooluse == toolUse)
+        if (tooluse == this.ToolUse)
             return 100;
         return -100;
     }
@@ -33,8 +49,18 @@ sealed class ItemRoleWorker_Tool(ToolUseDef toolUse) : ItemRoleWorker
             return -1;
         if (item.Profile is not GearProfileDef toolProfile)
             return -1;
-        if (toolProfile.ToolUse != toolUse)
+        if (toolProfile.ToolUse != this.ToolUse)
             return -1;
         return (int)StatDefOf.ItemPower.CalculateFor(item);
+    }
+
+    internal override IEnumerable<(ItemRoleKey identity, float score)> GetRoleScores(Actor actor, Entity item)
+    {
+        if (item.Def != ItemDefOf.Gear)
+            yield break;
+        if (item.Profile is not GearProfileDef toolProfile)
+            yield break;
+        var value = item.ToolComponent.GetAttribute(GearAttributeDefOf.Damage);
+        yield return (new Key(toolProfile.ToolUse), value);
     }
 }

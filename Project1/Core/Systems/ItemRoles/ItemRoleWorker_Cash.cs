@@ -5,6 +5,8 @@ using System.Collections.Generic;
 namespace Project1.Core.Systems.ItemRoles;
 sealed class ItemRoleWorker_Cash : ItemRoleWorker
 {
+    sealed record Key() : ItemRoleKey(ItemRoleDefOf.Cash);
+
     public override int GetInventoryScore(Actor actor, Entity item)
     {
         if (actor.IsTownMember)
@@ -16,4 +18,14 @@ sealed class ItemRoleWorker_Cash : ItemRoleWorker
 
     public override int GetSituationalScore(Actor actor, Entity item)
         => 0;
+
+    internal override IEnumerable<(ItemRoleKey identity, float score)> GetRoleScores(Actor actor, Entity item)
+    {
+        if (actor.IsTownMember)
+            yield break;
+        if (item.Def != ItemDefOf.Coins)
+            yield break;
+
+        yield return (new Key(), 100);
+    }
 }

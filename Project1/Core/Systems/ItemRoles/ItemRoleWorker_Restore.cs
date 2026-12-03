@@ -4,25 +4,57 @@ using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Resources;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-sealed class ItemRoleWorker_Restore(ResourceDef resource) : ItemRoleWorker
+sealed class ItemRoleWorker_Restore : ItemRoleWorker
 {
+    sealed record Key(ResourceDef Resource) : ItemRoleKey(ItemRoleDefOf.Restore);
+
+    ResourceDef Resource;
+
+    public ItemRoleWorker_Restore(ResourceDef resource)
+    {
+        this.Resource = resource;   
+    }
+    public ItemRoleWorker_Restore()
+    {
+        
+    }
+
     public override int GetInventoryScore(Actor actor, Entity item)
     {
         if (!item.TryGetComponent<ConsumableComp>(out var comp))
             return -1;
-        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceDelta, resource);
+        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceDelta, this.Resource);
         return magnitude;
     }
 
     public override int GetSituationalScore(Actor actor, Entity item)
     {
         var comp = item.GetComponent<ConsumableComp>();
-        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceDelta, resource);
-        var deficit = actor.Resources.GetDeficit(resource);
+        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceDelta, this.Resource);
+        var deficit = actor.Resources.GetDeficit(this.Resource);
         return Math.Min(deficit, magnitude);
         //return deficit > magnitude ? deficit : -1;
+    }
+
+    internal override IEnumerable<(ItemRoleKey identity, float score)> GetRoleScores(Actor actor, Entity item)
+    {
+        if (!item.TryGetComponent<ConsumableComp>(out var comp))
+            yield break;
+
+        var spell = comp.Spell;
+        var effects = spell.EffectsNew;
+
+        var groups = effects
+            .Where(e => e.Config is EffectConfig_ResourceDelta)
+            .Select(e => (EffectConfig_ResourceDelta)e.Config)
+            .GroupBy(e => e.Resource, e => e.Delta);
+
+        foreach (var group in groups)
+            yield return (new Key(group.Key), group.Sum());
     }
 }

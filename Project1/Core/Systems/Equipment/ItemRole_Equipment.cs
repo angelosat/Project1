@@ -4,24 +4,24 @@ using Project1.Core.Systems.ItemRoles;
 
 namespace Project1.Core.Systems.Equipment;
 
-internal class ItemRole_Equipment : ItemRoleWorker
-{
-    public override int GetInventoryScore(Actor actor, Entity item)
-    {
-        if (!item.TryGetComponent<EquipmentComp>(out var comp))
-            return 0;
-        var value = comp.Armor;
-        return value;
-    }
+//internal class ItemRole_Equipment : ItemRoleWorker
+//{
+//    public override int GetInventoryScore(Actor actor, Entity item)
+//    {
+//        if (!item.TryGetComponent<EquipmentComp>(out var comp))
+//            return 0;
+//        var value = comp.Armor;
+//        return value;
+//    }
 
-    public override int GetSituationalScore(Actor actor, Entity item)
-    {
-        var comp = item.GetComponent<EquipmentComp>();
-        var profile = (EquipmentDef)item.Profile;
-        var armor = comp.Armor;
-        var slot = profile.Slot;
-        var currentArmor = EquipmentSystem.GetArmor(actor, slot);
-        var diff = armor - currentArmor;
-        return diff;
-    }
-}
+//    public override int GetSituationalScore(Actor actor, Entity item)
+//    {
+//        var comp = item.GetComponent<EquipmentComp>();
+//        var profile = (EquipmentDef)item.Profile;
+//        var armor = comp.Armor;
+//        var slot = profile.Slot;
+//        var currentArmor = EquipmentSystem.GetArmor(actor, slot);
+//        var diff = armor - currentArmor;
+//        return diff;
+//    }
+//}

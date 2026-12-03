@@ -1,8 +1,21 @@
-﻿namespace Project1.Core.Systems.ItemRoles;
+﻿using System;
+
+namespace Project1.Core.Systems.ItemRoles;
 
 public sealed class ItemRoleDef : Def
 {
-    public required ItemRoleWorker Worker;
+    public ItemRoleDef()
+    {
+        
+    }
+    public ItemRoleDef(string name, Type workerType) : base(name)
+    {
+        this.WorkerType = workerType;
+        this.Worker = (ItemRoleWorker)Activator.CreateInstance(this.WorkerType);
+    }
+    public Type WorkerType;
+    //public ItemRoleWorker WorkerNew => field ??= (ItemRoleWorker)Activator.CreateInstance(this.WorkerType);
+    public ItemRoleWorker Worker;
     internal readonly ItemRoleContextDef Context;
     public ItemRoleDef(string name, ItemRoleContextDef context)
         : base(name)

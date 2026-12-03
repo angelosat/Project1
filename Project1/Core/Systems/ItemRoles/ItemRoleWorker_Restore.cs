@@ -18,37 +18,10 @@ sealed class ItemRoleWorker_Restore : ItemRoleWorker<ItemRoleWorker_Restore.Key>
         protected override void WriteInt(IDataWriter w)
             => w.Write(this.Resource);
 
-        internal static ItemRoleKey Create(IDataReader r)
+        internal static ItemRoleKey CreateInt(IDataReader r)
             => new Key(r.ReadDef<ResourceDef>());
     }
 
-    ResourceDef Resource;
-
-    public ItemRoleWorker_Restore(ResourceDef resource)
-    {
-        this.Resource = resource;   
-    }
-    public ItemRoleWorker_Restore()
-    {
-        
-    }
-
-    public override int GetInventoryScore(Actor actor, Entity item)
-    {
-        if (!item.TryGetComponent<ConsumableComp>(out var comp))
-            return -1;
-        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceDelta, this.Resource);
-        return magnitude;
-    }
-
-    public override int GetSituationalScore(Actor actor, Entity item)
-    {
-        var comp = item.GetComponent<ConsumableComp>();
-        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceDelta, this.Resource);
-        var deficit = actor.Resources.GetDeficit(this.Resource);
-        return Math.Min(deficit, magnitude);
-        //return deficit > magnitude ? deficit : -1;
-    }
     protected override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         var comp = item.GetComponent<ConsumableComp>();
@@ -56,6 +29,7 @@ sealed class ItemRoleWorker_Restore : ItemRoleWorker<ItemRoleWorker_Restore.Key>
         var deficit = actor.Resources.GetDeficit(key.Resource);
         return Math.Min(deficit, magnitude);
     }
+
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
     {
         if (!item.TryGetComponent<ConsumableComp>(out var comp))
@@ -74,7 +48,5 @@ sealed class ItemRoleWorker_Restore : ItemRoleWorker<ItemRoleWorker_Restore.Key>
     }
 
     internal override ItemRoleKey CreateKey(IDataReader r)
-        => Key.Create(r);
-
-    
+        => Key.CreateInt(r);
 }

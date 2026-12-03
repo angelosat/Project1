@@ -17,33 +17,8 @@ sealed class ItemRoleWorker_Need : ItemRoleWorker<ItemRoleWorker_Need.Key>
         protected override void WriteInt(IDataWriter w)
             => w.Write(this.Need);
 
-        internal static ItemRoleKey Create(IDataReader r)
+        internal static ItemRoleKey CreateInt(IDataReader r)
             => new Key(r.ReadDef<NeedDef>());
-    }
-
-    NeedDef Need;
-    public ItemRoleWorker_Need(NeedDef need)
-    {
-        this.Need = need;
-    }
-    public ItemRoleWorker_Need()
-    {
-        
-    }
-
-    public override int GetSituationalScore(Actor actor, Entity item)
-    {
-        if (actor.Needs.GetPercentage(this.Need) > .9f)
-            return -100;
-        if (!item.TryGetComponent<ConsumableComp>(out var comp))
-            return -100;
-        //var needRestore = comp.EffectsNew.Where(e => e.Target == needDef).Sum(e => e.Budget);
-        var needRestore = comp.GetMagnitude(EffectDefOf.ModifyNeed, this.Need);
-        if (needRestore <= 0)
-            return -100;
-        var need = actor.GetNeed(this.Need);
-        var needDeficit = need.Max - need.Value;// need.Deficit;
-        return (int)(needRestore * needDeficit);
     }
 
     protected override float GetSituationalScore(Actor actor, Key key, Entity item)
@@ -59,17 +34,6 @@ sealed class ItemRoleWorker_Need : ItemRoleWorker<ItemRoleWorker_Need.Key>
         var need = actor.GetNeed(key.Need);
         var needDeficit = need.Max - need.Value;// need.Deficit;
         return needRestore * needDeficit;
-    }
-
-    public override int GetInventoryScore(Actor actor, Entity item)
-    {
-        if (!item.TryGetComponent<ConsumableComp>(out var comp))
-            return -1;
-        //var benefit = consumableComp.EffectsNew.Where(e => e.Target == needDef).Sum(e => e.Budget);
-        //return (int)(benefit.HasValue ? benefit.Value * item.StackMax : 0);
-
-        var benefit = comp.GetMagnitude(EffectDefOf.ModifyNeed, this.Need);
-        return benefit * item.StackMax;
     }
 
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
@@ -90,7 +54,5 @@ sealed class ItemRoleWorker_Need : ItemRoleWorker<ItemRoleWorker_Need.Key>
     }
 
     internal override ItemRoleKey CreateKey(IDataReader r)
-        => Key.Create(r);
-
-   
+        => Key.CreateInt(r);
 }

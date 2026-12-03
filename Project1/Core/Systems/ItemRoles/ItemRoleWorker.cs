@@ -8,9 +8,9 @@ namespace Project1.Core.Systems.ItemRoles;
 internal abstract class ItemRoleWorker
 {
     public ItemRoleWorker() { }
+
     internal abstract ItemRoleKey CreateKey(IDataReader r);
-    abstract public int GetInventoryScore(Actor actor, Entity item);
-    abstract public int GetSituationalScore(Actor actor, Entity item);
+
     abstract internal float GetSituationalScore(Actor actor, ItemRoleKey key, Entity item);
 
     abstract internal IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item);

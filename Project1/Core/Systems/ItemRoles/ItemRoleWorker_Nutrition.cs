@@ -14,22 +14,7 @@ sealed class ItemRoleWorker_Nutrition : ItemRoleWorker<ItemRoleWorker_Nutrition.
     {
         protected override void WriteInt(IDataWriter w) { }
 
-        internal static ItemRoleKey Create(IDataReader r) => new Key();
-    }
-
-    public override int GetSituationalScore(Actor actor, Entity item)
-    {
-        if (item.Def != ItemDefOf.Ingredient)
-            return -100;
-        if (!((ActorDnaDef)actor.Profile).Diet.Contains(item.PrimaryMaterial.Type))
-            return -100;
-        if (actor.Needs.GetPercentage(NeedDefOf.Hunger) > .9f)
-            return -100;
-        var nutrition = HungerUtility.GetNutrition(actor, item.PrimaryMaterial);
-        if (nutrition <= 0)
-            return -100;
-        var needDeficit = actor.Needs.GetDeficit(NeedDefOf.Hunger);
-        return nutrition * needDeficit;
+        internal static ItemRoleKey CreateInt(IDataReader r) => new Key();
     }
 
     protected override float GetSituationalScore(Actor actor, Key key, Entity item)
@@ -47,9 +32,6 @@ sealed class ItemRoleWorker_Nutrition : ItemRoleWorker<ItemRoleWorker_Nutrition.
         return nutrition * needDeficit;
     }
 
-    public override int GetInventoryScore(Actor actor, Entity item)
-        => HungerUtility.GetNutrition(actor, item) * item.StackMax;
-
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
     {
         var value = HungerUtility.GetNutrition(actor, item) * item.StackMax;
@@ -58,7 +40,5 @@ sealed class ItemRoleWorker_Nutrition : ItemRoleWorker<ItemRoleWorker_Nutrition.
     }
 
     internal override ItemRoleKey CreateKey(IDataReader r)
-        => Key.Create(r);
-
-    
+        => Key.CreateInt(r);
 }

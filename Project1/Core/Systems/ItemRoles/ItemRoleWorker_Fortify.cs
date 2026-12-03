@@ -6,7 +6,6 @@ using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Resources;
 using Project1.Framework.Serialization;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -14,43 +13,13 @@ namespace Project1.Core.Systems.ItemRoles;
 
 sealed class ItemRoleWorker_Fortify : ItemRoleWorker<ItemRoleWorker_Fortify.Key>
 {
-    ResourceDef Resource;
-    public ItemRoleWorker_Fortify(ResourceDef resource)
-    {
-        this.Resource = resource;
-    }
-    public ItemRoleWorker_Fortify()
-    {
-        
-    }
     internal sealed record Key(ResourceDef Resource) : ItemRoleKey(ItemRoleDefOf.Fortify)
     {
         protected override void WriteInt(IDataWriter w)
             => w.Write(this.Resource);
 
-        internal static ItemRoleKey Create(IDataReader r)
+        internal static ItemRoleKey CreateInt(IDataReader r)
             => new Key(r.ReadDef<ResourceDef>());
-    }
-
-    public override int GetInventoryScore(Actor actor, Entity item)
-    {
-        if (!item.TryGetComponent<ConsumableComp>(out var comp))
-            return -1;
-        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceFortify, this.Resource);
-        return magnitude;
-    }
-
-    public override int GetSituationalScore(Actor actor, Entity item)
-    {
-        //if (actor.Effects.Any(EffectDefOf.ResourceFortify, resource))
-        //    return 0;
-        //if (actor.Effects.Any(new EffectConfig_ResourceFortify { Resource = resource, Delta = 0 }))
-        //    return 0;
-        if (actor.Effects.Any<EffectData_ResourceFortify>(d => d.Resource == this.Resource))
-            return 0;
-        var comp = item.GetComponent<ConsumableComp>();
-        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceFortify, this.Resource);
-        return magnitude;
     }
 
     protected override float GetSituationalScore(Actor actor, Key key, Entity item)
@@ -84,9 +53,5 @@ sealed class ItemRoleWorker_Fortify : ItemRoleWorker<ItemRoleWorker_Fortify.Key>
     }
 
     internal override ItemRoleKey CreateKey(IDataReader r)
-    {
-        return Key.Create(r);
-    }
-
-    
+        => Key.CreateInt(r);
 }

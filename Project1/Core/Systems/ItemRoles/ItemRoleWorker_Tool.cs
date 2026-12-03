@@ -17,20 +17,8 @@ sealed class ItemRoleWorker_Tool : ItemRoleWorker<ItemRoleWorker_Tool.Key>
         protected override void WriteInt(IDataWriter w)
             => w.Write(this.ToolUse);
 
-        internal static ItemRoleKey Create(IDataReader r)
+        internal static ItemRoleKey CreateInt(IDataReader r)
             => new Key(r.ReadDef<ToolUseDef>());
-    }
-
-    ToolUseDef ToolUse;
-
-    public ItemRoleWorker_Tool(ToolUseDef toolUse)
-    {
-        this.ToolUse = toolUse;
-    }
-
-    public ItemRoleWorker_Tool()
-    {
-        
     }
 
     protected override float GetSituationalScore(Actor actor, Key key, Entity item)
@@ -52,36 +40,6 @@ sealed class ItemRoleWorker_Tool : ItemRoleWorker<ItemRoleWorker_Tool.Key>
         return -100;
     }
 
-    public override int GetSituationalScore(Actor actor, Entity item)
-    {
-        var task = actor.AI.State.Behavior?.Plan;
-        if (task is null)
-            return 0;
-        var interaction = task.Def.Interaction;
-        if (interaction is null)
-            return 0;
-        var durability = item.Resources.View(ResourceDefOf.Durability);
-        if (durability.Value == 0)
-            return -100;
-        //if (durability.Percentage < 1)
-        //        return (int)(100 * (durability.Percentage - 1));
-        var tooluse = interaction.ToolUse;
-        if (tooluse == this.ToolUse)
-            return 100;
-        return -100;
-    }
-    
-    public override int GetInventoryScore(Actor actor, Entity item)
-    {
-        if (item.Def != ItemDefOf.Gear)
-            return -1;
-        if (item.Profile is not GearProfileDef toolProfile)
-            return -1;
-        if (toolProfile.ToolUse != this.ToolUse)
-            return -1;
-        return (int)StatDefOf.ItemPower.CalculateFor(item);
-    }
-
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
     {
         if (item.Def != ItemDefOf.Gear)
@@ -95,7 +53,5 @@ sealed class ItemRoleWorker_Tool : ItemRoleWorker<ItemRoleWorker_Tool.Key>
     }
 
     internal override ItemRoleKey CreateKey(IDataReader r)
-        => Key.Create(r);
-
-   
+        => Key.CreateInt(r);
 }

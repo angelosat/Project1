@@ -11,9 +11,7 @@ internal abstract record ItemRoleKey(ItemRoleDef RoleDef) : ISerializable//NewNe
         => this.RoleDef.Worker.GetSituationalScore(actor, this, item);
 
     public ISerializable Read(IDataReader r)
-    {
-        return this;
-    }
+        => this;
 
     public void Write(IDataWriter w)
     {
@@ -25,7 +23,5 @@ internal abstract record ItemRoleKey(ItemRoleDef RoleDef) : ISerializable//NewNe
         => $"{this.RoleDef.LabelReadable}";
 
     static internal ItemRoleKey Create(IDataReader r)
-    {
-        return r.ReadDef<ItemRoleDef>().Worker.CreateKey(r);
-    }
+        => r.ReadDef<ItemRoleDef>().Worker.CreateKey(r);
 }

@@ -12,22 +12,8 @@ sealed class ItemRoleWorker_TownScroll : ItemRoleWorker<ItemRoleWorker_TownScrol
     {
         protected override void WriteInt(IDataWriter w) { }
 
-        internal static ItemRoleKey Create(IDataReader r)
+        internal static ItemRoleKey CreateInt(IDataReader r)
             => new Key();
-    }
-
-    public override int GetInventoryScore(Actor actor, Entity item)
-    {
-        if (item.Def != ItemDefOf.Consumable)
-            return 0;
-        if (item.Profile != ConsumableDefOf.Scroll)
-            return 0;
-        return 100;
-    }
-
-    public override int GetSituationalScore(Actor actor, Entity item)
-    {
-        return -1;
     }
 
     protected override float GetSituationalScore(Actor actor, Key key, Entity item)
@@ -43,7 +29,5 @@ sealed class ItemRoleWorker_TownScroll : ItemRoleWorker<ItemRoleWorker_TownScrol
     }
 
     internal override ItemRoleKey CreateKey(IDataReader r)
-        => Key.Create(r);
-
-  
+        => Key.CreateInt(r);
 }

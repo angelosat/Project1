@@ -213,6 +213,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         list.Add(pref);
         this.Notifier.Notify();
         this.PreCommitScanCacheNew.Remove(key);
+        this.PrefUpdated?.Invoke(pref);
     }
 
     internal void ApplyPreferenceDelta(ItemRoleKey role, EntityRefId itemId, int score)

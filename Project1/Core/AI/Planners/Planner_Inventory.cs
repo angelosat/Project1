@@ -1,6 +1,8 @@
 ﻿using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Simulation;
+using Project1.Core.Systems.ItemRoles;
 using System.Linq;
 
 namespace Project1.Core.AI.Planners;
@@ -27,7 +29,7 @@ sealed class Planner_Inventory : Planner
         //}
         if (TryClaimEntitledItems(actor) is Plan claimPlan)
             return claimPlan;
-
+        var world = (StaticWorld)actor.World;
         var manager = actor.ItemPreferences;
         var evaluations = actor.AI.State.ItemEvaluation;
         // if carrying an item that's set as an itempreference, then store it in inventory
@@ -47,12 +49,14 @@ sealed class Planner_Inventory : Planner
         if (evaluations.IsScanning)
             return null;
         var potentialAll = manager.TryGetPotentialNew();
-        foreach (var (role, item, score) in potentialAll)
+        foreach (var (key, item, score) in potentialAll)
         {
             if (!actor.CanReachAndReserve(item))
                 continue;
 
-            manager.CommitNew(role, item.RefId, score);
+            //manager.CommitNew(key, item.RefId, score);
+            actor.World.Events.Post(new ItemPrefsDeltaEventNew(world, actor.RefId, [(key, item.RefId, score)]));
+
             return new Plan(PlanDefOf.GoHaul) { TargetA = item };
         }
 

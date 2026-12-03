@@ -19,6 +19,8 @@ internal record struct ItemPrefNew(ItemRoleKey Key, EntityRefId ItemId, float In
     public void Write(IDataWriter w)
     {
         w.Write(this.Key);
+        w.Write(this.ItemId);
+        w.Write(this.InventoryScore);
     }
 }
 

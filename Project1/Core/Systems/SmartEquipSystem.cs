@@ -27,27 +27,40 @@ static internal class SmartEquipSystem
             currentPerSlot[gt] = (gt, current, currentItemScore);
             if (currentItemScore > 0)
                 mostImpactfulInSlot = (slot: gt, item: current, score: currentItemScore);
-
             foreach (var (itemId, score) in candidates)
             {
                 var item = world.Resolve(itemId);
-                if (score > 0)
-                {
-                    if (!actor.Inventory.Contains(item))
-                        continue;
-                    //do more checks here if necessary
-                    if (score > mostImpactfulInSlot.score)
-                        mostImpactfulInSlot = (gt, item, score);
-                }
-                if (score < 0)
-                {
-                    if (!actor.Inventory.Contains(item))
-                        continue;
-                    //do more checks here if necessary
-                    if (score < mostImpactfulInSlot.score)
-                        mostImpactfulInSlot = (gt, item, score);
-                }
+
+                if (score <= 0)
+                    continue;
+
+                if (!actor.Inventory.Contains(item))
+                    continue;
+
+                if (score > mostImpactfulInSlot.score)
+                    mostImpactfulInSlot = (gt, item, score);
             }
+            //foreach (var (itemId, score) in candidates)
+            //{
+            //    var item = world.Resolve(itemId);
+            //    if (score > 0)
+            //    {
+            //        if (!actor.Inventory.Contains(item))
+            //            continue;
+            //        //do more checks here if necessary
+            //        if (score > mostImpactfulInSlot.score)
+            //            mostImpactfulInSlot = (gt, item, score);
+            //    }
+
+            //    if (score < 0)
+            //    {
+            //        if (!actor.Inventory.Contains(item))
+            //            continue;
+            //        //do more checks here if necessary
+            //        if (score < mostImpactfulInSlot.score)
+            //            mostImpactfulInSlot = (gt, item, score);
+            //    }
+            //}
             mostImpactfulPerSlot[gt] = new(gt, current, mostImpactfulInSlot.item, mostImpactfulInSlot.score);
         }
 

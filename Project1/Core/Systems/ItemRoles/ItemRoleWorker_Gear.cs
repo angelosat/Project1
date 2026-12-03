@@ -32,6 +32,9 @@ sealed class ItemRoleWorker_Gear : ItemRoleWorker<ItemRoleWorker_Gear.Key>
             w.Write(this.SlotDef);
             w.Write(this.AttributeDef);
         }
+
+        public override string ToString()
+            => $"{base.ToString()}:{this.SlotDef.LabelReadable}:{this.AttributeDef.LabelReadable}";
     }
 
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
@@ -61,7 +64,7 @@ sealed class ItemRoleWorker_Gear : ItemRoleWorker<ItemRoleWorker_Gear.Key>
         //return (int)statValue;
     }
 
-    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         var profile = (GearProfileDef)item.Profile;
         var gearRole = profile.Role;
@@ -70,12 +73,12 @@ sealed class ItemRoleWorker_Gear : ItemRoleWorker<ItemRoleWorker_Gear.Key>
             return 0;
         var stat = key.AttributeDef;
         var statValue = item.ToolComponent.GetAttribute(stat);
-        return (int)statValue;
+        return statValue;
     }
 
     public override int GetInventoryScore(Actor actor, Entity item)
     {
-        throw new Exception();
+        return 0;
 
         //if (item.Def != ItemDefOf.Gear)
         //    return -1;
@@ -91,5 +94,4 @@ sealed class ItemRoleWorker_Gear : ItemRoleWorker<ItemRoleWorker_Gear.Key>
     internal override ItemRoleKey CreateKey(IDataReader r)
         => Key.Create(r);
 
-    
 }

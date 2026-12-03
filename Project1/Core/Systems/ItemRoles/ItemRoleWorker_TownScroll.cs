@@ -30,7 +30,7 @@ sealed class ItemRoleWorker_TownScroll : ItemRoleWorker<ItemRoleWorker_TownScrol
         return -1;
     }
 
-    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
         => -1f;
 
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)

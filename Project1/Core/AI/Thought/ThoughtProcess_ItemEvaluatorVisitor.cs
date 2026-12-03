@@ -21,7 +21,8 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
         var managerEvaluation = actor.AI.State.ItemEvaluation;
 
         while (managerEvaluation.Dequeue() is Entity item)
-            managerPreferences.TryCommit(item);
+            //managerPreferences.TryCommit(item);
+            managerPreferences.TryCommitNew(item);
 
         if (world.Actions.HasActiveAction(actor))
             return;

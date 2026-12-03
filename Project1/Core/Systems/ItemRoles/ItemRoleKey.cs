@@ -22,4 +22,6 @@ internal abstract record ItemRoleKey(ItemRoleDef RoleDef) : ISerializable//NewNe
         this.WriteInt(w);
     }
     protected abstract void WriteInt(IDataWriter w);
+    public override string ToString()
+        => $"{this.RoleDef.LabelReadable}";
 }

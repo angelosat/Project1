@@ -16,5 +16,5 @@ internal abstract class ItemRoleWorker
 
 internal abstract class ItemRoleWorker<T> : ItemRoleWorker where T : ItemRoleKey
 {
-    abstract public float GetSituationalScore(Actor actor, T key, Entity item);
+    abstract internal float GetSituationalScore(Actor actor, T key, Entity item);
 }

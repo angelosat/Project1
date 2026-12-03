@@ -41,6 +41,6 @@ sealed class ItemRoleWorker_Cash : ItemRoleWorker<ItemRoleWorker_Cash.Key>
         return new Key();
     }
 
-    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
         => 0;
 }

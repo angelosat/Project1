@@ -33,6 +33,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
     readonly Actor Actor;
 
     readonly Dictionary<ItemRoleDef, (Entity item, int score)> PreCommitScanCache = [];
+    readonly Dictionary<ItemRoleKey, (Entity item, float score)> PreCommitScanCacheNew = [];
 
     readonly Dictionary<EntityRefId, ItemBias> ItemBiases = [];
 
@@ -43,6 +44,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
     readonly Dictionary<ItemRoleKey, ItemPrefNew> PrefsNew = [];
 
     readonly Dictionary<EntityRefId, List<ItemPreference>> ItemsToPrefs = [];
+    readonly Dictionary<EntityRefId, List<ItemPrefNew>> ItemsToPrefsNew = [];
 
     readonly Dictionary<EntityRefId, int> TempIgnore = [];
 
@@ -104,11 +106,31 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
                 this.PreCommitScanCache[role] = (item, score);
     }
 
+    internal void TryPreCommitNew(Entity item, ItemEvalNew result)
+    {
+        if (this.IsIgnored(item))
+            return;
+
+        foreach (var (key, score) in result.Roles)
+            if (this.CompareNew(key, score))
+                this.PreCommitScanCacheNew[key] = (item, score);
+    }
+
+
     private bool Compare(ItemRoleDef role, int score)
     {
         if (!this.PreCommitScanCache.TryGetValue(role, out var cached) || score > cached.score)
             return true;
         if (!this.PrefsInternal.TryGetValue(role, out var committed) || score > committed.InventoryScore)
+            return true;
+        return false;
+    }
+
+    private bool CompareNew(ItemRoleKey key, float score)
+    {
+        if (!this.PreCommitScanCacheNew.TryGetValue(key, out var cached) || score > cached.score)
+            return true;
+        if (!this.PrefsNew.TryGetValue(key, out var committed) || score > committed.InventoryScore)
             return true;
         return false;
     }
@@ -238,7 +260,27 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         this.Actor.World.Events.Post(new ItemPrefsDeltaEvent(this.Actor, [(role, oldItemId, item.RefId, score)]));
         this.PreCommitScanCache.Remove(role);
     }
-  
+
+    internal void CommitNew(ItemRoleKey key, EntityRefId itemId, float score)
+    {
+        EntityRefId oldItemId = EntityRefId.Null;
+        if (this.PrefsNew.TryGetValue(key, out var oldPref))
+        {
+            oldItemId = oldPref.ItemId;
+            var existingList = this.ItemsToPrefsNew[oldItemId];
+            existingList.RemoveAll(p => p.Key == oldPref.Key);
+            if (existingList.Count == 0)
+                this.ItemsToPrefs.Remove(oldItemId);
+        }
+        var pref = new ItemPrefNew(key, itemId, score);
+        this.PrefsNew[key] = pref;
+        if (!this.ItemsToPrefsNew.TryGetValue(itemId, out var list))
+            this.ItemsToPrefsNew[itemId] = list = [];
+        list.Add(pref);
+        this.Notifier.Notify();
+        this.PreCommitScanCacheNew.Remove(key);
+    }
+
     internal void ApplyPreferenceDelta(ItemRoleDef role, EntityRefId itemId, int score)
     {
         if (this.PrefsInternal.TryGetValue(role, out var existing))
@@ -382,11 +424,13 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
     {
         return new LabelNew(()=>
         {
-            return this.GetPreference(entity);
+            //return this.GetPreference(entity);
+            return this.GetPreferenceNew(entity)?.ToString() ?? string.Empty;
         })
             .InvalidateOn(this.Notifier);
     }
     // TODO decide how to display multiple roles for one item
+
     public ItemRoleDef? GetPreference(Entity item)
     {
         //var pref = this.PrefsInternal.Values.FirstOrDefault(p => p.Item == item);
@@ -395,7 +439,13 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         // if itempreferences are struct, then the default returned will have role == null
     }
     //// TODO decide how to display multiple roles for one item
- 
+    internal ItemRoleKey? GetPreferenceNew(Entity item)
+    {
+        //var pref = this.PrefsInternal.Values.FirstOrDefault(p => p.Item == item);
+        var pref = this.PrefsNew.Values.FirstOrDefault(p => p.ItemId == item.RefId);
+        return pref.Key;
+        // if itempreferences are struct, then the default returned will have role == null
+    }
 
     public Entity GetPreference(Def context)
     {

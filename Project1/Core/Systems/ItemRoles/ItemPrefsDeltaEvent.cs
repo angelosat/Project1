@@ -10,8 +10,11 @@ using Project1.Framework.Serialization;
 namespace Project1.Core.Systems.ItemRoles;
 
 internal record struct ItemPrefsDeltaEvent(Actor Actor, (ItemRoleDef role, EntityRefId oldItem, EntityRefId newItem, int score)[] Deltas) : IEventPayload;
+
+[NetworkReplicate]
 internal record struct ItemPrefsDeltaEventNew(StaticWorld World, EntityRefId ActorId,
-                                              (ItemRoleKey role, EntityRefId newItem, float score)[] Deltas)
+                                              (ItemRoleKey key, EntityRefId newItem, float score)[] Deltas)
+
     : IWorldEvent, ISerializableNewNew<ItemPrefsDeltaEventNew>
 {
     public static ItemPrefsDeltaEventNew Create(IDataReader r)
@@ -34,7 +37,7 @@ internal record struct ItemPrefsDeltaEventNew(StaticWorld World, EntityRefId Act
         };
     }
 
-    public IDataWriter Write(IDataWriter w)
+    public readonly IDataWriter Write(IDataWriter w)
     {
         w.Write(this.ActorId);
         w.Write(this.Deltas.Length);

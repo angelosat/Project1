@@ -46,7 +46,7 @@ sealed class ItemRoleWorker_Need : ItemRoleWorker<ItemRoleWorker_Need.Key>
         return (int)(needRestore * needDeficit);
     }
 
-    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         if (actor.Needs.GetPercentage(key.Need) > .9f)
             return -100;
@@ -58,7 +58,7 @@ sealed class ItemRoleWorker_Need : ItemRoleWorker<ItemRoleWorker_Need.Key>
             return -100;
         var need = actor.GetNeed(key.Need);
         var needDeficit = need.Max - need.Value;// need.Deficit;
-        return (int)(needRestore * needDeficit);
+        return needRestore * needDeficit;
     }
 
     public override int GetInventoryScore(Actor actor, Entity item)

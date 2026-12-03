@@ -53,7 +53,7 @@ sealed class ItemRoleWorker_Fortify : ItemRoleWorker<ItemRoleWorker_Fortify.Key>
         return magnitude;
     }
 
-    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+    internal override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         if (actor.Effects.Any<EffectData_ResourceFortify>(d => d.Resource == key.Resource))
             return 0;

@@ -120,9 +120,8 @@ public class LabelNew : ButtonBaseNew
     {
         this.AutoSize = true; // TESTING PUTTING THIS HERE. if there are any problems, this here could be the case
         this.TextFunc = textFunc;
+        //this.Text = this.TextFunc();
     }
-
-    
 
     public LabelNew(string text) : this(Vector2.Zero, text) { }
     

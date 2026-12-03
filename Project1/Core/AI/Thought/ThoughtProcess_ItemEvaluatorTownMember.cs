@@ -14,10 +14,8 @@ internal sealed class ThoughtProcess_ItemEvaluatorTownMember : ThoughtProcess
         var actor = state.Owner;
         if (!actor.IsSpawned)
             return;
-        //var manager = state.ItemPreferences;
         var preferences = state.ItemPreferences;
         var evaluations = state.ItemEvaluation;
-        //if (preferences.Dequeue() is Entity item)
         if (evaluations.Dequeue() is Entity item)
         {
             if (item.Map is null) // item has despawned since being enqueued for evaluation
@@ -26,17 +24,12 @@ internal sealed class ThoughtProcess_ItemEvaluatorTownMember : ThoughtProcess
                 return;
             if (item.IsForSale)
                 return;
-            //var result = preferences.EvaluateAndRegister(item);
-            //if (!state.Knowledge.TryQuery(item, out var result))
-            //{
-            //    result = ItemEvaluationSystem.Evaluate(actor, item);
-            //    state.Knowledge.Register(item, result);
-            //}
-            var result = ItemEvaluationSystem.GetOrEvaluateAndRegister(actor, item);
-            //state.Knowledge.Register(item, result);
+            //var result = ItemEvaluationSystem.GetOrEvaluateAndRegister(actor, item);
+            var result = ItemEvaluationSystem.GetOrEvaluateAndRegisterNew(actor, item);
             if (actor.Map.Town.IsClaimedBySystem(item))
                 return;
-            preferences.TryPreCommit(item, result);
+            //preferences.TryPreCommit(item, result);
+            preferences.TryPreCommitNew(item, result);
         }
     }
 }

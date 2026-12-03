@@ -11,6 +11,19 @@ namespace Project1.Core.Systems.ItemRoles;
 [EnsureStaticCtorCall]
 public static class ItemEvaluationSystem
 {
+    static ItemEvaluationSystem()
+    {
+        Registry.WorldRegister<ItemPrefsDeltaEventNew>(OnItemPrefsDelta);
+    }
+
+    private static void OnItemPrefsDelta(ItemPrefsDeltaEventNew e)
+    {
+        var actor = e.World.Resolve<Actor>(e.ActorId);
+        var manager = actor.AI.State.ItemPreferences;
+        foreach (var (key, newItem, score) in e.Deltas)
+            manager.CommitNew(key, newItem, score);
+    }
+
     private static ItemRoleDef[] ItemRoles => field ??= [.. Def.Get<ItemRoleDef>()];
 
     static ItemEvalNew EvaluateNew(Actor actor, Entity item)

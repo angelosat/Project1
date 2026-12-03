@@ -21,7 +21,7 @@ internal sealed class Gui_ActorInventory : Table<Entity>
                 //.AddColumn("name", 164, o => new Label(() => o.Name, () => Inspector.Refresh(o)) { TooltipFunc = o.GetInventoryTooltip })
                 //.AddColumn("name", 164, o => new Label(() => o.Name, () => Inspector.Refresh(o)) { TooltipFunc = o.GetTooltipInfo })
                 .AddColumn("name", 164, o => new LabelNew(() => o.Name, () => Inspector.Refresh(o)) { TooltipTargetFunc = () => o })
-                .AddColumn("preference", 92, o => this.Actor.ItemPreferences.GetListControl(o), .5f)
+                .AddColumn("preference", 92, o => this.Actor.ItemPreferences.GetListControl(o).SetAnchor(.5f, 0), .5f)
                 .AddColumn("weight", 32, o => new LabelNew(() => o.TotalWeight.ToString("0.# kg")), 1f)
                 .AddColumn("drop", Icon.Cross.Width, o => IconButton.CreateSmall(Icon.Cross, () => drop(o), "Drop").ShowOnParentFocus(true));
         this.RowFunc = (o, row) => row.InvalidateOn(o.StackNotifier);

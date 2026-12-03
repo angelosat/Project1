@@ -5,12 +5,16 @@ using System.Collections.Generic;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-public abstract class ItemRoleWorker
+internal abstract class ItemRoleWorker
 {
     public ItemRoleWorker() { }
     internal abstract ItemRoleKey CreateKey(IDataReader r);
     abstract public int GetInventoryScore(Actor actor, Entity item);
     abstract public int GetSituationalScore(Actor actor, Entity item);
-
     abstract internal IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item);
+}
+
+internal abstract class ItemRoleWorker<T> : ItemRoleWorker where T : ItemRoleKey
+{
+    abstract public float GetSituationalScore(Actor actor, T key, Entity item);
 }

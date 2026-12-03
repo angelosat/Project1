@@ -11,9 +11,9 @@ using System.Linq;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-sealed class ItemRoleWorker_Restore : ItemRoleWorker
+sealed class ItemRoleWorker_Restore : ItemRoleWorker<ItemRoleWorker_Restore.Key>
 {
-    sealed record Key(ResourceDef Resource) : ItemRoleKey(ItemRoleDefOf.Restore)
+    internal sealed record Key(ResourceDef Resource) : ItemRoleKey(ItemRoleDefOf.Restore)
     {
         protected override void WriteInt(IDataWriter w)
             => w.Write(this.Resource);
@@ -49,7 +49,13 @@ sealed class ItemRoleWorker_Restore : ItemRoleWorker
         return Math.Min(deficit, magnitude);
         //return deficit > magnitude ? deficit : -1;
     }
-
+    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+    {
+        var comp = item.GetComponent<ConsumableComp>();
+        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceDelta, key.Resource);
+        var deficit = actor.Resources.GetDeficit(key.Resource);
+        return Math.Min(deficit, magnitude);
+    }
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
     {
         if (!item.TryGetComponent<ConsumableComp>(out var comp))
@@ -69,4 +75,6 @@ sealed class ItemRoleWorker_Restore : ItemRoleWorker
 
     internal override ItemRoleKey CreateKey(IDataReader r)
         => Key.Create(r);
+
+    
 }

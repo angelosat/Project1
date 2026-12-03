@@ -8,9 +8,9 @@ using System.Linq;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-sealed class ItemRoleWorker_Nutrition : ItemRoleWorker
+sealed class ItemRoleWorker_Nutrition : ItemRoleWorker<ItemRoleWorker_Nutrition.Key>
 {
-    sealed record Key() : ItemRoleKey(ItemRoleDefOf.Nutrition)
+    internal sealed record Key() : ItemRoleKey(ItemRoleDefOf.Nutrition)
     {
         protected override void WriteInt(IDataWriter w) { }
 
@@ -18,6 +18,21 @@ sealed class ItemRoleWorker_Nutrition : ItemRoleWorker
     }
 
     public override int GetSituationalScore(Actor actor, Entity item)
+    {
+        if (item.Def != ItemDefOf.Ingredient)
+            return -100;
+        if (!((ActorDnaDef)actor.Profile).Diet.Contains(item.PrimaryMaterial.Type))
+            return -100;
+        if (actor.Needs.GetPercentage(NeedDefOf.Hunger) > .9f)
+            return -100;
+        var nutrition = HungerUtility.GetNutrition(actor, item.PrimaryMaterial);
+        if (nutrition <= 0)
+            return -100;
+        var needDeficit = actor.Needs.GetDeficit(NeedDefOf.Hunger);
+        return nutrition * needDeficit;
+    }
+
+    public override float GetSituationalScore(Actor actor, Key key, Entity item)
     {
         if (item.Def != ItemDefOf.Ingredient)
             return -100;
@@ -44,4 +59,6 @@ sealed class ItemRoleWorker_Nutrition : ItemRoleWorker
 
     internal override ItemRoleKey CreateKey(IDataReader r)
         => Key.Create(r);
+
+    
 }

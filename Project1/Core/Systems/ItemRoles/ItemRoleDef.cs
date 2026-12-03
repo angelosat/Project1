@@ -15,7 +15,7 @@ public sealed class ItemRoleDef : Def
     }
     public Type WorkerType;
     //public ItemRoleWorker WorkerNew => field ??= (ItemRoleWorker)Activator.CreateInstance(this.WorkerType);
-    public ItemRoleWorker Worker;
+    internal ItemRoleWorker Worker;
     internal readonly ItemRoleContextDef Context;
     public ItemRoleDef(string name, ItemRoleContextDef context)
         : base(name)

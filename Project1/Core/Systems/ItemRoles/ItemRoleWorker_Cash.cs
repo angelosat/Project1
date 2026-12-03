@@ -4,9 +4,9 @@ using Project1.Framework.Serialization;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.ItemRoles;
-sealed class ItemRoleWorker_Cash : ItemRoleWorker
+sealed class ItemRoleWorker_Cash : ItemRoleWorker<ItemRoleWorker_Cash.Key>
 {
-    sealed record Key() : ItemRoleKey(ItemRoleDefOf.Cash)
+    internal sealed record Key() : ItemRoleKey(ItemRoleDefOf.Cash)
     {
         protected override void WriteInt(IDataWriter w)
         {
@@ -40,4 +40,7 @@ sealed class ItemRoleWorker_Cash : ItemRoleWorker
     {
         return new Key();
     }
+
+    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+        => 0;
 }

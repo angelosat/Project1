@@ -10,9 +10,9 @@ using System.Linq;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-sealed class ItemRoleWorker_Need : ItemRoleWorker
+sealed class ItemRoleWorker_Need : ItemRoleWorker<ItemRoleWorker_Need.Key>
 {
-    sealed record Key(NeedDef Need) : ItemRoleKey(ItemRoleDefOf.Need)
+    internal sealed record Key(NeedDef Need) : ItemRoleKey(ItemRoleDefOf.Need)
     {
         protected override void WriteInt(IDataWriter w)
             => w.Write(this.Need);
@@ -42,6 +42,21 @@ sealed class ItemRoleWorker_Need : ItemRoleWorker
         if (needRestore <= 0)
             return -100;
         var need = actor.GetNeed(this.Need);
+        var needDeficit = need.Max - need.Value;// need.Deficit;
+        return (int)(needRestore * needDeficit);
+    }
+
+    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+    {
+        if (actor.Needs.GetPercentage(key.Need) > .9f)
+            return -100;
+        if (!item.TryGetComponent<ConsumableComp>(out var comp))
+            return -100;
+        //var needRestore = comp.EffectsNew.Where(e => e.Target == needDef).Sum(e => e.Budget);
+        var needRestore = comp.GetMagnitude(EffectDefOf.ModifyNeed, key.Need);
+        if (needRestore <= 0)
+            return -100;
+        var need = actor.GetNeed(key.Need);
         var needDeficit = need.Max - need.Value;// need.Deficit;
         return (int)(needRestore * needDeficit);
     }
@@ -76,4 +91,6 @@ sealed class ItemRoleWorker_Need : ItemRoleWorker
 
     internal override ItemRoleKey CreateKey(IDataReader r)
         => Key.Create(r);
+
+   
 }

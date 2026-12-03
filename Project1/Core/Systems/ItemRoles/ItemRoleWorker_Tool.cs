@@ -10,9 +10,9 @@ using System.Collections.Generic;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-sealed class ItemRoleWorker_Tool : ItemRoleWorker
+sealed class ItemRoleWorker_Tool : ItemRoleWorker<ItemRoleWorker_Tool.Key>
 {
-    sealed record Key(ToolUseDef ToolUse) : ItemRoleKey(ItemRoleDefOf.Tool)
+    internal sealed record Key(ToolUseDef ToolUse) : ItemRoleKey(ItemRoleDefOf.Tool)
     {
         protected override void WriteInt(IDataWriter w)
             => w.Write(this.ToolUse);
@@ -31,6 +31,25 @@ sealed class ItemRoleWorker_Tool : ItemRoleWorker
     public ItemRoleWorker_Tool()
     {
         
+    }
+
+    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+    {
+        var task = actor.AI.State.Behavior?.Plan;
+        if (task is null)
+            return 0;
+        var interaction = task.Def.Interaction;
+        if (interaction is null)
+            return 0;
+        var durability = item.Resources.View(ResourceDefOf.Durability);
+        if (durability.Value == 0)
+            return -100;
+        //if (durability.Percentage < 1)
+        //        return (int)(100 * (durability.Percentage - 1));
+        var tooluse = interaction.ToolUse;
+        if (tooluse == key.ToolUse)
+            return 100;
+        return -100;
     }
 
     public override int GetSituationalScore(Actor actor, Entity item)
@@ -69,10 +88,14 @@ sealed class ItemRoleWorker_Tool : ItemRoleWorker
             yield break;
         if (item.Profile is not GearProfileDef toolProfile)
             yield break;
+        if (toolProfile.ToolUse is null)
+            yield break;
         var value = item.ToolComponent.GetAttribute(GearAttributeDefOf.Damage);
         yield return (new Key(toolProfile.ToolUse), value);
     }
 
     internal override ItemRoleKey CreateKey(IDataReader r)
         => Key.Create(r);
+
+   
 }

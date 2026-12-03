@@ -6,9 +6,9 @@ using System.Collections.Generic;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-sealed class ItemRoleWorker_TownScroll : ItemRoleWorker
+sealed class ItemRoleWorker_TownScroll : ItemRoleWorker<ItemRoleWorker_TownScroll.Key>
 {
-    sealed record Key() : ItemRoleKey(ItemRoleDefOf.TownPortal)
+    internal sealed record Key() : ItemRoleKey(ItemRoleDefOf.TownPortal)
     {
         protected override void WriteInt(IDataWriter w) { }
 
@@ -30,6 +30,9 @@ sealed class ItemRoleWorker_TownScroll : ItemRoleWorker
         return -1;
     }
 
+    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+        => -1f;
+
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
     {
         if (item.Def != ItemDefOf.Consumable)
@@ -41,4 +44,6 @@ sealed class ItemRoleWorker_TownScroll : ItemRoleWorker
 
     internal override ItemRoleKey CreateKey(IDataReader r)
         => Key.Create(r);
+
+  
 }

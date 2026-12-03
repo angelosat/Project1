@@ -12,7 +12,7 @@ using System.Linq;
 
 namespace Project1.Core.Systems.ItemRoles;
 
-sealed class ItemRoleWorker_Fortify : ItemRoleWorker
+sealed class ItemRoleWorker_Fortify : ItemRoleWorker<ItemRoleWorker_Fortify.Key>
 {
     ResourceDef Resource;
     public ItemRoleWorker_Fortify(ResourceDef resource)
@@ -23,7 +23,7 @@ sealed class ItemRoleWorker_Fortify : ItemRoleWorker
     {
         
     }
-    sealed record Key(ResourceDef Resource) : ItemRoleKey(ItemRoleDefOf.Fortify)
+    internal sealed record Key(ResourceDef Resource) : ItemRoleKey(ItemRoleDefOf.Fortify)
     {
         protected override void WriteInt(IDataWriter w)
             => w.Write(this.Resource);
@@ -53,6 +53,15 @@ sealed class ItemRoleWorker_Fortify : ItemRoleWorker
         return magnitude;
     }
 
+    public override float GetSituationalScore(Actor actor, Key key, Entity item)
+    {
+        if (actor.Effects.Any<EffectData_ResourceFortify>(d => d.Resource == key.Resource))
+            return 0;
+        var comp = item.GetComponent<ConsumableComp>();
+        var magnitude = comp.GetMagnitude(EffectDefOf.ResourceFortify, key.Resource);
+        return magnitude;
+    }
+
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
     {
         //if (!item.TryGetComponent<ConsumableComp>(out var comp))
@@ -78,4 +87,6 @@ sealed class ItemRoleWorker_Fortify : ItemRoleWorker
     {
         return Key.Create(r);
     }
+
+    
 }

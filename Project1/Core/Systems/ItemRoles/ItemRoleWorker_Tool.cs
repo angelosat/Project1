@@ -1,16 +1,25 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Gear;
+using Project1.Core.Helpers;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Tools;
+using Project1.Framework.Serialization;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.ItemRoles;
 
 sealed class ItemRoleWorker_Tool : ItemRoleWorker
 {
-    sealed record Key(ToolUseDef ToolUse) : ItemRoleKey(ItemRoleDefOf.Tool);
+    sealed record Key(ToolUseDef ToolUse) : ItemRoleKey(ItemRoleDefOf.Tool)
+    {
+        protected override void WriteInt(IDataWriter w)
+            => w.Write(this.ToolUse);
+
+        internal static ItemRoleKey Create(IDataReader r)
+            => new Key(r.ReadDef<ToolUseDef>());
+    }
 
     ToolUseDef ToolUse;
 
@@ -54,7 +63,7 @@ sealed class ItemRoleWorker_Tool : ItemRoleWorker
         return (int)StatDefOf.ItemPower.CalculateFor(item);
     }
 
-    internal override IEnumerable<(ItemRoleKey identity, float score)> GetRoleScores(Actor actor, Entity item)
+    internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
     {
         if (item.Def != ItemDefOf.Gear)
             yield break;
@@ -63,4 +72,7 @@ sealed class ItemRoleWorker_Tool : ItemRoleWorker
         var value = item.ToolComponent.GetAttribute(GearAttributeDefOf.Damage);
         yield return (new Key(toolProfile.ToolUse), value);
     }
+
+    internal override ItemRoleKey CreateKey(IDataReader r)
+        => Key.Create(r);
 }

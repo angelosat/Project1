@@ -40,6 +40,8 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
 
     readonly Dictionary<ItemRoleDef, ItemPreference> PrefsInternal = [];
 
+    readonly Dictionary<ItemRoleKey, ItemPrefNew> PrefsNew = [];
+
     readonly Dictionary<EntityRefId, List<ItemPreference>> ItemsToPrefs = [];
 
     readonly Dictionary<EntityRefId, int> TempIgnore = [];
@@ -169,7 +171,29 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
     internal bool IsIgnored(Entity item)
         => this.TempIgnore.ContainsKey(item.RefId);
 
+    internal bool TryCommitNew(Entity item)
+    {
+        if (this.IsIgnored(item))
+            return false;
 
+        if (item.World is null)
+            throw new InvalidOperationException($"Tried to evaluate disposed item {item}");
+        //var results = this.EvaluateAndRegister(item);
+        var results = ItemEvaluationSystem.GetOrEvaluateAndRegisterNew(this.Actor, item);
+        bool commited = false;
+        // commit item for roles where it scores higher than existing items
+        foreach (var (Key, Score) in results.Roles)
+        {
+            if (this.PrefsNew.TryGetValue(Key, out var existing) && existing.InventoryScore >= Score)
+                continue;
+            commited = true;
+            //this.Commit(Role, item, Score);
+            this.Actor.World.Events.Post(new ItemPrefsDeltaEventNew(this.World, this.Actor.RefId, [(Key, item.RefId, Score)]));
+        }
+        return commited;
+    }
+
+    [Obsolete]
     internal bool TryCommit(Entity item)
     {
         if (this.IsIgnored(item))

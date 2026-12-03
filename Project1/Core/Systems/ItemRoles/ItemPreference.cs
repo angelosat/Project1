@@ -6,6 +6,8 @@ using System;
 
 namespace Project1.Core.Systems.ItemRoles;
 
+internal record struct ItemPrefNew(ItemRoleKey Key, EntityRefId ItemId, float InventoryScore);
+
 public record struct ItemPreference : ISaveable, ISaveableNewNew<ItemPreference>, IDictionarySyncable<ItemRoleDef, ItemPreference>
 {
     internal ItemRoleDef Role;

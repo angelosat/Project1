@@ -17,14 +17,12 @@ public class ItemRoleDefOf
 
     static ItemRoleDefOf()
     {
-        var contexts = Def.Get<ItemRoleContextDef>();
-
-        var toRegister = new List<ItemRoleDef>();
+        Def.Register(typeof(ItemRoleDefOf));
+        //var contexts = Def.Get<ItemRoleContextDef>();
+        //var toRegister = new List<ItemRoleDef>();
         //foreach (var contextDef in contexts)
-        //    toRegister.AddRange(contextDef.WorkerRole.GetValidTargetDefs().Select(d => new ItemRoleDef(contextDef, d)));
-        foreach (var contextDef in contexts)
-            toRegister.AddRange(contextDef.WorkerContext.GenerateRoles(contextDef));
-        foreach (var role in toRegister)
-            Def.Register(role);
+        //    toRegister.AddRange(contextDef.WorkerContext.GenerateRoles(contextDef));
+        //foreach (var role in toRegister)
+        //    Def.Register(role);
     }
 }

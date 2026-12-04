@@ -180,7 +180,7 @@ internal static class CombatSystem
         {
             case AttackResultTypes.Miss:
                 if (GetWeaponSkill(attacker) is SkillDef skill)
-                    defender.Skills.ApplyXp(skill, 1);
+                    attacker.Skills.ApplyXp(skill, 1);
                 break;
             case AttackResultTypes.Dodge:
             case AttackResultTypes.Parry:

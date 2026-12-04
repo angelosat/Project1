@@ -62,9 +62,9 @@ internal static class SpellSystem
                 $"{caster} tried to cast unavailable spell {spell}"
                 );
         var isHit = RollHit(caster, spell);
-        var isCrit = RollCrit(caster);
         if (spell.Category != SpellCategory.Offensive || isHit)
         {
+            var isCrit = RollCrit(caster);
             ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPowerBonus), isCrit);
         }
         world.Events.Post(new WorldSpellAttackEvent(world, e.ActorId, e.TargetId, spell, isHit ? AttackResultTypes.Hit : AttackResultTypes.Miss));
@@ -148,7 +148,7 @@ internal static class SpellSystem
 
     internal static bool BestSpell(IEnumerable<SpellDef> spells, Actor caster, Actor target, SpellCategory category, out SpellDef spell)
     {
-        spell = RankSpells(spells.Where(s => CanCastSpell(caster, s)),
+        spell = RankSpells(spells,//.Where(s => CanCastSpell(caster, s)),
                            caster,
                            target,
                            category)

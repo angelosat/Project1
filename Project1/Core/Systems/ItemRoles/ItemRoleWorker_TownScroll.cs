@@ -14,6 +14,9 @@ sealed class ItemRoleWorker_TownScroll : ItemRoleWorker<ItemRoleWorker_TownScrol
 
         internal static ItemRoleKey CreateInt(IDataReader r)
             => new Key();
+
+        public override string ToString()
+           => base.ToString();
     }
 
     protected override float GetSituationalScore(Actor actor, Key key, Entity item)

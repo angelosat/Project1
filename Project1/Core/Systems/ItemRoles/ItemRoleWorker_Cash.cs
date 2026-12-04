@@ -13,6 +13,8 @@ sealed class ItemRoleWorker_Cash : ItemRoleWorker<ItemRoleWorker_Cash.Key>
         {
             
         }
+        public override string ToString()
+            => base.ToString();
     }
 
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)

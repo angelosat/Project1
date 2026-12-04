@@ -2,7 +2,6 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Gear;
 using Project1.Core.Helpers;
-using Project1.Core.Stats;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Tools;
 using Project1.Framework.Serialization;
@@ -19,6 +18,9 @@ sealed class ItemRoleWorker_Tool : ItemRoleWorker<ItemRoleWorker_Tool.Key>
 
         internal static ItemRoleKey CreateInt(IDataReader r)
             => new Key(r.ReadDef<ToolUseDef>());
+
+        public override string ToString()
+            => $"{base.ToString()}:{ToolUse.LabelReadable}";
     }
 
     protected override float GetSituationalScore(Actor actor, Key key, Entity item)

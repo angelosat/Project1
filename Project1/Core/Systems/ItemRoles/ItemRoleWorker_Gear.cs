@@ -4,7 +4,6 @@ using Project1.Core.Gear;
 using Project1.Core.Helpers;
 using Project1.Core.Systems.Tools;
 using Project1.Framework.Serialization;
-using System;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.ItemRoles;

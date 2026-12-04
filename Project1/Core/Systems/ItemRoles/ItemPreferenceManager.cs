@@ -404,6 +404,13 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
             .InvalidateOn(this.Notifier);
     }
 
+    public Control GetListControlCount(Entity entity)
+    {
+        return new LabelNew(() => this.ItemsToPrefsNew.GetValueOrDefault(entity.RefId)?.Count.ToString() ?? string.Empty)
+        { HoverText = string.Join('\n', this.ItemsToPrefsNew.GetValueOrDefault(entity.RefId)?.Select(e => $"{e.Key}") ?? []) }
+            .InvalidateOn(this.Notifier);
+    }
+
     public Entity GetPreference(Def context)
     {
         return null;

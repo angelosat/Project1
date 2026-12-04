@@ -1,6 +1,6 @@
 ﻿namespace Project1.Core.AI.MetaRoles
 {
-    internal class RoleNpcWorker : RoleMetaWorker
+    internal class RoleWorker_Npc : RoleMetaWorker
     {
     }
 }

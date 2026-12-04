@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace Project1.Core.AI.MetaRoles.Adventurer;
 
-internal class RoleAdventurerWorker : RoleMetaWorker
+internal class RoleWorker_Adventurer : RoleMetaWorker
 {
     internal override void Tick(RoleMetaWrapper meta)
     {

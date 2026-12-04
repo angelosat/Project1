@@ -19,9 +19,6 @@ public sealed class FrontierRuntime : WorldRoom
     public readonly StaticWorld World;
     readonly internal List<Entity> Treasures = [];
     internal readonly Dictionary<Actor, SimulationTick> ActorsIncapacitated = [];
-    //internal HashSet<Actor> ActorsActive = [];
-    //internal HashSet<EntityRefId> ActorsActive = [];
-    //internal readonly Dictionary<MaterialDef, int> Resources = [];
     internal List<PoIRuntime> PoIs = [];
     int PoITargetCount = 1;
 

@@ -61,7 +61,7 @@ static class ActorCombatAISystem
     }
 
     static bool IsInDanger(Actor actor)
-        => actor.Resources.GetPercentage(ResourceDefOf.Health) < actor.Stats.GetResolved(StatDefOf.FleeThreshold);// .5f;
+        => actor.Resources.GetPercentage(ResourceDefOf.Health) < actor.Stats.GetResolved(StatDefOf.RiskThreshold);// .5f;
 
     static bool CanFlee(Actor actor)
         => !actor.Effects.Any(EffectDefOf.Fled);

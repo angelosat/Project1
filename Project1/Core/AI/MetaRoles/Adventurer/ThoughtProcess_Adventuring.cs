@@ -3,7 +3,7 @@ using Project1.Core.Towns.AI.Needs;
 
 namespace Project1.Core.AI.MetaRoles.Adventurer;
 
-internal sealed class ThoughtAdventuring : ThoughtProcess
+internal sealed class ThoughtProcess_Adventuring : ThoughtProcess
 {
     internal override void TickOffMap(AIState state)
     {

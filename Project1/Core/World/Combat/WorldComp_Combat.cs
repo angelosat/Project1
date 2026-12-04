@@ -60,17 +60,18 @@ internal sealed class WorldComp_Combat : WorldComp
         return true;
     }
 
-    public bool AreAvailableForNewCombat(Actor attacker, Actor defender)
-        => !(this.ActorsToCombat.ContainsKey(attacker.RefId) || this.ActorsToCombat.ContainsKey(defender.RefId));
+    public bool AreAvailableForNewCombat(Actor attacker, Actor defender) => 
+        !(this.ActorsToCombat.ContainsKey(attacker.RefId) || this.ActorsToCombat.ContainsKey(defender.RefId));
 
-    public bool IsAvailableForNewCombat(Actor actor)
-        => this.IsAvailableForNewCombat(actor.RefId);
+    public bool IsAvailableForNewCombat(Actor actor) => 
+        this.IsAvailableForNewCombat(actor.RefId);
 
     public bool IsAvailableForNewCombat(EntityRefId actorId)
     {
         if (this.ActorsToCombat.ContainsKey(actorId))
             return false;
-        var avoidance = this.World.Resolve<Actor>(actorId).Stats.GetResolved(StatDefOf.AvoidCombatEncounter);
+        //var avoidance = this.World.Resolve<Actor>(actorId).Stats.GetResolved(StatDefOf.AvoidCombatEncounter);
+        var avoidance = this.World.Resolve<Actor>(actorId).Stats.GetResolved(StatDefOf.RiskThreshold);
         if (this.World.Random.Roll(avoidance))
             return false;
         return true;

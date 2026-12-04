@@ -17,9 +17,6 @@ namespace Project1.Core.Stats;
 
 public static class StatDefOf
 {
-    //public static readonly StatDef TotalHits = new("Total Hits", typeof(StatResolver), null);
-    //public static readonly StatDef TotalPreventedDamage = new("Total Prevented Damage", typeof(StatResolver), null);
-
     public static readonly StatDef FleeChance = new("Flee Chance", typeof(StatResolver_FleeChance), null)
     {
         Type = StatDef.Types.Percentile,
@@ -106,7 +103,7 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         //IsActorStat = true
     };
 
-    public static readonly StatDef FleeThreshold = new("Risk Threshold", typeof(StatResolver_RiskThreshold))
+    public static readonly StatDef RiskThreshold = new("Risk Threshold", typeof(StatResolver_RiskThreshold))
     {
         Description = "Health percentage under which the actor will consider themselves in danger.",
         Type = StatDef.Types.Percentile,
@@ -159,23 +156,6 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         Format = "#"
     };
 
-    //public static readonly StatDef Variance = new("Variance", typeof(StatResolver), null);
-    
-    //public static readonly StatDef ItemSpeed = new("Speed", typeof(StatResolver_ToolSwingSpeed), typeof(ToolComp))
-    //{
-    //    Description = "Determines time between each tool strike.",
-    //    Type = StatDef.Types.Scalar,
-    //    StringFormat = "0.##",
-    //    Format = "0.#0"
-    //};
-
-    //public static readonly StatDef WorkSpeed = new("Work Speed", typeof(StatResolver_WorkSpeed), typeof(WorkComponent))
-    //{
-    //    Description = "Work speed",
-    //    Type = StatDef.Types.Scalar,
-    //    StringFormat = "+##0%",
-    //    Format = "#.#0"
-    //};
     public static readonly StatDef WorkEffectiveness = new("Work Effectiveness", typeof(StatResolver_WorkEffectiveness), typeof(ToolComp))
     {
         Description = "Work effectiveness",
@@ -236,8 +216,6 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
                 EligibleBonusTargets = [GearRoleDefOf.Feet, GearRoleDefOf.Torso, GearRoleDefOf.Head],
                 Type = StatDef.Types.Percentile,
             });
-
-        //foreach()
 
         foreach (var to in toRegister)
             Def.Register(to);

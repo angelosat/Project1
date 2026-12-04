@@ -20,7 +20,8 @@ namespace Project1.Core.Entities.Stats.Resolvers
         {
             var skill = actor.Skills[(def.TargetDef as ToolUseDef).Skill];
             var fromGear = actor.Gear.GetModifier(def);
-            return skill.Level + fromGear;
+            var final = (skill.Level + fromGear) / (skill.Level + 100f);
+            return final;
         }
 
         internal override string Format(StatDef def, Entity item)

@@ -4,6 +4,7 @@ using Project1.Core.Stats;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Resources;
+using Project1.Core.World.Combat;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
@@ -32,17 +33,16 @@ internal static class SpellSystem
     static bool IsHit(Actor caster, SpellDef spell)
     {
         var random = caster.World.Random;
-        var toHit = (int)caster.Stats.GetResolved(StatDefOf.SpellHitChance);
-        toHit = 100;
-        var roll = random.Roll100(toHit);
+        var toHit = caster.Stats.GetResolved(StatDefOf.SpellHitChance);
+        var roll = random.Roll(toHit);
         return roll;
     }
 
     static bool RollCrit(Actor caster)
     {
         var random = caster.World.Random;
-        var chance = (int)(100 * caster.Stats.GetResolved(StatDefOf.SpellCritChance));
-        var roll = random.Roll100(chance);
+        var chance = 100 * caster.Stats.GetResolved(StatDefOf.SpellCritChance);
+        var roll = random.Roll(chance);
         return roll;
     }
 
@@ -59,17 +59,17 @@ internal static class SpellSystem
             throw new InvalidOperationException(
                 $"{caster} tried to cast unavailable spell {spell}"
                 );
-
-        if (spell.Category != SpellCategory.Offensive || IsHit(caster, spell))
+        var isHit = IsHit(caster, spell);
+        if (spell.Category != SpellCategory.Offensive || isHit)
         {
             ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPowerBonus));
         }
+        world.Events.Post(new WorldSpellAttackEvent(world, e.ActorId, e.TargetId, spell, isHit ? AttackResultTypes.Hit : AttackResultTypes.Miss));
         // TODO report spell miss
 
         ConsumeResource(caster, spell);
         TriggerCooldown(caster, spell);
     }
-
 
     static void TriggerCooldown(Actor caster, SpellDef spell)
     {

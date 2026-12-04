@@ -61,7 +61,7 @@ internal sealed class WorldActionWorker_Attack : WorldActionWorker
             return;
         }
 
-        CombatSystem.ResolveWeaponAttack(actor, target);
+        CombatSystem.PerformMeleeAttack(actor, target);
         if (target.IsIncapacitated)
         {
             var invItems = target.Inventory.GetItems();

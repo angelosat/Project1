@@ -7,9 +7,17 @@ using System;
 
 namespace Project1.Core.Stats;
 
+sealed class StatResolver_SwingSpeed : StatResolver
+{
+    public override float CalculateActorStat(StatDef def, Actor actor)
+    {
+        return base.CalculateActorStat(def, actor);
+    }
+}
+
 sealed class StatResolver_MeleeHitChance : StatResolver
 {
-    const int _min = 5, _fromSkill = 85, _fromDex = 5;
+    const float _min = .05f, _fromSkill = .85f, _fromDex = 0.05f;
     const float _k = 20f;
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
@@ -28,7 +36,7 @@ sealed class StatResolver_MeleeHitChance : StatResolver
 
 sealed class StatResolver_SpellHitChance : StatResolver
 {
-    const int _min = 5, _fromAttribute = 90;
+    const float _min = .05f, _fromAttribute = .9f;
     const float _k = 20f;
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
@@ -42,7 +50,7 @@ sealed class StatResolver_SpellHitChance : StatResolver
 
 sealed class StatResolver_SpellCritChance : StatResolver
 {
-    const int _min = 5, _fromAttribute = 90;
+    const float _min = .05f, _fromAttribute = .9f;
     const float _k = 20f;
     public override float CalculateActorStat(StatDef def, Actor actor)
     {

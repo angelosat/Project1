@@ -20,7 +20,7 @@ public sealed class StatDef : Def
     public float BaseValue;
     public string Description;
 
-    public bool IsActorStat {  get; init; }
+    //public bool IsActorStat {  get; init; }
     public Types Type = Types.Scalar;
     public string
         StringFormat = "",

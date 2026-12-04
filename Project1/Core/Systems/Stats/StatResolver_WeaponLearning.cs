@@ -21,7 +21,7 @@ internal sealed class StatResolver_WeaponLearning : StatResolver
     {
         var sum = CachedSkills.Sum(s => actor.Skills.GetSkill(s).TotalXp);// - 1);
         var final = 1 + _b * sum / (sum + _k);
-        final *= 100;
+        //final *= 100;
         return final;
     }
 }

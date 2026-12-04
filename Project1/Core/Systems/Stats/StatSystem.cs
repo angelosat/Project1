@@ -74,7 +74,7 @@ public static class StatSystem
 
         AllStats = [.. statdefs];
 
-        ActorStats = [.. AllStats.Where(s => s.IsActorStat && s.Worker.IsApplicable(s, ActorDnaDefOf.Npc))];
+        ActorStats = [.. AllStats.Where(s => /*s.IsActorStat && */s.Worker.IsApplicable(s, ActorDnaDefOf.Npc))];
 
         foreach (var stat in statdefs.Where(s => s.TargetDef is not null))
             DerivedStats[stat.TargetDef] = stat;
@@ -133,7 +133,8 @@ public static class StatSystem
         if (def.Type == StatDef.Types.Scalar)
             return $"{value}";
         else if (def.Type == StatDef.Types.Percentile)
-            return $"{value:0.##}%";
+            //return $"{value:0.##}%";
+            return $"{100 * value:0.##}%";
         throw new UnreachableException();
     }
 

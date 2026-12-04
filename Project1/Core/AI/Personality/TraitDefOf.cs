@@ -26,6 +26,11 @@ public class TraitDefOf
         NameNegative = "Nervous",
         NamePositive = "Calm"
     };
+    static public readonly TraitDef Caution = new("Caution") // risk tolerance
+    {
+        NameNegative = "Reckless",
+        NamePositive = "Risk-averse" //cautious
+    };
     ////static public readonly TraitDef Activity = new TraitDef("Activity")
     //static public readonly TraitDef Industriousness = new TraitDef("Industriousness")
     //{

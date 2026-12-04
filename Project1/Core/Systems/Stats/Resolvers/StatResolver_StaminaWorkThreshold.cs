@@ -1,4 +1,5 @@
 ﻿using Project1.Core.AI.Personality;
+using Project1.Core.Attributes;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Resources;
 
@@ -15,5 +16,32 @@ sealed class StatResolver_StaminaWorkThreshold : StatResolver
         var num = activity1 * staminaBaseThreshold * .5f;
         var threshold = staminaBaseThreshold - num;
         return threshold;
+    }
+}
+
+sealed class StatResolver_FleeThreshold : StatResolver
+{
+    private readonly float _min = .1f;
+
+    private readonly float _max = .9f;
+
+    public override float CalculateActorStat(StatDef def, Actor actor)
+    {
+        var caution = actor.Personality.GetValue(TraitDefOf.Caution) / 100f; //[-100,100] range
+        var threshold = .5f + caution * (_max - _min) / 2f;
+        return threshold;
+    }
+}
+
+sealed class StatResolver_FleeChance : StatResolver
+{
+    private readonly float _min = .1f;
+
+    public override float CalculateActorStat(StatDef def, Actor actor)
+    {
+        var dex = actor.Attributes.GetLevel(AttributeDefOf.Dexterity);
+        var intl = actor.Attributes.GetLevel(AttributeDefOf.Intelligence);
+        var final = _min + (1 - _min) * (dex + intl) / (dex + intl + 200f);
+        return final;
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
+using Project1.Core.Stats;
 using Project1.Core.Systems;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
@@ -51,7 +52,7 @@ static class ActorCombatAISystem
 
         if (CanFlee(actor))
         {
-            var healthThreshold = .5f;
+            var healthThreshold = actor.Stats.GetResolved(StatDefOf.FleeThreshold);// .5f;
             var health = actor.Resources.Get(ResourceDefOf.Health);
             var healthPerc = health.Percentage;
             if (healthPerc < healthThreshold)

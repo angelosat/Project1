@@ -21,7 +21,7 @@ internal static class ItemRenownSystem
 
     static ItemRenownSystem()
     {
-        Registry.WorldEventHooksServer.Register<WorldCombatAttackEvent>(OnWorldCombatEvent);
+        Registry.WorldEventHooksServer.Register<WorldMeleeAttackEvent>(OnWorldCombatEvent);
 
         TooltipManager.RegisterProvider(GetTooltipControls);
 
@@ -30,7 +30,7 @@ internal static class ItemRenownSystem
             GearSlotDefOf.Mainhand];
     }
 
-    private static void OnWorldCombatEvent(WorldCombatAttackEvent e)
+    private static void OnWorldCombatEvent(WorldMeleeAttackEvent e)
     {
         if (!e.Result.Connected)
             return;

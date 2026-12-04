@@ -2,33 +2,33 @@
 using Project1.Core.Entities.Actors;
 using System.Linq;
 
-namespace Project1.Core.Entities.Stats.Resolvers
+namespace Project1.Core.Entities.Stats.Resolvers;
+
+sealed class StatResolver_ActorTraitBonus : StatResolver
 {
-    sealed class StatResolver_ActorTraitBonus : StatResolver
+    public StatResolver_ActorTraitBonus(TraitDef target)
     {
-        public StatResolver_ActorTraitBonus(TraitDef target)
-        {
-            Target = target;
-        }
+        Target = target;
+    }
 
-        public StatResolver_ActorTraitBonus()
-        {
+    public StatResolver_ActorTraitBonus()
+    {
 
-        }
-        readonly TraitDef Target;
-        
-        public override float CalculateActorStat(StatDef def, Actor actor)
-        {
-            return 100;
-        }
-        internal override bool IsApplicable(StatDef statDef, ActorDnaDef actorDef)
-        {
-            var target = (TraitDef)statDef.TargetDef;
-            return actorDef.Traits.Contains(target);
-        }
-        internal override string Format(StatDef def, Entity item)
-        {
-            return $"{Target.LabelReadable} effectiveness";
-        }
+    }
+    readonly TraitDef Target;
+    
+    public override float CalculateActorStat(StatDef def, Actor actor)
+    {
+        var bonus = actor.Effects.GetStatMod(def) + actor.Gear.GetModifier(def);
+        return bonus;
+    }
+    internal override bool IsApplicable(StatDef statDef, ActorDnaDef actorDef)
+    {
+        var target = (TraitDef)statDef.TargetDef;
+        return actorDef.Traits.Contains(target);
+    }
+    internal override string Format(StatDef def, Entity item)
+    {
+        return $"{Target.LabelReadable} effectiveness";
     }
 }

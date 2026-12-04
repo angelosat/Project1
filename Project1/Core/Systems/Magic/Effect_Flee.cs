@@ -1,10 +1,7 @@
-﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Entities.Stats;
-using Project1.Core.Simulation;
+﻿using Project1.Core.Entities.Stats;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Effects;
 using Project1.Framework.Serialization;
-using System;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Magic;
@@ -17,7 +14,7 @@ public sealed record EffectConfig_Flee : EffectConfig
         => new EffectData_Flee();
 
     public override string GetString(float scaling)
-        => $"Recently fled combat";
+        => $"Prevents making flee attempts";
 }
 
 public sealed class EffectData_Flee : EffectData<EffectConfig_Flee>

@@ -244,7 +244,6 @@ namespace Project1.Framework.Helpers
             }
             return grayscale;
         }
-
         public static bool Roll(this Random rand, double chance)
         {
             if (chance <= 0)
@@ -263,6 +262,7 @@ namespace Project1.Framework.Helpers
             var roll = rand.Next(100) + 1;
             return roll <= chance;
         }
+        
         public static bool CoinFlip(this Random rand)
         {
             var roll = rand.Next(2);

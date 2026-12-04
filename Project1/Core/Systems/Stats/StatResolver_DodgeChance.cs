@@ -7,7 +7,7 @@ namespace Project1.Core.Stats;
 
 sealed class StatResolver_DodgeChance : StatResolver
 {
-    const int _dMin = 5, _dMax = 40;
+    const float _dMin = .05f, _dMax = .4f;
 
     public override float CalculateActorStat(StatDef def, Actor actor)
     {

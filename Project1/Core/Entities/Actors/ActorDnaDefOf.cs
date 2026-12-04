@@ -64,6 +64,7 @@ public class ActorDnaDefOf
         Traits = [
             TraitDefOf.Focus,
             TraitDefOf.Temperament,
+            TraitDefOf.Caution,
             TraitDefOf.Patience,
             TraitDefOf.Drive,
             TraitDefOf.Deliberation,

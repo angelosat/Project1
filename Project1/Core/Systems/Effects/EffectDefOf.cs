@@ -48,7 +48,7 @@ static class EffectDefOf
                                                      typeof(EffectData_ConsumableCooldown),
                                                      typeof(EffectConfig_ConsumableCooldown));
 
-    static public EffectDef Fled = new("Fled",
+    static public EffectDef Fled = new("Flee Attempt",
                                        "Flee",
                                        typeof(Effect_Flee),
                                        null,

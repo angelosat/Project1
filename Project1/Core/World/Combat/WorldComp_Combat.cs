@@ -70,8 +70,8 @@ internal sealed class WorldComp_Combat : WorldComp
     {
         if (this.ActorsToCombat.ContainsKey(actorId))
             return false;
-        var avoidance = (int)this.World.Resolve<Actor>(actorId).Stats.GetResolved(StatDefOf.AvoidCombatEncounter);
-        if (this.World.Random.Roll100(avoidance))
+        var avoidance = this.World.Resolve<Actor>(actorId).Stats.GetResolved(StatDefOf.AvoidCombatEncounter);
+        if (this.World.Random.Roll(avoidance))
             return false;
         return true;
     }

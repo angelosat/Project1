@@ -39,8 +39,8 @@ internal static class CombatSystem
         DamageToResistanceDefs = Def.Get<DamageResistanceDef>().ToDictionary(r => r.Source, r => r);
         AttackTargets = [.. Def.Get<GearSlotDef>().Where(s => s.AttackTargetWeight > 0)];
 
-        Registry.WorldEventHooksClient.Register<WorldCombatAttackEvent>(IncrementTrackingStats);
-        Registry.WorldEventHooksServer.Register<WorldCombatAttackEvent>(IncrementTrackingStats);
+        Registry.WorldEventHooksClient.Register<WorldMeleeAttackEvent>(IncrementTrackingStats);
+        Registry.WorldEventHooksServer.Register<WorldMeleeAttackEvent>(IncrementTrackingStats);
 
         Registry.WorldEventHooksClient.Register<WorldCombatFleeEvent>(OnWorldCombatFlee);
         Registry.WorldEventHooksServer.Register<WorldCombatFleeEvent>(OnWorldCombatFlee);
@@ -48,7 +48,20 @@ internal static class CombatSystem
         //Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
         //Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
         Registry.WorldRegister<ResourceDepletedEvent>(OnResourceDepleted);
+
+        //Registry.WorldRegister<EffectResourceDeltaAppliedEvent>(OnResourceDeltaApplied);
     }
+
+    //private static void OnResourceDeltaApplied(EffectResourceDeltaAppliedEvent e)
+    //{
+    //    var world = e.World;
+    //    var source = world.Resolve(e.Source);
+    //    var target = world.Resolve(e.Target);
+    //    var combat = world.Combat.Get(e.Source);
+    //    if (combat is null)
+    //        return;
+    //    var result = new MeleeAttackResult()
+    //}
 
     private static void OnResourceDepleted(ResourceDepletedEvent e)
     {
@@ -58,27 +71,28 @@ internal static class CombatSystem
             e.World.Events.Post(new KillingBlowEvent(e.World, e.SourceId, e.EntityId));
     }
 
+    
+
     internal static MeleeAttackResult ResolveMeleeHit(Actor attacker, Actor defender)
     {
         var tick = attacker.World.CurrentTick;
         var attackerId = attacker.RefId;
 
-        var toHit = (int)attacker.Stats.GetResolved(StatDefOf.MeleeHitChance);
-        toHit = 100;
+        var toHit = attacker.Stats.GetResolved(StatDefOf.MeleeHitChance);
         var random = attacker.World.Random;
-        if (!random.Roll100(toHit))
+        if (!random.Roll(toHit))
             return new(tick, attackerId, AttackResultTypes.Miss, DamageInfo.Empty, 0, null);
 
         var dodge = defender.Stats.GetResolved(StatDefOf.DodgeChance);
-        if (random.Roll100((int)dodge))
+        if (random.Roll(dodge))
             return new(tick, attackerId, AttackResultTypes.Dodge, DamageInfo.Empty, 0, null);
 
         var parry = defender.Stats.GetResolved(StatDefOf.ParryChance);
-        if (random.Roll100((int)parry))
+        if (random.Roll(parry))
             return new(tick, attackerId, AttackResultTypes.Parry, DamageInfo.Empty, 0, null);
 
-        var toCrit = (int)attacker.Stats.GetResolved(StatDefOf.CriticalChance);
-        var isCrit = random.Roll100((int)toCrit);
+        var toCrit = attacker.Stats.GetResolved(StatDefOf.CriticalChance);
+        var isCrit = random.Roll(toCrit);
       
         var (damageValue, damageType) = GetAttackDamage(attacker);
         //damageValue = 30;
@@ -119,7 +133,33 @@ internal static class CombatSystem
         return (final, type);
     }
 
-    static public void ResolveWeaponAttack(Actor attacker, Actor defender)
+    static public void PerformMeleeAttackNew(Actor attacker, Actor defender)
+    {
+        if (!attacker.Net.IsServer)
+            throw new Exception();
+
+        var result = ResolveMeleeHit(attacker, defender);
+
+        switch (result.Type)
+        {
+            case AttackResultTypes.Miss:
+                if (GetWeaponSkill(attacker) is SkillDef skill)
+                    defender.Skills.ApplyXp(skill, 1);
+                break;
+            case AttackResultTypes.Dodge:
+            case AttackResultTypes.Parry:
+                break;
+            case AttackResultTypes.Critical:
+            case AttackResultTypes.Hit:
+                var damage = result.Damage;
+                ResourcesSystem.RequestApplyDelta(defender, ResourceDefOf.Health, -damage.Value, attacker);
+                break;
+            default:
+                throw new UnreachableException();
+        }
+
+    }
+    static public void PerformMeleeAttack(Actor attacker, Actor defender)
     {
         if (!attacker.Net.IsServer)
             return;
@@ -157,14 +197,14 @@ internal static class CombatSystem
                 throw new UnreachableException();
         }
         $"{attacker} {result.Type} {defender} {result.Damage}".ToConsole();
-        world.Events.Post(new WorldCombatAttackEvent(world, runtime.Id, attacker.RefId, result));
+        world.Events.Post(new WorldMeleeAttackEvent(world, attacker.RefId, defender.RefId, result));
         runtime.Record(result);
     }
 
     static public SkillDef GetWeaponSkill(Actor actor)
         => actor.Gear.Weapon?.GetProfile<GearProfileDef>()?.WeaponSkill ?? SkillDefOf.Unarmed;
 
-    internal static void IncrementTrackingStats(WorldCombatAttackEvent e)
+    internal static void IncrementTrackingStats(WorldMeleeAttackEvent e)
     {
         if (e.Result.Damage.Value == 0)
             return;
@@ -172,8 +212,9 @@ internal static class CombatSystem
         var attacker = world.Resolve<Actor>(e.AttackerId);
         if (attacker.Gear.GetGear(GearSlotDefOf.Mainhand) is Entity weapon)
             weapon.ToolComponent.OnAttackLanded(e.Result.Damage.Value);
-        var combat = world.Combat.Get(e.AttackerId);
-        var defender = combat.GetOther(attacker);
+        //var combat = world.Combat.Get(e.AttackerId);
+        //var defender = combat.GetOther(attacker);
+        var defender = world.Resolve<Actor>(e.TargetId);
         var slotDef = e.Result.BodyPart;
         if (slotDef is null)
             return;
@@ -186,22 +227,27 @@ internal static class CombatSystem
         var world = (StaticWorld)actor.World;
         var session = world.Combat.Get(actor);
         ArgumentNullException.ThrowIfNull(session);
-        //session.MarkFlee(actor);
+
+        world.Events.Post(new ActorEffectAppliedNewNewEvent(world, actor.RefId,
+           new EffectConfig_Flee(),
+           EffectSchedule.Timed(Ticks.FromMinutes(30), 1)));
+
         var fleeChance = actor.Stats.GetResolved(StatDefOf.FleeChance);
-        fleeChance = 100f;// PLACEHOLDER
-        if (!world.Random.Roll100((int)fleeChance))
+        var success = world.Random.Roll(fleeChance);
+        success = false;
+        if (!success)
         {
             world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, false));
             return;
         }
-        world.Events.Post(new ActorEffectAppliedNewNewEvent(world, actor.RefId,
-            new EffectConfig_Flee(),
-            EffectSchedule.Timed(Ticks.FromMinutes(30), 1)));
+       
         world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, true));
     }
 
     private static void OnWorldCombatFlee(WorldCombatFleeEvent e)
     {
+        if (!e.Success)
+            return;
         var world = e.World;
         var actor = world.Resolve<Actor>(e.ActorId);
         var session = world.Combat.Get(e.ActorId);
@@ -254,19 +300,11 @@ internal static class CombatSystem
 
     static bool IsHit(Actor caster, SpellDef spell, Random random)
     {
-        var toHit = (int)caster.Stats.GetResolved(StatDefOf.SpellHitChance);
-        toHit = 100;
-        var roll = random.Roll100(toHit);
+        var toHit = caster.Stats.GetResolved(StatDefOf.SpellHitChance);
+        var roll = random.Roll(toHit);
         return roll;
     }
-    internal static bool ResolveMagicHitOrMiss(Actor caster, Actor target, SpellDef spell)
-    {
-        var world = (StaticWorld)caster.World;
-
-        if (!IsHit(caster, spell, world.Random))
-            return false;
-        return true;
-    }
+   
     internal static float ResolveMagicHit(Actor caster, Actor target, SpellDef spell)
     {
         var tick = caster.World.CurrentTick;

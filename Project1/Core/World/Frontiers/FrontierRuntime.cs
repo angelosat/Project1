@@ -74,8 +74,8 @@ public class FrontierRuntime : WorldRoom
             return false;
         }
         var exploration = actor.Skills.GetLevel(SkillDefOf.Exploration);
-        var chance = 10 + exploration;
-        var success = rand.Roll100(chance);
+        var chance = .01f + exploration; // TODO make an exploration amount stat
+        var success = rand.Roll(chance);
         //if (!success)
         //{
         //    treasure = null;

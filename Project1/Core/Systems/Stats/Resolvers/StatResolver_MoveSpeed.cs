@@ -23,7 +23,7 @@ sealed class StatResolver_MoveSpeed : StatResolver
     {
         var fromGear = actor.Gear.GetMoveSpeed();
         if (fromGear == 0) 
-            fromGear = 100;
+            fromGear = 1f;
         var fromDex = actor.Attributes.GetLevel(AttributeDefOf.Dexterity) * DexterityMultiplier;
         return fromGear * fromDex;
     }

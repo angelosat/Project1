@@ -106,9 +106,9 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         //IsActorStat = true
     };
 
-    public static readonly StatDef FleeThreshold = new("Flee Threshold", typeof(StatResolver_FleeThreshold))
+    public static readonly StatDef FleeThreshold = new("Risk Threshold", typeof(StatResolver_RiskThreshold))
     {
-        Description = "Health percentage under which the actor will attempt fleeing.",
+        Description = "Health percentage under which the actor will consider themselves in danger.",
         Type = StatDef.Types.Percentile,
     };
 

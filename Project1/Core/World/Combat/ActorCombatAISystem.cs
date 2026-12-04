@@ -6,12 +6,10 @@ using Project1.Core.Systems;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
-using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Towns.Services.Spells;
 using Project1.Core.World.Actions;
 using System;
-using System.Linq;
 
 #nullable enable
 
@@ -38,53 +36,22 @@ static class ActorCombatAISystem
         if (IsInDanger(actor))
         {
             if (ConsumableSystem.CanUsePotion(actor) &&
-               ConsumableSystem.FindInInventory(actor, ResourceDefOf.Health) is Entity item)
+                ConsumableSystem.FindInInventory(actor, ResourceDefOf.Health) is Entity item)
                 return new WorldActionData_Consume(actor) { ItemId = item.RefId };
 
-            if (SpellSystem.CanCastSpell(actor))
-            {
-                //if (MagicSystem.TryConsiderSpellByEffect(actor, EffectDefOf.ResourceDelta, ResourceDefOf.Health, out var spell))
-                //    return new WorldActionData_CastSpell(actor) { SpellDef = spell, TargetId = actor.RefId };
-                if(TryDefensiveSpell(actor, out var spell))
-                    return new WorldActionData_CastSpell(actor) { SpellDef = spell, TargetId = actor.RefId };
-            }
-        }
+            if (SpellSystem.CanCastSpell(actor) &&
+                SpellSystem.BestDefensiveSpell(actor, actor, out var spell))
+                return new WorldActionData_CastSpell(actor) { SpellDef = spell, TargetId = actor.RefId };
 
-        if (CanFlee(actor))
-        {
-            var healthThreshold = actor.Stats.GetResolved(StatDefOf.FleeThreshold);// .5f;
-            var health = actor.Resources.Get(ResourceDefOf.Health);
-            var healthPerc = health.Percentage;
-            if (healthPerc < healthThreshold)
+            if (CanFlee(actor))
                 return new WorldActionData_Default(actor, WorldActionDefOf.Flee);
         }
 
         if (SpellSystem.CanCastSpell(actor) &&
-               //MagicSystem.ConsiderOffensiveSpell(actor, target) is SpellDef spellOffensive)
-               TryOffensiveSpell(actor, target, out var spellOffensive))
+            SpellSystem.BestOffensiveSpell(actor, target, out var spellOffensive))
             return new WorldActionData_CastSpell(actor) { SpellDef = spellOffensive, TargetId = target.RefId };
 
         return new WorldActionData_Attack(actor) { TargetId = target.RefId };
-    }
-
-    static bool TryOffensiveSpell(Actor caster, Actor target, out SpellDef spell)
-    {
-        spell = caster.Spellbook.Spells
-            .Where(s => s.Category == SpellCategory.Offensive && SpellSystem.CanCastSpell(caster, s))
-            .Select(s => (spell: s, score: SpellSystem.Score(caster, target, s)))
-            .OrderByDescending(r => r.score)
-            .FirstOrDefault().spell;
-        return spell is not null;
-    }
-
-    static bool TryDefensiveSpell(Actor caster, out SpellDef spell)
-    {
-        spell = caster.Spellbook.Spells
-            .Where(s => s.Category == SpellCategory.Defensive && SpellSystem.CanCastSpell(caster, s))
-            .Select(s => (spell: s, score: SpellSystem.Score(caster, caster, s)))
-            .OrderByDescending(r => r.score)
-            .FirstOrDefault().spell;
-        return spell is not null;
     }
 
     static internal bool IsConfident(Actor actor)
@@ -94,7 +61,7 @@ static class ActorCombatAISystem
     }
 
     static bool IsInDanger(Actor actor)
-        => actor.Resources.Get(ResourceDefOf.Health).Percentage < .5f;
+        => actor.Resources.GetPercentage(ResourceDefOf.Health) < actor.Stats.GetResolved(StatDefOf.FleeThreshold);// .5f;
 
     static bool CanFlee(Actor actor)
         => !actor.Effects.Any(EffectDefOf.Fled);

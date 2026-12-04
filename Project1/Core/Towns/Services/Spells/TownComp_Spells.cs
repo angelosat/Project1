@@ -10,7 +10,7 @@ using System.Linq;
 
 namespace Project1.Core.Towns.Services.Spells;
 
-public class TownComp_Spells : TownComp
+public sealed class TownComp_Spells : TownComp
 {
     public override string Name => "Spells";
 

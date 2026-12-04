@@ -8,7 +8,9 @@ using Project1.Core.World.Combat;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Project1.Core.Towns.Services.Spells;
 
@@ -30,7 +32,7 @@ internal static class SpellSystem
             ResourcesSystem.RequestApplyDelta(caster, cost.Resource, -cost.Value, caster);
     }
 
-    static bool IsHit(Actor caster, SpellDef spell)
+    static bool RollHit(Actor caster, SpellDef spell)
     {
         var random = caster.World.Random;
         var toHit = caster.Stats.GetResolved(StatDefOf.SpellHitChance);
@@ -41,7 +43,7 @@ internal static class SpellSystem
     static bool RollCrit(Actor caster)
     {
         var random = caster.World.Random;
-        var chance = 100 * caster.Stats.GetResolved(StatDefOf.SpellCritChance);
+        var chance = caster.Stats.GetResolved(StatDefOf.SpellCritChance);
         var roll = random.Roll(chance);
         return roll;
     }
@@ -59,10 +61,11 @@ internal static class SpellSystem
             throw new InvalidOperationException(
                 $"{caster} tried to cast unavailable spell {spell}"
                 );
-        var isHit = IsHit(caster, spell);
+        var isHit = RollHit(caster, spell);
+        var isCrit = RollCrit(caster);
         if (spell.Category != SpellCategory.Offensive || isHit)
         {
-            ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPowerBonus));
+            ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPowerBonus), isCrit);
         }
         world.Events.Post(new WorldSpellAttackEvent(world, e.ActorId, e.TargetId, spell, isHit ? AttackResultTypes.Hit : AttackResultTypes.Miss));
         // TODO report spell miss
@@ -78,13 +81,14 @@ internal static class SpellSystem
             caster.Spellbook.TriggerCooldown(spell, caster.World.CurrentTick + (int)(cooldown * haste));
     }
 
-    static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell, float scaleBonus)
+    static internal void ApplySpellEffects(Actor caster, Actor target, SpellDef spell, float scaleBonus, bool isCrit)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(1f + scaleBonus);
         var world = (StaticWorld)target.World;
-        var isCrit = RollCrit(caster);
         if (isCrit)
-            scaleBonus *= 1.5f;
+            //scaleBonus *= 1.5f;
+            //scaleBonus = (1f + scaleBonus) * 1.5f - 1f;
+            scaleBonus += .5f;
         foreach (var spConfig in spell.EffectsNew)
         {
             world.Events.Post(new ActorEffectAppliedNewNewEvent(world,
@@ -107,15 +111,60 @@ internal static class SpellSystem
         => true;
 
     public static bool CanCastSpell(Actor actor, SpellDef spell) =>
-        (spell.Cost is not { } cost || actor.Resources.GetValue(cost.Resource) >= cost.Value) &&
-        !actor.Spellbook.IsOnCooldown(spell);
+        (spell.Cost is not { } cost || actor.Resources.GetValue(cost.Resource) >= cost.Value) 
+        && !actor.Spellbook.IsOnCooldown(spell);
 
     [Obsolete]
     static public int Score(Actor actor, EffectDef effect, Def target)
         => throw new Exception();
 
-    static public float Score(Actor caster, Actor target, SpellDef spell)
+    static public float Score(Actor target, SpellDef spell)
         => spell.EffectsNew.Sum(e => e.Config.Score(target));
+
+    internal static bool BestOffensiveSpell(Actor caster, Actor target, out SpellDef spell) =>
+        //=> BestOffensiveSpell(caster.Spellbook.Spells, caster, target, out spell);
+        BestSpell(caster, target, SpellCategory.Offensive, out spell);
+
+    internal static bool BestOffensiveSpell(IEnumerable<SpellDef> spellbook, Actor caster, Actor target, out SpellDef spell)
+    {
+        spell = RankSpells(spellbook, caster, target, SpellCategory.Offensive)
+                    .FirstOrDefault().spell;
+        return spell is not null;
+    }
+
+    internal static bool BestDefensiveSpell(Actor caster, Actor target, out SpellDef spell) =>
+        //=> BestDefensiveSpell(caster.Spellbook.Spells, caster, target, out spell);
+        BestSpell(caster, target, SpellCategory.Defensive, out spell);
+
+    internal static bool BestDefensiveSpell(IEnumerable<SpellDef> spellbook, Actor caster, Actor target, out SpellDef spell)
+    {
+        spell = RankSpells(spellbook, caster, target, SpellCategory.Defensive)
+                    .FirstOrDefault().spell;
+        return spell is not null;
+    }
+
+    internal static bool BestSpell(Actor caster, Actor target, SpellCategory category, out SpellDef spell) =>
+        BestSpell(caster.Spellbook.Spells, caster, target, category, out spell);
+
+    internal static bool BestSpell(IEnumerable<SpellDef> spells, Actor caster, Actor target, SpellCategory category, out SpellDef spell)
+    {
+        spell = RankSpells(spells.Where(s => CanCastSpell(caster, s)),
+                           caster,
+                           target,
+                           category)
+            .FirstOrDefault().spell;
+        return spell is not null;
+    }
+
+    internal static IOrderedEnumerable<(SpellDef spell, float score)> RankSpells(IEnumerable<SpellDef> spellbook, Actor caster, Actor target, SpellCategory category) =>
+        spellbook.Where(s => s.Category == category && CanCastSpell(caster, s))
+                 .Select(s => (spell: s, score: Score(target, s)))
+                 .OrderByDescending(r => r.score);
+
+    internal static IOrderedEnumerable<(SpellDef spell, float score)> RankSpells(IEnumerable<SpellDef> spellbook, Actor target, SpellCategory category) =>
+        spellbook.Where(s => s.Category == category)
+                 .Select(s => (spell: s, score: Score(target, s)))
+                 .OrderByDescending(r => r.score);
 
     extension(Actor caster)
     {

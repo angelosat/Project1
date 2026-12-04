@@ -85,7 +85,7 @@ internal static class ConsumableSystem
         var world = (StaticWorld)item.World;
         //item.Consumable.ApplyEffects(target);
         var placeHolderScale = 1f;
-        SpellSystem.ApplySpellEffects(actor, target, item.Consumable.Spell, placeHolderScale);
+        SpellSystem.ApplySpellEffects(actor, target, item.Consumable.Spell, placeHolderScale, isCrit: false);
         //foreach (var (key, mag) in item.Consumable.Spell.Effects)
         //    world.Events.Post(new ActorEffectAppliedNewEvent(world, target.RefId, key.Def, key.Target, mag));
 

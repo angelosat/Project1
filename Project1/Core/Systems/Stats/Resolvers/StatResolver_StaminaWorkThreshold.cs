@@ -19,7 +19,7 @@ sealed class StatResolver_StaminaWorkThreshold : StatResolver
     }
 }
 
-sealed class StatResolver_FleeThreshold : StatResolver
+sealed class StatResolver_RiskThreshold : StatResolver
 {
     private readonly float _min = .1f;
 

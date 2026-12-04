@@ -12,7 +12,7 @@ using System.Linq;
 
 namespace Project1.Core.World.Frontiers;
 
-public class FrontierRuntime : WorldRoom
+public sealed class FrontierRuntime : WorldRoom
 {
     public ChangeNotifier Notifier = new();
     public readonly FrontierDef Def;
@@ -74,7 +74,7 @@ public class FrontierRuntime : WorldRoom
             return false;
         }
         var exploration = actor.Skills.GetLevel(SkillDefOf.Exploration);
-        var chance = .01f + exploration; // TODO make an exploration amount stat
+        var chance = .01f + exploration / (exploration + 100f); // TODO make an exploration stat
         var success = rand.Roll(chance);
         //if (!success)
         //{

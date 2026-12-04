@@ -82,7 +82,7 @@ internal sealed class WorldComp_Combat : WorldComp
     public bool AreAvailableForNewCombat(Actor attacker, Actor defender) => 
         !(this.ActorsToCombat.ContainsKey(attacker.RefId) || this.ActorsToCombat.ContainsKey(defender.RefId));
 
-    public bool IsAvailableForNewCombat(Actor actor) => 
+    public bool CanBeAmbushed(Actor actor) => 
         this.IsAvailableForNewCombat(actor.RefId);
 
     public bool IsAvailableForNewCombat(EntityRefId actorId)

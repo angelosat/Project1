@@ -68,13 +68,10 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
 
     public FrontierManager(WorldBase world) : base(world)
     {
-        //this.World = world;
         foreach (var areadef in _cachedDefs)
             this.Frontiers.Add(areadef, new FrontierRuntime(this.World, areadef));
-        //this.GenerateTreasure(new Random());
-        //world.Events.ListenTo<EntityKilledEvent>(HandleEntityKilled);
-        world.Events.ListenTo<ActorIncapacitatedEvent>(HandleActorIncapacitated);
-        world.Events.ListenTo<ActorRecoveredEvent>(HandleActorRecovered);
+        //world.Events.ListenTo<ActorIncapacitatedEvent>(HandleActorIncapacitated);
+        //world.Events.ListenTo<ActorRecoveredEvent>(HandleActorRecovered);
     }
 
     private void BeginSchedule(Actor actor)

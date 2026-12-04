@@ -16,9 +16,13 @@ internal static class BiologySystem
     {
         if (e.Resource != ResourceDefOf.Health)
             return;
-        var actor = e.World.Resolve<Actor>(e.EntityId);
-        actor.Kill();
-        e.World.Events.Post(new ActorIncapacitatedEvent(actor));
+        var entity = e.World.Resolve(e.EntityId);
+        if (entity.GetComponent<BiologyComp>() is not BiologyComp comp)
+            return;
+        comp.TimeIncapacitated = entity.World.CurrentTick;
+        entity.Kill();
+        if(entity is Actor actor)
+            e.World.Events.Post(new ActorIncapacitatedEvent(actor));
     }
 
     extension(Actor actor)

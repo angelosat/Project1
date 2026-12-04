@@ -140,10 +140,8 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         if (!this.ItemsToPrefsNew.TryGetValue(itemId, out var prefs))
             return;
 
-        List<(ItemRoleKey role, EntityRefId newItem, int score)> deltas = [];
-
-        var deltass = prefs.Select(p => (p.Key, EntityRefId.Null, 0));
-        this.Actor.World.Events.Post(new ItemPrefsDeltaEventNew(this.World, this.Actor.RefId, [.. deltass]));
+        var deltas = prefs.Select(p => (p.Key, EntityRefId.Null, 0));
+        this.Actor.World.Events.Post(new ItemPrefsDeltaEventNew(this.World, this.Actor.RefId, [.. deltas]));
     }
 
     private void RemovePreferencesForItem(EntityRefId itemId)

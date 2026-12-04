@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Needs;
+using Project1.Core.Simulation;
 using Project1.Core.Systems.Resources;
 using Project1.Framework.Events;
 using Project1.Framework.UI;
@@ -22,6 +23,8 @@ internal class BiologyComp : EntityComp
     bool WasIncapacitated;
     float Regen = 1f / Ticks.FromMinutes(1);
     float Metabolism = 1f / Ticks.FromMinutes(10);
+    internal SimulationTick? TimeIncapacitated;
+
     public override void Tick()
     {
         if (this.Owner.Net.IsClient)

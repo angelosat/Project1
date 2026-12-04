@@ -4,6 +4,7 @@ using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Thoughts;
 using Project1.Core.World.Combat;
@@ -13,6 +14,7 @@ using Project1.Framework;
 using Project1.Framework.Events;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 #nullable enable
@@ -55,11 +57,19 @@ internal sealed class Encounter_OtherActor : EncounterWorker
     internal override IEnumerable<(EncounterDef encounter, EncounterContext? context, int weight)> GetCandidates(FrontierRuntime frontier, Actor actor)
     {
         var world = (StaticWorld)actor.World;
-        if (!world.Combat.IsAvailableForNewCombat(actor))
-            yield break;
-        foreach (var k in frontier.ActorsActiveNew
-            .Where(a => a != actor.RefId && world.Combat.IsAvailableForNewCombat(a) && !actor.IsIncapacitated)
-            .Select(id => (EncounterDefOf.ActorEncounter, new Context(id), 1000)))
+        //FactionsSystem.AreEnemies(actor, )
+        //if (!world.Combat.IsAvailableForNewCombat(actor))
+        //    yield break;
+
+        var candidateActors =
+            frontier.ActorsActiveNew.Select(e => actor.World.Resolve<Actor>(e))
+            .Where(a => a != actor)
+            .Where(a => !FactionsSystem.AreEnemies(actor, a) || world.Combat.CanBeAmbushed(a));
+
+        //foreach (var k in frontier.ActorsActiveNew
+        //    .Where(a => a != actor.RefId && world.Combat.IsAvailableForNewCombat(a) && !actor.IsIncapacitated)
+        //    .Select(id => (EncounterDefOf.ActorEncounter, new Context(id), 1000)))
+        foreach(var k in candidateActors.Select(a => (EncounterDefOf.ActorEncounter, new Context(a.RefId), 1000)))
             yield return k;
     }
 
@@ -68,11 +78,34 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         var ctx = (Context)context;
         var world = actor.World;
         var other = world.Resolve<Actor>(ctx.Other);
-        if (other.IsIncapacitated)
-            throw new InvalidOperationException($"{actor} tried to initiate combat against incapacitated actor {other}.");
-        if (!ActorCombatAISystem.IsConfident(actor))
-            return null;
-        return new WorldActionData_CombatEngage(actor) { TargetId = ctx.Other };
+        if (!FactionsSystem.AreEnemies(actor, other))
+        {
+            if (other.IsIncapacitated)
+            {
+                // try heal
+            }
+            else
+            {
+                // buff gift etc
+            }
+        }
+        else
+        {
+            if (other.IsIncapacitated)
+            {
+                // TODO loot incapacitated actor
+                //throw new NotImplementedException($"{actor} encountered incapacitated actor {other}.");
+            }
+            else
+            {
+                if(ActorCombatAISystem.IsConfident(actor))
+                    return new WorldActionData_CombatEngage(actor) { TargetId = ctx.Other };
+            }
+        }
+        throw new UnreachableException();
+        //if (FactionsSystem.AreEnemies(actor, other) && !ActorCombatAISystem.IsConfident(actor))
+        //    return null;
+        //return new WorldActionData_CombatEngage(actor) { TargetId = ctx.Other };
     }
 
     record struct ActorsMetOffMapEvent(Actor Actor, Actor Other) : IEventPayload;

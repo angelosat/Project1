@@ -42,12 +42,10 @@ static class ActorCombatAISystem
 
             if (SpellSystem.CanCastSpell(actor))
             {
-                //if (MagicSystem.ConsiderDefensiveSpell(actor, EffectDefOf.RestoreResource, ResourceDefOf.Health) is SpellDef spell)
+                //if (MagicSystem.TryConsiderSpellByEffect(actor, EffectDefOf.ResourceDelta, ResourceDefOf.Health, out var spell))
                 //    return new WorldActionData_CastSpell(actor) { SpellDef = spell, TargetId = actor.RefId };
-                if (MagicSystem.TryConsiderSpellByEffect(actor, EffectDefOf.ResourceDelta, ResourceDefOf.Health, out var spell))
+                if(TryDefensiveSpell(actor, out var spell))
                     return new WorldActionData_CastSpell(actor) { SpellDef = spell, TargetId = actor.RefId };
-                //if (MagicSystem.TryConsiderSpellByEffect(actor, EffectDefOf.Mending, null, out spell))
-                //    return new WorldActionData_CastSpell(actor) { SpellDef = spell, TargetId = actor.RefId };
             }
         }
 
@@ -73,6 +71,16 @@ static class ActorCombatAISystem
         spell = caster.Spellbook.Spells
             .Where(s => s.Category == SpellCategory.Offensive && SpellSystem.CanCastSpell(caster, s))
             .Select(s => (spell: s, score: SpellSystem.Score(caster, target, s)))
+            .OrderByDescending(r => r.score)
+            .FirstOrDefault().spell;
+        return spell is not null;
+    }
+
+    static bool TryDefensiveSpell(Actor caster, out SpellDef spell)
+    {
+        spell = caster.Spellbook.Spells
+            .Where(s => s.Category == SpellCategory.Defensive && SpellSystem.CanCastSpell(caster, s))
+            .Select(s => (spell: s, score: SpellSystem.Score(caster, caster, s)))
             .OrderByDescending(r => r.score)
             .FirstOrDefault().spell;
         return spell is not null;

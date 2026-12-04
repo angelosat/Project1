@@ -38,6 +38,14 @@ internal static class SpellSystem
         return roll;
     }
 
+    static bool RollCrit(Actor caster)
+    {
+        var random = caster.World.Random;
+        var chance = (int)(100 * caster.Stats.GetResolved(StatDefOf.SpellCritChance));
+        var roll = random.Roll100(chance);
+        return roll;
+    }
+
     private static void OnActorCastSpell(ActorCastSpellEvent e)
     {
         var world = e.World;
@@ -53,8 +61,10 @@ internal static class SpellSystem
                 );
 
         if (spell.Category != SpellCategory.Offensive || IsHit(caster, spell))
-            //ApplySpellEffects(caster, target, spell, CalculateScaleBonus(caster, spell));
+        {
             ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPowerBonus));
+        }
+        // TODO report spell miss
 
         ConsumeResource(caster, spell);
         TriggerCooldown(caster, spell);
@@ -72,6 +82,9 @@ internal static class SpellSystem
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(1f + scaleBonus);
         var world = (StaticWorld)target.World;
+        var isCrit = RollCrit(caster);
+        if (isCrit)
+            scaleBonus *= 1.5f;
         foreach (var spConfig in spell.EffectsNew)
         {
             world.Events.Post(new ActorEffectAppliedNewNewEvent(world,

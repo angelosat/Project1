@@ -32,6 +32,21 @@ sealed class StatResolver_SpellHitChance : StatResolver
     const float _k = 20f;
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
+        // TODO change this or the other
+        var intelligence = actor.Attributes.GetLevel(AttributeDefOf.Intelligence);
+        var d = Math.Max(0, intelligence);
+        var h = _min + _fromAttribute * d / (d + _k);
+        return h;
+    }
+}
+
+sealed class StatResolver_SpellCritChance : StatResolver
+{
+    const int _min = 5, _fromAttribute = 90;
+    const float _k = 20f;
+    public override float CalculateActorStat(StatDef def, Actor actor)
+    {
+        // TODO change this or the other
         var intelligence = actor.Attributes.GetLevel(AttributeDefOf.Intelligence);
         var d = Math.Max(0, intelligence);
         var h = _min + _fromAttribute * d / (d + _k);

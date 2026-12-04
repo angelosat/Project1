@@ -79,9 +79,19 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         //BaseValue = 50f,
         IsActorStat = true
     };
+
     public static readonly StatDef SpellHitChance = new("Spell Hit Chance", typeof(StatResolver_SpellHitChance))
     {
-        Description = "Hit chance",
+        Description = "Spell Hit Chance",
+        Type = StatDef.Types.Percentile,
+        //BaseValue = .5f,
+        //BaseValue = 50f,
+        IsActorStat = true
+    };
+
+    public static readonly StatDef SpellCritChance = new("Spell Crit Chance", typeof(StatResolver_SpellHitChance))
+    {
+        Description = "Spell Crit Chance",
         Type = StatDef.Types.Percentile,
         //BaseValue = .5f,
         //BaseValue = 50f,

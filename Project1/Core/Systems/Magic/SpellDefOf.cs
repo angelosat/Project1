@@ -30,7 +30,7 @@ public static class SpellDefOf
         school: SpellSchoolDefOf.Fire,
         cost: new(ResourceDefOf.Mana, 20),
         castTimeInSecs: 5,
-        cooldown: Ticks.FromSeconds(2)
+        cooldown: Ticks.FromSeconds(30)
         )
     {
         EffectsNew = [
@@ -45,7 +45,7 @@ public static class SpellDefOf
         school: SpellSchoolDefOf.Holy,
         cost: new(ResourceDefOf.Mana, 20),
         castTimeInSecs: 5,
-        cooldown: Ticks.FromSeconds(2))
+        cooldown: Ticks.FromSeconds(30))
     {
         EffectsNew = [new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, DamageType = DamageDefOf.Holy, Delta = 50 }, EffectSchedule.Instant)]
     };

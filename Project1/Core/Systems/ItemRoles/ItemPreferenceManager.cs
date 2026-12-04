@@ -12,6 +12,7 @@ using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Linq;
 
 #nullable enable
@@ -110,7 +111,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         if (this.Actor.Net?.IsClient == true)
             return;
 
-        this.RemovePreferencesForItem(e.Entity.RefId);
+        this.RemovePreferencesForItemNew(e.Entity.RefId);
     }
 
     private void OnInventoryItemAdded(InventoryItemAddedEvent e)
@@ -134,6 +135,17 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
             this.ItemsToPrefsNew.Remove(pref.ItemId);
     }
 
+    private void RemovePreferencesForItemNew(EntityRefId itemId)
+    {
+        if (!this.ItemsToPrefsNew.TryGetValue(itemId, out var prefs))
+            return;
+
+        List<(ItemRoleKey role, EntityRefId newItem, int score)> deltas = [];
+
+        var deltass = prefs.Select(p => (p.Key, EntityRefId.Null, 0));
+        this.Actor.World.Events.Post(new ItemPrefsDeltaEventNew(this.World, this.Actor.RefId, [.. deltass]));
+    }
+
     private void RemovePreferencesForItem(EntityRefId itemId)
     {
         if (!this.ItemsToPrefsNew.TryGetValue(itemId, out var prefs))
@@ -152,7 +164,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         this.ItemsToPrefsNew.Remove(itemId);
 
         this.Notifier.Notify();
-        throw new NotImplementedException();
+        throw new UnreachableException();
         //this.Actor.World.Events.Post(new ItemPrefsDeltaEvent(this.Actor, [.. deltas]));
     }
 
@@ -245,6 +257,8 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
             if (existingList.Count == 0)
                 this.ItemsToPrefsNew.Remove(oldItemId);
         }
+        if (itemId == EntityRefId.Null)
+            return;
         var pref = new ItemPrefNew(key, itemId, score);
         this.PrefsNew[key] = pref;
         if (!this.ItemsToPrefsNew.TryGetValue(itemId, out var list))
@@ -373,7 +387,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
     {
         this.ModifyBias(item, -200);
         this.TempIgnore[item.RefId] = (int)Ticks.FromSeconds(10);
-        this.RemovePreferencesForItem(item.RefId);
+        this.RemovePreferencesForItemNew(item.RefId);
     }
 
     public IEnumerable<Entity> GetJunk()

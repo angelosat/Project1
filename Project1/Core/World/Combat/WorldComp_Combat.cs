@@ -1,8 +1,12 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Stats;
+using Project1.Core.Systems.Biology;
+using Project1.Core.Systems.Resources;
 using Project1.Core.World.Frontiers;
+using Project1.Core.World.Rooms;
 using Project1.Framework.Helpers;
+using System;
 using System.Collections.Generic;
 
 #nullable enable
@@ -16,11 +20,26 @@ internal sealed class WorldComp_Combat : WorldComp
     readonly Dictionary<int, CombatRuntime> ActiveCombatSessions = [];
 
     readonly Dictionary<EntityRefId, int> ActorsToCombat = [];
+    readonly List<CombatRuntime> CombatHistory = [];
 
     public WorldComp_Combat(WorldBase world) : base(world)
     {
         world.Events.ListenTo<CombatBeginEvent>(OnCombatBegin);
         world.Events.ListenTo<CombatEndEvent>(OnCombatEnd);
+        world.Events.ListenTo<WorldMeleeAttackEvent>(OnWorldMeleeAttackEvent);
+        world.Events.ListenTo<ActorIncapacitatedEvent>(OnActorIncapacitated);
+    }
+
+    private void OnActorIncapacitated(ActorIncapacitatedEvent e)
+    {
+        if (this.Get(e.Actor.RefId) is CombatRuntime session)
+            session.MarkResolved();
+    }
+
+    private void OnWorldMeleeAttackEvent(WorldMeleeAttackEvent e)
+    {
+        var runtime = this.Get(e.AttackerId);
+        runtime.Record(e.Result);
     }
 
     private void OnCombatBegin(CombatBeginEvent e)
@@ -96,7 +115,7 @@ internal sealed class WorldComp_Combat : WorldComp
     CombatRuntime RegisterCombat(Actor first, Actor second)
     {
         var id = this.NextId;
-        var runtime = new CombatRuntime(id, first, second);
+        var runtime = new CombatRuntime(this.World.CurrentTick, id, first, second);
         this.ActiveCombatSessions.Add(id, runtime);
         this.ActorsToCombat.Add(first.RefId, id);
         this.ActorsToCombat.Add(second.RefId, id);
@@ -108,6 +127,8 @@ internal sealed class WorldComp_Combat : WorldComp
     {
         var combat = this.ActiveCombatSessions[combatId];
         this.ActiveCombatSessions.Remove(combat.Id);
+        this.CombatHistory.Add(combat);
+        combat.FinishTick = this.World.CurrentTick;
         this.ActorsToCombat.Remove(combat.First.RefId);
         this.ActorsToCombat.Remove(combat.Second.RefId);
         ((FrontierManager)this.World.Space).Notifier.Notify(); // HACK

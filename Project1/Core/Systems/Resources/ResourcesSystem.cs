@@ -50,8 +50,3 @@ internal static class ResourcesSystem
     internal static void RequestApplyDelta(Entity target, ResourceDef resourceDef, float delta, Entity? source)
         => RequestApplyDelta(target, resourceDef, (int)MathF.Round(delta, MidpointRounding.AwayFromZero), source);
 }
-
-internal record struct ActorResourceDeltaEvent(Actor Actor, ResourceDef Resource, int Delta) : IEventPayload;
-
-internal record struct ResourceDepletedEvent(StaticWorld World, EntityRefId EntityId, ResourceDef Resource, EntityRefId SourceId) : IWorldEvent;
-internal record struct ResourceRecoveredEvent(StaticWorld World, EntityRefId EntityId, ResourceDef Resource, EntityRefId SourceId) : IWorldEvent;

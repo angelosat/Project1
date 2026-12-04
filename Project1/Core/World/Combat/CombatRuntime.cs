@@ -9,9 +9,13 @@ using System.Diagnostics;
 
 namespace Project1.Core.World.Combat;
 
-internal sealed class CombatRuntime(int id, Actor first, Actor second)
+internal sealed class CombatRuntime(SimulationTick startTick, int id, Actor first, Actor second)
 {
     internal readonly int Id = id;
+
+    internal readonly SimulationTick StartTick = startTick;
+
+    internal SimulationTick FinishTick;
 
     const int PendingCooldown = -1;
 

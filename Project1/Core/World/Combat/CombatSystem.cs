@@ -79,6 +79,7 @@ internal static class CombatSystem
         var attackerId = attacker.RefId;
 
         var toHit = attacker.Stats.GetResolved(StatDefOf.MeleeHitChance);
+        toHit = 1f;
         var random = attacker.World.Random;
         if (!random.Roll(toHit))
             return new(tick, attackerId, AttackResultTypes.Miss, DamageInfo.Empty, 0, null);
@@ -169,10 +170,10 @@ internal static class CombatSystem
         if (!world.Combat.TryGet(attacker, out var runtime))
             world.Combat.Engage(attacker, defender);
 
-        if (runtime.GetOther(attacker) != defender)
-            throw new InvalidOperationException(
-                $"Actor mismatch for existing combat runtime."
-                );
+        //if (runtime.GetOther(attacker) != defender)
+        //    throw new InvalidOperationException(
+        //        $"Actor mismatch for existing combat runtime."
+        //        );
 
         var result = ResolveMeleeHit(attacker, defender);
 
@@ -190,15 +191,17 @@ internal static class CombatSystem
                 var damage = result.Damage;
                 //defender.Resources.ApplyDelta(ResourceDefOf.Health, -damage.Value);
                 ResourcesSystem.RequestApplyDelta(defender, ResourceDefOf.Health, -damage.Value, attacker);
-                if (defender.IsIncapacitated)
-                    runtime.MarkResolved();
+                // TODO let the world comp detect if a participant is incapacitated and mark it itself
+                //if (defender.IsIncapacitated)
+                //    runtime.MarkResolved();
                 break;
             default:
                 throw new UnreachableException();
         }
         $"{attacker} {result.Type} {defender} {result.Damage}".ToConsole();
         world.Events.Post(new WorldMeleeAttackEvent(world, attacker.RefId, defender.RefId, result));
-        runtime.Record(result);
+        // TODO let the world comp listen WorldMeleeAttackEvent and record it in the combat session
+        //runtime.Record(result);
     }
 
     static public SkillDef GetWeaponSkill(Actor actor)

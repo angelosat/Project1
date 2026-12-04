@@ -14,8 +14,11 @@ internal static class BiologySystem
 
     private static void OnResourceDepleted(ResourceDepletedEvent e)
     {
-        if (e.Resource == ResourceDefOf.Health)
-            e.World.Resolve(e.EntityId).Kill();
+        if (e.Resource != ResourceDefOf.Health)
+            return;
+        var actor = e.World.Resolve<Actor>(e.EntityId);
+        actor.Kill();
+        e.World.Events.Post(new ActorIncapacitatedEvent(actor));
     }
 
     extension(Actor actor)

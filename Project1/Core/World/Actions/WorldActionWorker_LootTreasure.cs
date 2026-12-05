@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Project1.Core.Entities.Actors;
+using Project1.Core.World.Frontiers;
+using System;
 
 namespace Project1.Core.World.Actions;
 
@@ -6,11 +8,10 @@ internal sealed class WorldActionWorker_LootTreasure : WorldActionWorker
 {
     internal override Type DataType => typeof(WorldActionData);
 
-    internal override void Resolve(WorldActionData data)
+    internal override void Resolve(Actor actor, WorldActionData data)
     {
-        var actor = data.Actor;
         var rand = actor.World.Random;
-        if (!data.Frontier.TryFindTreasure(rand, actor, out var treasure))
+        if (!actor.Frontier.TryFindTreasure(rand, actor, out var treasure))
         {
             actor.AI.State.Log.Write($"Searched for treasure but found nothing");
             return;

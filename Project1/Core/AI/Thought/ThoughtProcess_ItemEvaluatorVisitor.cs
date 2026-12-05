@@ -31,8 +31,9 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
         var result = SmartEquipSystem.EvaluateEquipmentChangeNew(actor);
         if (result.ItemId != EntityRefId.Null)
         {
-            var data = new WorldActionData_Equip(actor) { Decision = result };
-            world.Actions.Begin(data);
+            var data = new WorldActionData_Equip { Decision = result };
+            WorldActionSystem.Begin(actor, data);
+            //world.Actions.Begin(actor, data);
         }
     }
 

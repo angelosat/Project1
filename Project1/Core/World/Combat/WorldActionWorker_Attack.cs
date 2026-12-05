@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Attributes;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
+using Project1.Core.Simulation;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Biology;
 using Project1.Core.World.Actions;
@@ -11,20 +12,22 @@ using System.Linq;
 
 namespace Project1.Core.World.Combat;
 
-internal sealed record WorldActionData_Attack(Actor Actor) : WorldActionData(Actor)
+internal sealed record WorldActionData_Attack : WorldActionData
 {
     internal override WorldActionDef Def => WorldActionDefOf.Attack;
 
     internal required EntityRefId TargetId;
-    internal Actor Target => field ??= this.Actor.World.Resolve<Actor>(this.TargetId);
-    public override void Write(IDataWriter w)
+
+    //internal Actor Target => field ??= this.Actor.World.Resolve<Actor>(this.TargetId);
+
+    protected override void WriteInt(IDataWriter w)
     {
         w.Write(this.TargetId);
     }
-    public override ISerializable Read(IDataReader r)
+
+    protected override void ReadInt(IDataReader r)
     {
         this.TargetId = r.ReadEntityRefId();
-        return this;
     }
 }
 
@@ -37,15 +40,14 @@ internal sealed class WorldActionWorker_Attack : WorldActionWorker
 
     static WorldActionData_Attack Typed(WorldActionData data) => (WorldActionData_Attack)data;
 
-    internal override void Resolve(WorldActionData data)
+    internal override void Resolve(Actor actor, WorldActionData data)
     {
         var typed = (WorldActionData_Attack)data;
-        var actor = typed.Actor;
 
         // if this is the first attack on an ambushed opponent, this means that there is not compat runtime yet
         // so interuprt the target actor's worldaction if any, and create a combat runtime
-        var target = typed.Target;
-        var world = data.World;
+        var world = (StaticWorld)actor.World;
+        var target = world.Resolve<Actor>(typed.TargetId);
         var frontiers = (FrontierManager)world.Space;
 
         // check if the target is still in the relevant overworld context and cancel the combat if not
@@ -73,12 +75,12 @@ internal sealed class WorldActionWorker_Attack : WorldActionWorker
 
     internal override string GetStatusText(WorldActionRuntime runtime)
     {
-        return $"{base.GetStatusText(runtime)}: {Typed(runtime.Data).Target.Name}";
+        //return $"{base.GetStatusText(runtime)}: {Typed(runtime.Data).Target.Name}";
+        return $"{base.GetStatusText(runtime)}: {runtime.World.Resolve(Typed(runtime.Data).TargetId).Name}";
     }
 
-    internal override float GetDurationMultiplier(WorldActionData data)
+    internal override float GetDurationMultiplier(Actor actor, WorldActionData data)
     {
-        var actor = data.Actor;
         var dexterity = actor.Attributes.Get(AttributeDefOf.Dexterity);
         var dexMultiplier = 1 - dexterity / 100f;
         var speed = actor.Stats.GetResolved(StatDefOf.SwingSpeed);

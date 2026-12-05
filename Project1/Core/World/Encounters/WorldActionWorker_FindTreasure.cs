@@ -1,4 +1,6 @@
-﻿using Project1.Core.World.Actions;
+﻿using Project1.Core.Entities.Actors;
+using Project1.Core.World.Actions;
+using Project1.Core.World.Frontiers;
 using System;
 
 #nullable enable
@@ -9,10 +11,9 @@ internal sealed class WorldActionWorker_FindTreasure : WorldActionWorker
 {
     internal override Type DataType => typeof(WorldActionData);
 
-    internal override void Resolve(WorldActionData data)
+    internal override void Resolve(Actor actor, WorldActionData data)
     {
-        var actor = data.Actor;
-        var frontier = data.Frontier;
+        var frontier = actor.Frontier;
         var rand = actor.World.Random;
         if (!frontier.TryFindTreasure(rand, actor, out var treasure))
         {

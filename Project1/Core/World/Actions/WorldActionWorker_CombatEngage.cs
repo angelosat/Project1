@@ -6,21 +6,21 @@ using System;
 
 namespace Project1.Core.World.Actions;
 
-internal sealed record WorldActionData_CombatEngage(Actor Actor) : WorldActionData(Actor)
+//internal sealed record WorldActionData_CombatEngage(Actor Actor) : WorldActionData(Actor)
+internal sealed record WorldActionData_CombatEngage : WorldActionData
 {
     internal override WorldActionDef Def => WorldActionDefOf.Combat;
 
     internal required EntityRefId TargetId;
 
-    public override void Write(IDataWriter w)
+    protected override void WriteInt(IDataWriter w)
     {
         w.Write(TargetId);
     }
 
-    public override ISerializable Read(IDataReader r)
+    protected override void ReadInt(IDataReader r)
     {
         TargetId = r.ReadEntityRefId();
-        return this;
     }
 }
 
@@ -29,13 +29,13 @@ internal sealed class WorldActionWorker_CombatEngage : WorldActionWorker
     internal override Type DataType => typeof(WorldActionData_CombatEngage);
 
     public static (WorldActionDef, WorldActionData) Create(Actor actor, EntityRefId targetId)
-        => (WorldActionDefOf.Combat, new WorldActionData_CombatEngage(actor) { TargetId = targetId });
+        => (WorldActionDefOf.Combat, new WorldActionData_CombatEngage/*(actor)*/ { TargetId = targetId });
 
-    internal override void Resolve(WorldActionData data)
+    internal override void Resolve(Actor actor, WorldActionData data)
     {
         var typed = data as WorldActionData_CombatEngage;
-        var world = (StaticWorld)data.Actor.World;
+        var world = (StaticWorld)actor.World;
         var other = world.Resolve<Actor>(typed.TargetId);
-        world.Combat.Engage(data.Actor, other);
+        world.Combat.Engage(actor, other);
     }
 }

@@ -30,28 +30,28 @@ static class ActorCombatAISystem
         {
             var result = SmartEquipSystem.EvaluateEquipmentChangeNew(actor);
             if (result.ItemId != EntityRefId.Null)
-                return new WorldActionData_Equip(actor) { Decision = result };
+                return new WorldActionData_Equip { Decision = result };
         }
 
         if (IsInDanger(actor))
         {
             if (ConsumableSystem.CanUsePotion(actor) &&
                 ConsumableSystem.FindInInventory(actor, ResourceDefOf.Health) is Entity item)
-                return new WorldActionData_Consume(actor) { ItemId = item.RefId };
+                return new WorldActionData_Consume { ItemId = item.RefId };
 
             if (SpellSystem.CanCastSpell(actor) &&
                 SpellSystem.BestDefensiveSpell(actor, actor, out var spell))
-                return new WorldActionData_CastSpell(actor) { SpellDef = spell, TargetId = actor.RefId };
+                return new WorldActionData_CastSpell { SpellDef = spell, TargetId = actor.RefId };
 
             if (CanFlee(actor))
-                return new WorldActionData_Default(actor, WorldActionDefOf.Flee);
+                return new WorldActionData_Default(WorldActionDefOf.Flee);
         }
 
         if (SpellSystem.CanCastSpell(actor) &&
             SpellSystem.BestOffensiveSpell(actor, target, out var spellOffensive))
-            return new WorldActionData_CastSpell(actor) { SpellDef = spellOffensive, TargetId = target.RefId };
+            return new WorldActionData_CastSpell { SpellDef = spellOffensive, TargetId = target.RefId };
 
-        return new WorldActionData_Attack(actor) { TargetId = target.RefId };
+        return new WorldActionData_Attack { TargetId = target.RefId };
     }
 
     static internal bool IsConfident(Actor actor)

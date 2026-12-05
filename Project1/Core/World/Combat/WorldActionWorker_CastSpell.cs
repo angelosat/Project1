@@ -8,7 +8,8 @@ using System;
 
 namespace Project1.Core.World.Combat;
 
-internal sealed record WorldActionData_CastSpell(Actor Actor) : WorldActionData(Actor)
+//internal sealed record WorldActionData_CastSpell(Actor Actor) : WorldActionData(Actor)
+internal sealed record WorldActionData_CastSpell : WorldActionData
 {
     internal override WorldActionDef Def => WorldActionDefOf.CastSpell;
 
@@ -16,14 +17,13 @@ internal sealed record WorldActionData_CastSpell(Actor Actor) : WorldActionData(
 
     internal required SpellDef SpellDef;
 
-    public override ISerializable Read(IDataReader r)
+    protected override void ReadInt(IDataReader r)
     {
         this.TargetId = r.ReadEntityRefId();
         this.SpellDef = r.ReadDef<SpellDef>();
-        return this;
     }
 
-    public override void Write(IDataWriter w)
+    protected override void WriteInt(IDataWriter w)
     => w.Write(this.TargetId)
         .Write(this.SpellDef);
 }
@@ -34,10 +34,9 @@ internal sealed class WorldActionWorker_CastSpell : WorldActionWorker
 
     static WorldActionData_CastSpell Typed(WorldActionData actionData) => (WorldActionData_CastSpell)actionData;
 
-    internal override void Resolve(WorldActionData data)
+    internal override void Resolve(Actor actor, WorldActionData data)
     {
         var typed = (WorldActionData_CastSpell)data;
-        var actor = data.Actor;
         var spell = typed.SpellDef;
         actor.World.Events.Post(new ActorCastSpellEvent((StaticWorld)actor.World, actor.RefId, typed.TargetId, spell));
     }
@@ -46,7 +45,7 @@ internal sealed class WorldActionWorker_CastSpell : WorldActionWorker
         => $"Casting: {Typed(runtime.Data).SpellDef.LabelReadable}";
 
     public static (WorldActionDef def, WorldActionData data) Create(Actor actor, Actor target, SpellDef spell)
-        => (WorldActionDefOf.CastSpell, new WorldActionData_CastSpell(actor)
+        => (WorldActionDefOf.CastSpell, new WorldActionData_CastSpell//(actor)
         {
             TargetId = target.RefId,
             SpellDef = spell
@@ -54,10 +53,12 @@ internal sealed class WorldActionWorker_CastSpell : WorldActionWorker
 
     internal static void Begin(Actor actor, Actor other, SpellDef spell)
     {
-        (actor.World as StaticWorld).Actions.Begin(new WorldActionData_CastSpell(actor)
+        var data = new WorldActionData_CastSpell
         {
             TargetId = other.RefId,
             SpellDef = spell
-        });
+        };
+        //(actor.World as StaticWorld).Actions.Begin(actor, data);
+        WorldActionSystem.Begin(actor, data);
     }
 }

@@ -1,4 +1,5 @@
-﻿using Project1.Core.Simulation;
+﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Simulation;
 using Project1.Core.World.Frontiers;
 using System;
 
@@ -8,11 +9,11 @@ internal class WorldActionWorker_PoIExit : WorldActionWorker
 {
     internal override Type DataType => typeof(WorldActionData);
 
-    internal override void Resolve(WorldActionData data)
+    internal override void Resolve(Actor actor, WorldActionData data)
     {
-        ((FrontierManager)data.Frontier.World.Space).ActorPoIExit(data.Actor);
+        ((FrontierManager)actor.Frontier.World.Space).ActorPoIExit(actor);
     }
 
     internal override string GetStatusText(WorldActionRuntime runtime)
-        => $"Exiting {((StaticWorld)runtime.Data.Actor.World).Frontiers.GetPoi(runtime.Data.Actor).Def.LabelReadable}";
+        => $"Exiting {((StaticWorld)runtime.Actor.World).Frontiers.GetPoi(runtime.Actor).Def.LabelReadable}";
 }

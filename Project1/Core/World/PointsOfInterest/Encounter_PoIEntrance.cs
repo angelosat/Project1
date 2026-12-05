@@ -13,7 +13,7 @@ internal sealed class Encounter_PoIEntrance : EncounterWorker
     sealed record Context(int PoiId) : EncounterContext;
 
     internal override WorldActionData DecideAction(Actor actor, EncounterContext context)
-        => new WorldActionData_PoiEnter(actor) { PoIId = ((Context)context).PoiId };
+        => new WorldActionData_PoiEnter { PoIId = ((Context)context).PoiId };
 
     internal override IEnumerable<(EncounterDef encounter, EncounterContext? context, int weight)> GetCandidates(FrontierRuntime frontier, Actor actor)
     {

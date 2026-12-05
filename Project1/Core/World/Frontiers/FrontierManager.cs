@@ -195,7 +195,8 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         var data = encounter.Worker.DecideAction(actor, context);
         if (data is null)
             return;
-        this.World.Actions.Begin(data);
+        WorldActionSystem.Begin(actor, data);
+        //this.World.Actions.Begin(actor, data);
     }
 
     protected internal override (string label, Control control)? GetGui()

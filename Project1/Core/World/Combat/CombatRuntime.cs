@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
+using Project1.Core.World.Actions;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -116,8 +117,8 @@ internal sealed class CombatRuntime(SimulationTick startTick, int id, Actor firs
         var data = ActorCombatAISystem.Decide(attacker, defender);
         if (data is null)
             return;
-        var world = (StaticWorld)attacker.World;
-        world.Actions.Begin(data);
+        WorldActionSystem.Begin(attacker, data);
+        //world.Actions.Begin(data);
     }
 
     internal Actor GetOther(Actor actor)

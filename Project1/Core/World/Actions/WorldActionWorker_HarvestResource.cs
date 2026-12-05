@@ -1,12 +1,13 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Systems.Materials;
+using Project1.Core.World.Frontiers;
 using Project1.Framework.Serialization;
 using System;
 
 namespace Project1.Core.World.Actions;
 
-internal sealed record WorldActionData_HarvestResource(Actor Actor) : WorldActionData(Actor)
+internal sealed record WorldActionData_HarvestResource : WorldActionData
 {
     internal override WorldActionDef Def => WorldActionDefOf.HarvestResource;
 
@@ -14,17 +15,16 @@ internal sealed record WorldActionData_HarvestResource(Actor Actor) : WorldActio
 
     internal required MaterialDef Material;
 
-    public override void Write(IDataWriter w)
+    protected override void WriteInt(IDataWriter w)
     {
         w.Write(this.Refinement);
         w.Write(this.Material);
     }
 
-    public override ISerializable Read(IDataReader r)
+    protected override void ReadInt(IDataReader r)
     {
         this.Refinement = r.ReadDef<MaterialRefinementDef>();
         this.Material = r.ReadDef<MaterialDef>();
-        return this;
     }
 }
 
@@ -34,11 +34,10 @@ internal sealed class WorldActionWorker_HarvestResource : WorldActionWorker
 
     static WorldActionData_HarvestResource Typed(WorldActionData data) => (WorldActionData_HarvestResource)data;
 
-    internal override void Resolve(WorldActionData data)
+    internal override void Resolve(Actor actor, WorldActionData data)
     {
         var typed = Typed(data);
-        var actor = data.Actor;
-        var frontier = data.Frontier;
+        var frontier = actor.Frontier;
         var tier = frontier.Def.Tier;
         var selectedRef = typed.Refinement;
         //var selectedMat = MaterialSystem.ByTierAndType(tier, selectedRef);

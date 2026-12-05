@@ -23,6 +23,6 @@ internal class Encounter_ResourceNode : EncounterWorker
     internal override WorldActionData? DecideAction(Actor actor, EncounterContext context)
     {
         var typed = (Context)context;
-        return new WorldActionData_HarvestResource(actor) { Refinement = typed.Refinement, Material = typed.Material };
+        return new WorldActionData_HarvestResource { Refinement = typed.Refinement, Material = typed.Material };
     }
 }

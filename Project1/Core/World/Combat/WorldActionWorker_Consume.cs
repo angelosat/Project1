@@ -5,7 +5,7 @@ using System;
 
 namespace Project1.Core.World.Combat;
 
-internal sealed record WorldActionData_Consume(Actor Actor) : WorldActionData(Actor)
+internal sealed record WorldActionData_Consume : WorldActionData
 {
     internal override WorldActionDef Def => WorldActionDefOf.Consume;
 
@@ -17,13 +17,12 @@ internal sealed class WorldActionWorker_Consume : WorldActionWorker
     internal override Type DataType => typeof(WorldActionData_Consume);
 
     public static (WorldActionDef, WorldActionData) Create(Actor actor, EntityRefId itemId)
-        => (WorldActionDefOf.Consume, new WorldActionData_Consume(actor) { ItemId = itemId });
+        => (WorldActionDefOf.Consume, new WorldActionData_Consume { ItemId = itemId });
 
-    internal override void Resolve(WorldActionData data)
+    internal override void Resolve(Actor actor, WorldActionData data)
     {
         var typed = (WorldActionData_Consume)data;
-        var actor = data.Actor;
-        var consumable = data.World.Resolve(typed.ItemId);
+        var consumable = actor.World.Resolve(typed.ItemId);
         if (!actor.Inventory.Contains(consumable))
             return;
         ConsumableSystem.Activate(consumable, actor);

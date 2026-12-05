@@ -39,7 +39,8 @@ internal sealed class WorldComp_Actions : WorldComp
             action.Tick();
             if (action.IsFinished && this.World.Net.IsServer)
             {
-                this.Finish(action.Actor); // moved this before resolve() because a new action might be chained
+                //this.Finish(action.Actor); // moved this before resolve() because a new action might be chained
+                WorldActionSystem.Finish(action.Actor);
                 action.Resolve(); 
             }
         }
@@ -59,12 +60,12 @@ internal sealed class WorldComp_Actions : WorldComp
     internal bool HasActiveAction(Actor actor)
         => this.ActiveActions.ContainsKey(actor);
 
-    internal WorldActionRuntime Begin(WorldActionData data)
+    internal WorldActionRuntime Begin(Actor actor, WorldActionData data)
     {
-        var runtime = new WorldActionRuntime(data);
-        this.ActiveActions.Add(data.Actor, runtime);
-        $"{data.Actor} starts {data.Def.LabelReadable} with duration {runtime.Max} ticks".ToConsole();
-        this.World.Events.Post(new WorldActionStartedEvent(data.Actor, runtime));
+        var runtime = new WorldActionRuntime(actor, data);
+        this.ActiveActions.Add(actor, runtime);
+        $"{actor} starts {data.Def.LabelReadable} with duration {runtime.Max} ticks".ToConsole();
+        this.World.Events.Post(new WorldActionStartedEvent(actor, runtime));
         return runtime;
     }
 
@@ -76,7 +77,8 @@ internal sealed class WorldComp_Actions : WorldComp
 
     internal void Interrupt(Actor actor)
     {
-        this.Finish(actor);
+        WorldActionSystem.Finish(actor);
+        //this.Finish(actor);
     }
 
     internal Control GetActorControl(Actor actor, int width)

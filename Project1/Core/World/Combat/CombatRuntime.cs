@@ -26,8 +26,6 @@ internal sealed class CombatRuntime(SimulationTick startTick, int id, Actor firs
 
     readonly List<MeleeAttackResult> Log = [];
 
-    //readonly HashSet<EntityRefId> FleeAttempts = [];
-
     readonly static int BaseCooldown = Ticks.FromMinutes(1);
 
     bool Started;
@@ -36,8 +34,6 @@ internal sealed class CombatRuntime(SimulationTick startTick, int id, Actor firs
 
     int CooldownFirst,
         CooldownSecond;
-
-    //int[] Cooldowns;
 
     internal bool IsResolved { get; private set; }
 
@@ -101,24 +97,14 @@ internal sealed class CombatRuntime(SimulationTick startTick, int id, Actor firs
     static int ResetCooldown(Actor actor)
     {
         return BaseCooldown;
-
-        //var speed = actor.Stats.Get(StatDefOf.SwingSpeed);
-        //speed += 100;
-        //speed /= 100;
-        //return (int)(BaseCooldown * speed);
-
-        //var dexterity = actor.Attributes.Get(AttributeDefOf.Dexterity);
-        //return (int)(BaseCooldown * (1 - dexterity / 100f));
     }
 
     static void DecideAction(Actor attacker, Actor defender)
     {
-        //world.Actions.Begin(WorldActionDefOf.Attack, new WorldActionWorker_Attack.Data(attacker) { TargetId = defender.RefId });
         var data = ActorCombatAISystem.Decide(attacker, defender);
         if (data is null)
             return;
         WorldActionSystem.Begin(attacker, data);
-        //world.Actions.Begin(data);
     }
 
     internal Actor GetOther(Actor actor)
@@ -185,13 +171,4 @@ internal sealed class CombatRuntime(SimulationTick startTick, int id, Actor firs
 
         throw new UnreachableException();
     }
-
-    //internal bool HasAttemptedFlee(EntityRefId refId)
-    //    => this.FleeAttempts.Contains(refId);
-
-    //internal void MarkFlee(Actor actor)
-    //    => this.FleeAttempts.Add(actor.RefId);
-
-    //internal bool CanFlee(Actor actor)
-    //    => !this.HasAttemptedFlee(actor.RefId);
 }

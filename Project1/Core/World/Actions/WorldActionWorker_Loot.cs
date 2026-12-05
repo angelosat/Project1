@@ -7,7 +7,6 @@ using System.Linq;
 
 namespace Project1.Core.World.Actions;
 
-//internal sealed record WorldActionData_Loot(Actor Actor) : WorldActionData(Actor)
 internal sealed record WorldActionData_Loot : WorldActionData
 {
     internal override WorldActionDef Def => WorldActionDefOf.Loot;
@@ -33,7 +32,6 @@ internal sealed class WorldActionWorker_Loot : WorldActionWorker
 
     internal override void Resolve(Actor actor, WorldActionData data)
     {
-        //var actor = data.Actor;
         var typed = (WorldActionData_Loot)data;
         var items = actor.World.Resolve(typed.Loot);
         foreach (var treasure in items)
@@ -41,11 +39,9 @@ internal sealed class WorldActionWorker_Loot : WorldActionWorker
         actor.AI.State.Log.Write($"Treasure found! {string.Join(",", items.Select(i => $"[{i.Name}]"))}");
     }
 
-    static public void Begin(Actor actor, EntityRefId[] loot)
-        //=> (actor.World as StaticWorld).Actions.Begin(actor, new WorldActionData_Loot { Loot = loot, LootTargetId = EntityRefId.Null });
-        => WorldActionSystem.Begin(actor, new WorldActionData_Loot { Loot = loot, LootTargetId = EntityRefId.Null });
+    static public void Begin(Actor actor, EntityRefId[] loot) => 
+        WorldActionSystem.Begin(actor, new WorldActionData_Loot { Loot = loot, LootTargetId = EntityRefId.Null });
 
-    static public void Begin(Actor actor, EntityRefId target)
-      //=> (actor.World as StaticWorld).Actions.Begin(actor, new WorldActionData_Loot { Loot = [], LootTargetId = target });
-      => WorldActionSystem.Begin(actor, new WorldActionData_Loot { Loot = [], LootTargetId = target });
+    static public void Begin(Actor actor, EntityRefId target) => 
+        WorldActionSystem.Begin(actor, new WorldActionData_Loot { Loot = [], LootTargetId = target });
 }

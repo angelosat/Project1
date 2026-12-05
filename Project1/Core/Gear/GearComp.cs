@@ -26,10 +26,10 @@ public sealed class GearComp : EntityComp
 
     public Container Equipment = new() { Name = "Equipment" };
 
-    //readonly Dictionary<StatDef, StatRuntime> StatsCache = [];
-
     public override string Name { get; } = "Gear";
+
     public Entity this[GearSlotDef gearDef] => this.Gear.GetSlot(gearDef).Object as Entity;
+
     public override void OnObjectLoaded(GameObject parent)
     {
         base.OnObjectLoaded(parent);
@@ -44,14 +44,7 @@ public sealed class GearComp : EntityComp
         this.Owner.RegisterContainer(this.Equipment);
         foreach(var slot in this.GetSlots())
             slot.Subscribe(OnSlotItemChanged);
-        //this.InitStats();
     }
-
-    //void InitStats()
-    //{
-    //    foreach (var stat in StatSystem.AllStats)
-    //        this.StatsCache.Add(stat, new StatRuntime(stat));
-    //}
 
     private void OnSlotItemChanged()
     {
@@ -64,10 +57,7 @@ public sealed class GearComp : EntityComp
 
     public override IEnumerable<Entity> GetChildren() =>
         this.GetItems();
-    //{
-        //foreach (var o in this.Equipment.Slots.Where(s => s.HasValue).Select(s => s.Object as Entity))
-        //    yield return o;
-    //}
+
     public override void GetContainers(List<Container> list)
     {
         list.Add(this.Equipment);
@@ -85,6 +75,7 @@ public sealed class GearComp : EntityComp
     {
         this.Equipment.Write(writer);
     }
+
     public override void Read(IDataReader reader)
     {
         this.Equipment.Read(reader);
@@ -96,10 +87,12 @@ public sealed class GearComp : EntityComp
         save.Add(new SaveTag(SaveTag.Types.Compound, "Equipment", this.Equipment.Save()));
         return save;
     }
+
     internal override void LoadExtra(SaveTag compTag)
     {
         compTag.TryGetTag("Equipment", tag => this.Equipment.Load(tag));
     }
+
     public Entity? GetGear(GearSlotDef slot) 
         => this.Gear.GetSlotContent(slot);
 
@@ -107,6 +100,7 @@ public sealed class GearComp : EntityComp
         => this.Gear.GetSlotContent(GearSlotDefOf.Mainhand);
 
     public GameObjectSlot GetSlot(GearSlotDef type) => this.Gear.GetSlot(type);
+
     public GameObjectSlot GetSlot(GameObject item)
     {
         var slot = this.Gear.GetSlot(item);
@@ -162,6 +156,7 @@ public sealed class GearComp : EntityComp
 
         //StatSystem.Unequip(actor, item);
     }
+
     public bool EquipToggle(Entity item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -197,15 +192,8 @@ public sealed class GearComp : EntityComp
     public float GetArmor()
         => this.GetItems().Sum(g => g.ToolComponent.Armor);
 
-    //public float GetDamage()
-    //  => this.GetItems().Sum(g => g.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.ItemPower));
-
     public float GetDamage() =>
         this.Weapon?.ToolComponent.Damage ?? 0f;
-
-    //public float GetMoveSpeed() =>
-    // //=> this.GetItems().Sum(g => g.ToolComponent.ActorStatBonuses.GetValueOrDefault(StatDefOf.MoveSpeed));
-    //    this.GetGear(GearSlotDefOf.Feet)?.ToolComponent.IntrinsicStats.GetValueOrDefault(StatDefOf.MoveSpeed) ?? 0f;
 
     public float GetMoveSpeed() =>
         this.GetGear(GearSlotDefOf.Feet)?.ToolComponent

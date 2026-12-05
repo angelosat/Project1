@@ -70,8 +70,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
     {
         foreach (var areadef in _cachedDefs)
             this.Frontiers.Add(areadef, new FrontierRuntime(this.World, areadef));
-        //world.Events.ListenTo<ActorIncapacitatedEvent>(HandleActorIncapacitated);
-        //world.Events.ListenTo<ActorRecoveredEvent>(HandleActorRecovered);
     }
 
     private void BeginSchedule(Actor actor)
@@ -94,7 +92,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
             return btn;
         });
 
-        //list.Bind(this.WorldInhabitants);
         list.AddItems(this.Frontiers.Values);
         box.AddControlsVertically(list);
         return box;
@@ -102,16 +99,12 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
 
     void EnsureFrontierContents()
     {
-        //if (this.World.Net.IsClient)
-        //    return;
         var targetloot = 20;
         foreach (var f in this.Frontiers.Values)
         {
             f.EnsurePoICount();
             while (f.Treasures.Count < targetloot)
-            //for (int i = 0; i < 10; i++)
             {
-                //var item = ToolSystem.CreateRandom(this.World.Random, f.Def.Tier);
                 var item = ToolSystem.CreateRandomNew(this.World.Random);
                 this.World.Register(item);
                 f.AddTreasure(item);
@@ -156,7 +149,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         foreach (var item in loot)
             frontier.AddTreasure(item);
         frontier.ActorsIncapacitated.Remove(actor);
-        //frontier.ActorsActive.Remove(actor.RefId);
         frontier.RemoveActor(actor);
         this.ActorPositions.Remove(actor);
         this.World.Events.Post(new ActorDeathEvent(actor));
@@ -189,7 +181,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
             return;
         var frontier = this.GetFrontier(actor);
 
-        //var candidates = this.GetAvailableEncounters(actor).SelectMany(e => e.Worker.GetCandidates(frontier, actor).Where(c => c.encounter is not null)).ToArray();
         var candidates = this.GetAvailableEncounters(actor).SelectMany(e => e.Worker.GetCandidates(frontier, actor).Where(c => c.encounter is not null)).ToArray();
         var (encounter, context, weight) = candidates.SelectRandomWeighted(this.World.Random, f => f.weight);
         var data = encounter.Worker.DecideAction(actor, context);
@@ -209,7 +200,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
             return btn;
         });
 
-        //list.Bind(this.WorldInhabitants);
         list.AddItems(this.Frontiers.Values);
         box.AddControlsVertically(list);
         return ("Frontiers", box);
@@ -318,12 +308,9 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
             actor.TickOffMap();
         }
         this.TickIncapacitatedActors();
-        //this.TickActiveEncounters(); // moved the client guard inside so i can increment its progress on clients
 
         if (isServer)
         {
-            //this.TickActiveEncounters();
-            //this.CleanupActiveEncounters();
             this.EnsureFrontierContents();
         }
     }
@@ -337,11 +324,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         var distance = (int)Math.Ceiling(value);
         if (distance == 0)
             return null;
-        //for (int i = 0; i < this.FrontiersByTier.Count; i++)
-        //{
-        //    if (i < distance && distance <= i + 1)
-        //        return this.FrontiersByTier[i+1];
-        //}
         for (byte i = 0; i < FrontiersByTier.Count; i++)
         {
             if (i < distance && distance <= i + 1)
@@ -367,7 +349,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
     {
         if (!this.ActorPositions.ContainsKey(actor))
             return;
-        //this.ActorPositions.Remove(actor);
         this.GetFrontier(actor).RemoveActor(actor); // why have i put this after this.ActorPositions.Remove(actor);?
         this.ActorPositions.Remove(actor);
         this.EventSchedulers.Remove(actor);
@@ -394,7 +375,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
 
         actor.Map?.Despawn(actor);
         this.World.Events.Post(new InhabitantPlacedInWorldEvent(actor, pos));
-        //return this.GetFrontier(actor).Def;
     }
 
     public FrontierRuntime Get(FrontierDef def)

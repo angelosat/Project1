@@ -13,7 +13,6 @@ internal sealed class WorldActionRuntime : IProgressBar
     internal WorldActionDef Def;
 
     internal readonly Actor Actor;
-    //public Actor Actor => this.Data.Actor;
 
     internal FrontierRuntime? Frontier => field ??= this.Actor.Frontier;
 
@@ -26,13 +25,6 @@ internal sealed class WorldActionRuntime : IProgressBar
     internal float Current;
 
     internal readonly WorldActionData Data;
-
-    //public WorldActionRuntime(WorldActionDef def, WorldActionData data)
-    //{
-    //    this.Def = def;
-    //    this.Max = (int)(def.BaseDuration * def.Worker.GetDurationMultiplier(data));
-    //    this.Data = data;
-    //}
 
     public WorldActionRuntime(Actor actor, WorldActionData data)
     {
@@ -51,10 +43,7 @@ internal sealed class WorldActionRuntime : IProgressBar
     }
 
     internal void Resolve()
-        //=> this.Def.Worker.Resolve(this.Data);
-        //=> this.Data.Resolve();
         => this.Def.Worker.Resolve(this.Actor, this.Data);
-
 
     public string GetStatusText()
         => this.Def.Worker.GetStatusText(this);

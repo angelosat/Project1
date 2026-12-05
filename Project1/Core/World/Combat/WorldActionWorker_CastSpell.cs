@@ -8,7 +8,6 @@ using System;
 
 namespace Project1.Core.World.Combat;
 
-//internal sealed record WorldActionData_CastSpell(Actor Actor) : WorldActionData(Actor)
 internal sealed record WorldActionData_CastSpell : WorldActionData
 {
     internal override WorldActionDef Def => WorldActionDefOf.CastSpell;
@@ -58,7 +57,6 @@ internal sealed class WorldActionWorker_CastSpell : WorldActionWorker
             TargetId = other.RefId,
             SpellDef = spell
         };
-        //(actor.World as StaticWorld).Actions.Begin(actor, data);
         WorldActionSystem.Begin(actor, data);
     }
 }

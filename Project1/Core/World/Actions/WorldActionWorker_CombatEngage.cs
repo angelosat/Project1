@@ -6,7 +6,6 @@ using System;
 
 namespace Project1.Core.World.Actions;
 
-//internal sealed record WorldActionData_CombatEngage(Actor Actor) : WorldActionData(Actor)
 internal sealed record WorldActionData_CombatEngage : WorldActionData
 {
     internal override WorldActionDef Def => WorldActionDefOf.Combat;

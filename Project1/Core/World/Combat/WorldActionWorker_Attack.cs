@@ -18,8 +18,6 @@ internal sealed record WorldActionData_Attack : WorldActionData
 
     internal required EntityRefId TargetId;
 
-    //internal Actor Target => field ??= this.Actor.World.Resolve<Actor>(this.TargetId);
-
     protected override void WriteInt(IDataWriter w)
     {
         w.Write(this.TargetId);
@@ -34,9 +32,6 @@ internal sealed record WorldActionData_Attack : WorldActionData
 internal sealed class WorldActionWorker_Attack : WorldActionWorker
 {
     internal override Type DataType => typeof(WorldActionData_Attack);
-
-    //public static (WorldActionDef, WorldActionData) Create(Actor actor, EntityRefId targetId)
-    //    => (WorldActionDefOf.Attack, new WorldActionData_Attack(actor) { TargetId =  targetId });
 
     static WorldActionData_Attack Typed(WorldActionData data) => (WorldActionData_Attack)data;
 
@@ -73,11 +68,8 @@ internal sealed class WorldActionWorker_Attack : WorldActionWorker
         }
     }
 
-    internal override string GetStatusText(WorldActionRuntime runtime)
-    {
-        //return $"{base.GetStatusText(runtime)}: {Typed(runtime.Data).Target.Name}";
-        return $"{base.GetStatusText(runtime)}: {runtime.World.Resolve(Typed(runtime.Data).TargetId).Name}";
-    }
+    internal override string GetStatusText(WorldActionRuntime runtime) =>
+        $"{base.GetStatusText(runtime)}: {runtime.World.Resolve(Typed(runtime.Data).TargetId).Name}";
 
     internal override float GetDurationMultiplier(Actor actor, WorldActionData data)
     {
@@ -87,4 +79,3 @@ internal sealed class WorldActionWorker_Attack : WorldActionWorker
         return speed * dexMultiplier;
     }
 }
-

@@ -21,7 +21,6 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
         var managerEvaluation = actor.AI.State.ItemEvaluation;
 
         while (managerEvaluation.Dequeue() is Entity item)
-            //managerPreferences.TryCommit(item);
             managerPreferences.TryCommitNew(item);
 
         if (world.Actions.HasActiveAction(actor))
@@ -33,7 +32,6 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
         {
             var data = new WorldActionData_Equip { Decision = result };
             WorldActionSystem.Begin(actor, data);
-            //world.Actions.Begin(actor, data);
         }
     }
 
@@ -46,14 +44,10 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
         var evaluations = state.ItemEvaluation;
         var list = actor.Map.Town.Shops.GetShoppingListEmpty(actor);
 
-        //while (preferences.Dequeue() is Entity nextEntity)
         while (evaluations.Dequeue() is Entity nextEntity)
         {
             if (!nextEntity.IsForSale)
                 continue;
-            //var tempEvaluation = preferences.EvaluateWithoutRegistering(nextEntity);
-            //if (!state.Knowledge.TryQuery(nextEntity, out var tempEvaluation))
-            //    tempEvaluation = ItemEvaluationSystem.Evaluate(actor, nextEntity);
             var tempEvaluation = ItemEvaluationSystem.GetOrEvaluateNew(actor, nextEntity);
 
             if (tempEvaluation.Roles.Length == 0)
@@ -68,17 +62,8 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
             var scoreDiff = evaluationSum - existingRolesScoreSum;
             if (existingRolesScoreSum == 0)
                 scoreDiff += 100; // if the item isn't replacing anything, boost its interest
-                                  //list.Add(nextEntity, tempEvaluation);
+                              
             list.Add(nextEntity, tempEvaluation, scoreDiff);
         }
-
-        //if(list.GetResultsSorted().FirstOrDefault() is var best && best.item is Entity item)
-        //{
-        //    var placeholderThreshold = 2;
-        //    if(best.score >= placeholderThreshold)
-        //    {
-        //        list.Impulse = item;
-        //    }
-        //}
     }
 }

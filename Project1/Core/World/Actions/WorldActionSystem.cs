@@ -6,6 +6,7 @@ using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
+using System;
 
 namespace Project1.Core.World.Actions;
 
@@ -30,15 +31,19 @@ internal static class WorldActionSystem
         e.World.Actions.Finish(actor);
     }
 
-    public static void Begin(Actor actor, WorldActionData data) =>
+    public static void Begin(Actor actor, WorldActionData data)
+    {
+        if (actor.Net.IsClient)
+            throw new InvalidOperationException();
         actor.World.Events.Post(new WorldActionBeginRequestEvent((StaticWorld)actor.World, actor.RefId, data));
+    }
 
-    public static void Finish(Actor actor) =>
+    public static void Finish(Actor actor)
+    {
+        if (actor.Net.IsClient)
+            throw new InvalidOperationException();
         actor.World.Events.Post(new WorldActionFinishRequestEvent((StaticWorld)actor.World, actor.RefId));
-
-    internal static WorldActionData CreateData(WorldActionDef def, Actor actor)
-        //=> ActivatorSafe<WorldActionData>.CreateInstance(def.DataType, actor);
-        => ActivatorSafe<WorldActionData>.CreateInstance(def.Worker.DataType, actor);
+    }
 
     internal static WorldActionData CreateData(WorldActionDef def)
         => ActivatorSafe<WorldActionData>.CreateInstance(def.Worker.DataType);
@@ -80,5 +85,3 @@ internal record struct WorldActionFinishRequestEvent(StaticWorld World,
 
 internal record struct WorldActionStartedEvent(Actor Actor, WorldActionRuntime Action) : IEventPayload { }
 internal record struct WorldActionFinishedEvent(Actor Actor) : IEventPayload { }
-
-

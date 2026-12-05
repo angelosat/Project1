@@ -106,9 +106,6 @@ internal sealed class Encounter_OtherActor : EncounterWorker
             }
         }
         return null;
-        //if (FactionsSystem.AreEnemies(actor, other) && !ActorCombatAISystem.IsConfident(actor))
-        //    return null;
-        //return new WorldActionData_CombatEngage(actor) { TargetId = ctx.Other };
     }
 
     record struct ActorsMetOffMapEvent(Actor Actor, Actor Other) : IEventPayload;

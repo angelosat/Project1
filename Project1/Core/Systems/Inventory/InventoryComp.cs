@@ -230,10 +230,7 @@ public sealed class InventoryComp : EntityComp
     public IEnumerable<Entity> Items => this.Contents;
     public IEnumerable<Entity> GetItems() => 
         this.Contents;
-    //{
-    //    foreach (var sl in this.Contents)
-    //        yield return sl;
-    //}
+   
     public IEnumerable<Entity> All => this.GetItems();
 
     public Entity? First(Func<Entity, bool> filter)

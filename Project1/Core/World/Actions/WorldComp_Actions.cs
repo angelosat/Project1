@@ -39,7 +39,6 @@ internal sealed class WorldComp_Actions : WorldComp
             action.Tick();
             if (action.IsFinished && this.World.Net.IsServer)
             {
-                //this.Finish(action.Actor); // moved this before resolve() because a new action might be chained
                 WorldActionSystem.Finish(action.Actor);
                 action.Resolve(); 
             }
@@ -78,7 +77,6 @@ internal sealed class WorldComp_Actions : WorldComp
     internal void Interrupt(Actor actor)
     {
         WorldActionSystem.Finish(actor);
-        //this.Finish(actor);
     }
 
     internal Control GetActorControl(Actor actor, int width)

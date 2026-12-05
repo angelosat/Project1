@@ -14,13 +14,8 @@ internal class WorldActionWorker_Exploration : WorldActionWorker
 {
     internal override Type DataType => typeof(WorldActionData_Exploration);
 
-    //internal static (WorldActionDef action, WorldActionData data) Create(Actor actor)
-    //    => (WorldActionDefOf.Explore, new(actor));
-
     internal override void Resolve(Actor actor, WorldActionData data)
     {
-        //WorldRoomSystem.Explore(data.Frontier, data.Actor);
-        //(FrontierManager)data.
         ((FrontierManager)actor.Frontier.World.Space).Explore(actor.Frontier, actor);
     }
 }

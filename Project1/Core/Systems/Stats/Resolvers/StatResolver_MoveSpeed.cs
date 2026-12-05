@@ -27,7 +27,7 @@ sealed class StatResolver_MoveSpeed : StatResolver
         var dex = actor[AttributeDefOf.Dexterity];
         //var fromDex = dex * DexterityMultiplier;
         var fromDex = DexterityMultiplier * dex / (dex + 20f);
-        var trait = actor.Personality.GetNormalizedSigned(TraitDefOf.Activity);
+        var trait = actor[TraitDefOf.Activity];
         var fromTrait = trait * TraitMultiplier;
         return fromGear + fromDex + fromTrait;
     }

@@ -88,9 +88,9 @@ internal abstract class ConvoIntent
     //internal abstract ConvoIntentDef Def { get; }
     //internal float Magnitude = magnitude;
     int Skill(Actor actor) => actor[SkillDefOf.Social];
-    float Manner(Actor actor) => actor.Personality.GetPercentage(TraitDefOf.Manners);
-    float Selflessness(Actor actor) => actor.Personality.GetPercentage(TraitDefOf.Selflessness);
-    float Resilience(Actor actor) => actor.Personality.GetPercentage(TraitDefOf.Resilience);
+    float Manner(Actor actor) => actor[TraitDefOf.Manners];
+    float Selflessness(Actor actor) => actor[TraitDefOf.Selflessness];
+    float Resilience(Actor actor) => actor[TraitDefOf.Resilience];
     protected ConvoInputs Deconstruct(Actor talker, Actor listener)
     {
         var talkerSkill = this.Skill(talker);

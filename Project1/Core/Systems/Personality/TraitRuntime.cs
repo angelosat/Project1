@@ -4,6 +4,7 @@ using Project1.Framework;
 using Project1.Framework.Interfaces;
 using Project1.Framework.Serialization;
 using Project1.Framework.UI;
+using System.Runtime.CompilerServices;
 
 namespace Project1.Core.Systems.Personality;
 
@@ -16,7 +17,7 @@ public sealed class TraitRuntime : Inspectable, ISaveableNewNew<TraitRuntime>, I
 
     public TraitDef TraitDef;
 
-    public float Value;
+    internal float Value { get; set; }
 
     public TraitRuntime()
     {
@@ -77,9 +78,12 @@ public sealed class TraitRuntime : Inspectable, ISaveableNewNew<TraitRuntime>, I
 
     public static TraitRuntime Create(SaveTag tag)
     {
-        var trait = new TraitRuntime();
-        trait.TraitDef = tag.LoadDef<TraitDef>("Def");
-        tag.TryGetTagValueOrDefault("Value", out trait.Value);
+        var trait = new TraitRuntime
+        {
+            TraitDef = tag.LoadDef<TraitDef>("Def")
+        };
+        if (tag.TryGetTagValueOrDefault("Value", out float val))
+            trait.Value = val;
         return trait;
     }
 

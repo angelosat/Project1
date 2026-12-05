@@ -33,7 +33,7 @@ internal sealed class Planner_Conversation : Planner
                 var other = actor.Map.World.Resolve<Actor>(convo.CurrentListener);
                 if (!actor.CanReachAndReserve(other))
                     throw new InvalidOperationException("Conversation shouldn't continue if actors can't reach eachother");
-                var manners = actor.Personality.GetPercentage(TraitDefOf.Manners);
+                var manners = actor[TraitDefOf.Manners];
 
                 //float signChance = 0.5f + manners * 0.5f;
                 var signBase = .5f;// 66f;

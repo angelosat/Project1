@@ -169,15 +169,6 @@ public class PersonalityComp : EntityComp, IGui
             yield return i;
     }
 
-    public float GetNormalizedSigned(TraitDef trait) =>
-        this.Traits[trait].Value / 100f;
-
-    public float GetNormalizedUnsigned(TraitDef trait) =>
-        (this.Traits[trait].Value + 100f) / 200f;
-
-    public float GetPercentage(TraitDef trait) =>
-        this.Traits[trait].Percentage;
-
     public float GetValue(TraitDef trait) => 
         this.Traits[trait].Value;
 

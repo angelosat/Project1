@@ -9,8 +9,8 @@ internal sealed class TraitWorker_Introvert : TraitWorker
     {
         var traitvalue = trait.Value;
         //var normal = (1 + traitvalue) / 2f;
-        var normal = traitvalue / 100f;
-        actor.Needs.ApplyAccumulatorDelta(NeedDefOf.Social, normal / this.Rate);
+        //var normal = traitvalue / 100f;
+        actor.Needs.ApplyAccumulatorDelta(NeedDefOf.Social, traitvalue / this.Rate);
     }
 }
 public class TraitWorker

@@ -76,7 +76,7 @@ internal sealed class Planner_Repairs_Customer : Planner
         }
 
         var inventory = actor.Inventory;
-        var durThreshold = .5f + actor.Personality.GetPercentage(TraitDefOf.Deliberation) / 2f;
+        var durThreshold = .5f + actor[TraitDefOf.Deliberation] / 2f;
         var damaged = inventory.Score(e => e.Resources?.GetPercentageOrDefault(ResourceDefOf.Durability));
 
         var mostDamaged = damaged

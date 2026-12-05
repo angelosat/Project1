@@ -1,8 +1,8 @@
 ﻿using Project1.Core.AI;
 using Project1.Core.AI.Behaviors;
-using Project1.Core.AI.Personality;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Needs;
+using Project1.Core.Systems.Personality;
 using System;
 
 namespace Project1.Core.Systems.Conversations;

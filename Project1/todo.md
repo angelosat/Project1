@@ -1,4 +1,6 @@
 # todo 2026
+## stats
+- make interaction/animation speed influenced by a stat
 ## world actions
 - make WorldActionStartedEvent networkreplicate
 ## effects

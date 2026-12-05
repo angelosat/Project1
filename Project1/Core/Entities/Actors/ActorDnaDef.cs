@@ -1,11 +1,11 @@
 ﻿using Project1.Core.AI;
 using Project1.Core.AI.Behaviors.NodeTypes;
-using Project1.Core.AI.Personality;
 using Project1.Core.Attributes;
 using Project1.Core.Gear;
 using Project1.Core.Needs;
 using Project1.Core.Skills;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Resources;
 using System.Collections.Generic;
 
@@ -29,7 +29,7 @@ public sealed class ActorDnaDef(string name) : Def(name)
         yield return new ResourcesComp.Spec(Resources);
         yield return new GearComp.Spec(Gear);
         yield return new SkillsComp.Spec(Skills);
-        yield return new PersonalityComponent.Spec(Traits);
+        yield return new PersonalityComp.Spec(Traits);
         yield return new AIComp.Spec(Behavior);
     }
 }

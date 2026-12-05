@@ -76,7 +76,8 @@ internal sealed class WorldComp_Actions : WorldComp
 
     internal void Interrupt(Actor actor)
     {
-        WorldActionSystem.Finish(actor);
+        if(this.ActiveActions.ContainsKey(actor))
+            WorldActionSystem.Finish(actor);
     }
 
     internal Control GetActorControl(Actor actor, int width)

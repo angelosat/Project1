@@ -2,7 +2,6 @@
 using Project1.Core.AI;
 using Project1.Core.AI.Behaviors;
 using Project1.Core.AI.Behaviors.Conversation;
-using Project1.Core.AI.Personality;
 using Project1.Core.AI.Planners;
 using Project1.Core.AI.Reservations;
 using Project1.Core.Attributes;
@@ -19,6 +18,7 @@ using Project1.Core.Skills;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.ItemRoles;
+using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Relationships;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Towns;
@@ -48,7 +48,7 @@ public sealed class Actor : Entity
 
     public AIComp AI => field ??= this.GetComponent<AIComp>();
 
-    internal PersonalityComponent Personality => field ??= this.GetComponent<PersonalityComponent>();
+    internal PersonalityComp Personality => field ??= this.GetComponent<PersonalityComp>();
     internal RelationshipsComp Relationships => field ??= this.GetComponent<RelationshipsComp>();
 
     [InspectorHidden]
@@ -359,7 +359,7 @@ public sealed class Actor : Entity
 
     internal Trait GetTrait(TraitDef trait)
     {
-        return this.GetComponent<PersonalityComponent>().Traits[trait];
+        return this.GetComponent<PersonalityComp>().Traits[trait];
     }
 
     internal void WalkToggle(bool toggle)

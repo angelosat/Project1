@@ -101,7 +101,7 @@ internal sealed class GearAttributeWorker_MoveSpeed : GearAttributeWorker
         var material = item.PrimaryMaterial;
         var densityMod = 1 + DensityMultiplier * (1 - material.Density / DensityReference);
         var craftsmanshipBonus = item.ToolComponent.Craftsmanship.Tier;
-        var final = 100f * densityMod + craftsmanshipBonus;
+        var final = densityMod + craftsmanshipBonus;
         return final;
     }
 }

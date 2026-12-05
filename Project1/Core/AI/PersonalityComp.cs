@@ -1,10 +1,12 @@
-﻿using Project1.Core.AI.Personality;
-using Project1.Core.Entities;
+﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
+using Project1.Core.Networking;
 using Project1.Core.Screens;
 using Project1.Core.Serialization;
+using Project1.Core.Simulation;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Personality;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Input;
@@ -17,7 +19,7 @@ using System.Linq;
 namespace Project1.Core.AI
 {
     public enum ReactionType { Friendly, Hostile }
-    public class PersonalityComponent : EntityComp, IGui
+    public class PersonalityComp : EntityComp, IGui
     {
         public override EntityCompDef CompDef => EntityCompDefOf.Personality;
         static readonly Random Randomizer = new();
@@ -29,7 +31,7 @@ namespace Project1.Core.AI
 
         public override string Name { get; } = "Personality";
 
-        public PersonalityComponent()
+        public PersonalityComp()
         {
 
         }
@@ -70,7 +72,7 @@ namespace Project1.Core.AI
         /// <summary>
         /// https://softwareengineering.stackexchange.com/questions/254301/algorithm-to-generate-n-random-numbers-between-a-and-b-which-sum-up-to-x
         /// </summary>
-        public PersonalityComponent Randomize()
+        public PersonalityComp Randomize()
         {
             RandomizeTraits();
             RandomizeFavorites();
@@ -170,7 +172,8 @@ namespace Project1.Core.AI
                 this.Favorites = GenerateMaterialPreferences();
             this.RandomizeTraitsNormal();
         }
-        static Control getFavoritesUI(PersonalityComponent p, int width)
+      
+        static Control getFavoritesUI(PersonalityComp p, int width)
         {
             var box = UIHelper.Wrap(p.Favorites.Select(m => new Button(m.LabelReadable) { TextColorFunc = () => m.Color }), width);
             return box.ToPanelLabeled("Favorite Materials");
@@ -202,7 +205,8 @@ namespace Project1.Core.AI
                     "todo: request trait change from server".ToConsole();
                     var posClicked = UIManager.MouseScaled.X - (bar.ScreenLocation.X + bar.Width / 2);
                     var val = posClicked;// * 2;
-                    Ingame.Instance.Events.Post(new PlayerChangeTraitValueEvent(actor, t.Def, val));
+                    //Ingame.Instance.Events.Post(new PlayerChangeTraitValueEvent(actor, t.Def, val));
+                    PersonalitySystem.RequestPersonalityChange((StaticWorld)Server.Instance.World, actor.RefId, t.Def, (int)val);
                 };
                 
                 boxtraits.AddControlsBottomLeft(bar);
@@ -221,21 +225,23 @@ namespace Project1.Core.AI
         public float GetValue(TraitDef trait)
             => this.Traits[trait].Value;
 
-        public float GetNormalized(TraitDef trait) => 
+        public float GetNormalizedUnsigned(TraitDef trait) => 
             (this.Traits[trait].Value + 100f) / 200f;
+        public float GetNormalizedSigned(TraitDef trait) =>
+            this.Traits[trait].Value / 100f;
 
         public float GetPercentage(TraitDef trait)
           => this.Traits[trait].Percentage;
 
 
-        public new class Spec : Spec<PersonalityComponent>
+        public new class Spec : Spec<PersonalityComp>
         {
             public TraitDef[] Items;
             public Spec(params TraitDef[] defs)
             {
                 this.Items = defs;
             }
-            protected override void ApplyDefaultsTo(PersonalityComponent comp)
+            protected override void ApplyDefaultsTo(PersonalityComp comp)
             {
                 //foreach (var trait in this.Items)
                 //    comp.AddTrait(trait);

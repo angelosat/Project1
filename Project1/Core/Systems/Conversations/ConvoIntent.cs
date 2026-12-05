@@ -1,6 +1,6 @@
-﻿using Project1.Core.AI.Personality;
-using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Skills;
+using Project1.Core.Systems.Personality;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;

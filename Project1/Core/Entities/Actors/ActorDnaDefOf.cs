@@ -6,9 +6,9 @@ using Project1.Core.Skills;
 using Project1.Core.Attributes;
 using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Core.Systems.Materials;
-using Project1.Core.AI.Personality;
 using Project1.Core.Systems.Alchemy;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Personality;
 
 namespace Project1.Core.Entities.Actors;
 
@@ -72,7 +72,8 @@ public class ActorDnaDefOf
             TraitDefOf.Resilience,
             TraitDefOf.Manners,
             TraitDefOf.Selflessness,
-            TraitDefOf.Sociability],
+            TraitDefOf.Sociability,
+            TraitDefOf.Activity],
         Diet = [
             MaterialTypeDefOf.Fruit,
             MaterialTypeDefOf.Flesh,

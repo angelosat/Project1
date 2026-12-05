@@ -122,7 +122,7 @@ internal sealed class CombatRuntime(SimulationTick startTick, int id, Actor firs
         this.Log.Add(result);
         if(!this.Started)
         {
-            this.World.Actions.Interrupt(this.Second);
+            //this.World.Actions.Interrupt(this.Second);
             this.Started = true;
         }
         this.PendCooldown(result.ActorId);

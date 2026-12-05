@@ -1,5 +1,5 @@
-﻿using Project1.Core.AI.Personality;
-using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Personality;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
 

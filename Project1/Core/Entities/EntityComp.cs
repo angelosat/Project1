@@ -104,6 +104,8 @@ public abstract class EntityComp : EventOwner
 
     internal virtual void Validate() { }
 
+    internal virtual void PreLoad() { }
+
     public abstract class Spec
     {
         public abstract Type CompClass { get; }

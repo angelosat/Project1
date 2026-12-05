@@ -1,5 +1,4 @@
 ﻿using Project1.Core.AI;
-using Project1.Core.AI.Personality;
 using Project1.Core.Attributes;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
@@ -7,6 +6,7 @@ using Project1.Core.Entities.Stats.Resolvers;
 using Project1.Core.Gear;
 using Project1.Core.Skills;
 using Project1.Core.Systems.Inventory;
+using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Stats.Resolvers;

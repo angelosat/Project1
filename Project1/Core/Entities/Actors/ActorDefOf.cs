@@ -46,7 +46,7 @@ namespace Project1.Core.Entities.Actors
                 typeof(AttributesComp),
                 typeof(SkillsComp),
                 typeof(GearComp),
-                typeof(PersonalityComponent),
+                typeof(PersonalityComp),
                 typeof(AIComp),
                 typeof(BiologyComp),
                 typeof(AbilitiesComp),

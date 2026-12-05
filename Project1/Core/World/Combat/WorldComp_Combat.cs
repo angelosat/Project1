@@ -1,13 +1,9 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Input.Hotkeys;
 using Project1.Core.Simulation;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Biology;
-using Project1.Core.Systems.Resources;
 using Project1.Core.World.Frontiers;
-using Project1.Core.World.Rooms;
 using Project1.Framework.Helpers;
-using System;
 using System.Collections.Generic;
 
 #nullable enable
@@ -41,12 +37,13 @@ internal sealed class WorldComp_Combat : WorldComp
     {
         var runtime = this.Get(e.AttackerId);
         runtime.Record(e.Result);
+        var target = e.World.Resolve<Actor>(e.TargetId);
+        this.World.Actions.Interrupt(target);
     }
 
     private void OnCombatBegin(CombatBeginEvent e)
     {
-        this.RegisterCombat(/*e.CombatSessionId,*/
-                            this.World.Resolve<Actor>(e.Attacker),
+        this.RegisterCombat(this.World.Resolve<Actor>(e.Attacker),
                             this.World.Resolve<Actor>(e.Defender));
     }
 
@@ -90,9 +87,6 @@ internal sealed class WorldComp_Combat : WorldComp
     {
         if (this.ActorsToCombat.ContainsKey(actorId))
             return false;
-        //var avoidance = this.World.Resolve<Actor>(actorId).Stats.GetResolved(StatDefOf.RiskThreshold);
-        //if (this.World.Random.Roll(avoidance))
-        //    return false;
         return true;
     }
 

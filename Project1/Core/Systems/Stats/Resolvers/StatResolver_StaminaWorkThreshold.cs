@@ -1,6 +1,6 @@
-﻿using Project1.Core.AI.Personality;
-using Project1.Core.Attributes;
+﻿using Project1.Core.Attributes;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
@@ -41,7 +41,7 @@ sealed class StatResolver_AvoidAmbush : StatResolver
 
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
-        var caution = actor.Personality.GetNormalized(TraitDefOf.Caution);
+        var caution = actor.Personality.GetNormalizedUnsigned(TraitDefOf.Caution);
         var perception = actor.Attributes.GetLevel(AttributeDefOf.Perception);
         var threshold = _min + (_max - _min) * (caution * perception / (perception + 100f));
         return threshold;

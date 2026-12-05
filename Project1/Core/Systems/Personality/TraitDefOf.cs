@@ -1,4 +1,4 @@
-﻿namespace Project1.Core.AI.Personality;
+﻿namespace Project1.Core.Systems.Personality;
 
 public class TraitDefOf
 {
@@ -31,6 +31,11 @@ public class TraitDefOf
         NameNegative = "Reckless",
         NamePositive = "Risk-averse" //cautious
     };
+    static public readonly TraitDef Aggression = new("Aggression") // risk tolerance
+    {
+        NameNegative = "Hot-Tempered",
+        NamePositive = "Pacifist" //cautious
+    };
     ////static public readonly TraitDef Activity = new TraitDef("Activity")
     //static public readonly TraitDef Industriousness = new TraitDef("Industriousness")
     //{
@@ -40,12 +45,16 @@ public class TraitDefOf
     //    Description = "Affects how many items the actor will decide to carry during hauling tasks, depending on their weight. Also determines the stamina threshold below wich he won't start any new tasks."
     //};
     //static public readonly TraitDef Activity = new TraitDef("Activity")
-    static public readonly TraitDef Drive = new("Activity")
+    static public readonly TraitDef Drive = new("Drive")
     {
         NameNegative = "Unmotivated",
         NamePositive = "Driven",
     };
-
+    static public readonly TraitDef Activity = new("Activity")
+    {
+        NameNegative = "Lethargic",
+        NamePositive = "Hyperactive",
+    };
     /// <summary>
     /// Affects the range of which the actor will search for opportunistic hauls
     /// </summary>

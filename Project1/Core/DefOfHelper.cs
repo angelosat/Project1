@@ -1,5 +1,5 @@
-﻿using Project1.Core.AI.Personality;
-using Project1.Core.Stats;
+﻿using Project1.Core.Stats;
+using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;

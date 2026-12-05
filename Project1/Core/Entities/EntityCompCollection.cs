@@ -73,7 +73,10 @@ public sealed class EntityCompCollection : Inspectable
         {
             //var data = compData[comp.CompDef.Name];
             if (compData.TryGetValue(comp.CompDef.Name, out var data))
+            {
+                comp.PreLoad();
                 comp.Load(this._owner, data);
+            }
         }
         foreach (var comp in this._inner.Values)
             comp.PostLoad();

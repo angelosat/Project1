@@ -1,7 +1,7 @@
 ﻿using Project1.Framework.Helpers;
 using System;
 
-namespace Project1.Core.AI.Personality
+namespace Project1.Core.Systems.Personality
 {
     public class TraitDef : Def
     {

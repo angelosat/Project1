@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Needs;
 
-namespace Project1.Core.AI.Personality;
+namespace Project1.Core.Systems.Personality;
 
 internal sealed class TraitWorker_Introvert : TraitWorker
 {

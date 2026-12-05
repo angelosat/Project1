@@ -3,7 +3,7 @@ using Project1.Core.World.Actions;
 using Project1.Core.World.Frontiers;
 using System.Collections.Generic;
 
-namespace Project1.Core.World.Encounters;
+namespace Project1.Core.Systems.Encounters;
 
 internal sealed class Encounter_Exploration : EncounterWorker
 {

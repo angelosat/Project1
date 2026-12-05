@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Encounters;
 using Project1.Core.World.Actions;
-using Project1.Core.World.Encounters;
 using Project1.Core.World.Frontiers;
 using System.Collections.Generic;
 

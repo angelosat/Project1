@@ -1,11 +1,7 @@
-﻿using Project1.Core.World.Combat;
-using Project1.Core.World.Encounters;
-using Project1.Core.World.PointsOfInterest;
+﻿using Project1.Core.World.PointsOfInterest;
 using Project1.Framework;
 
-#nullable enable
-
-namespace Project1.Core.World.Actions;
+namespace Project1.Core.Systems.Encounters;
 
 [EnsureStaticCtorCall]
 static public class EncounterDefOf

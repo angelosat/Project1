@@ -8,8 +8,8 @@ using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Thoughts;
 using Project1.Core.Towns.Services.Spells;
+using Project1.Core.World.Actions;
 using Project1.Core.World.Combat;
-using Project1.Core.World.Encounters;
 using Project1.Core.World.Frontiers;
 using Project1.Framework;
 using Project1.Framework.Events;
@@ -18,7 +18,7 @@ using System.Linq;
 
 #nullable enable
 
-namespace Project1.Core.World.Actions;
+namespace Project1.Core.Systems.Encounters;
 
 internal sealed class Encounter_OtherActor : EncounterWorker
 {

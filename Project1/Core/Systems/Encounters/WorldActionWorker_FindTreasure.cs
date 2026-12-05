@@ -5,7 +5,7 @@ using System;
 
 #nullable enable
 
-namespace Project1.Core.World.Encounters;
+namespace Project1.Core.Systems.Encounters;
 
 internal sealed class WorldActionWorker_FindTreasure : WorldActionWorker
 {

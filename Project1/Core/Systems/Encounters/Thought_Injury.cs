@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Systems.Thoughts;
 using System;
 
-namespace Project1.Core.World.Encounters;
+namespace Project1.Core.Systems.Encounters;
 
 sealed class Thought_Injury : ThoughtSource<ActorOffmapHealthEvent>
 {

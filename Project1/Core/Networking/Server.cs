@@ -641,6 +641,7 @@ public class Server : NetEndpoint
         this.World = world;
         this.World.Net = this;
         Registry.WorldEventHooksServer.HookTo(world.Events);
+        world.Events.Post(new WorldInitializingEvent((StaticWorld)world));
     }
     public override MapView ViewMap(MapId mapid)
     {

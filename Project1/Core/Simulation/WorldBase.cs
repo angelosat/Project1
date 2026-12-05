@@ -18,8 +18,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 
-#nullable enable
-
 namespace Project1.Core.Simulation;
 
 public abstract class WorldBase : Inspectable, IEntityProvider
@@ -216,4 +214,7 @@ public abstract class WorldBase : Inspectable, IEntityProvider
     {
         this._maps.Remove(mapId);
     }
+
+    internal T GetComp<T>() where T : WorldComp =>
+        (T)this.Comps.First(c => c is T);
 }

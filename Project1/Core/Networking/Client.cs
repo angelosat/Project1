@@ -1110,6 +1110,7 @@ public sealed class Client : NetEndpoint
     {
         this.World = world;
         Registry.WorldEventHooksClient.HookTo(world.Events);
+        world.Events.Post(new WorldInitializingEvent(world));
         world.Net = this;
     }
 

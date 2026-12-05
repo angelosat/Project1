@@ -103,6 +103,8 @@ public class StaticWorld : WorldBase
             this.LifeCycle
             //new RecipeMasterySystem(this)
             );
+
+        this.Events.Post(new WorldInitializingEvent(this));
     }
     public StaticWorld(string name, List<Terraformer> mutators)
        : this()

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 #nullable enable
 
-namespace Project1.Core.World.Encounters;
+namespace Project1.Core.Systems.Encounters;
 
 internal class Encounter_ResourceNode : EncounterWorker
 {

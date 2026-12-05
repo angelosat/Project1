@@ -1,11 +1,10 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.World.Actions;
 using Project1.Core.World.Frontiers;
 using System.Collections.Generic;
 
 #nullable enable
 
-namespace Project1.Core.World.Encounters;
+namespace Project1.Core.Systems.Encounters;
 
 internal sealed class Encounter_FindTreasure : EncounterWorker
 {

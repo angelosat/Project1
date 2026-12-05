@@ -4,6 +4,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Networking;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
+using Project1.Core.Systems.Encounters;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using Project1.Core.World.Actions;
@@ -16,8 +17,6 @@ using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
-#nullable enable
 
 namespace Project1.Core.World.Frontiers;
 
@@ -76,7 +75,7 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
     {
         this.EventSchedulers.Add(
                     actor,
-                    new(() => this.TriggerEncounter(actor),
+                    new(() => this.RollEncounter(actor),
                     this.World.CurrentTick,
                     Ticks.FromMinutes(4),
                     Ticks.FromMinutes(6),
@@ -175,19 +174,22 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         this.toKill.Clear();
     }
 
-    void TriggerEncounter(Actor actor)
+    void RollEncounter(Actor actor)
     {
+      
         if (actor.IsIncapacitated)
             return;
         var frontier = this.GetFrontier(actor);
-
+        ArgumentNullException.ThrowIfNull(frontier);
+        //EncounterSystem.Roll(actor, frontier);
+        //return;
         var candidates = this.GetAvailableEncounters(actor).SelectMany(e => e.Worker.GetCandidates(frontier, actor).Where(c => c.encounter is not null)).ToArray();
         var (encounter, context, weight) = candidates.SelectRandomWeighted(this.World.Random, f => f.weight);
         var data = encounter.Worker.DecideAction(actor, context);
         if (data is null)
             return;
-        WorldActionSystem.Begin(actor, data);
-        //this.World.Actions.Begin(actor, data);
+        EncounterSystem.Handle(actor, encounter, context);
+        //WorldActionSystem.Begin(actor, data);
     }
 
     protected internal override (string label, Control control)? GetGui()

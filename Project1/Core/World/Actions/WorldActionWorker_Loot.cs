@@ -13,6 +13,8 @@ internal sealed record WorldActionData_Loot(Actor Actor) : WorldActionData(Actor
 
     internal required EntityRefId[] Loot;
 
+    internal required EntityRefId LootTargetId;
+
     public override void Write(IDataWriter w)
     {
         w.Write(Loot);
@@ -40,5 +42,8 @@ internal sealed class WorldActionWorker_Loot : WorldActionWorker
     }
 
     static public void Begin(Actor actor, EntityRefId[] loot)
-        => (actor.World as StaticWorld).Actions.Begin(new WorldActionData_Loot(actor) { Loot = loot });
+        => (actor.World as StaticWorld).Actions.Begin(new WorldActionData_Loot(actor) { Loot = loot, LootTargetId = EntityRefId.Null });
+
+    static public void Begin(Actor actor, EntityRefId target)
+      => (actor.World as StaticWorld).Actions.Begin(new WorldActionData_Loot(actor) { Loot = [], LootTargetId = target });
 }

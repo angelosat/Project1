@@ -228,11 +228,12 @@ public sealed class InventoryComp : EntityComp
         // TODO: drop object if can't receive? here? or let whoever called this method do something else if it fails?
     }
     public IEnumerable<Entity> Items => this.Contents;
-    public IEnumerable<Entity> GetItems()
-    {
-        foreach (var sl in this.Contents)
-            yield return sl as Entity;
-    }
+    public IEnumerable<Entity> GetItems() => 
+        this.Contents;
+    //{
+    //    foreach (var sl in this.Contents)
+    //        yield return sl;
+    //}
     public IEnumerable<Entity> All => this.GetItems();
 
     public Entity? First(Func<Entity, bool> filter)

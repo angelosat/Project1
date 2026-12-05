@@ -1,8 +1,6 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
-using Project1.Core.Stats;
-using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
@@ -64,11 +62,12 @@ public sealed class GearComp : EntityComp
     {
     }
 
-    public override IEnumerable<Entity> GetChildren()
-    {
-        foreach (var o in this.Equipment.Slots.Where(s => s.HasValue).Select(s => s.Object as Entity))
-            yield return o;
-    }
+    public override IEnumerable<Entity> GetChildren() =>
+        this.GetItems();
+    //{
+        //foreach (var o in this.Equipment.Slots.Where(s => s.HasValue).Select(s => s.Object as Entity))
+        //    yield return o;
+    //}
     public override void GetContainers(List<Container> list)
     {
         list.Add(this.Equipment);

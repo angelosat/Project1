@@ -46,6 +46,8 @@ static public class WorldActionDefOf
     static public readonly WorldActionDef Loot = new("Looting",
                                                      workerType: typeof(WorldActionWorker_Loot),
                                                      duration: Ticks.FromMinutes(15));
+
+
     static WorldActionDefOf()
     {
         Def.Register(typeof(WorldActionDefOf));

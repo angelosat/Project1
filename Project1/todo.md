@@ -1,4 +1,6 @@
 # todo 2026
+## world actions
+- make WorldActionStartedEvent networkreplicate
 ## effects
 - effect flags: cancrit
 ## world combat

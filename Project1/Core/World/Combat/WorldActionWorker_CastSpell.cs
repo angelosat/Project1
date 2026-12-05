@@ -51,4 +51,13 @@ internal sealed class WorldActionWorker_CastSpell : WorldActionWorker
             TargetId = target.RefId,
             SpellDef = spell
         });
+
+    internal static void Begin(Actor actor, Actor other, SpellDef spell)
+    {
+        (actor.World as StaticWorld).Actions.Begin(new WorldActionData_CastSpell(actor)
+        {
+            TargetId = other.RefId,
+            SpellDef = spell
+        });
+    }
 }

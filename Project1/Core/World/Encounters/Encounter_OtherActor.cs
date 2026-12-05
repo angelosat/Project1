@@ -7,6 +7,7 @@ using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Thoughts;
+using Project1.Core.Towns.Services.Spells;
 using Project1.Core.World.Combat;
 using Project1.Core.World.Encounters;
 using Project1.Core.World.Frontiers;
@@ -82,7 +83,8 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         {
             if (other.IsIncapacitated)
             {
-                // try heal
+                if (SpellSystem.BestDefensiveSpell(actor, other, out var spell))
+                    return new WorldActionData_CastSpell(actor) { TargetId = other.RefId, SpellDef = spell };
             }
             else
             {
@@ -93,16 +95,17 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         {
             if (other.IsIncapacitated)
             {
-                // TODO loot incapacitated actor
-                //throw new NotImplementedException($"{actor} encountered incapacitated actor {other}.");
+                if(other.Inventory.GetChildren().Any() || other.Gear.GetChildren().Any())
+                    return new WorldActionData_Loot(actor) { Loot = [], LootTargetId = other.RefId  };
             }
             else
             {
                 if(ActorCombatAISystem.IsConfident(actor))
+                    // TODO maybe start an attack immediately and create a combat session implicitly
                     return new WorldActionData_CombatEngage(actor) { TargetId = ctx.Other };
             }
         }
-        throw new UnreachableException();
+        return null;
         //if (FactionsSystem.AreEnemies(actor, other) && !ActorCombatAISystem.IsConfident(actor))
         //    return null;
         //return new WorldActionData_CombatEngage(actor) { TargetId = ctx.Other };

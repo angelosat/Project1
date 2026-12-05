@@ -1,6 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities.Stats;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 
 namespace Project1.Core.Systems.Magic;
 

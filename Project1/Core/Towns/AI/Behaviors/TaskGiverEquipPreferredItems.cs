@@ -2,6 +2,7 @@
 using Project1.Core.AI.Behaviors;
 using Project1.Core.AI.Behaviors.ItemOwnership;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Gear;
 
 namespace Project1.Core.Towns.AI.Behaviors
 {
@@ -13,7 +14,7 @@ namespace Project1.Core.Towns.AI.Behaviors
             foreach(var gt in actor.GetGearTypes())
             {
                 var item = prefs.GetPreference(gt);
-                var equipped = actor.GetEquipmentSlot(gt);
+                var equipped = actor[gt];
                 if (equipped == item)
                     continue;
                 else

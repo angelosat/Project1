@@ -1,7 +1,8 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Entities.Stats;
 using Project1.Core.Interactions;
-using Project1.Core.Skills;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -10,7 +11,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 
-namespace Project1.Core.Entities.Stats;
+namespace Project1.Core.Systems.Stats;
 
 [EnsureStaticCtorCall]
 public static class StatSystem
@@ -205,5 +206,10 @@ public static class StatSystem
         var bonuses = effect.Worker.GetStatModifiers();
         foreach (var (statDef, _) in bonuses)
             actor.Stats.MarkDirty(statDef);
+    }
+
+    extension(Actor actor)
+    {
+        public float this[StatDef stat] => actor.Stats.GetResolved(stat);
     }
 }

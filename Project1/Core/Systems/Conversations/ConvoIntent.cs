@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Skills;
 using Project1.Core.Systems.Personality;
+using Project1.Core.Systems.Skills;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
@@ -87,7 +87,7 @@ internal abstract class ConvoIntent
 {
     //internal abstract ConvoIntentDef Def { get; }
     //internal float Magnitude = magnitude;
-    int Skill(Actor actor) => actor.Skills.GetLevel(SkillDefOf.Social);
+    int Skill(Actor actor) => actor[SkillDefOf.Social];
     float Manner(Actor actor) => actor.Personality.GetPercentage(TraitDefOf.Manners);
     float Selflessness(Actor actor) => actor.Personality.GetPercentage(TraitDefOf.Selflessness);
     float Resilience(Actor actor) => actor.Personality.GetPercentage(TraitDefOf.Resilience);

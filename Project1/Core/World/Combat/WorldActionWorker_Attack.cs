@@ -1,9 +1,9 @@
-﻿using Project1.Core.Attributes;
-using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
-using Project1.Core.Stats;
+using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Biology;
+using Project1.Core.Systems.Stats;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Frontiers;
 using Project1.Framework.Serialization;
@@ -75,7 +75,7 @@ internal sealed class WorldActionWorker_Attack : WorldActionWorker
     {
         var dexterity = actor.Attributes.Get(AttributeDefOf.Dexterity);
         var dexMultiplier = 1 - dexterity / 100f;
-        var speed = actor.Stats.GetResolved(StatDefOf.SwingSpeed);
+        var speed = actor[StatDefOf.SwingSpeed];
         return speed * dexMultiplier;
     }
 }

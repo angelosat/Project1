@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
-using Project1.Core.Stats;
 using Project1.Core.Systems.Biology;
+using Project1.Core.Systems.Stats;
 using Project1.Core.World.Frontiers;
 using Project1.Framework.Helpers;
 using System.Collections.Generic;
@@ -91,7 +91,7 @@ internal sealed class WorldComp_Combat : WorldComp
     }
 
     internal bool AvoidedCombat(Actor actor) =>
-        this.World.Random.Roll(actor.Stats.GetResolved(StatDefOf.AvoidAmbush));
+        this.World.Random.Roll(actor[StatDefOf.AvoidAmbush]);
 
     public override void Tick()
     {

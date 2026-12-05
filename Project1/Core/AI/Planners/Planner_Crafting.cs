@@ -1,8 +1,8 @@
 ﻿using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Gear;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Recipes;
 using Project1.Core.Systems.Resources;
 using System.Data;

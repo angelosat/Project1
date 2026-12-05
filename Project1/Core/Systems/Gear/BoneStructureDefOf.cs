@@ -2,7 +2,6 @@
 using Project1.Core.Animations;
 using Project1.Core.Assets;
 using Project1.Core.Entities;
-using Project1.Core.Gear;
 using Project1.Framework;
 using System;
 
@@ -28,9 +27,9 @@ public static class BoneStructureDefOf
             .AddJoint(new Vector2(-1, -14), new Bone(BoneDefOf.Head, BodyDef.head, -.002f)
                 .AddJoint(BoneDefOf.Helmet, new Joint(0, -6)))
             .AddJoint(new Vector2(5, -9), new Bone(BoneDefOf.LeftHand, BodyDef.lhand, .002f)
-                .AddJoint(BoneDefOf.Offhand, new Joint(0, 4) { Angle = 5 * (float)Math.PI / 4f, AttachmentFunc = o => o.Gear.GetGear(GearSlotDefOf.Offhand) }))
+                .AddJoint(BoneDefOf.Offhand, new Joint(0, 4) { Angle = 5 * (float)Math.PI / 4f, AttachmentFunc = o => o[GearSlotDefOf.Offhand] }))
             .AddJoint(new Vector2(-4, -9), new Bone(BoneDefOf.RightHand, BodyDef.rhand, -.004f)
-                .AddJoint(BoneDefOf.Mainhand, new Joint(-2, 11) { Angle = 5 * (float)Math.PI / 4f, AttachmentFunc = o => o.Gear.GetGear(GearSlotDefOf.Mainhand) })
+                .AddJoint(BoneDefOf.Mainhand, new Joint(-2, 11) { Angle = 5 * (float)Math.PI / 4f, AttachmentFunc = o => o[GearSlotDefOf.Mainhand] })
                 .AddJoint(BoneDefOf.Hauled, new Joint(-2, 11) { Angle = (float)Math.PI, AttachmentFunc = o => o.Hauled }))));
 
     static public readonly BoneStructureDef Tree = new("Tree", new Bone(BoneDefOf.TreeTrunk, ItemContent.TreeFull).AddJoint(new Bone(BoneDefOf.PlantFruit) { DrawMaterialColor = true }));

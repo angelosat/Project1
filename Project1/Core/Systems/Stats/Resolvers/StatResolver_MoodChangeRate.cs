@@ -7,7 +7,7 @@ sealed class StatResolver_MoodChangeRate : StatResolver
 {
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
-        var resilience = actor.GetTrait(TraitDefOf.Resilience).Normalized;
+        var resilience = actor[TraitDefOf.Resilience];
         var value = 1 + resilience * .5f;
         return value;
     }

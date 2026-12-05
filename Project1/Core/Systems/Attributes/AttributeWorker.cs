@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Stats;
 
-namespace Project1.Core.Attributes;
+namespace Project1.Core.Systems.Attributes;
 
 public abstract class AttributeWorker
 {

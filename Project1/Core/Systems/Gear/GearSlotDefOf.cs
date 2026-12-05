@@ -1,6 +1,6 @@
 ﻿using Project1.Framework;
 
-namespace Project1.Core.Gear;
+namespace Project1.Core.Systems.Gear;
 
 [EnsureStaticCtorCall]
 internal static class GearSlotDefOf

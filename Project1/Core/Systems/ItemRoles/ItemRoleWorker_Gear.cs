@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Gear;
 using Project1.Core.Helpers;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Tools;
 using Project1.Framework.Serialization;
 using System.Collections.Generic;

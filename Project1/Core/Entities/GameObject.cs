@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.AI;
 using Project1.Core.AI.MetaRoles;
 using Project1.Core.Animations;
-using Project1.Core.Attributes;
 using Project1.Core.Blocks;
 using Project1.Core.Components;
 using Project1.Core.Entities.Actors;
@@ -18,8 +17,8 @@ using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Core.Simulation.Physics;
-using Project1.Core.Skills;
 using Project1.Core.Systems.Alchemy;
+using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Consumables.Scrolls;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Magic;
@@ -28,6 +27,7 @@ using Project1.Core.Systems.Ownership;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Systems.Quality;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Tools;
 using Project1.Core.Towns;
 using Project1.Core.UI;
@@ -82,7 +82,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         sprite.Draw(sb, pos - new Vector2(source.Width, source.Height) * 0.5f, Color.White, 0, Vector2.Zero, 1, SpriteEffects.None, 0);
     }
 
-    internal AttributeRuntime GetAttribute(AttributeDef att) => this.GetComponent<AttributesComp>().GetAttribute(att);
+    //internal AttributeRuntime GetAttribute(AttributeDef att) => this.GetComponent<AttributesComp>().GetAttribute(att);
 
     public GameObjectSlot ToSlotLink(int amount = 1) => new() { Link = this };
     
@@ -385,10 +385,10 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     public SpellsComp Spellbook => field ??= this.GetComponent<SpellsComp>();
 
     [InspectorHidden]
-    internal StatsComp Stats => field ??= this.GetComponent<StatsComp>();
+    internal StatsComp StatsOld => field ??= this.GetComponent<StatsComp>();
 
-    [InspectorHidden]
-    public AttributeRuntime this[AttributeDef att] => this.GetAttribute(att);
+    //[InspectorHidden]
+    //public AttributeRuntime this[AttributeDef att] => this.GetAttribute(att);
 
     public EntityCompCollection Components;
 

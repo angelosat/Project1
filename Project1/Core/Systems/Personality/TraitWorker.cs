@@ -5,7 +5,7 @@ namespace Project1.Core.Systems.Personality;
 
 internal sealed class TraitWorker_Introvert : TraitWorker
 {
-    internal override void Tick(Actor actor, Trait trait)
+    internal override void Tick(Actor actor, TraitRuntime trait)
     {
         var traitvalue = trait.Value;
         //var normal = (1 + traitvalue) / 2f;
@@ -16,5 +16,5 @@ internal sealed class TraitWorker_Introvert : TraitWorker
 public class TraitWorker
 {
     protected int Rate = Ticks.FromMinutes(10);
-    internal virtual void Tick(Actor actor, Trait trait) { }
+    internal virtual void Tick(Actor actor, TraitRuntime trait) { }
 }

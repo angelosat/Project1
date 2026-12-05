@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Animations;
 using Project1.Core.Blocks;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Crafting;

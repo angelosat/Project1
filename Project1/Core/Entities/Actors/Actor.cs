@@ -4,9 +4,7 @@ using Project1.Core.AI.Behaviors;
 using Project1.Core.AI.Behaviors.Conversation;
 using Project1.Core.AI.Planners;
 using Project1.Core.AI.Reservations;
-using Project1.Core.Attributes;
 using Project1.Core.Blocks;
-using Project1.Core.Gear;
 using Project1.Core.Interactions;
 using Project1.Core.Mood;
 using Project1.Core.Networking;
@@ -14,13 +12,16 @@ using Project1.Core.Networking.Entities;
 using Project1.Core.Networking.Inventory;
 using Project1.Core.Rooms;
 using Project1.Core.Simulation;
-using Project1.Core.Skills;
 using Project1.Core.Stats;
+using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Factions;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.ItemRoles;
 using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Relationships;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Skills;
+using Project1.Core.Systems.Stats;
 using Project1.Core.Towns;
 using Project1.Core.Towns.AI.Behaviors.ItemEvaluators;
 using Project1.Core.Towns.Duties;
@@ -51,14 +52,8 @@ public sealed class Actor : Entity
     internal PersonalityComp Personality => field ??= this.GetComponent<PersonalityComp>();
     internal RelationshipsComp Relationships => field ??= this.GetComponent<RelationshipsComp>();
 
-    [InspectorHidden]
-    public SkillRuntime this[SkillDef skill] => this.Skills.GetSkill(skill);
 
-    [InspectorHidden]
-    public Trait this[TraitDef trait] => this.GetTrait(trait);
 
-    [InspectorHidden]
-    public Entity this[GearSlotDef slot] => this.GetEquipmentSlot(slot);
 
     public FactionId? FactionId;
 
@@ -323,13 +318,15 @@ public sealed class Actor : Entity
     internal int GetHaulStackLimitFromEndurance(ItemDef def)
     {
         var maxHaulWeight = StatDefOf.MaxHaulWeight.CalculateFor(this);
-        var activityLevel = this.GetTrait(TraitDefOf.Drive)?.Normalized ?? 0;
+        //var activityLevel = this.GetTrait(TraitDefOf.Drive)?.Normalized ?? 0;
+        var activityLevel = this[TraitDefOf.Drive];
         var maxDesiredEncumberance = maxHaulWeight + maxHaulWeight * activityLevel * .5f;
         var unitWeight = def.Weight;
         int stackEnduranceLimit = (int)Math.Floor(maxDesiredEncumberance / unitWeight);
         var max = Math.Min(def.StackCapacity, stackEnduranceLimit); // this was missing and i was calculating it when i was calling this func
         return max;
     }
+
     internal int GetHaulStackLimitFromEndurance(GameObject haulable)
     {
         return this.GetHaulStackLimitFromEndurance(haulable.Def);
@@ -337,7 +334,7 @@ public sealed class Actor : Entity
 
     internal float GetOpportunisticHaulSearchRange(int baseSearchRange)
     {
-        var organizationValue = this.GetTrait(TraitDefOf.Deliberation)?.Normalized ?? 0;
+        var organizationValue = this[TraitDefOf.Deliberation];
         var num = baseSearchRange * organizationValue * .5f;
         return baseSearchRange + num;
     }
@@ -357,10 +354,10 @@ public sealed class Actor : Entity
     public GameObject AttackTarget => null;
 
 
-    internal Trait GetTrait(TraitDef trait)
-    {
-        return this.GetComponent<PersonalityComp>().Traits[trait];
-    }
+    //internal TraitRuntime GetTrait(TraitDef trait)
+    //{
+    //    return this.GetComponent<PersonalityComp>().Traits[trait];
+    //}
 
     internal void WalkToggle(bool toggle)
     {
@@ -419,10 +416,12 @@ public sealed class Actor : Entity
     {
         return this.GetComponent<GearComp>().Equipment.Slots.Where(sl => sl.Object != null).Select(sl => sl.Object as Entity).ToArray();
     }
-    internal Entity? GetEquipmentSlot(GearSlotDef type)
-    {
-        return this.Gear.GetSlot(type).Object as Entity;
-    }
+
+    //internal Entity? GetEquipmentSlot(GearSlotDef type)
+    //{
+    //    return this.Gear.GetSlot(type).Object as Entity;
+    //}
+
     public ButtonNew GetButton(int width, Func<string> bottomText, Action onLeftClick)
     {
         return ButtonNew.CreateBig(onLeftClick, width, this.RenderIcon(), () => this.Name, bottomText);

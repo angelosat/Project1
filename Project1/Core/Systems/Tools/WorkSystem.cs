@@ -1,8 +1,8 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
 using Project1.Core.Entities.Stats.Resolvers;
-using Project1.Core.Gear;
-using Project1.Core.Stats;
+using Project1.Core.Systems.Gear;
+using Project1.Core.Systems.Stats;
 using Project1.Framework;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,9 @@ namespace Project1.Core.Systems.Tools;
 public static class WorkSystem
 {
     static readonly Dictionary<StatDef, ToolUseDef> StatToTooluse = [];
+
     static readonly Dictionary<ToolUseDef, ToolUseUnarmedDef> ToolToUnarmed = [];
+
     static WorkSystem()
     {
         foreach (var def in StatSystem.AllStats.Where(s => s.Worker is StatResolver_ActorWorkEffectiveness))
@@ -23,19 +25,21 @@ public static class WorkSystem
         foreach (var def in Def.Get<ToolUseUnarmedDef>())
             ToolToUnarmed[def.Source] = def;
     }
-    static public bool TryGetStatToToolUse(StatDef def, out ToolUseDef capability)
-        => StatToTooluse.TryGetValue(def, out capability);
+
+    static public bool TryGetStatToToolUse(StatDef def, out ToolUseDef capability) => 
+        StatToTooluse.TryGetValue(def, out capability);
+
     static public Dictionary<ToolUseDef, float> GetFinalWorkAmounts(Actor actor)
     {
         Dictionary<ToolUseDef, float> dic = [];
-        var mainHand = actor.Gear.GetGear(GearSlotDefOf.Mainhand);
+        var mainHand = actor[GearSlotDefOf.Mainhand];
         if (mainHand is null)
         {
             var workTypes = Def.Get<ToolUseDef>();
             foreach (var work in workTypes)
             {
                 var unarmedDef = StatSystem.GetDerivedStat(work);
-                var unarmedStat = actor.Stats.GetResolved(unarmedDef);
+                var unarmedStat = actor[unarmedDef];
                 dic.Add(work, unarmedStat);
             }
         }
@@ -55,18 +59,18 @@ public static class WorkSystem
     {
         if (capability is null)
             return 1f;
-        var mainHand = actor.Gear.GetGear(GearSlotDefOf.Mainhand);
+        var mainHand = actor[GearSlotDefOf.Mainhand];
         if (mainHand is null)
         {
             var unarmedDef = ToolToUnarmed[capability];
             var unarmedStat = StatSystem.GetDerivedStat(unarmedDef);
-            var unarmedStatValue = actor.Stats.GetResolved(unarmedStat);
+            var unarmedStatValue = actor[unarmedStat];
             return unarmedStatValue;
         }
         var profile = mainHand.Profile as GearProfileDef;
         var power = mainHand.ToolComponent.IntrinsicStats[StatDefOf.ItemPower];
         var itemMod = profile.ToolUsesModifiers.GetValueOrDefault(capability);
-        var actorMod = actor.Stats.GetResolved(StatSystem.GetDerivedStat(capability));
+        var actorMod = actor[StatSystem.GetDerivedStat(capability)];
         var final = power * itemMod * actorMod;
         final = Math.Max(final, 1);
         return final;

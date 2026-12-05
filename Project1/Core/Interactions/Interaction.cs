@@ -1,12 +1,11 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Animations;
-using Project1.Core.Attributes;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Gear;
 using Project1.Core.Screens;
-using Project1.Core.Stats;
+using Project1.Core.Systems.Attributes;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
@@ -311,7 +310,7 @@ public sealed class Interaction : Inspectable
 
     private void DegradeTool()
     {
-        var tool = this.Actor.Gear.GetGear(GearSlotDefOf.Mainhand);
+        var tool = this.Actor[GearSlotDefOf.Mainhand];
         if (tool is null)
             return;
         ResourcesSystem.RequestApplyDelta(tool, ResourceDefOf.Durability, -1, this.Actor);
@@ -329,7 +328,7 @@ public sealed class Interaction : Inspectable
     int CalculateWorkAmount()
     {
         var toolUse = this.Def.ToolUse;
-        if (this.Actor.Gear.GetGear(GearSlotDefOf.Mainhand) is not Entity tool)
+        if (this.Actor[GearSlotDefOf.Mainhand] is not Entity tool)
             return 1;
         var comp = tool.GetComponent<ToolComp>();
         var total = comp.GetWorkValue(toolUse) ?? 1;
@@ -346,7 +345,7 @@ public sealed class Interaction : Inspectable
     {
         var toolUse = this.Def.ToolUse;
         var actor = this.Actor;
-        if (actor.Gear.GetGear(GearSlotDefOf.Mainhand) is not Entity tool)
+        if (actor[GearSlotDefOf.Mainhand] is not Entity tool)
             return 1;
         var comp = tool.GetComponent<ToolComp>();
         var toolspeed = InteractionResolverDefOf.WorkSpeed.Worker.Resolve(actor);
@@ -360,7 +359,7 @@ public sealed class Interaction : Inspectable
     void CalculateWork(out Entity equippedTool, out int workamount, out float speed)
     {
         var actor = this.Actor;
-        if (this.Actor.Gear.GetGear(GearSlotDefOf.Mainhand) is not Entity tool || 
+        if (this.Actor[GearSlotDefOf.Mainhand] is not Entity tool || 
             this.Def.ToolUse is not ToolUseDef toolUse)
         {
             workamount = 10;// 100; //60;// 
@@ -390,7 +389,7 @@ public sealed class Interaction : Inspectable
     float GetEnergyConsumption(float workAmount, int skillLevel)
     {
         var toolWeight = this.Actor[GearSlotDefOf.Mainhand]?.TotalWeight ?? 1;
-        var strength = this.Actor[AttributeDefOf.Strength].Level;
+        var strength = this.Actor[AttributeDefOf.Strength];
         var fromToolWeight = //10 * 
             toolWeight / strength;
         return fromToolWeight;

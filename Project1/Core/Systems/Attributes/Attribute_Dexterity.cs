@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities;
 
-namespace Project1.Core.Attributes;
+namespace Project1.Core.Systems.Attributes;
 
 sealed class Attribute_Dexterity : AttributeWorker
 {

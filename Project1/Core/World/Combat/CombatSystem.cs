@@ -2,14 +2,13 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
 using Project1.Core.Events;
-using Project1.Core.Gear;
 using Project1.Core.Simulation;
-using Project1.Core.Skills;
-using Project1.Core.Stats;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
@@ -78,33 +77,33 @@ internal static class CombatSystem
         var tick = attacker.World.CurrentTick;
         var attackerId = attacker.RefId;
 
-        var toHit = attacker.Stats.GetResolved(StatDefOf.MeleeHitChance);
+        var toHit = attacker[StatDefOf.MeleeHitChance];
         toHit = 1f;
         var random = attacker.World.Random;
         if (!random.Roll(toHit))
             return new(tick, attackerId, AttackResultTypes.Miss, DamageInfo.Empty, 0, null);
 
-        var dodge = defender.Stats.GetResolved(StatDefOf.DodgeChance);
+        var dodge = defender[StatDefOf.DodgeChance];
         if (random.Roll(dodge))
             return new(tick, attackerId, AttackResultTypes.Dodge, DamageInfo.Empty, 0, null);
 
-        var parry = defender.Stats.GetResolved(StatDefOf.ParryChance);
+        var parry = defender[StatDefOf.ParryChance];
         if (random.Roll(parry))
             return new(tick, attackerId, AttackResultTypes.Parry, DamageInfo.Empty, 0, null);
 
-        var toCrit = attacker.Stats.GetResolved(StatDefOf.CriticalChance);
+        var toCrit = attacker[StatDefOf.CriticalChance];
         var isCrit = random.Roll(toCrit);
       
         var (damageValue, damageType) = GetAttackDamage(attacker);
         //damageValue = 30;
 
         var bodyPartTargetDef = AttackTargets.SelectRandomWeighted(random, s => s.AttackTargetWeight); // TODO make bodypart selection weighted
-        var bodyPartGear = defender.Gear.GetGear(bodyPartTargetDef);
+        var bodyPartGear = defender[bodyPartTargetDef];
         float armor = bodyPartGear?.ToolComponent.Armor ?? 0f;
 
         var resistandeDef = DamageToResistanceDefs[damageType];
         var resistanceStat = StatSystem.GetDerivedStat(resistandeDef);
-        var resistance = defender.Stats.GetResolved(resistanceStat);
+        var resistance = defender[resistanceStat];
 
         var multiplier = isCrit ? 1.5f : 1f;
 
@@ -123,8 +122,8 @@ internal static class CombatSystem
         var gear = actor.Gear;
         var weapon = gear.Weapon;
         if (weapon is null)
-            return ((int)actor.Stats.GetResolved(StatDefOf.Unarmed), DamageDefOf.Blunt);
-        var value = actor.Stats.GetResolved(StatDefOf.Damage);
+            return ((int)actor[StatDefOf.Unarmed], DamageDefOf.Blunt);
+        var value = actor[StatDefOf.Damage];
         var sample = actor.World.Random.NextSingle();
         var varianceMultiplier = 1f + DamageVariance * (sample - .5f);
         var final = (int)MathF.Round(value * varianceMultiplier, MidpointRounding.AwayFromZero); 
@@ -213,7 +212,7 @@ internal static class CombatSystem
             return;
         var world = e.World;
         var attacker = world.Resolve<Actor>(e.AttackerId);
-        if (attacker.Gear.GetGear(GearSlotDefOf.Mainhand) is Entity weapon)
+        if (attacker[GearSlotDefOf.Mainhand] is Entity weapon)
             weapon.ToolComponent.OnAttackLanded(e.Result.Damage.Value);
         //var combat = world.Combat.Get(e.AttackerId);
         //var defender = combat.GetOther(attacker);
@@ -221,7 +220,7 @@ internal static class CombatSystem
         var slotDef = e.Result.BodyPart;
         if (slotDef is null)
             return;
-        if (defender.Gear.GetGear(slotDef) is Entity gear)
+        if (defender[slotDef] is Entity gear)
             gear.ToolComponent.OnAttackLanded(e.Result.DamagePrevented);
     }
 
@@ -235,7 +234,7 @@ internal static class CombatSystem
            new EffectConfig_Flee(),
            EffectSchedule.Timed(Ticks.FromMinutes(30), 1)));
 
-        var fleeChance = actor.Stats.GetResolved(StatDefOf.FleeChance);
+        var fleeChance = actor[StatDefOf.FleeChance];
         var success = world.Random.Roll(fleeChance);
         success = false;
         if (!success)
@@ -303,7 +302,7 @@ internal static class CombatSystem
 
     static bool IsHit(Actor caster, SpellDef spell, Random random)
     {
-        var toHit = caster.Stats.GetResolved(StatDefOf.SpellHitChance);
+        var toHit = caster[StatDefOf.SpellHitChance];
         var roll = random.Roll(toHit);
         return roll;
     }
@@ -330,7 +329,7 @@ internal static class CombatSystem
 
         var resistandeDef = DamageToResistanceDefs[damageType];
         var resistanceStat = StatSystem.GetDerivedStat(resistandeDef);
-        var resistance = target.Stats.GetResolved(resistanceStat);
+        var resistance = target[resistanceStat];
 
         var multiplier = 1f;// isCrit ? 1.5f : 1f;
 

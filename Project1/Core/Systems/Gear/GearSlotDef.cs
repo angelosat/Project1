@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Project1.Core.Gear;
+namespace Project1.Core.Systems.Gear;
 
 public sealed class GearSlotDef(string name) : Def(name)
 {

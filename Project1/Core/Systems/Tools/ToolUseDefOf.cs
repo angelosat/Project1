@@ -1,4 +1,4 @@
-﻿using Project1.Core.Skills;
+﻿using Project1.Core.Systems.Skills;
 using System.Collections.Generic;
 using System.Linq;
 

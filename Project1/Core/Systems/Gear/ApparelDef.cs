@@ -1,4 +1,4 @@
-﻿namespace Project1.Core.Gear
+﻿namespace Project1.Core.Systems.Gear
 {
     public class ApparelDef
     {

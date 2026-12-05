@@ -1,5 +1,5 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 using System.Linq;
 
 namespace Project1.Core.Entities.Stats.Resolvers

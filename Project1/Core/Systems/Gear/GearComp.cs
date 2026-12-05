@@ -13,7 +13,7 @@ using System.Linq;
 
 #nullable enable
 
-namespace Project1.Core.Gear;
+namespace Project1.Core.Systems.Gear;
 
 [EnsureStaticCtorCall]
 public sealed class GearComp : EntityComp

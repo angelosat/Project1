@@ -9,12 +9,12 @@ using Project1.Framework.UI;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Project1.Core.Skills;
+namespace Project1.Core.Systems.Skills;
 
 public class SkillsComp : EntityComp, IGui
 {
     public override EntityCompDef CompDef => EntityCompDefOf.Skills;
-    public Dictionary<SkillDef, SkillRuntime> SkillsNew = [];
+    Dictionary<SkillDef, SkillRuntime> SkillsNew = [];
     static public Panel UI = new Panel(new Rectangle(0, 0, 500, 400));
 
     public SkillsComp()

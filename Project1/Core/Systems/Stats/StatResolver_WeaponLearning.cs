@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
 using Project1.Core.Entities.Stats.Resolvers;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Tools;
 using System.Linq;
 

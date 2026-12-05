@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
-using Project1.Core.Stats;
+using Project1.Core.Systems.Stats;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ public abstract record EffectConfig : ISerializableNewNew<EffectConfig>
 
     public abstract string GetString(float scale);
 
-    internal string ToString(Actor actor) => this.GetString(actor.Stats.GetResolved(StatDefOf.SpellPowerBonus));
+    internal string ToString(Actor actor) => this.GetString(actor[StatDefOf.SpellPowerBonus]);
 
     public abstract EffectData CreateData(EffectMetaData metaData);
 

@@ -1,16 +1,16 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
-using Project1.Core.Stats;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Skills;
+using Project1.Core.Systems.Stats;
 using Project1.Core.World.Combat;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Project1.Core.Towns.Services.Spells;
 
@@ -24,7 +24,7 @@ internal static class SpellSystem
     }
 
     private static float CalculateScaleBonus(Actor actor, SpellDef spell)
-        => actor.Skills.GetLevel(spell.School.Skill) / 100f;
+        => actor[spell.School.Skill];
 
     static void ConsumeResource(Actor caster, SpellDef spell)
     {
@@ -35,7 +35,7 @@ internal static class SpellSystem
     static bool RollHit(Actor caster, SpellDef spell)
     {
         var random = caster.World.Random;
-        var toHit = caster.Stats.GetResolved(StatDefOf.SpellHitChance);
+        var toHit = caster[StatDefOf.SpellHitChance];
         var roll = random.Roll(toHit);
         return roll;
     }
@@ -43,7 +43,7 @@ internal static class SpellSystem
     static bool RollCrit(Actor caster)
     {
         var random = caster.World.Random;
-        var chance = caster.Stats.GetResolved(StatDefOf.SpellCritChance);
+        var chance = caster[StatDefOf.SpellCritChance];
         var roll = random.Roll(chance);
         return roll;
     }
@@ -65,7 +65,7 @@ internal static class SpellSystem
         if (spell.Category != SpellCategory.Offensive || isHit)
         {
             var isCrit = RollCrit(caster);
-            ApplySpellEffects(caster, target, spell, caster.Stats.GetResolved(StatDefOf.SpellPowerBonus), isCrit);
+            ApplySpellEffects(caster, target, spell, caster[StatDefOf.SpellPowerBonus], isCrit);
         }
         world.Events.Post(new WorldSpellAttackEvent(world, e.ActorId, e.TargetId, spell, isHit ? AttackResultTypes.Hit : AttackResultTypes.Miss));
         // TODO report spell miss

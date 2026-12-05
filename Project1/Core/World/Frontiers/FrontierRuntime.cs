@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 using Project1.Core.World.PointsOfInterest;
 using Project1.Core.World.Rooms;
 using Project1.Framework.Events;
@@ -70,7 +70,7 @@ public sealed class FrontierRuntime : WorldRoom
             treasure = null;
             return false;
         }
-        var exploration = actor.Skills.GetLevel(SkillDefOf.Exploration);
+        var exploration = actor[SkillDefOf.Exploration];
         var chance = .01f + .99f * exploration / (exploration + 100f); // TODO make an exploration stat
         var success = rand.Roll(chance);
         //if (!success)

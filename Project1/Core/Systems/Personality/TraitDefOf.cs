@@ -52,7 +52,7 @@ public class TraitDefOf
     };
     static public readonly TraitDef Activity = new("Activity")
     {
-        NameNegative = "Lethargic",
+        NameNegative = "Sluggish", //Lethargic
         NamePositive = "Hyperactive",
     };
     /// <summary>

@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Legacy.Crafting;
 using Project1.Core.Legacy.Storage;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Towns.Duties;
 using System;
 using System.Collections.Generic;

@@ -5,7 +5,7 @@ using Project1.Core.Interactions;
 using Project1.Core.Systems.Tools;
 using Project1.Framework.UI;
 
-namespace Project1.Core.Skills
+namespace Project1.Core.Systems.Skills
 {
     public sealed class SkillDef(string name) : Def(name)
     {

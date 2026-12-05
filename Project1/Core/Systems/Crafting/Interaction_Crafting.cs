@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Blocks;
 using Project1.Core.Interactions;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 using Project1.Framework;
 using System.Linq;
 

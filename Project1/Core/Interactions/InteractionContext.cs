@@ -1,5 +1,5 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 
 namespace Project1.Core.Interactions
 {

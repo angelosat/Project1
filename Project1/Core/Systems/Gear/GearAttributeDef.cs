@@ -8,7 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Security.Principal;
 
-namespace Project1.Core.Gear;
+namespace Project1.Core.Systems.Gear;
 
 public sealed class GearAttributeDef(string name, Type workerType) : Def(name)
 {

@@ -1,5 +1,5 @@
-﻿using Project1.Core.Skills;
-using Project1.Core.Systems.Effects;
+﻿using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Towns.Duties;
 using Project1.Framework;
 

@@ -4,10 +4,10 @@ using Project1.Core.Animations;
 using Project1.Core.Components;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
-using Project1.Core.Gear;
 using Project1.Core.Input;
 using Project1.Core.Networking;
 using Project1.Core.Screens;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
@@ -27,8 +27,8 @@ public class Entity : GameObject
 
     public SpriteComp Sprite => field ??= this.GetComponent<SpriteComp>();
 
-    [InspectorHidden]
-    public float this[StatDef stat] => stat.CalculateFor(this);
+    //[InspectorHidden]
+    //public float this[StatDef stat] => stat.CalculateFor(this);
     /// <summary>
     /// here or in tool class?
     /// </summary>

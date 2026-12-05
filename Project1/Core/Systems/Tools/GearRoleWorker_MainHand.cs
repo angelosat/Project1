@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities;
-using Project1.Core.Gear;
 using Project1.Core.Simulation;
-using Project1.Core.Stats;
+using Project1.Core.Systems.Gear;
+using Project1.Core.Systems.Stats;
 using Project1.Core.World.Combat;
 using Project1.Framework.UI;
 using System;

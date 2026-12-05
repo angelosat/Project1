@@ -1,19 +1,19 @@
 ﻿using Project1.Core.AI;
-using Project1.Core.Attributes;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
 using Project1.Core.Entities.Stats.Resolvers;
-using Project1.Core.Gear;
-using Project1.Core.Skills;
+using Project1.Core.Stats;
+using Project1.Core.Systems.Attributes;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Resources;
-using Project1.Core.Systems.Stats;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats.Resolvers;
 using Project1.Core.Systems.Tools;
 using System.Collections.Generic;
 
-namespace Project1.Core.Stats;
+namespace Project1.Core.Systems.Stats;
 
 public static class StatDefOf
 {

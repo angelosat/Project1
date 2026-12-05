@@ -1,6 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Stats;
+using Project1.Core.Systems.Stats;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
 

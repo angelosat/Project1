@@ -1,8 +1,8 @@
 ﻿using Project1.Core.Entities;
-using Project1.Core.Stats;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Stats;
 
-namespace Project1.Core.Attributes
+namespace Project1.Core.Systems.Attributes
 {
     sealed class Attribute_Strength : AttributeWorker
     {

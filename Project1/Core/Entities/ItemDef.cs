@@ -1,5 +1,4 @@
-﻿using Project1.Core.Gear;
-using Project1.Core.Graphics;
+﻿using Project1.Core.Graphics;
 using Project1.Core.Legacy;
 using Project1.Core.Legacy.Properties;
 using Project1.Core.Legacy.Storage;

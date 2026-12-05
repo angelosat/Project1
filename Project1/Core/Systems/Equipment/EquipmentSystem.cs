@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Gear;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Materials;
 using System.Collections.Generic;
 
@@ -37,7 +37,7 @@ internal static class EquipmentSystem
     internal static int GetArmor(Actor actor, GearSlotDef slot)
     {
         var actorGear = actor.GetComponent<GearComp>();
-        var currentSlotGear = actorGear.GetGear(slot);
+        var currentSlotGear = actorGear[slot];
         return currentSlotGear?.GetComponent<EquipmentComp>().Armor ?? 0;
     }
 }

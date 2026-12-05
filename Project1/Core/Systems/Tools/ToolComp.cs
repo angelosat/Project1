@@ -1,11 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Animations;
-using Project1.Core.Attributes;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Stats;
-using Project1.Core.Gear;
 using Project1.Core.Helpers;
-using Project1.Core.Stats;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Quality;
 using Project1.Core.Systems.Stats;
@@ -13,7 +10,6 @@ using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
 using Project1.Framework.UI;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 

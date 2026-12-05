@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities.Stats;
-using Project1.Core.Gear;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Gear;
 using Project1.Framework.Serialization;
 
 namespace Project1.Core.World.Combat;

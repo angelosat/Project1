@@ -5,9 +5,10 @@ using Project1.Framework.UI;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities;
 
+
 #nullable enable
 
-namespace Project1.Core.Gear;
+namespace Project1.Core.Systems.Gear;
 
 sealed class GearContainer(Actor owner) : Inspectable
 {

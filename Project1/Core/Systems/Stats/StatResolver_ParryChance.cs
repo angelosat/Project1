@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
 using Project1.Core.Entities.Stats.Resolvers;
+using Project1.Core.Systems.Skills;
 using Project1.Core.World.Combat;
 
 namespace Project1.Core.Systems.Stats;
@@ -12,7 +13,7 @@ sealed class StatResolver_ParryChance : StatResolver
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
         var skill = CombatSystem.GetWeaponSkill(actor);
-        var level = actor.Skills.GetLevel(skill);
+        var level = actor[skill];
         var p = _pMin + _pMax * level / (level + _k);
         return p;
     }

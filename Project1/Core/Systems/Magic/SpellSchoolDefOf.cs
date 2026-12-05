@@ -1,5 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats;
 using Project1.Framework;
 

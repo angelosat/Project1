@@ -10,7 +10,7 @@ using Project1.Framework.UI.Primitives;
 using System;
 using System.Collections.Generic;
 
-namespace Project1.Core.Attributes;
+namespace Project1.Core.Systems.Attributes;
 
 public sealed class AttributeRuntime : Inspectable, ITooltippable, ISaveableNewNew<AttributeRuntime>, ISerializableNew<AttributeRuntime>, IListable, IDefWrapper<AttributeDef>
 {

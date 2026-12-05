@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Gear;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Quality;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
@@ -40,7 +40,7 @@ internal static class ItemRenownSystem
         var defender = combat.GetOther(attacker);
         if (attacker.Gear.Weapon is Entity weapon)
             UpdateRenown(weapon);
-        if(e.Result.BodyPart is GearSlotDef slot && defender.Gear.GetGear(slot) is Entity armor)
+        if(e.Result.BodyPart is GearSlotDef slot && defender[slot] is Entity armor)
             UpdateRenown(armor);
     }
 

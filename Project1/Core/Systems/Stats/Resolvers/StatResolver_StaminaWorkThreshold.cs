@@ -1,5 +1,5 @@
-﻿using Project1.Core.Attributes;
-using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Resources;
 
@@ -12,7 +12,7 @@ sealed class StatResolver_StaminaWorkThreshold : StatResolver
         var staminaBaseThreshold = .25f; //placeholder?
         var stamina = actor.GetResource(ResourceDefOf.Stamina);
         staminaBaseThreshold = stamina.GetThresholdValue(0);
-        var activity1 = actor.GetTrait(TraitDefOf.Drive).Normalized;
+        var activity1 = actor[TraitDefOf.Drive];
         var num = activity1 * staminaBaseThreshold * .5f;
         var threshold = staminaBaseThreshold - num;
         return threshold;
@@ -27,7 +27,7 @@ sealed class StatResolver_RiskThreshold : StatResolver
 
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
-        var caution = actor.Personality.GetValue(TraitDefOf.Caution) / 100f; //[-100,100] range
+        var caution = actor[TraitDefOf.Caution] / 100f; //[-100,100] range
         var threshold = .5f + caution * (_max - _min) / 2f;
         return threshold;
     }
@@ -41,8 +41,8 @@ sealed class StatResolver_AvoidAmbush : StatResolver
 
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
-        var caution = actor.Personality.GetNormalizedUnsigned(TraitDefOf.Caution);
-        var perception = actor.Attributes.GetLevel(AttributeDefOf.Perception);
+        var caution = actor[TraitDefOf.Caution];
+        var perception = actor[AttributeDefOf.Perception];
         var threshold = _min + (_max - _min) * (caution * perception / (perception + 100f));
         return threshold;
     }
@@ -54,8 +54,8 @@ sealed class StatResolver_FleeChance : StatResolver
 
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
-        var dex = actor.Attributes.GetLevel(AttributeDefOf.Dexterity);
-        var intl = actor.Attributes.GetLevel(AttributeDefOf.Intelligence);
+        var dex = actor[AttributeDefOf.Dexterity];
+        var intl = actor[AttributeDefOf.Intelligence];
         var final = _min + (1 - _min) * (dex + intl) / (dex + intl + 200f);
         return final;
     }

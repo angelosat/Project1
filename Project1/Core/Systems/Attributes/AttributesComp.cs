@@ -8,7 +8,7 @@ using Project1.Framework.UI;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Project1.Core.Attributes;
+namespace Project1.Core.Systems.Attributes;
 
 class AttributesComp : EntityComp<AttributesComp.Spec>, IGuiNew
 {

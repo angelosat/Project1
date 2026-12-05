@@ -103,9 +103,9 @@ namespace Project1.Core.AI.Behaviors
         static public Behavior FailOnRanOutOfPatienceWaiting(this BehaviorExecutePlan bhav, Action failAction = null)
         {
             var actor = bhav.Actor;
-            var patienceTrait = actor.GetTrait(TraitDefOf.Patience);
+            var patienceTrait = actor[TraitDefOf.Patience];
             var patienceBase = Ticks.PerSecond * TimeSpan.FromMinutes(1).TotalSeconds;
-            var patience = patienceBase * (1 + patienceTrait.Percentage * .5f);
+            var patience = patienceBase * (1 + patienceTrait * .5f);
             bhav.FailOn(() =>
             {
                 if (bhav.Plan.TicksWaited < patience)

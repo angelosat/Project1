@@ -20,7 +20,7 @@ namespace Project1.Core.Helpers
                 max = Math.Min(max, sum - restmin);
 
                 var v = RandomHelper.NextNormal(min, max);
-                if (Math.Abs(v) > Trait.ValueRange)
+                if (Math.Abs(v) > TraitRuntime.ValueRange)
                     throw new Exception();
                 sum -= v;
                 values[i] = v;

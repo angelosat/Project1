@@ -85,9 +85,9 @@ internal static class MagicSystem
                                                                      effectApplicationType));
     }
 
-    internal static float GetResistance(Actor actor, DamageDef damageType)
+    internal static float GetResistance(Actor actor, DamageDef damageType) =>
         //=> actor.Stats.GetFinal(StatSystem.GetDerivedStat(damageType));
-        => actor.Stats.GetResolved(StatSystem.GetDerivedStat(DamageDefOf.GetResistanceDef(damageType)));
+        actor[StatSystem.GetDerivedStat(DamageDefOf.GetResistanceDef(damageType))];
 }
 
 public enum EffectApplicationType { Direct, Periodic }

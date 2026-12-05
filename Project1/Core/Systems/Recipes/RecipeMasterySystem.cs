@@ -2,6 +2,7 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Skills;
 
 namespace Project1.Core.Systems.Recipes;
 
@@ -14,8 +15,8 @@ public interface ICraftingPlugin
 
 internal class CraftingPlugin_Skill : ICraftingPlugin
 {
-    public int GetQualityBonus(Actor actor, CraftingOrder order)
-        => actor.Skills.GetLevel(order.WorkstationCapability.Worker.CraftingSkill);
+    public int GetQualityBonus(Actor actor, CraftingOrder order) => 
+        actor[order.WorkstationCapability.Worker.CraftingSkill];
 
     public void Handle(Actor actor, CraftingOrder order, Entity product)
     {

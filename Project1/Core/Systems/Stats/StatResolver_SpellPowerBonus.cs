@@ -1,7 +1,7 @@
-﻿using Project1.Core.Attributes;
-using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
 using Project1.Core.Entities.Stats.Resolvers;
+using Project1.Core.Systems.Attributes;
 
 namespace Project1.Core.Stats;
 

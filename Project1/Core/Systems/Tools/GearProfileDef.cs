@@ -4,8 +4,8 @@ using Project1.Core.Entities.Stats;
 using Project1.Core.Graphics;
 using Project1.Core.Legacy;
 using Project1.Core.Legacy.Storage.New;
-using Project1.Core.Skills;
 using Project1.Core.Systems.Gear;
+using Project1.Core.Systems.Skills;
 using System.Collections.Generic;
 
 #nullable enable

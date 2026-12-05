@@ -18,7 +18,7 @@ namespace Project1.Core.AI.Behaviors.Idle
                 return new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, actor.Cell));
 
             int BaseWaitTime = 5;
-            var composure = actor[TraitDefOf.Temperament].Normalized;
+            var composure = actor[TraitDefOf.Temperament];
             var waitTicks = (int)((BaseWaitTime + (.5f * BaseWaitTime * composure)) * Ticks.PerSecond);
             var dir = ChooseDirection(actor);
             return new Plan(PlanDefOf.Idle, new InteractionTarget(dir)) { TicksTimeout = waitTicks };

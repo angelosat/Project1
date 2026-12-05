@@ -2,7 +2,7 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Needs;
-using Project1.Core.Skills;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Towns;
 using Project1.Framework;
 using Project1.Framework.Serialization;

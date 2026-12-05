@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Entities.Stats;
 using Project1.Core.Helpers;
+using Project1.Core.Systems.Stats;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Interfaces;
@@ -12,7 +12,7 @@ using System;
 using System.Collections.Generic;
 
 
-namespace Project1.Core.Skills;
+namespace Project1.Core.Systems.Skills;
 
 public partial class SkillRuntime : Inspectable, ITooltippable, ISaveableNewNew<SkillRuntime>, IDefWrapper<SkillDef>, ISerializableNew<SkillRuntime>, INamed, IListable
 {

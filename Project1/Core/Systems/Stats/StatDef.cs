@@ -1,6 +1,6 @@
-﻿using Project1.Core.Attributes;
-using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats.Resolvers;
+using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Tools;
 using Project1.Framework.Helpers;
 using System;
@@ -125,6 +125,7 @@ public sealed class StatDef : Def
 
         }
     }
+
     class ValueBuilderFromAttribute : ValueBuilder
     {
         readonly AttributeDef Def;
@@ -134,7 +135,7 @@ public sealed class StatDef : Def
         }
         protected override float BaseGet(Entity parent)
         {
-            return parent.GetAttribute(this.Def)?.Level ?? 0;
+            return ((Actor)parent)[this.Def];//?.Level ?? 0;
         }
 
         internal ValueBuilder DivideBy(int v)

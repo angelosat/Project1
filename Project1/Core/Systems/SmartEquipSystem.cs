@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Gear;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Tools;
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ static internal class SmartEquipSystem
         {
             (GearSlotDef slot, Entity? item, float score) mostImpactfulInSlot = (gt, null, 0);
 
-            var current = actor.GetEquipmentSlot(gt);
+            var current = actor[gt];
             var currentItemScore = current is not null ? manager.GetTotalSituationalScoreForNew(current) : 0;
             var candidates = manager.GetItemsBySituationalScoreNewNewNew(actor, i => (i.Profile as GearProfileDef)?.Role.Slot == gt);
             currentPerSlot[gt] = (gt, current, currentItemScore);

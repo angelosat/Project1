@@ -2,7 +2,7 @@
 using Project1.Core.UI;
 using Project1.Framework.UI;
 
-namespace Project1.Core.Skills
+namespace Project1.Core.Systems.Skills
 {
     internal sealed class PresentationSkills : IPresentationWorker
     {

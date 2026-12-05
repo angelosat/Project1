@@ -2,7 +2,6 @@
 ## stats
 - make interaction/animation speed influenced by a stat
 ## world actions
-- make WorldActionStartedEvent networkreplicate
 ## effects
 - effect flags: cancrit
 - decide between GetStatModifiers() and StatMods[]

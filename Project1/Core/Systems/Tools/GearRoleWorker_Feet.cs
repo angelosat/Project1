@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities;
-using Project1.Core.Gear;
 using Project1.Core.Stats;
+using Project1.Core.Systems.Gear;
 
 namespace Project1.Core.Systems.Tools;
 

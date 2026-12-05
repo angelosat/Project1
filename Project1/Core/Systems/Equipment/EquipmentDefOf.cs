@@ -1,4 +1,4 @@
-﻿using Project1.Core.Gear;
+﻿using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Materials;
 using Project1.Framework;
 

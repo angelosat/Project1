@@ -1,7 +1,7 @@
 ﻿using Project1.Framework;
 using Project1.Framework.UI;
 
-namespace Project1.Core.Skills;
+namespace Project1.Core.Systems.Skills;
 
 [EnsureStaticCtorCall]
 public static class SkillDefOf

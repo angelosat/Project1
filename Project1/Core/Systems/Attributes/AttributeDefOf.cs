@@ -1,4 +1,4 @@
-﻿namespace Project1.Core.Attributes
+﻿namespace Project1.Core.Systems.Attributes
 {
     static class AttributeDefOf
     {

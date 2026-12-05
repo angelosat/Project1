@@ -1,4 +1,5 @@
-﻿using Project1.Core.Entities.Actors;
+﻿using Project1.Core.AI;
+using Project1.Core.Entities.Actors;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
@@ -19,6 +20,7 @@ public static class PersonalitySystem
     {
         var actor = e.World.Resolve<Actor>(e.ActorId);
         actor.Personality.SetValue(e.Trait, e.Value);
+        actor.Stats.MarkDirty();
     }
 
     public static void RequestPersonalityChange(Actor actor, TraitDef trait, int value)
@@ -30,6 +32,11 @@ public static class PersonalitySystem
         if (world.Net.IsClient)
             throw new System.Exception();
         world.Events.Post(new PersonalityChangeEvent(world, actorId, trait, value));
+    }
+
+    extension(Actor actor)
+    {
+        public float this[TraitDef trait] => actor.Personality.GetValue(trait);
     }
 }
 

@@ -1,5 +1,5 @@
-﻿using Project1.Core.Attributes;
-using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Personality;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
@@ -24,7 +24,7 @@ sealed class StatResolver_MoveSpeed : StatResolver
         var fromGear = actor.Gear.GetMoveSpeed();
         //if (fromGear == 0) 
         //    fromGear = 1f;
-        var dex = actor.Attributes.GetLevel(AttributeDefOf.Dexterity);
+        var dex = actor[AttributeDefOf.Dexterity];
         //var fromDex = dex * DexterityMultiplier;
         var fromDex = DexterityMultiplier * dex / (dex + 20f);
         var trait = actor.Personality.GetNormalizedSigned(TraitDefOf.Activity);

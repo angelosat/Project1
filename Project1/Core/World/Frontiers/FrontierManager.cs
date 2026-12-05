@@ -3,8 +3,8 @@ using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Networking;
 using Project1.Core.Simulation;
-using Project1.Core.Stats;
 using Project1.Core.Systems.Biology;
+using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using Project1.Core.World.Actions;
 using Project1.Core.World.PointsOfInterest;
@@ -277,7 +277,7 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
                 if (distance != target)
                 {
                     // actors should settle in the middle of the zone (or maybe jitter around the middle to influence the chances of encounters)
-                    var moveSpeed = actor.Stats.GetResolved(StatDefOf.MoveSpeed);
+                    var moveSpeed = actor[StatDefOf.MoveSpeed];
                     nextDistance = distance + moveSpeed * ((target - .5f < distance) ? -step : step);
                     nextDistance = Math.Clamp(nextDistance, 0, this.Frontiers.Count);
                     this.Notifier.Notify();

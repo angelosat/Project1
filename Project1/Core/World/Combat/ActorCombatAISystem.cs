@@ -1,12 +1,12 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
-using Project1.Core.Stats;
 using Project1.Core.Systems;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Stats;
 using Project1.Core.Towns.Services.Spells;
 using Project1.Core.World.Actions;
 using System;
@@ -61,7 +61,7 @@ static class ActorCombatAISystem
     }
 
     static bool IsInDanger(Actor actor)
-        => actor.Resources.GetPercentage(ResourceDefOf.Health) < actor.Stats.GetResolved(StatDefOf.RiskThreshold);// .5f;
+        => actor.Resources.GetPercentage(ResourceDefOf.Health) < actor[StatDefOf.RiskThreshold];// .5f;
 
     static bool CanFlee(Actor actor)
         => !actor.Effects.Any(EffectDefOf.Fled);

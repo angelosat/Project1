@@ -1,6 +1,6 @@
 ﻿using Project1.Core.Entities.Stats;
-using Project1.Core.Stats;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Stats;
 using Project1.Framework.Serialization;
 using System.Collections.Generic;
 

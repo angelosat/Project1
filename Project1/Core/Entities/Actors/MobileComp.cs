@@ -4,8 +4,8 @@ using Project1.Core.Blocks;
 using Project1.Core.Networking;
 using Project1.Core.Simulation;
 using Project1.Core.Simulation.Physics;
-using Project1.Core.Stats;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Stats;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
@@ -207,7 +207,7 @@ public class MobileComp : EntityComp
         var resources = parent.GetComponent<ResourcesComp>();
         //var newwalk = parent.Gear.GetStat(StatDefOf.WalkSpeed);
         var actor = parent as Actor;
-        var newwalk = actor.Stats.GetResolved(StatDefOf.MoveSpeed);// * .01f;
+        var newwalk = actor[StatDefOf.MoveSpeed];// * .01f;
         var walkSpeed = newwalk * Acceleration * NormalWalkSpeed * (this.CurrentState.Speed + this.CurrentState.SprintSpeed * resources.GetPercentage(ResourceDefOf.Stamina));
         if (this._currentState == State.Types.Sprinting)
             resources.ApplyAccumulatorDelta(ResourceDefOf.Stamina, -0.01f);

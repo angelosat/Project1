@@ -16,7 +16,7 @@ namespace Project1.Core.Skills;
 
 public partial class SkillRuntime : Inspectable, ITooltippable, ISaveableNewNew<SkillRuntime>, IDefWrapper<SkillDef>, ISerializableNew<SkillRuntime>, INamed, IListable
 {
-    public SkillsComponent Comp;
+    public SkillsComp Comp;
     public SkillDef SkillDef;
     public SkillDef Def => this.SkillDef;
     int _level = 1;
@@ -34,7 +34,7 @@ public partial class SkillRuntime : Inspectable, ITooltippable, ISaveableNewNew<
     public readonly ProgressInt LvlProgress = new(10);
     const int XpToLevelBase = 10;
     public SkillRuntime() { }
-    public SkillRuntime(SkillsComponent owner, SkillDef def)
+    public SkillRuntime(SkillsComp owner, SkillDef def)
     {
         this.Comp = owner;
         this.SkillDef = def;

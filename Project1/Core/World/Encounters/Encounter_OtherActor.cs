@@ -13,9 +13,7 @@ using Project1.Core.World.Encounters;
 using Project1.Core.World.Frontiers;
 using Project1.Framework;
 using Project1.Framework.Events;
-using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 
 #nullable enable
@@ -65,7 +63,9 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         var candidateActors =
             frontier.ActorsActiveNew.Select(e => actor.World.Resolve<Actor>(e))
             .Where(a => a != actor)
-            .Where(a => !FactionsSystem.AreEnemies(actor, a) || world.Combat.CanBeAmbushed(a));
+            .Where(a => !FactionsSystem.AreEnemies(actor, a)
+                        || (world.Combat.CanBeAmbushed(a)
+                            && !world.Combat.AvoidedCombat(a)));
 
         //foreach (var k in frontier.ActorsActiveNew
         //    .Where(a => a != actor.RefId && world.Combat.IsAvailableForNewCombat(a) && !actor.IsIncapacitated)

@@ -25,7 +25,8 @@ public class ActorDnaDefOf
         Attributes = [
             AttributeDefOf.Strength,
             AttributeDefOf.Intelligence,
-            AttributeDefOf.Dexterity ],
+            AttributeDefOf.Dexterity,
+            AttributeDefOf.Perception,],
         Resources = [
             ResourceDefOf.Health,
             ResourceDefOf.Mana,

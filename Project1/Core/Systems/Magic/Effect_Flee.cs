@@ -34,7 +34,7 @@ public sealed class Effect_Flee
 
     internal override IEnumerable<(StatDef statDef, float value)> GetStatModifiers(/*Actor actor*//*, EntityEffectWrapper runtime*/)
     {
-        yield return (StatDefOf.AvoidCombatEncounter, 100f);
+        yield return (StatDefOf.AvoidAmbush, 100f);
     }
 }
 

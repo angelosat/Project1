@@ -3,6 +3,7 @@
 - make WorldActionStartedEvent networkreplicate
 ## effects
 - effect flags: cancrit
+- decide between GetStatModifiers() and StatMods[]
 ## world combat
 - whenever an actor starts an attack world action on a target, based on the two actors's possibly stealth and perception skill respecitevly, either 
 1. the target gets notified and can start attacking back immediately, or 

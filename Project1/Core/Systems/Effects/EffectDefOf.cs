@@ -55,7 +55,7 @@ static class EffectDefOf
                                        typeof(EffectData_Flee),
                                        typeof(EffectConfig_Flee))
     {
-        StatMods = new() { { StatDefOf.AvoidCombatEncounter, 100f } }
+        StatMods = new() { { StatDefOf.AvoidAmbush, 100f } }
     };
 
     static EffectDefOf()

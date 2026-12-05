@@ -1,11 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Events;
-using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Framework;
-using Project1.Framework.Events;
 using Project1.Framework.Helpers;
-using Project1.Framework.Serialization;
 using System;
 
 namespace Project1.Core.World.Actions;
@@ -48,40 +44,3 @@ internal static class WorldActionSystem
     internal static WorldActionData CreateData(WorldActionDef def)
         => ActivatorSafe<WorldActionData>.CreateInstance(def.Worker.DataType);
 }
-
-[NetworkReplicate]
-internal record struct WorldActionBeginRequestEvent(StaticWorld World,
-                                                    EntityRefId ActorId,
-                                                    WorldActionData Data) 
-    : IWorldEvent, ISerializableNewNew<WorldActionBeginRequestEvent>
-{
-    public static WorldActionBeginRequestEvent Create(IDataReader r) => 
-        new()
-        {
-            ActorId = r.ReadEntityRefId(),
-            //Data = (WorldActionData)WorldActionSystem.CreateData(r.ReadDef<WorldActionDef>()).Read(r)
-            Data = WorldActionData.Create(r)
-        };
-
-    public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.ActorId)
-            .Write(this.Data);
-}
-
-[NetworkReplicate]
-internal record struct WorldActionFinishRequestEvent(StaticWorld World,
-                                                    EntityRefId ActorId) 
-    : IWorldEvent, ISerializableNewNew<WorldActionFinishRequestEvent>
-{
-    public static WorldActionFinishRequestEvent Create(IDataReader r) =>
-        new()
-        {
-            ActorId = r.ReadEntityRefId(),
-        };
-
-    public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.ActorId);
-}
-
-internal record struct WorldActionStartedEvent(Actor Actor, WorldActionRuntime Action) : IEventPayload { }
-internal record struct WorldActionFinishedEvent(Actor Actor) : IEventPayload { }

@@ -1095,7 +1095,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
     internal bool IsPlant() => this.HasComponent<PlantComponent>();
 
-    internal SkillRuntime GetSkill(SkillDef skill) => this.GetComponent<SkillsComponent>().GetSkill(skill);
+    internal SkillRuntime GetSkill(SkillDef skill) => this.GetComponent<SkillsComp>().GetSkill(skill);
     
     internal float TotalWeight => this.Physics.Weight * this.StackSize;
 

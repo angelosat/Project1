@@ -36,7 +36,7 @@ namespace Project1.Core.Entities.Actors;
 
 public sealed class Actor : Entity
 {
-    internal SkillsComponent Skills => field ??= this.GetComponent<SkillsComponent>();
+    internal SkillsComp Skills => field ??= this.GetComponent<SkillsComp>();
 
     internal AttributesComp Attributes => field ??= this.GetComponent<AttributesComp>();
 

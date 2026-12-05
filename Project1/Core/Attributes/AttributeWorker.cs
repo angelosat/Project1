@@ -11,5 +11,5 @@ public abstract class AttributeWorker
         attributeStat.AddToProgress(p);
     }
 
-    internal virtual float GetStatMod(StatDef stat, int level) => 0f;
+    //internal virtual float GetStatMod(StatDef stat, int level) => 0f;
 }

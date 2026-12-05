@@ -2,7 +2,7 @@
 
 namespace Project1.Core.Attributes
 {
-    sealed class AttributeIntelligence : AttributeWorker
+    sealed class Attribute_Intelligence : AttributeWorker
     {
         public override void Tick(Entity obj, AttributeRuntime attributeStat)
         {

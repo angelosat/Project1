@@ -11,19 +11,19 @@ using System.Linq;
 
 namespace Project1.Core.Skills;
 
-public class SkillsComponent : EntityComp, IGui
+public class SkillsComp : EntityComp, IGui
 {
     public override EntityCompDef CompDef => EntityCompDefOf.Skills;
     public Dictionary<SkillDef, SkillRuntime> SkillsNew = [];
     static public Panel UI = new Panel(new Rectangle(0, 0, 500, 400));
 
-    public SkillsComponent()
+    public SkillsComp()
     {
 
     }
     internal override void CopyFrom(EntityComp source)
     {
-        var comp = source as SkillsComponent;
+        var comp = source as SkillsComp;
 
         foreach (var s in comp.SkillsNew.Values)
             this.Add(s.SkillDef);
@@ -64,7 +64,7 @@ public class SkillsComponent : EntityComp, IGui
     internal int GetLevel(SkillDef skill)
         => this.SkillsNew[skill].Level;
 
-    public SkillsComponent Randomize()
+    public SkillsComp Randomize()
     {
         var range = 10;
         var average = range / 2;
@@ -153,14 +153,14 @@ public class SkillsComponent : EntityComp, IGui
     //    return null;
     //}
 
-    public new class Spec : Spec<SkillsComponent>
+    public new class Spec : Spec<SkillsComp>
     {
         public SkillDef[] Items;
         public Spec(params SkillDef[] defs)
         {
             this.Items = defs;
         }
-        protected override void ApplyDefaultsTo(SkillsComponent comp)
+        protected override void ApplyDefaultsTo(SkillsComp comp)
         {
             //comp.SkillsNew = new Skill[this.Items.Length];
             //for (int i = 0; i < this.Items.Length; i++)

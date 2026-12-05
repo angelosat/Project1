@@ -220,6 +220,10 @@ namespace Project1.Core.AI
 
         public float GetValue(TraitDef trait)
             => this.Traits[trait].Value;
+
+        public float GetNormalized(TraitDef trait) => 
+            (this.Traits[trait].Value + 100f) / 200f;
+
         public float GetPercentage(TraitDef trait)
           => this.Traits[trait].Percentage;
 

@@ -4,7 +4,7 @@ using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Attributes
 {
-    sealed class AttributeStrength : AttributeWorker
+    sealed class Attribute_Strength : AttributeWorker
     {
         public override void Tick(Entity obj, AttributeRuntime attributeStat)
         {

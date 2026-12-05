@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Input.Hotkeys;
 using Project1.Core.Simulation;
 using Project1.Core.Stats;
 using Project1.Core.Systems.Biology;
@@ -89,12 +90,14 @@ internal sealed class WorldComp_Combat : WorldComp
     {
         if (this.ActorsToCombat.ContainsKey(actorId))
             return false;
-        //var avoidance = this.World.Resolve<Actor>(actorId).Stats.GetResolved(StatDefOf.AvoidCombatEncounter);
-        var avoidance = this.World.Resolve<Actor>(actorId).Stats.GetResolved(StatDefOf.RiskThreshold);
-        if (this.World.Random.Roll(avoidance))
-            return false;
+        //var avoidance = this.World.Resolve<Actor>(actorId).Stats.GetResolved(StatDefOf.RiskThreshold);
+        //if (this.World.Random.Roll(avoidance))
+        //    return false;
         return true;
     }
+
+    internal bool AvoidedCombat(Actor actor) =>
+        this.World.Random.Roll(actor.Stats.GetResolved(StatDefOf.AvoidAmbush));
 
     public override void Tick()
     {

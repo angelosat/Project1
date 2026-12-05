@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Entities;
+using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -33,6 +34,11 @@ class AttributesComp : EntityComp<AttributesComp.Spec>, IGuiNew
     public void Add(AttributeDef def)
     {
         this.Attributes.Add(def, new AttributeRuntime(def));
+    }
+
+    void AddNull(AttributeDef def)
+    {
+        this.Attributes.Add(def, null);
     }
 
     public override void Tick()
@@ -123,9 +129,17 @@ class AttributesComp : EntityComp<AttributesComp.Spec>, IGuiNew
         tag.SaveDefWrappers("Attributes", this.Attributes);
     }
 
-    internal override void Load(GameObject parent, SaveTag tag)
+    internal override void LoadExtra(SaveTag tag)
     {
-        tag.LoadDefWrappers("Attributes", this.Attributes);
+        foreach (var attDef in (this.Owner.Profile as ActorDnaDef).Attributes)
+            this.AddNull(attDef);
+        var saved = tag.LoadDefWrappers<AttributeDef, AttributeRuntime>("Attributes");
+        foreach (var s in saved)
+            if (this.Attributes.ContainsKey(s.Key))
+                this.Attributes[s.Key] = s.Value;
+        foreach (var def in this.Attributes.Keys)
+            if (this.Attributes[def] is null)
+                this.Attributes[def] = new(def);
     }
 
     public override void Write(IDataWriter w)

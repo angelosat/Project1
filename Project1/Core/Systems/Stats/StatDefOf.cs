@@ -22,10 +22,10 @@ public static class StatDefOf
         Type = StatDef.Types.Percentile,
     };
 
-    public static readonly StatDef AvoidCombatEncounter = new("Avoid Combat", typeof(StatResolver), null)
-    {
-        Type = StatDef.Types.Percentile,
-    };
+    //public static readonly StatDef AvoidCombatEncounter = new("Avoid Combat", typeof(StatResolver), null)
+    //{
+    //    Type = StatDef.Types.Percentile,
+    //};
 
 public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(StatResolver_WorkEffectiveness), typeof(InventoryComp))
     {
@@ -106,6 +106,12 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
     public static readonly StatDef RiskThreshold = new("Risk Threshold", typeof(StatResolver_RiskThreshold))
     {
         Description = "Health percentage under which the actor will consider themselves in danger.",
+        Type = StatDef.Types.Percentile,
+    };
+
+    public static readonly StatDef AvoidAmbush = new("Avoid Ambush", typeof(StatResolver_AvoidAmbush))
+    {
+        Description = "Chance the actor will avoid ambushes during world exploration.",
         Type = StatDef.Types.Percentile,
     };
 

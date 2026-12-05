@@ -33,6 +33,21 @@ sealed class StatResolver_RiskThreshold : StatResolver
     }
 }
 
+sealed class StatResolver_AvoidAmbush : StatResolver
+{
+    private readonly float _min = .1f;
+
+    private readonly float _max = .9f;
+
+    public override float CalculateActorStat(StatDef def, Actor actor)
+    {
+        var caution = actor.Personality.GetNormalized(TraitDefOf.Caution);
+        var perception = actor.Attributes.GetLevel(AttributeDefOf.Perception);
+        var threshold = _min + (_max - _min) * (caution * perception / (perception + 100f));
+        return threshold;
+    }
+}
+
 sealed class StatResolver_FleeChance : StatResolver
 {
     private readonly float _min = .1f;

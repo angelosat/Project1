@@ -35,7 +35,7 @@ namespace Project1.Core.Entities
         public static readonly EntityCompDef DefComp = new("Def", typeof(DefComponent));
         public static readonly EntityCompDef Transform = new("Transform", typeof(TransformComp));
         public static readonly EntityCompDef Physics = new("Physics", typeof(PhysicsComp));
-        public static readonly EntityCompDef Skills = new("Skills", typeof(SkillsComponent));
+        public static readonly EntityCompDef Skills = new("Skills", typeof(SkillsComp));
         public static readonly EntityCompDef Needs = new("Needs", typeof(NeedsComp));
         public static readonly EntityCompDef Ownership = new("Ownership", typeof(OwnershipComponent));
         public static readonly EntityCompDef Stats = new("Stats", typeof(StatsComp));

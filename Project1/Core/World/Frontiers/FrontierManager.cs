@@ -176,7 +176,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
 
     void RollEncounter(Actor actor)
     {
-      
         if (actor.IsIncapacitated)
             return;
         var frontier = this.GetFrontier(actor);
@@ -188,8 +187,8 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         var data = encounter.Worker.DecideAction(actor, context);
         if (data is null)
             return;
-        EncounterSystem.Handle(actor, encounter, context);
-        //WorldActionSystem.Begin(actor, data);
+        //EncounterSystem.Handle(actor, encounter, context);
+        WorldActionSystem.Begin(actor, data);
     }
 
     protected internal override (string label, Control control)? GetGui()
@@ -269,8 +268,10 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         foreach (var (actor, distance) in snapshot)
         {
             //if (!this.IsEngaged(actor))
-            if (!this.World.Actions.HasActiveAction(actor) &&
-                !this.World.Combat.IsEngaged(actor))
+            if (/*!this.World.Actions.HasActiveAction(actor) &&*/
+                //!this.World.Combat.IsEngaged(actor))
+                !WorldActionSystem.HasActiveAction(actor) &&
+                !EncounterSystem.IsEngaged(actor))
             {
                 var prevFrontier = this.GetFrontier(actor);
                 var target = actor.AI.Meta.TargetFrontier?.Tier ?? 0;

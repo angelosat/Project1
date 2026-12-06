@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Encounters;
 using Project1.Framework.Serialization;
 using System;
 
@@ -28,13 +29,14 @@ internal sealed class WorldActionWorker_CombatEngage : WorldActionWorker
     internal override Type DataType => typeof(WorldActionData_CombatEngage);
 
     public static (WorldActionDef, WorldActionData) Create(Actor actor, EntityRefId targetId)
-        => (WorldActionDefOf.Combat, new WorldActionData_CombatEngage/*(actor)*/ { TargetId = targetId });
+        => (WorldActionDefOf.Combat, new WorldActionData_CombatEngage { TargetId = targetId });
 
     internal override void Resolve(Actor actor, WorldActionData data)
     {
-        var typed = data as WorldActionData_CombatEngage;
+        var typed = (WorldActionData_CombatEngage)data;
         var world = (StaticWorld)actor.World;
         var other = world.Resolve<Actor>(typed.TargetId);
-        world.Combat.Engage(actor, other);
+        //world.Combat.Engage(actor, other);
+        EncounterSystem.Engage(world, [actor, other]);
     }
 }

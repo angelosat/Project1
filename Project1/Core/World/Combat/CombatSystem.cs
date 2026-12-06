@@ -5,12 +5,14 @@ using Project1.Core.Events;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Encounters;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
+using Project1.Core.World.Actions;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
@@ -47,7 +49,6 @@ internal static class CombatSystem
         //Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
         //Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
         Registry.WorldRegister<ResourceDepletedEvent>(OnResourceDepleted);
-
         //Registry.WorldRegister<EffectResourceDeltaAppliedEvent>(OnResourceDeltaApplied);
     }
 
@@ -69,8 +70,6 @@ internal static class CombatSystem
         if (e.SourceId != e.EntityId && e.World.ResolveOrNull<Actor>(e.SourceId) is Actor actor)
             e.World.Events.Post(new KillingBlowEvent(e.World, e.SourceId, e.EntityId));
     }
-
-    
 
     internal static MeleeAttackResult ResolveMeleeHit(Actor attacker, Actor defender)
     {
@@ -254,7 +253,8 @@ internal static class CombatSystem
         var actor = world.Resolve<Actor>(e.ActorId);
         var session = world.Combat.Get(e.ActorId);
         var other = session.GetOther(actor);
-        world.Actions.Interrupt(other);
+        //world.Actions.Interrupt(other);
+        WorldActionSystem.Interrupt(other);
         session.MarkResolved();
     }
 
@@ -339,4 +339,7 @@ internal static class CombatSystem
         // TODO and the final magnitude should be calculated by the spell effect itself on application
         //SpellSystem.SpellSuccess(caster, target, spell); 
     }
+
+    public static bool IsInCombat(Actor actor)
+        => EncounterSystem.IsInCombat(actor);
 }

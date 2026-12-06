@@ -144,7 +144,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     }
     public virtual float Height => this.Def.Height;
 
-    public int RefId;
+    public EntityRefId RefId;
 
     public NetEndpoint Net { get => this.World?.Net; }
 
@@ -743,7 +743,8 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
             return null;
         var obj = def.Create(profile);
         obj.World = entityResolver; // to resolve child entities (like inventory items saved as entityrefids)
-        tag.TryGetTagValueOrDefault("InstanceID", out obj.RefId);
+        if (tag.TryGetTagValueOrDefault("InstanceID", out int refid))
+            obj.RefId = refid;
         tag.TryGetTagValue<int>("Stack", v => obj._stackSize = v);
         obj.Components.Load(tag["Components"]);
         //obj.ResetName();

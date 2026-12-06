@@ -10,6 +10,17 @@ namespace Project1.Framework.Serialization;
 
 static class SaveHelper
 {
+    extension(SaveTag tag)
+    {
+        public void Save(ICollection<EntityRefId> ints, string name)
+        {
+            var list = new SaveTag(SaveTag.Types.List, name, SaveTag.Types.Int);
+            foreach (var item in ints)
+                list.Add(new SaveTag(SaveTag.Types.Int, "", item));
+            tag.Add(list);
+        }
+    }
+
     public static bool TrySave(this ISaveable item, SaveTag save, string name)
     {
         if (item == null)
@@ -832,6 +843,7 @@ static class SaveHelper
             list.Add(new SaveTag(SaveTag.Types.Int, "", item));
         return list;
     }
+
     public static SaveTag Save<T>(this IEnumerable<T> saveables, string name = "") where T : ISaveable, new()
     {
         var list = new SaveTag(SaveTag.Types.List, name, SaveTag.Types.Compound);
@@ -839,6 +851,7 @@ static class SaveHelper
             list.Add(item.Save());
         return list;
     }
+
     public static SaveTag Save<T>(this ICollection<T> list, string name) where T : ISaveableNew
     {
         var save = new SaveTag(SaveTag.Types.List, name, SaveTag.Types.Compound);

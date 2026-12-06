@@ -68,7 +68,6 @@ internal static class SpellSystem
             ApplySpellEffects(caster, target, spell, caster[StatDefOf.SpellPowerBonus], isCrit);
         }
         world.Events.Post(new WorldSpellAttackEvent(world, e.ActorId, e.TargetId, spell, isHit ? AttackResultTypes.Hit : AttackResultTypes.Miss));
-        // TODO report spell miss
 
         ConsumeResource(caster, spell);
         TriggerCooldown(caster, spell);

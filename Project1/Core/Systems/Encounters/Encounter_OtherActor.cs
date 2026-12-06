@@ -16,8 +16,6 @@ using Project1.Framework.Events;
 using System.Collections.Generic;
 using System.Linq;
 
-#nullable enable
-
 namespace Project1.Core.Systems.Encounters;
 
 internal sealed class Encounter_OtherActor : EncounterWorker

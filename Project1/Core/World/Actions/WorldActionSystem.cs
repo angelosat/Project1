@@ -13,7 +13,15 @@ internal static class WorldActionSystem
     {
         Registry.WorldRegister<WorldActionBeginRequestEvent>(OnWorldActionBeginRequest);
         Registry.WorldRegister<WorldActionFinishRequestEvent>(OnWorldActionFinishRequest);
+        //Registry.WorldRegister<WorldMeleeAttackEvent>(OnAttack);
     }
+
+    //private static void OnAttack(WorldMeleeAttackEvent e)
+    //{
+    //    var target = e.World.Resolve<Actor>(e.TargetId);
+    //    if (!CombatSystem.IsInCombat(target))
+    //        Interrupt(target);
+    //}
 
     private static void OnWorldActionBeginRequest(WorldActionBeginRequestEvent e)
     {
@@ -36,11 +44,19 @@ internal static class WorldActionSystem
 
     public static void Finish(Actor actor)
     {
-        if (actor.Net.IsClient)
-            throw new InvalidOperationException();
+        //if (actor.Net.IsClient)
+        //    throw new InvalidOperationException();
         actor.World.Events.Post(new WorldActionFinishRequestEvent((StaticWorld)actor.World, actor.RefId));
     }
 
-    internal static WorldActionData CreateData(WorldActionDef def)
-        => ActivatorSafe<WorldActionData>.CreateInstance(def.Worker.DataType);
+    internal static WorldActionData CreateData(WorldActionDef def) => 
+        ActivatorSafe<WorldActionData>.CreateInstance(def.Worker.DataType);
+
+    public static bool HasActiveAction(Actor actor) =>
+        actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor);
+
+    internal static void Interrupt(Actor other)
+    {
+        (other.World as StaticWorld).Actions.Interrupt(other);
+    }
 }

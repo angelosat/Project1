@@ -8,18 +8,17 @@ using Project1.Framework.UI.Primitives;
 using System.Collections.Generic;
 using System.Linq;
 
-#nullable enable
-
 namespace Project1.Core.World.Actions;
 
 internal sealed class WorldComp_Actions : WorldComp
 {
     readonly Dictionary<Actor, WorldActionRuntime> ActiveActions = [];
 
+    readonly Dictionary<EntityRefId, SimulationTick> Cooldowns = [];
+
     public WorldComp_Actions(WorldBase world) : base(world)
     {
         world.Events.ListenTo<ActorIncapacitatedEvent>(HandleActorIncapacitated);
-
     }
 
     private void HandleActorIncapacitated(ActorIncapacitatedEvent e)

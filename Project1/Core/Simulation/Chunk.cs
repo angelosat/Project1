@@ -1164,7 +1164,7 @@ public sealed class Chunk : Inspectable
         string.Format("heightmap saved in {0} ms", sw.ElapsedMilliseconds).ToConsole();
 
         var entityRefIds = this.Entities.Select(e => e.RefId).ToList();
-        var entitiestag = entityRefIds.Save("Entities");
+        //var entitiestag = entityRefIds.Save("Entities");
 
         var blockEntitiesTag = this.SaveBlockEntitiesDistinct();
 
@@ -1173,7 +1173,8 @@ public sealed class Chunk : Inspectable
         chunktag.Add(lightTag);
         chunktag.Add(heightTag);
         chunktag.Add(visibleCells);
-        chunktag.Add(entitiestag);
+        //chunktag.Add(entitiestag);
+        chunktag.Save("Entities", entityRefIds);
         chunktag.Add(blockEntitiesTag);
         chunktag.Add(this.RandomOrderedCells.Save("RandomOrderedCells"));
         string.Format("saved chunk {0}", this.MapCoords).ToConsole();

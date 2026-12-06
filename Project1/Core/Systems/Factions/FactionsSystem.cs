@@ -19,4 +19,9 @@ static class FactionsSystem
         var relationship = thisFaction.GetRelation(second.FactionId.Value);
         return relationship < 0;
     }
+
+    extension(Actor actor)
+    {
+        public bool IsEnemy(Actor other) => AreEnemies(actor, other);
+    }
 }

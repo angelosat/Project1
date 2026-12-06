@@ -2,11 +2,10 @@
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Stats;
+using Project1.Core.World.Actions;
 using Project1.Core.World.Frontiers;
 using Project1.Framework.Helpers;
 using System.Collections.Generic;
-
-#nullable enable
 
 namespace Project1.Core.World.Combat;
 
@@ -17,6 +16,7 @@ internal sealed class WorldComp_Combat : WorldComp
     readonly Dictionary<int, CombatRuntime> ActiveCombatSessions = [];
 
     readonly Dictionary<EntityRefId, int> ActorsToCombat = [];
+
     readonly List<CombatRuntime> CombatHistory = [];
 
     public WorldComp_Combat(WorldBase world) : base(world)
@@ -35,10 +35,9 @@ internal sealed class WorldComp_Combat : WorldComp
 
     private void OnWorldMeleeAttackEvent(WorldMeleeAttackEvent e)
     {
-        var runtime = this.Get(e.AttackerId);
-        runtime.Record(e.Result);
-        var target = e.World.Resolve<Actor>(e.TargetId);
-        this.World.Actions.Interrupt(target);
+        this.Get(e.AttackerId).Record(e.Result);
+        //var target = e.World.Resolve<Actor>(e.TargetId);
+        //WorldActionSystem.Interrupt(target);
     }
 
     private void OnCombatBegin(CombatBeginEvent e)

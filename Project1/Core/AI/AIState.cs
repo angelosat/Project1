@@ -44,6 +44,9 @@ public sealed class AIState : EventOwner// Inspectable
     public Queue<InteractionTarget> MoveOrders = new();
     public Actor Owner;
     public Path Path;
+
+    public bool InCombat { get; internal set; }
+
     public PathingSync PathFinder = new();
     public Dictionary<string, object> Properties = [];
     public GameObject Talker;

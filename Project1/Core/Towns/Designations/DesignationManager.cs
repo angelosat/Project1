@@ -361,7 +361,8 @@ public sealed class DesignationManager : TownComp
             cellsTag.Add(des.Value.ToList().Save(des.Key.Name));
         var entitiesTag = new SaveTag(SaveTag.Types.Compound, "Entities");
         foreach (var des in this.EntityDesignations)
-            entitiesTag.Add(des.Value.Select(e => e.RefId).ToList().Save(des.Key.Name));
+            //entitiesTag.Add(des.Value.Select(e => e.RefId).ToList().Save(des.Key.Name));
+            tag.Save(des.Key.Name, des.Value.Select(e => e.RefId).ToArray());
         tag.Add(cellsTag);
         tag.Add(entitiesTag);
     }

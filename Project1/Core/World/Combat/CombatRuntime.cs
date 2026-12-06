@@ -6,8 +6,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-#nullable enable
-
 namespace Project1.Core.World.Combat;
 
 internal sealed class CombatRuntime(SimulationTick startTick, int id, Actor first, Actor second)

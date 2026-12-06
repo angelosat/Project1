@@ -102,7 +102,9 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         Format = "0.##",
         //IsActorStat = true
     };
-
+    /// <summary>
+    /// "Health percentage under which the actor will consider themselves in danger."
+    /// </summary>
     public static readonly StatDef RiskThreshold = new("Risk Threshold", typeof(StatResolver_RiskThreshold))
     {
         Description = "Health percentage under which the actor will consider themselves in danger.",

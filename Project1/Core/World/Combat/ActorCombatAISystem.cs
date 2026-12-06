@@ -26,6 +26,16 @@ static class ActorCombatAISystem
     static bool IsInDanger(Actor actor)
         => actor.Resources.GetPercentage(ResourceDefOf.Health) < actor[StatDefOf.RiskThreshold];// .5f;
 
+    static float DangerFactor(Actor actor)
+    {
+        var healthPerc = actor.Resources.GetPercentage(ResourceDefOf.Health);
+        var riskThreshold = actor[StatDefOf.RiskThreshold];
+        if (healthPerc >= riskThreshold)
+            return 0f;
+        var factor = (riskThreshold - healthPerc) / riskThreshold;
+        return factor;
+    }
+
     static internal WorldActionData Decide(Actor actor, Actor target)
     {
         var world = (StaticWorld)actor.World;
@@ -72,8 +82,6 @@ static class ActorCombatAISystem
     static internal WorldActionData DecideNew(Actor actor, IEnumerable<Actor> targets)
     {
         var world = (StaticWorld)actor.World;
-        //var session = world.Combat.Get(actor);
-        //ArgumentNullException.ThrowIfNull(session);
 
         if (actor.IsIncapacitated)
             throw new Exception();
@@ -88,26 +96,30 @@ static class ActorCombatAISystem
         }
 
         var defensiveActions = new List<(WorldActionData action, float score)>();
+        var dangerFactor = DangerFactor(actor);
 
-        if (IsInDanger(actor))
-        {
-            if (ConsumableSystem.CanUsePotion(actor) &&
-                ConsumableSystem.FindInInventory(actor, ResourceDefOf.Health) is Entity item)
-                //return new WorldActionData_Consume { ItemId = item.RefId };
-                defensiveActions.Add((new WorldActionData_Consume { ItemId = item.RefId }, 100f));
+        if (ConsumableSystem.CanUsePotion(actor))
+            defensiveActions.AddRange(TryPotion(actor, dangerFactor));
 
-            //if (SpellSystem.CanCastSpell(actor) &&
-            //    SpellSystem.BestDefensiveSpell(actor, actor, out var spell))
-                //return new WorldActionData_CastSpell { SpellDef = spell, TargetId = actor.RefId };
+        defensiveActions.AddRange(DecideSupport(actor, actor).Select(r => (r.action, r.score * dangerFactor)));
 
-            if (CanFlee(actor))
-                //return new WorldActionData_Default(WorldActionDefOf.Flee);
-                defensiveActions.Add((new WorldActionData_Default(WorldActionDefOf.Flee), 100f));
-        }
+        if (CanFlee(actor))
+            defensiveActions.Add((new WorldActionData_Default(WorldActionDefOf.Flee), dangerFactor));
 
         var scored = defensiveActions.Union(DecideOffensive(actor, byReaction[true])).Union(DecideSupport(actor, byReaction[false]));
 
         return scored.MaxBy(result => result.score).action;
+    }
+
+    static IEnumerable<(WorldActionData action, float score)> TryPotion(Actor actor, float modifier)
+    {
+        var potionBySpell = actor.Inventory.Where(i => i.Profile == ConsumableDefOf.Potion).GroupBy(p => p.Consumable.Spell);// ..Select(p => (potion: p, spell: p.Consumable.Spell));
+        foreach (var spell in potionBySpell)
+        {
+            var spellScore = SpellSystem.Score(actor, spell.Key) * modifier;
+            var potion = spell.First();
+            yield return ((new WorldActionData_Consume { ItemId = potion.RefId }, spellScore));
+        }
     }
 
     static IEnumerable<(WorldActionData action, float score)> DecideOffensive(Actor actor, Actor target)
@@ -117,7 +129,7 @@ static class ActorCombatAISystem
             yield return (new WorldActionData_CastSpell
             {
                 SpellDef = spell,
-                TargetId = actor.RefId
+                TargetId = target.RefId
             }, score);
         }
         yield return (new WorldActionData_Attack { TargetId = target.RefId }, 100f);
@@ -133,7 +145,7 @@ static class ActorCombatAISystem
             yield return (new WorldActionData_CastSpell
             {
                 SpellDef = spell,
-                TargetId = actor.RefId
+                TargetId = target.RefId
             }, score);
         }
     }

@@ -1,5 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Biology;
+using Project1.Core.World.Combat;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
@@ -13,7 +15,15 @@ internal static class WorldActionSystem
     {
         Registry.WorldRegister<WorldActionBeginRequestEvent>(OnWorldActionBeginRequest);
         Registry.WorldRegister<WorldActionFinishRequestEvent>(OnWorldActionFinishRequest);
+        Registry.WorldRegister<WorldCombatFleeEvent>(OnCombatFlee);
+
         //Registry.WorldRegister<WorldMeleeAttackEvent>(OnAttack);
+    }
+
+    private static void OnCombatFlee(WorldCombatFleeEvent e)
+    {
+        if(e.Success)
+            e.World.Actions.InterruptWhere(r => r.Data is WorldActionData_Attack attack && attack.TargetId == e.ActorId); // HACK
     }
 
     //private static void OnAttack(WorldMeleeAttackEvent e)
@@ -54,6 +64,10 @@ internal static class WorldActionSystem
 
     public static bool HasActiveAction(Actor actor) =>
         actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor);
+
+    public static bool CanAct(Actor actor) =>
+        !actor.IsIncapacitated &&
+        !actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor);
 
     internal static void Interrupt(Actor other)
     {

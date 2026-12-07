@@ -11,6 +11,7 @@ using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Towns.Services.Spells;
 using Project1.Core.World.Actions;
+using Project1.Framework.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +23,15 @@ static class ActorCombatAISystem
 
     static bool CanFlee(Actor actor)
         => !actor.Effects.Any(EffectDefOf.Fled);
+
+    static bool ShouldFlee(Actor actor)
+    {
+        if (actor.Effects.Any(EffectDefOf.Fled))
+            return false;
+        var danger = DangerFactor(actor);
+        var roll = actor.World.Random.Roll(danger);
+        return roll;
+    }
 
     static bool IsInDanger(Actor actor)
         => actor.Resources.GetPercentage(ResourceDefOf.Health) < actor[StatDefOf.RiskThreshold];// .5f;
@@ -86,28 +96,32 @@ static class ActorCombatAISystem
         if (actor.IsIncapacitated)
             throw new Exception();
 
-        var byReaction = targets.ToLookup(actor.IsEnemy);
-
         if (!CombatSystem.IsInCombat(actor))
         {
             var result = SmartEquipSystem.EvaluateEquipmentChangeNew(actor);
             if (result.ItemId != EntityRefId.Null)
                 return new WorldActionData_Equip { Decision = result };
         }
+        var danger = DangerFactor(actor);
+        var random = actor.World.Random;
 
-        var defensiveActions = new List<(WorldActionData action, float score)>();
-        var dangerFactor = DangerFactor(actor);
+        var byReaction = targets.ToLookup(actor.IsEnemy);
+        if (random.Roll(danger))
+        {
+            var defensiveActions = new List<(WorldActionData action, float score)>();
 
-        if (ConsumableSystem.CanUsePotion(actor))
-            defensiveActions.AddRange(TryPotion(actor, dangerFactor));
+            if (ConsumableSystem.CanUsePotion(actor))
+                defensiveActions.AddRange(TryPotion(actor, 1));// dangerFactor));
 
-        defensiveActions.AddRange(DecideSupport(actor, actor).Select(r => (r.action, r.score * dangerFactor)));
+            defensiveActions.AddRange(DecideSupport(actor, actor));//.Select(r => (r.action, r.score * dangerFactor)));
 
-        if (CanFlee(actor))
-            defensiveActions.Add((new WorldActionData_Default(WorldActionDefOf.Flee), dangerFactor));
-
-        var scored = defensiveActions.Union(DecideOffensive(actor, byReaction[true])).Union(DecideSupport(actor, byReaction[false]));
-
+            if (defensiveActions.Count > 0)
+                return defensiveActions.MaxBy(result => result.score).action;
+            else if(CanFlee(actor))
+                return new WorldActionData_Default(WorldActionDefOf.Flee);
+        }
+        //var scored = defensiveActions.Union(DecideOffensive(actor, byReaction[true])).Union(DecideSupport(actor, byReaction[false]));
+        var scored = DecideOffensive(actor, byReaction[true]).Union(DecideSupport(actor, byReaction[false]));
         return scored.MaxBy(result => result.score).action;
     }
 

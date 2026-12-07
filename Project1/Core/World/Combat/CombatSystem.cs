@@ -43,8 +43,8 @@ internal static class CombatSystem
         Registry.WorldEventHooksClient.Register<WorldMeleeAttackEvent>(IncrementTrackingStats);
         Registry.WorldEventHooksServer.Register<WorldMeleeAttackEvent>(IncrementTrackingStats);
 
-        Registry.WorldEventHooksClient.Register<WorldCombatFleeEvent>(OnWorldCombatFlee);
-        Registry.WorldEventHooksServer.Register<WorldCombatFleeEvent>(OnWorldCombatFlee);
+        //Registry.WorldEventHooksClient.Register<WorldCombatFleeEvent>(OnWorldCombatFlee);
+        //Registry.WorldEventHooksServer.Register<WorldCombatFleeEvent>(OnWorldCombatFlee);
 
         //Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
         //Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);

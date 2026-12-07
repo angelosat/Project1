@@ -75,4 +75,15 @@ internal class WorldComp_Encounters : WorldComp
 
     internal void SetInCombat(Actor actor, bool v)
         => this.ActiveEncounters[this.ActorsToEncounters[actor.RefId]].InCombat = v;
+
+    internal void Remove(EntityRefId actorId)
+    {
+        var encounter = this.ActiveEncounters[this.ActorsToEncounters[actorId]];
+        encounter.Remove(this.World.Resolve<Actor>(actorId));
+        this.ActorsToEncounters.Remove(actorId);
+        if (encounter.ActorCount > 1)
+            return;
+        this.ActorsToEncounters.Remove(encounter.Id);
+        encounter.MarkComplete();
+    }
 }

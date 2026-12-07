@@ -29,6 +29,13 @@ internal static class EncounterSystem
         Registry.WorldRegister<WorldInitializingEvent>(OnWorldInitializing);
         Registry.WorldRegister<EncounterBeginRequestEvent>(OnEncounterBeginRequest);
         Registry.WorldRegister<WorldMeleeAttackEvent>(OnWorldAttackEvent);
+        Registry.WorldRegister<WorldCombatFleeEvent>(OnCombatFlee);
+    }
+
+    private static void OnCombatFlee(WorldCombatFleeEvent e)
+    {
+        if(e.Success)
+            GetComp(e.World).Remove(e.ActorId);
     }
 
     private static void OnWorldAttackEvent(WorldMeleeAttackEvent e)

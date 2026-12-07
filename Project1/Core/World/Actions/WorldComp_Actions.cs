@@ -5,6 +5,7 @@ using Project1.Core.Systems.Biology;
 using Project1.Framework;
 using Project1.Framework.UI;
 using Project1.Framework.UI.Primitives;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -78,7 +79,11 @@ internal sealed class WorldComp_Actions : WorldComp
         if(this.ActiveActions.ContainsKey(actor))
             WorldActionSystem.Finish(actor);
     }
-
+    internal void InterruptWhere(Func<WorldActionRuntime, bool> filter)
+    {
+        foreach (var action in this.ActiveActions.Values.Where(filter))
+            WorldActionSystem.Finish(action.Actor);
+    }
     internal Control GetActorControl(Actor actor, int width)
     {
         var barActivity = new BarNew(

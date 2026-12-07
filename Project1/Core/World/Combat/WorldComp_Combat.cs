@@ -1,17 +1,13 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
-using Project1.Core.Systems.Stats;
-using Project1.Core.World.Actions;
 using Project1.Core.World.Frontiers;
-using Project1.Framework.Helpers;
 using System.Collections.Generic;
 
 namespace Project1.Core.World.Combat;
 
 internal sealed class WorldComp_Combat : WorldComp
 {
-    int NextId => ++field;
 
     readonly Dictionary<int, CombatRuntime> ActiveCombatSessions = [];
 
@@ -21,23 +17,16 @@ internal sealed class WorldComp_Combat : WorldComp
 
     public WorldComp_Combat(WorldBase world) : base(world)
     {
-        world.Events.ListenTo<CombatBeginEvent>(OnCombatBegin);
-        world.Events.ListenTo<CombatEndEvent>(OnCombatEnd);
-        world.Events.ListenTo<WorldMeleeAttackEvent>(OnWorldMeleeAttackEvent);
-        world.Events.ListenTo<ActorIncapacitatedEvent>(OnActorIncapacitated);
+        //world.Events.ListenTo<CombatBeginEvent>(OnCombatBegin);
+        //world.Events.ListenTo<CombatEndEvent>(OnCombatEnd);
+        //world.Events.ListenTo<WorldMeleeAttackEvent>(OnWorldMeleeAttackEvent);
+        //world.Events.ListenTo<ActorIncapacitatedEvent>(OnActorIncapacitated);
     }
 
     private void OnActorIncapacitated(ActorIncapacitatedEvent e)
     {
         if (this.Get(e.Actor.RefId) is CombatRuntime session)
             session.MarkResolved();
-    }
-
-    private void OnWorldMeleeAttackEvent(WorldMeleeAttackEvent e)
-    {
-        this.Get(e.AttackerId).Record(e.Result);
-        //var target = e.World.Resolve<Actor>(e.TargetId);
-        //WorldActionSystem.Interrupt(target);
     }
 
     private void OnCombatBegin(CombatBeginEvent e)
@@ -51,61 +40,11 @@ internal sealed class WorldComp_Combat : WorldComp
         this.UnregisterCombat(e.CombatSessionId);
     }
 
-    public void Engage(Actor instigator, Actor target)
+    private void OnWorldMeleeAttackEvent(WorldMeleeAttackEvent e)
     {
-        this.World.Events.Post(new CombatBeginEvent(this.World, instigator.RefId, target.RefId));
-    }
-
-    public void Cancel(Actor participant)
-    {
-        if (!this.ActorsToCombat.TryGetValue(participant.RefId, out int runtimeId))
-            return;
-        var runtime = this.ActiveCombatSessions[runtimeId];
-        runtime.MarkResolved();
-    }
-
-    public bool IsEngaged(Actor actor)
-    {
-        if (!this.ActorsToCombat.TryGetValue(actor.RefId, out var combat))
-            return false;
-        var runtime = this.ActiveCombatSessions[combat];
-        if (runtime.IsResolved)
-            return false;
-        if (runtime.Second == actor && runtime.IsUnstarted)
-            return false;
-        return true;
-    }
-
-    public bool AreAvailableForNewCombat(Actor attacker, Actor defender) => 
-        !(this.ActorsToCombat.ContainsKey(attacker.RefId) || this.ActorsToCombat.ContainsKey(defender.RefId));
-
-    public bool CanBeAmbushed(Actor actor) => 
-        this.IsAvailableForNewCombat(actor.RefId);
-
-    public bool IsAvailableForNewCombat(EntityRefId actorId)
-    {
-        if (this.ActorsToCombat.ContainsKey(actorId))
-            return false;
-        return true;
-    }
-
-    internal bool AvoidedCombat(Actor actor) =>
-        this.World.Random.Roll(actor[StatDefOf.AvoidAmbush]);
-
-    public override void Tick()
-    {
-        if (!this.World.Net.IsServer)
-            return;
-        var toRemove = new List<CombatRuntime>(this.ActiveCombatSessions.Count);
-        foreach (var combat in this.ActiveCombatSessions.Values)
-        {
-            if (combat.IsResolved)
-                toRemove.Add(combat);
-            else
-                combat.Tick();
-        }
-        foreach (var combat in toRemove)
-            this.World.Events.Post(new CombatEndEvent(this.World, combat.Id));
+        this.Get(e.AttackerId).Record(e.Result);
+        //var target = e.World.Resolve<Actor>(e.TargetId);
+        //WorldActionSystem.Interrupt(target);
     }
 
     CombatRuntime RegisterCombat(Actor first, Actor second)
@@ -130,6 +69,8 @@ internal sealed class WorldComp_Combat : WorldComp
         ((FrontierManager)this.World.Space).Notifier.Notify(); // HACK
     }
 
+    int NextId => ++field;
+
     internal CombatRuntime? Get(Actor actor)
     {
         if (!this.ActorsToCombat.TryGetValue(actor.RefId, out var combatId))
@@ -153,5 +94,61 @@ internal sealed class WorldComp_Combat : WorldComp
         }
         runtime = this.ActiveCombatSessions[combatId];
         return true;
+    }
+
+    public bool AreAvailableForNewCombat(Actor attacker, Actor defender) =>
+        !(this.ActorsToCombat.ContainsKey(attacker.RefId) || this.ActorsToCombat.ContainsKey(defender.RefId));
+
+    public bool CanBeAmbushed(Actor actor) =>
+        this.IsAvailableForNewCombat(actor.RefId);
+
+    public void Cancel(Actor participant)
+    {
+        if (!this.ActorsToCombat.TryGetValue(participant.RefId, out int runtimeId))
+            return;
+        var runtime = this.ActiveCombatSessions[runtimeId];
+        runtime.MarkResolved();
+    }
+
+    public void Engage(Actor instigator, Actor target)
+    {
+        this.World.Events.Post(new CombatBeginEvent(this.World, instigator.RefId, target.RefId));
+    }
+
+    public bool IsAvailableForNewCombat(EntityRefId actorId)
+    {
+        if (this.ActorsToCombat.ContainsKey(actorId))
+            return false;
+        return true;
+    }
+
+    public bool IsEngaged(Actor actor)
+    {
+        if (!this.ActorsToCombat.TryGetValue(actor.RefId, out var combat))
+            return false;
+        var runtime = this.ActiveCombatSessions[combat];
+        if (runtime.IsResolved)
+            return false;
+        if (runtime.Second == actor && runtime.IsUnstarted)
+            return false;
+        return true;
+    }
+
+
+
+    public override void Tick()
+    {
+        if (!this.World.Net.IsServer)
+            return;
+        var toRemove = new List<CombatRuntime>(this.ActiveCombatSessions.Count);
+        foreach (var combat in this.ActiveCombatSessions.Values)
+        {
+            if (combat.IsResolved)
+                toRemove.Add(combat);
+            else
+                combat.Tick();
+        }
+        foreach (var combat in toRemove)
+            this.World.Events.Post(new CombatEndEvent(this.World, combat.Id));
     }
 }

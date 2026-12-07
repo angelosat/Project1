@@ -28,56 +28,28 @@ namespace Project1.Core.Simulation;
 
 public class StaticWorld : WorldBase
 {
-    public override float Gravity => -0.015f;//-0.04f;// -0.05f; //35f;
     public const int Zenith = 14;
 
-    public bool Lighting;
-    
-    //public const int TickTime = (int)(60 * 1.44f);
-    public bool Flat;
-    public bool Trees;
+    static readonly string[] NameFirst = {"glory", "thunder", "realm", "world", "city", "town", "far", "outer", "rim", "border",
+        "land", "ville", "honor", "elder", "rock", "stone", "wood", "gold", "silver", "iron", "vale", "spring", "lake",
+        "high", "view", "mount", "valor", "thorn"};
+    static readonly string WorldsPath = GlobalVars.SaveDir + "/Worlds/Static/";
     TimeSpan ClockOffset = TimeSpan.FromHours(12);
-    public override TimeSpan Clock => this.ClockOffset + TimeSpan.FromMilliseconds((double)this.CurrentTick * Ticks.IngameMillisecondsPerTick);
-
-    public StaticMap Map => this.Maps.First() as StaticMap;
-    public override PopulationManager Population => this.PopulationManager;
-    internal readonly WorldComp_Factions Factions;
-    internal readonly WorldComp_Combat Combat;
-    internal readonly WorldComp_Actions Actions;
-    internal readonly WorldComp_LifeCycle LifeCycle;
-    internal readonly FrontierManager Frontiers;
-    public IWorldSpaceManager Space;
     ulong currentTick;
-    public override SimulationTick CurrentTick { get => this.currentTick; set => this.currentTick = value; }
 
     readonly PopulationManager PopulationManager;
-    public override void Tick()
-    {
-        this.PopulationManager.Tick();
-        foreach (var comp in this.Comps)
-            comp.Tick();
-        //this.Space.Tick();
-        this.CurrentTick++;
-    }
-    public string GetName()
-    {
-        return this.Name;
-    }
- 
-    public Random GetRandom()
-    {
-        return this.Random;
-    }
+    internal readonly WorldComp_Actions Actions;
+    internal readonly WorldComp_Combat Combat;
+    internal readonly WorldComp_Factions Factions;
+    internal readonly FrontierManager Frontiers;
+    internal readonly WorldComp_LifeCycle LifeCycle;
 
-    public int GetSeed()
-    {
-        return this.Seed;
-    }
-    public static byte[] GetHash(string inputString)
-    {
-        using HashAlgorithm algorithm = SHA256.Create();
-        return algorithm.ComputeHash(Encoding.UTF8.GetBytes(inputString));
-    }
+    //public const int TickTime = (int)(60 * 1.44f);
+    public bool Flat;
+
+    public bool Lighting;
+    public IWorldSpaceManager Space;
+    public bool Trees;
 
     StaticWorld() : base()
     {
@@ -105,18 +77,6 @@ public class StaticWorld : WorldBase
             );
 
         this.Events.Post(new WorldInitializingEvent(this));
-    }
-    public StaticWorld(string name, List<Terraformer> mutators)
-       : this()
-    {
-        if (name.IsNullEmptyOrWhiteSpace())
-            throw new ArgumentNullException();
-        this.Name = name;
-        this.SeedArray = GetHash(name);
-        this.Seed = BitConverter.ToInt32(this.SeedArray, 0);
-        this.Random = new Random(this.Seed);
-        this.Terraformers = mutators;
-        this.DefaultBlock = BlockDefOf.Soil.Block;
     }
 
     public StaticWorld(SaveTag save)
@@ -165,22 +125,41 @@ public class StaticWorld : WorldBase
         this.Terraformers.ReadListAbstract(r);
         this.Population.Read(r);
     }
-    public override void WriteData(IDataWriter w)
+    public StaticWorld(string name, List<Terraformer> mutators)
+       : this()
     {
-        base.Write(w);
-        w.Write(this.Name);
-        w.Write(this.Seed);
-        w.Write(this.CurrentTick);
-        w.Write(this.Trees);
-        w.Write(this.DefaultBlock.BlockDef);
-        this.Terraformers.WriteAbstract(w);
-        this.Population.Write(w);
+        if (name.IsNullEmptyOrWhiteSpace())
+            throw new ArgumentNullException();
+        this.Name = name;
+        this.SeedArray = GetHash(name);
+        this.Seed = BitConverter.ToInt32(this.SeedArray, 0);
+        this.Random = new Random(this.Seed);
+        this.Terraformers = mutators;
+        this.DefaultBlock = BlockDefOf.Soil.Block;
     }
-    public void GetFileInfo(out string saveDir, out string worldDir, out string worldFile)
+
+
+    GroupBox CreateUI()
     {
-        saveDir = GlobalVars.SaveDir + @"/Worlds/";
-        worldDir = this.Name + @"/";
-        worldFile = this.Name + ".world.sat";
+        var box = new GroupBox();
+        var winPop = new Lazy<Window>(() => new Window(this.PopulationManager.Gui) { Title = "Population", Movable = true, Closable = true });
+        var btnPop = new Button("Population").SetLeftClickAction(b => winPop.Value.Toggle());
+        box.AddControls(btnPop);
+
+        foreach (var p in this.Comps.Select(c => c.GetGui()).Where(p => p.HasValue))
+        {
+            var win = new Lazy<Window>(() => new Window(p.Value.control) { Title = p.Value.label, Movable = true, Closable = true });
+            var btn = new Button(p.Value.label).SetLeftClickAction(b => win.Value.Toggle());
+            box.AddControlsBottomLeft(btn);
+        }
+        return box;
+    }
+
+    //public override MapBase GetMap(int mapId) => this.Map;
+
+    internal FrontierDef /*void*/ PlaceAtRandom(Actor actor)
+    {
+        return this.Space.PlaceAtRandom(actor);
     }
 
     internal SaveTag SaveToTag()
@@ -205,17 +184,12 @@ public class StaticWorld : WorldBase
         return tag;
     }
 
-    public string GetPath()
+    public override void Draw(SpriteBatch sb, Camera cam)
     {
-        return WorldsPath + this.Name + "/";
-    }
-    static readonly string WorldsPath = GlobalVars.SaveDir + "/Worlds/Static/";
-    public static DirectoryInfo[] GetWorlds()
-    {
-        DirectoryInfo directory = new DirectoryInfo(WorldsPath);
-        if (!Directory.Exists(directory.FullName))
-            Directory.CreateDirectory(directory.FullName);
-        return directory.GetDirectories();
+        foreach (var map in this.Maps)
+        {
+            map.GetThumb().Draw(sb, cam);
+        }
     }
 
     public DirectoryInfo GetDirectory()
@@ -223,32 +197,64 @@ public class StaticWorld : WorldBase
         return new DirectoryInfo(GlobalVars.SaveDir + @"\Worlds\Static\" + this.Name + @"\");
     }
 
-    public static string GetLastWorldName()
+    public override Faction GetFaction(FactionId id)
+        => this.FactionRegistry[id];
+    public void GetFileInfo(out string saveDir, out string worldDir, out string worldFile)
     {
-        return (string)Engine.Config.Descendants("LastWorld").FirstOrDefault();
+        saveDir = GlobalVars.SaveDir + @"/Worlds/";
+        worldDir = this.Name + @"/";
+        worldFile = this.Name + ".world.sat";
     }
-
-    public override void ResolveReferences()
+    public override FrontierDef GetFrontierOf(Entity entity)
     {
-        this.Population.ResolveReferences();
-        foreach (var comp in this.Comps)
-            comp.EnsureInitialized();
-        foreach (var entity in this.Entities.Values)
-            foreach(var comp in this.Comps)
-                comp.Scan(entity);
+        return this.Space.GetFrontier(entity)?.Def;
     }
 
     public IEnumerable<(string, Action)> GetGenerationTasks()
     {
         yield return ("Generating population", this.PopulationManager.Initialize);
     }
-
-    public override void Draw(SpriteBatch sb, Camera cam)
+    public static byte[] GetHash(string inputString)
     {
-        foreach (var map in this.Maps)
-        {
-            map.GetThumb().Draw(sb, cam);
-        }
+        using HashAlgorithm algorithm = SHA256.Create();
+        return algorithm.ComputeHash(Encoding.UTF8.GetBytes(inputString));
+    }
+
+    public static string GetLastWorldName()
+    {
+        return (string)Engine.Config.Descendants("LastWorld").FirstOrDefault();
+    }
+    public string GetName()
+    {
+        return this.Name;
+    }
+
+    public string GetPath()
+    {
+        return WorldsPath + this.Name + "/";
+    }
+
+    public Random GetRandom()
+    {
+        return this.Random;
+    }
+    public static string GetRandomName()
+    {
+        var rand = new Random();
+        var name = NameFirst.SelectRandom(rand) + NameFirst.SelectRandom(rand);
+        return name.First().ToString().ToUpper() + name[1..];
+    }
+
+    public int GetSeed()
+    {
+        return this.Seed;
+    }
+    public static DirectoryInfo[] GetWorlds()
+    {
+        DirectoryInfo directory = new DirectoryInfo(WorldsPath);
+        if (!Directory.Exists(directory.FullName))
+            Directory.CreateDirectory(directory.FullName);
+        return directory.GetDirectories();
     }
     public override void OnHudCreated(Hud hud)
     {
@@ -265,23 +271,6 @@ public class StaticWorld : WorldBase
         this.Map.OnHudCreated(hud);
     }
 
-
-    GroupBox CreateUI()
-    {
-        var box = new GroupBox();
-        var winPop = new Lazy<Window>(() => new Window(this.PopulationManager.Gui) { Title = "Population", Movable = true, Closable = true });
-        var btnPop = new Button("Population").SetLeftClickAction(b => winPop.Value.Toggle());
-        box.AddControls(btnPop);
-
-        foreach (var p in this.Comps.Select(c => c.GetGui()).Where(p => p.HasValue))
-        {
-            var win = new Lazy<Window>(() => new Window(p.Value.control) { Title = p.Value.label, Movable = true, Closable = true });
-            var btn = new Button(p.Value.label).SetLeftClickAction(b => win.Value.Toggle());
-            box.AddControlsBottomLeft(btn);
-        }
-        return box;
-    }
-
     public override void OnTargetSelected(IUISelection info, ISelectable selected)
     {
         this.PopulationManager.OnTargetSelected(info, selected);
@@ -290,33 +279,47 @@ public class StaticWorld : WorldBase
     {
         this.PopulationManager.OnTargetSelected(info, selected);
     }
-    static readonly string[] NameFirst = {"glory", "thunder", "realm", "world", "city", "town", "far", "outer", "rim", "border",
-        "land", "ville", "honor", "elder", "rock", "stone", "wood", "gold", "silver", "iron", "vale", "spring", "lake",
-        "high", "view", "mount", "valor", "thorn"};
-    public static string GetRandomName()
-    {
-        var rand = new Random();
-        var name = NameFirst.SelectRandom(rand) + NameFirst.SelectRandom(rand);
-        return name.First().ToString().ToUpper() + name[1..];
-    }
-
-    //public override MapBase GetMap(int mapId) => this.Map;
-
-    internal FrontierDef /*void*/ PlaceAtRandom(Actor actor)
-    {
-        return this.Space.PlaceAtRandom(actor);
-    }
     public override /*FrontierDef*/ void PlaceAt(Entity entity, WorldSpacePosition pos)
     {
-        /*return*/  this.Space.PlaceAt(entity, pos);
+        /*return*/
+        this.Space.PlaceAt(entity, pos);
     }
-    public override FrontierDef GetFrontierOf(Entity entity)
+
+    public override void ResolveReferences()
     {
-        return this.Space.GetFrontier(entity)?.Def;
+        this.Population.ResolveReferences();
+        foreach (var comp in this.Comps)
+            comp.EnsureInitialized();
+        foreach (var entity in this.Entities.Values)
+            foreach (var comp in this.Comps)
+                comp.Scan(entity);
+    }
+    public override void Tick()
+    {
+        this.PopulationManager.Tick();
+        foreach (var comp in this.Comps)
+            comp.Tick();
+        //this.Space.Tick();
+        this.CurrentTick++;
+    }
+    public override void WriteData(IDataWriter w)
+    {
+        base.Write(w);
+        w.Write(this.Name);
+        w.Write(this.Seed);
+        w.Write(this.CurrentTick);
+        w.Write(this.Trees);
+        w.Write(this.DefaultBlock.BlockDef);
+        this.Terraformers.WriteAbstract(w);
+        this.Population.Write(w);
     }
 
-    public override Faction GetFaction(FactionId id)
-        => this.FactionRegistry[id];
+    public override TimeSpan Clock => this.ClockOffset + TimeSpan.FromMilliseconds((double)this.CurrentTick * Ticks.IngameMillisecondsPerTick);
+    public override SimulationTick CurrentTick { get => this.currentTick; set => this.currentTick = value; }
+    public override float Gravity => -0.015f;//-0.04f;// -0.05f; //35f;
 
-   
+    public StaticMap Map => this.Maps.First() as StaticMap;
+    public override PopulationManager Population => this.PopulationManager;
+
+
 }

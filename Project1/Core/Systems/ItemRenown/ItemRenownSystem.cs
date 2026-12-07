@@ -36,8 +36,8 @@ internal static class ItemRenownSystem
             return;
         var world = e.World;
         var attacker = world.Resolve<Actor>(e.AttackerId);
-        var combat = world.Combat.Get(attacker);
-        var defender = combat.GetOther(attacker);
+        //var combat = world.Combat.Get(attacker);
+        var defender = world.Resolve<Actor>(e.TargetId);// combat.GetOther(attacker);
         if (attacker.Gear.Weapon is Entity weapon)
             UpdateRenown(weapon);
         if(e.Result.BodyPart is GearSlotDef slot && defender[slot] is Entity armor)

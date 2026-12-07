@@ -1,9 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
-using Project1.Core.Systems.Magic;
 using Project1.Framework;
-
-#nullable enable
 
 namespace Project1.Core.Systems.Effects;
 
@@ -20,14 +17,6 @@ static class EffectsSystem
 
         Registry.WorldEventHooksClient.Register<ActorEffectRemovedIndexedEvent>(OnActorEffectIndexedRemoved);
         Registry.WorldEventHooksServer.Register<ActorEffectRemovedIndexedEvent>(OnActorEffectIndexedRemoved);
-    }
-
-    public static void RequestEffectApplication(Actor actor, EffectConfig config, EffectSchedule schedule)
-    {
-        actor.World.Events.Post(new ActorEffectAppliedNewNewEvent((StaticWorld)actor.World,
-                                                                  actor.RefId,
-                                                                  config,
-                                                                  schedule));
     }
 
     private static void OnActorEffectAppliedNew(ActorEffectAppliedNewNewEvent e)
@@ -62,5 +51,13 @@ static class EffectsSystem
         var actor = world.Resolve<Actor>(e.ActorId);
         var effectDef = e.EffectDef;
         actor.Effects.RemoveInternal(effectDef);
+    }
+
+    public static void RequestEffectApplication(Actor actor, EffectConfig config, EffectSchedule schedule)
+    {
+        actor.World.Events.Post(new ActorEffectAppliedNewNewEvent((StaticWorld)actor.World,
+                                                                  actor.RefId,
+                                                                  config,
+                                                                  schedule));
     }
 }

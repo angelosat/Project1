@@ -22,16 +22,9 @@ internal static class WorldActionSystem
 
     private static void OnCombatFlee(WorldCombatFleeEvent e)
     {
-        if(e.Success)
+        if (e.Success)
             e.World.Actions.InterruptWhere(r => r.Data is WorldActionData_Attack attack && attack.TargetId == e.ActorId); // HACK
     }
-
-    //private static void OnAttack(WorldMeleeAttackEvent e)
-    //{
-    //    var target = e.World.Resolve<Actor>(e.TargetId);
-    //    if (!CombatSystem.IsInCombat(target))
-    //        Interrupt(target);
-    //}
 
     private static void OnWorldActionBeginRequest(WorldActionBeginRequestEvent e)
     {
@@ -45,6 +38,14 @@ internal static class WorldActionSystem
         e.World.Actions.Finish(actor);
     }
 
+    internal static WorldActionData CreateData(WorldActionDef def) =>
+        ActivatorSafe<WorldActionData>.CreateInstance(def.Worker.DataType);
+
+    internal static void Interrupt(Actor other)
+    {
+        (other.World as StaticWorld).Actions.Interrupt(other);
+    }
+
     public static void Begin(Actor actor, WorldActionData data)
     {
         if (actor.Net.IsClient)
@@ -52,25 +53,15 @@ internal static class WorldActionSystem
         actor.World.Events.Post(new WorldActionBeginRequestEvent((StaticWorld)actor.World, actor.RefId, data));
     }
 
-    public static void Finish(Actor actor)
-    {
-        //if (actor.Net.IsClient)
-        //    throw new InvalidOperationException();
-        actor.World.Events.Post(new WorldActionFinishRequestEvent((StaticWorld)actor.World, actor.RefId));
-    }
-
-    internal static WorldActionData CreateData(WorldActionDef def) => 
-        ActivatorSafe<WorldActionData>.CreateInstance(def.Worker.DataType);
-
-    public static bool HasActiveAction(Actor actor) =>
-        actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor);
-
     public static bool CanAct(Actor actor) =>
         !actor.IsIncapacitated &&
         actor.World.GetComp<WorldComp_Actions>().CanAct(actor);
 
-    internal static void Interrupt(Actor other)
+    public static void Finish(Actor actor)
     {
-        (other.World as StaticWorld).Actions.Interrupt(other);
+        actor.World.Events.Post(new WorldActionFinishRequestEvent((StaticWorld)actor.World, actor.RefId));
     }
+
+    public static bool HasActiveAction(Actor actor) =>
+        actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor);
 }

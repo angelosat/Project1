@@ -20,7 +20,17 @@ namespace Project1.Core.Systems.Encounters;
 
 internal sealed class Encounter_OtherActor : EncounterWorker
 {
-    sealed record Context(EntityRefId Other) : EncounterContext;
+
+    private static void HealArbitrary(Actor actor, Actor other)
+    {
+        var health = other.Resources.View(ResourceDefOf.Health);
+        var heal = -health.Value + 10;
+        health.ApplyDelta(heal, actor);
+        actor.World.Events.Post(new ActorHelpedIncapacitatedEvent(actor, other, null));
+        $"{actor} healed {other} for {heal}".ToConsole();
+        if (actor.World.Resolve((EntityRefId)other.RefId) is null)
+            throw new System.Exception();
+    }
 
     private static bool TryUsePotion(Actor actor, Actor other)
     {
@@ -38,38 +48,6 @@ internal sealed class Encounter_OtherActor : EncounterWorker
                 throw new System.Exception();
         }
         return true;
-    }
-
-    private static void HealArbitrary(Actor actor, Actor other)
-    {
-        var health = other.Resources.View(ResourceDefOf.Health);
-        var heal = -health.Value + 10;
-        health.ApplyDelta(heal, actor);
-        actor.World.Events.Post(new ActorHelpedIncapacitatedEvent(actor, other, null));
-        $"{actor} healed {other} for {heal}".ToConsole();
-        if (actor.World.Resolve((EntityRefId)other.RefId) is null)
-            throw new System.Exception();
-    }
-
-    internal override IEnumerable<(EncounterDef encounter, EncounterContext? context, int weight)> GetCandidates(FrontierRuntime frontier, Actor actor)
-    {
-        var world = (StaticWorld)actor.World;
-        //FactionsSystem.AreEnemies(actor, )
-        //if (!world.Combat.IsAvailableForNewCombat(actor))
-        //    yield break;
-
-        var candidateActors =
-            frontier.ActorsActiveNew.Select(e => actor.World.Resolve<Actor>(e))
-            .Where(a => a != actor)
-            .Where(a => !FactionsSystem.AreEnemies(actor, a)
-                        || (world.Combat.CanBeAmbushed(a)
-                            && !world.Combat.AvoidedCombat(a)));
-
-        //foreach (var k in frontier.ActorsActiveNew
-        //    .Where(a => a != actor.RefId && world.Combat.IsAvailableForNewCombat(a) && !actor.IsIncapacitated)
-        //    .Select(id => (EncounterDefOf.ActorEncounter, new Context(id), 1000)))
-        foreach(var k in candidateActors.Select(a => (EncounterDefOf.ActorEncounter, new Context(a.RefId), 1000)))
-            yield return k;
     }
 
     internal override WorldActionData? DecideAction(Actor actor, EncounterContext context)
@@ -93,18 +71,44 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         {
             if (other.IsIncapacitated)
             {
-                if(other.Inventory.GetChildren().Any() || other.Gear.GetChildren().Any())
-                    return new WorldActionData_Loot { Loot = [], LootTargetId = other.RefId  };
+                if (other.Inventory.GetChildren().Any() || other.Gear.GetChildren().Any())
+                    return new WorldActionData_Loot { Loot = [], LootTargetId = other.RefId };
             }
             else
             {
-                if(ActorCombatAISystem.IsConfident(actor))
+                if (ActorCombatAISystem.IsConfident(actor))
                     // TODO maybe start an attack immediately and create a combat session implicitly
                     return new WorldActionData_CombatEngage { TargetId = ctx.Other };
             }
         }
         return null;
     }
+
+    internal override IEnumerable<(EncounterDef encounter, EncounterContext? context, int weight)> GetCandidates(FrontierRuntime frontier, Actor actor)
+    {
+        var world = (StaticWorld)actor.World;
+        //FactionsSystem.AreEnemies(actor, )
+        //if (!world.Combat.IsAvailableForNewCombat(actor))
+        //    yield break;
+
+        var candidateActors =
+            frontier.ActorsActiveNew.Select(e => actor.World.Resolve<Actor>(e))
+            .Where(a => a != actor)
+            .Where(a => EncounterSystem.IsAvailableForEncounter(a) ||
+                        (FactionsSystem.AreEnemies(actor, a)
+                        && !CombatSystem.AvoidedCombat(a)));
+        //!FactionsSystem.AreEnemies(actor, a)
+        //|| !CombatSystem.AvoidedCombat(a));
+        //(world.Combat.CanBeAmbushed(a) && !CombatSystem.AvoidedCombat(a)));
+
+        //foreach (var k in frontier.ActorsActiveNew
+        //    .Where(a => a != actor.RefId && world.Combat.IsAvailableForNewCombat(a) && !actor.IsIncapacitated)
+        //    .Select(id => (EncounterDefOf.ActorEncounter, new Context(id), 1000)))
+        foreach (var k in candidateActors.Select(a => (EncounterDefOf.ActorEncounter, new Context(a.RefId), 1000)))
+            yield return k;
+    }
+
+    sealed record Context(EntityRefId Other) : EncounterContext;
 
     record struct ActorsMetOffMapEvent(Actor Actor, Actor Other) : IEventPayload;
 

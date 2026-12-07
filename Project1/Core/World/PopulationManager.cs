@@ -17,7 +17,6 @@ using Project1.Core.Towns;
 using Project1.Core.Towns.AI.Needs;
 using Project1.Core.UI;
 using Project1.Core.UI.Hud;
-using Project1.Core.World.Combat;
 using Project1.Core.World.Frontiers;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -29,26 +28,25 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 
-#nullable enable
-
 namespace Project1.Core.World;
 
 public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
 {
-    bool Populated;
-    readonly ObservableCollection<WorldInhabitantView> WorldInhabitants = [];
-    public IEnumerable<WorldInhabitantView> AllActors => this.WorldInhabitants;
-    public readonly StaticWorld World;
-    const int WorldPopulationCap = 6;//3;//1;//0;//6;
+    const int InitialApproval = 50;
     //const int TargetCount_Adventurers = 10, TargetCount_Bandits = 8;
     const int TargetCount_Adventurers = 1, TargetCount_Bandits = 1;
-    public int WorldPopulationCount { get; private set; }
     const float TickRate = 1 / 3f, InitialChance = .05f, VisitChanceBaseRate = .001f;// 2 seconds per tick //1 tick per second 
-    const int InitialApproval = 50;
-    readonly HashSet<int> Undiscovered = [];
+    const int WorldPopulationCap = 6;//3;//1;//0;//6;
+
+    Control _gui;
+    bool Populated;
     readonly Scheduler Schedule = new(Ticks.FromMinutes(1));
 
     int TickCount = (int)(Ticks.PerSecond / TickRate);
+    readonly HashSet<int> Undiscovered = [];
+    readonly ObservableCollection<WorldInhabitantView> WorldInhabitants = [];
+    public readonly StaticWorld World;
+
     public PopulationManager(StaticWorld world)
     {
         this.World = world;
@@ -56,165 +54,18 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         world.Events.ListenTo<EntityRegisteredEvent>(OnEntityRegistered);
     }
 
-    private void OnEntityDisposed(EntityDisposedEvent e)
-    {
-        if (e.Entity is Actor actor)
-        {
-            if (this.WorldInhabitants.FirstOrDefault(v => v.Actor == actor) is not WorldInhabitantView view)
-                return;
-            this.WorldInhabitants.Remove(view);
-            this.WorldPopulationCount--;
-        }
-
-    }
-    private void OnEntityRegistered(EntityRegisteredEvent e)
-    {
-        if (e.Entity is Actor actor)
-        {
-            if (this.WorldInhabitants.FirstOrDefault(v => v.Actor == actor) is WorldInhabitantView existing)
-                throw new Exception();
-            this.WorldInhabitants.Add(new(actor));
-            this.WorldPopulationCount++;
-            this.Undiscovered.Add(actor.RefId);
-        }
-    }
-
-    public void Tick()
-    {
-        if (this.Schedule.OnSchedule(this.World.CurrentTick))
-            this.PopulateRuntime();
-    }
-
-    internal void Initialize()
-    {
-        this.InitializeInhabitants();
-    }
-
-    void InitializeInhabitants()
-    {
-        for (int i = 0; i < WorldPopulationCap; i++)
-        {
-            var actor = GenerateInhabitant(RoleMetaDefOf.Adventurer);
-            this.World.Register(actor);
-            this.RegisterVisitor(actor);
-        }
-    }
-
-    private Actor? PopulateRuntime()
-    {
-        var net = this.World.Net;
-        if (!net.IsServer)
-            return null;
-        //if (net.IsServer && this.WorldPopulationCount < WorldPopulationCap)
-        if (this.ChooseRole() is RoleMetaDef role)
-        {
-            var actor = GenerateInhabitant(role);
-            this.World.Register(actor);
-            var chosenPlace = this.World.PlaceAtRandom(actor);
-            actor.AI.Meta.SetTargetFrontier(chosenPlace);
-            net.Report($"{actor.Name} created and placed at {chosenPlace.LabelReadable}");
-            return actor;
-        }
-        return null;
-    }
-
     RoleMetaDef? ChooseRole()
     {
-        if(this.World.Factions.AdventurerCount < TargetCount_Adventurers)
+        if (this.World.Factions.AdventurerCount < TargetCount_Adventurers)
         {
             return RoleMetaDefOf.Adventurer;
         }
-        if(this.World.Factions.BanditCount < TargetCount_Bandits)
+        if (this.World.Factions.BanditCount < TargetCount_Bandits)
         {
             return RoleMetaDefOf.Npc;
         }
         return null;
     }
-   
-    private Actor GenerateInhabitant(RoleMetaDef role)
-    {
-        var actor = ActorSystem.Create(ActorDnaDefOf.Npc, role);
-        this.World.AllocateRefId(actor);
-        var coins = ItemDefOf.Coins.Create().SetStackSize(500);
-        var townscroll = ConsumableSystem.CreateScroll(SpellDefOf.Teleporting, MaterialDefOf.ShrubStem, QualitySystem.Random);
-        var inventory = actor.Inventory;
-        inventory.InsertAndClaim(coins);
-        inventory.InsertAndClaim(townscroll);
-        //var need = actor.GetNeed(AdventurerNeedsDefOf.Adventuring);
-        //need.Value = this.World.Random.Next(0, 100);
-        //actor.Needs.SetPercentage(NeedDefOf.Energy, .1f);
-        actor.Attributes.Randomize();
-        actor.Skills.Randomize();
-        actor.Skills.SetLevel(SkillDefOf.Unarmed, 50);
-        actor.Skills.SetLevel(SkillDefOf.Swords, 50); 
-        actor.Skills.SetLevel(SkillDefOf.Axes, 50); 
-        actor.Skills.SetLevel(SkillDefOf.Daggers, 50); 
-        actor.Skills.SetLevel(SkillDefOf.Maces, 50);
-
-        //actor.Spellbook.Add(SpellDefOf.Healing);
-        //actor.Spellbook.Add(SpellDefOf.Fireball);
-
-        //actor.Resources.SetPercentage(ResourceDefOf.Health, .2f);
-
-        //var damagedTool = ToolSystem.CreateRandom(this.World.Random, 1);
-        //var damagedTool = ToolSystem.CreateRandomNew(this.World.Random);
-        var damagedTool = ToolSystem.CreateRandom(GearSlotDefOf.Mainhand, this.World.Random);
-        var gear = ToolSystem.CreateRandom(GearSlotDefOf.Chest, this.World.Random);
-        damagedTool.Resources.SetPercentage(ResourceDefOf.Durability, .05f);
-        inventory.InsertAndClaim(damagedTool);
-        inventory.InsertAndClaim(gear);
-
-        //foreach (var slot in actor.Gear.SlotDefs)
-        //    if(ToolSystem.CreateRandom(slot, this.World.Random) is Entity item)
-        //        inventory.InsertAndClaim(item);
-
-        //var healPot = ConsumableSystem.Create(ConsumableDefOf.Potion, PotionSystem.GetMaterialRequired(EffectDefOf.RestoreResource, ResourceDefOf.Health), QualityDefOf.Common);
-        //inventory.InsertAndClaim(healPot);
-        var healPotNew = ConsumableSystem.Create(ConsumableDefOf.Potion, SpellDefOf.Healing, QualityDefOf.Common);
-        //inventory.InsertAndClaim(healPotNew);
-
-        //this.World.Register(actor);
-
-        //foreach (var i in inventory.Items)
-        //    i.SetOwnerNew(actor);
-
-        return actor;
-    }
-
-    private void RegisterVisitor(Actor actor)
-    {
-        var props = new WorldInhabitantView(this.World, actor, InitialChance, InitialApproval) { OffsiteArea = FrontierDefOf.Forest };
-        this.WorldInhabitants.Add(props);
-    }
-
-    public IEnumerable<WorldInhabitantView> Find(Func<WorldInhabitantView, bool> pred)
-    {
-        foreach (var v in this.WorldInhabitants.Where(pred))
-            yield return v;
-    }
-
-    internal IEnumerable<WorldInhabitantView> GetVisitorProperties()
-    {
-        foreach (var v in this.WorldInhabitants)
-            yield return v;
-    }
-
-    internal WorldInhabitantView GetVisitorProperties(Actor actor)
-    {
-        return this.WorldInhabitants.FirstOrDefault(v => v.Actor == actor);
-    }
-
-    internal void OnTargetSelected(IUISelection info, ISelectable selected)
-    {
-    }
-
-    internal void OnTargetSelected(SelectionManager info, ISelectable selected)
-    {
-    }
-
-    Control _gui;
-
-    public Control Gui => this._gui ??= this.CreateGui();
     ScrollableBoxNewNewNew CreateGui()
     {
         var box = new ScrollableBoxNewNewNew(200, UIManager.LargeButton.Height * 8, ScrollModes.Vertical);
@@ -263,6 +114,67 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         return btnnew;
     }
 
+    static void ForceVisitDepart(Actor actor)
+    {
+        var serverActor = Server.Instance.World.Resolve<Actor>(actor.RefId);
+        var newPercentage = serverActor.Map == null ? 1f : 0;// 0 : 1f;
+        serverActor.Needs.SetPercentage(AdventurerNeedsDefOf.Adventuring, newPercentage);
+        serverActor.AI.Meta.LocationDecision.Reset();
+        var debugmsg = $"{serverActor.Name}'s visit chance modifier set to 1";
+        Server.Instance.ConsoleBox.Write(debugmsg);
+        DebugConsole.Write(DebugConsole.Debug, debugmsg);
+    }
+
+    private Actor GenerateInhabitant(RoleMetaDef role)
+    {
+        var actor = ActorSystem.Create(ActorDnaDefOf.Npc, role);
+        this.World.AllocateRefId(actor);
+        var coins = ItemDefOf.Coins.Create().SetStackSize(500);
+        var townscroll = ConsumableSystem.CreateScroll(SpellDefOf.Teleporting, MaterialDefOf.ShrubStem, QualitySystem.Random);
+        var inventory = actor.Inventory;
+        inventory.InsertAndClaim(coins);
+        inventory.InsertAndClaim(townscroll);
+        //var need = actor.GetNeed(AdventurerNeedsDefOf.Adventuring);
+        //need.Value = this.World.Random.Next(0, 100);
+        //actor.Needs.SetPercentage(NeedDefOf.Energy, .1f);
+        actor.Attributes.Randomize();
+        actor.Skills.Randomize();
+        actor.Skills.SetLevel(SkillDefOf.Unarmed, 50);
+        actor.Skills.SetLevel(SkillDefOf.Swords, 50);
+        actor.Skills.SetLevel(SkillDefOf.Axes, 50);
+        actor.Skills.SetLevel(SkillDefOf.Daggers, 50);
+        actor.Skills.SetLevel(SkillDefOf.Maces, 50);
+
+        //actor.Spellbook.Add(SpellDefOf.Healing);
+        //actor.Spellbook.Add(SpellDefOf.Fireball);
+
+        //actor.Resources.SetPercentage(ResourceDefOf.Health, .2f);
+
+        //var damagedTool = ToolSystem.CreateRandom(this.World.Random, 1);
+        //var damagedTool = ToolSystem.CreateRandomNew(this.World.Random);
+        var damagedTool = ToolSystem.CreateRandom(GearSlotDefOf.Mainhand, this.World.Random);
+        var gear = ToolSystem.CreateRandom(GearSlotDefOf.Chest, this.World.Random);
+        damagedTool.Resources.SetPercentage(ResourceDefOf.Durability, .05f);
+        inventory.InsertAndClaim(damagedTool);
+        inventory.InsertAndClaim(gear);
+
+        //foreach (var slot in actor.Gear.SlotDefs)
+        //    if(ToolSystem.CreateRandom(slot, this.World.Random) is Entity item)
+        //        inventory.InsertAndClaim(item);
+
+        //var healPot = ConsumableSystem.Create(ConsumableDefOf.Potion, PotionSystem.GetMaterialRequired(EffectDefOf.RestoreResource, ResourceDefOf.Health), QualityDefOf.Common);
+        //inventory.InsertAndClaim(healPot);
+        var healPotNew = ConsumableSystem.Create(ConsumableDefOf.Potion, SpellDefOf.Healing, QualityDefOf.Common);
+        //inventory.InsertAndClaim(healPotNew);
+
+        //this.World.Register(actor);
+
+        //foreach (var i in inventory.Items)
+        //    i.SetOwnerNew(actor);
+
+        return actor;
+    }
+
     string GetStatusText(Actor actor)
     {
         if (actor.IsIncapacitated)
@@ -274,15 +186,91 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         return ((FrontierManager)this.World.Space).GetStatusText(actor);
     }
 
-    static void ForceVisitDepart(Actor actor)
+    void InitializeInhabitants()
     {
-        var serverActor = Server.Instance.World.Resolve<Actor>(actor.RefId);
-        var newPercentage = serverActor.Map == null ? 1f : 0;// 0 : 1f;
-        serverActor.Needs.SetPercentage(AdventurerNeedsDefOf.Adventuring, newPercentage);
-        serverActor.AI.Meta.LocationDecision.Reset();
-        var debugmsg = $"{serverActor.Name}'s visit chance modifier set to 1";
-        Server.Instance.ConsoleBox.Write(debugmsg);
-        DebugConsole.Write(DebugConsole.Debug, debugmsg);
+        for (int i = 0; i < WorldPopulationCap; i++)
+        {
+            var actor = GenerateInhabitant(RoleMetaDefOf.Adventurer);
+            this.World.Register(actor);
+            this.RegisterVisitor(actor);
+        }
+    }
+
+    private void OnEntityDisposed(EntityDisposedEvent e)
+    {
+        if (e.Entity is Actor actor)
+        {
+            if (this.WorldInhabitants.FirstOrDefault(v => v.Actor == actor) is not WorldInhabitantView view)
+                return;
+            this.WorldInhabitants.Remove(view);
+            this.WorldPopulationCount--;
+        }
+
+    }
+    private void OnEntityRegistered(EntityRegisteredEvent e)
+    {
+        if (e.Entity is Actor actor)
+        {
+            if (this.WorldInhabitants.FirstOrDefault(v => v.Actor == actor) is WorldInhabitantView existing)
+                throw new Exception();
+            this.WorldInhabitants.Add(new(actor));
+            this.WorldPopulationCount++;
+            this.Undiscovered.Add(actor.RefId);
+        }
+    }
+
+    private Actor? PopulateRuntime()
+    {
+        var net = this.World.Net;
+        if (!net.IsServer)
+            return null;
+        //if (net.IsServer && this.WorldPopulationCount < WorldPopulationCap)
+        if (this.ChooseRole() is RoleMetaDef role)
+        {
+            var actor = GenerateInhabitant(role);
+            this.World.Register(actor);
+            var chosenPlace = this.World.PlaceAtRandom(actor);
+            actor.AI.Meta.SetTargetFrontier(chosenPlace);
+            net.Report($"{actor.Name} created and placed at {chosenPlace.LabelReadable}");
+            return actor;
+        }
+        return null;
+    }
+
+    private void RegisterVisitor(Actor actor)
+    {
+        var props = new WorldInhabitantView(this.World, actor, InitialChance, InitialApproval) { OffsiteArea = FrontierDefOf.Forest };
+        this.WorldInhabitants.Add(props);
+    }
+
+    internal IEnumerable<WorldInhabitantView> GetVisitorProperties()
+    {
+        foreach (var v in this.WorldInhabitants)
+            yield return v;
+    }
+
+    internal WorldInhabitantView GetVisitorProperties(Actor actor)
+    {
+        return this.WorldInhabitants.FirstOrDefault(v => v.Actor == actor);
+    }
+
+    internal void Initialize()
+    {
+        this.InitializeInhabitants();
+    }
+
+    internal void OnTargetSelected(IUISelection info, ISelectable selected)
+    {
+    }
+
+    internal void OnTargetSelected(SelectionManager info, ISelectable selected)
+    {
+    }
+
+    public IEnumerable<WorldInhabitantView> Find(Func<WorldInhabitantView, bool> pred)
+    {
+        foreach (var v in this.WorldInhabitants.Where(pred))
+            yield return v;
     }
 
     public void ResolveReferences()
@@ -295,7 +283,20 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
             this.WorldPopulationCount++;
         }
     }
- 
+
+    public void Tick()
+    {
+        if (this.Schedule.OnSchedule(this.World.CurrentTick))
+            this.PopulateRuntime();
+    }
+
+    public IEnumerable<WorldInhabitantView> AllActors => this.WorldInhabitants;
+
+    public Control Gui => this._gui ??= this.CreateGui();
+    public int WorldPopulationCount { get; private set; }
+
+    #region ISaveable implementations
+
     public SaveTag Save(string name = "")
     {
         var tag = new SaveTag(SaveTag.Types.Compound, name);
@@ -312,7 +313,8 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         this.Undiscovered.TryLoad(tag, "Undiscovered");
         return this;
     }
-
+    #endregion
+    #region ISerializable implementations
     public void Write(IDataWriter w)
     {
         w.Write(this.Undiscovered);
@@ -323,4 +325,5 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         this.Undiscovered.Read(r);
         return this;
     }
+    #endregion
 }

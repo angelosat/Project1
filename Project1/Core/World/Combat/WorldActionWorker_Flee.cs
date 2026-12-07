@@ -11,8 +11,9 @@ internal sealed record WorldActionData_Flee : WorldActionData
 
 internal sealed class WorldActionWorker_Flee : WorldActionWorker
 {
-    internal override Type DataType => typeof(WorldActionData_Flee);
 
     internal override void Resolve(Actor actor, WorldActionData data) =>
         CombatSystem.AttemptFlee(actor);
+
+    internal override Type DataType => typeof(WorldActionData_Flee);
 }

@@ -29,11 +29,6 @@ internal sealed class WorldComp_Actions : WorldComp
         this.Interrupt(e.Actor);
     }
 
-    public override void Tick()
-    {
-        this.TickActions(); // moved the client guard inside so i can increment its progress on clients
-    }
-
     void TickActions()
     {
         foreach (var action in this.ActiveActions.Values.ToArray())
@@ -42,24 +37,10 @@ internal sealed class WorldComp_Actions : WorldComp
             if (action.IsFinished && this.World.Net.IsServer)
             {
                 WorldActionSystem.Finish(action.Actor);
-                action.Resolve(); 
+                action.Resolve();
             }
         }
     }
-
-    public WorldActionRuntime? GetAction(Actor actor)
-        => this.ActiveActions.GetValueOrDefault(actor);
-
-    public string GetStatusText(Actor actor)
-    {
-        var action = this.GetAction(actor);
-        if (action is null)
-            return "idle";
-        return action.GetStatusText();
-    }
-
-    internal bool HasActiveAction(Actor actor)
-        => this.ActiveActions.ContainsKey(actor);
 
     internal WorldActionRuntime Begin(Actor actor, WorldActionData data)
     {
@@ -70,23 +51,21 @@ internal sealed class WorldComp_Actions : WorldComp
         return runtime;
     }
 
+    internal bool CanAct(Actor actor)
+    {
+        if (actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor))
+            return false;
+        if (this.Cooldowns.TryGetValue(actor.RefId, out var tick) && actor.World.CurrentTick < tick)
+            return false;
+        this.Cooldowns.Remove(actor.RefId);
+        return true;
+    }
+
     internal void Finish(Actor actor)
     {
         if (this.ActiveActions.Remove(actor))
             this.World.Events.Post(new WorldActionFinishedEvent(actor));
         this.SetCooldown(actor, actor.World.CurrentTick + BaseCooldown);
-    }
-
-    internal void Interrupt(Actor actor)
-    {
-        if(this.ActiveActions.ContainsKey(actor))
-            WorldActionSystem.Finish(actor);
-    }
-
-    internal void InterruptWhere(Func<WorldActionRuntime, bool> filter)
-    {
-        foreach (var action in this.ActiveActions.Values.Where(filter))
-            WorldActionSystem.Finish(action.Actor);
     }
 
     internal Control GetActorControl(Actor actor, int width)
@@ -99,16 +78,37 @@ internal sealed class WorldComp_Actions : WorldComp
         return barActivity;
     }
 
+    internal bool HasActiveAction(Actor actor)
+        => this.ActiveActions.ContainsKey(actor);
+
+    internal void Interrupt(Actor actor)
+    {
+        if (this.ActiveActions.ContainsKey(actor))
+            WorldActionSystem.Finish(actor);
+    }
+
+    internal void InterruptWhere(Func<WorldActionRuntime, bool> filter)
+    {
+        foreach (var action in this.ActiveActions.Values.Where(filter))
+            WorldActionSystem.Finish(action.Actor);
+    }
+
     internal void SetCooldown(Actor actor, SimulationTick tick)
         => this.Cooldowns[actor.RefId] = tick;
 
-    internal bool CanAct(Actor actor)
+    public WorldActionRuntime? GetAction(Actor actor)
+        => this.ActiveActions.GetValueOrDefault(actor);
+
+    public string GetStatusText(Actor actor)
     {
-        if(actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor))
-            return false;
-        if (this.Cooldowns.TryGetValue(actor.RefId, out var tick) && actor.World.CurrentTick < tick)
-            return false;
-        this.Cooldowns.Remove(actor.RefId);
-        return true;
+        var action = this.GetAction(actor);
+        if (action is null)
+            return "idle";
+        return action.GetStatusText();
+    }
+
+    public override void Tick()
+    {
+        this.TickActions(); // moved the client guard inside so i can increment its progress on clients
     }
 }

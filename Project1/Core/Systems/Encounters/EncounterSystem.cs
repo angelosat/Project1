@@ -26,22 +26,10 @@ internal static class EncounterSystem
 
         Registry.WorldRegister<WorldInitializingEvent>(OnWorldInitializing);
         Registry.WorldRegister<EncounterBeginRequestEvent>(OnEncounterBeginRequest);
+        Registry.WorldRegister<EncounterActorRemoveEvent>(OnEncounterActorRemove);
+        Registry.WorldRegister<EncounterRemoveEvent>(OnEncounterRemove);
         Registry.WorldRegister<WorldMeleeAttackEvent>(OnWorldAttackEvent);
         Registry.WorldRegister<WorldCombatFleeEvent>(OnCombatFlee);
-    }
-
-    private static void OnCombatFlee(WorldCombatFleeEvent e)
-    {
-        if(e.Success)
-            GetComp(e.World).Remove(e.ActorId);
-    }
-
-    private static void OnWorldAttackEvent(WorldMeleeAttackEvent e)
-    {
-        var target = e.World.Resolve<Actor>(e.TargetId);
-        if (!IsInCombat(target))
-            WorldActionSystem.Interrupt(target);
-        GetComp(e.World).SetInCombat(target, true);
     }
 
     static IEnumerable<EncounterDef> GetAvailableEncounters(Actor actor)
@@ -55,8 +43,32 @@ internal static class EncounterSystem
     static WorldComp_Encounters GetComp(WorldBase world) =>
         world.GetComp<WorldComp_Encounters>();
 
+    private static void OnCombatFlee(WorldCombatFleeEvent e)
+    {
+        if (e.Success)
+            GetComp(e.World).RemoveActor(e.ActorId);
+    }
+
+    private static void OnEncounterActorRemove(EncounterActorRemoveEvent e)
+    {
+        e.World.GetComp<WorldComp_Encounters>().RemoveActors(e.ActorIds);
+    }
+
     private static void OnEncounterBeginRequest(EncounterBeginRequestEvent e)
         => GetComp(e.World).Create(e.ActorIds.Select(id => e.World.Resolve<Actor>(id)));
+
+    private static void OnEncounterRemove(EncounterRemoveEvent e)
+    {
+        e.World.GetComp<WorldComp_Encounters>().RemoveEncounter(e.EncounterId);
+    }
+
+    private static void OnWorldAttackEvent(WorldMeleeAttackEvent e)
+    {
+        var target = e.World.Resolve<Actor>(e.TargetId);
+        if (!IsInCombat(target))
+            WorldActionSystem.Interrupt(target);
+        GetComp(e.World).SetInCombat(target, true);
+    }
 
     private static void OnWorldInitializing(WorldInitializingEvent e)
     {
@@ -67,8 +79,24 @@ internal static class EncounterSystem
     internal static void Engage(StaticWorld world, IEnumerable<Actor> actors) =>
         world.Events.Post(new EncounterBeginRequestEvent(world, [.. actors.Select(a => a.RefId)]));
 
+    internal static bool IsAvailableForEncounter(Actor a)
+        => GetComp(a.World).IsEngaged(a);
+
     internal static bool IsEngaged(Actor actor) =>
         GetComp(actor.World).IsEngaged(actor);
+
+    internal static bool IsInCombat(Actor actor)
+        => GetComp(actor.World).IsInCombat(actor);
+
+    internal static void RemoveActor(Actor actor)
+    {
+        actor.World.Events.Post(new EncounterActorRemoveEvent((StaticWorld)actor.World, [actor.RefId]));
+    }
+
+    internal static void RemoveEncounter(StaticWorld world, int id)
+    {
+        world.Events.Post(new EncounterRemoveEvent(world, id));
+    }
 
     internal static void Roll(Actor actor, FrontierRuntime frontier)
     {
@@ -82,9 +110,6 @@ internal static class EncounterSystem
         if (data is null)
             return;
     }
-
-    internal static bool IsInCombat(Actor actor)
-        => GetComp(actor.World).IsInCombat(actor);
 
     extension(Actor actor)
     {
@@ -104,5 +129,35 @@ internal record struct EncounterBeginRequestEvent(StaticWorld World, EntityRefId
 
     public readonly IDataWriter Write(IDataWriter w)
         => w.Write(this.ActorIds);
+    #endregion
+}
+
+[NetworkReplicate]
+internal record struct EncounterActorRemoveEvent(StaticWorld World, EntityRefId[] ActorIds)
+    : IWorldEvent, ISerializableNewNew<EncounterActorRemoveEvent>
+{
+    #region ISerializableNewNew implementations
+    public static EncounterActorRemoveEvent Create(IDataReader r) => new()
+    {
+        ActorIds = r.ReadArrayEntityRefId()
+    };
+
+    public readonly IDataWriter Write(IDataWriter w)
+        => w.Write(this.ActorIds);
+    #endregion
+}
+
+[NetworkReplicate]
+internal record struct EncounterRemoveEvent(StaticWorld World, int EncounterId)
+    : IWorldEvent, ISerializableNewNew<EncounterRemoveEvent>
+{
+    #region ISerializableNewNew implementations
+    public static EncounterRemoveEvent Create(IDataReader r) => new()
+    {
+        EncounterId = r.ReadInt32()
+    };
+
+    public readonly IDataWriter Write(IDataWriter w)
+        => w.Write(this.EncounterId);
     #endregion
 }

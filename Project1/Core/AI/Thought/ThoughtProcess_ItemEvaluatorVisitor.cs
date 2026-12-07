@@ -64,7 +64,7 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
             var scoreDiff = evaluationSum - existingRolesScoreSum;
             if (existingRolesScoreSum == 0)
                 scoreDiff += 100; // if the item isn't replacing anything, boost its interest
-                              
+
             list.Add(nextEntity, tempEvaluation, scoreDiff);
         }
     }

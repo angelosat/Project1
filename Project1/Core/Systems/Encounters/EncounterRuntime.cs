@@ -1,6 +1,5 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
-using Project1.Core.Systems.Factions;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Combat;
 using System;
@@ -11,24 +10,52 @@ namespace Project1.Core.Systems.Encounters;
 
 internal class EncounterRuntime(int id)
 {
-    internal int Id = id;
-
-    internal readonly SimulationTick StartTick;
-
-    internal SimulationTick FinishTick;
 
     readonly HashSet<Actor> Actors = [];
 
-    internal int ActorCount => this.Actors.Count;
+    bool Complete;
+
+    readonly Queue<Actor> ToRemove = [];
+
+    internal SimulationTick FinishTick;
+    internal int Id = id;
+
+    internal bool InCombat;
 
     internal bool IsResolved;
 
-    internal bool InCombat;
-    bool Complete;
+    internal readonly SimulationTick StartTick;
+
+    void Decide(Actor actor)
+    {
+        var others = this.Actors.Except([actor]);
+        var action = ActorCombatAISystem.DecideNew(actor, others);
+        WorldActionSystem.Begin(actor, action);
+    }
+
+    bool TryAction(Actor actor)
+    {
+        var others = this.Actors.Except([actor]);
+        var action = ActorCombatAISystem.DecideNew(actor, others);
+        if (action is null)
+            return false;
+        WorldActionSystem.Begin(actor, action);
+        return true;
+    }
 
     internal void Add(Actor actor)
     {
         this.Actors.Add(actor);
+    }
+
+    internal void MarkComplete()
+    {
+        this.Complete = true;
+    }
+
+    internal void Remove(Actor actor)
+    {
+        this.Actors.Remove(actor);
     }
 
     internal void Tick()
@@ -39,27 +66,15 @@ internal class EncounterRuntime(int id)
         {
             if (!WorldActionSystem.CanAct(actor))
                 continue;
-            this.Decide(actor);
+            if (!this.TryAction(actor))
+                this.ToRemove.Enqueue(actor);
         }
+        while (this.ToRemove.TryDequeue(out var actor))
+            //this.Actors.Remove(actor);
+            EncounterSystem.RemoveActor(actor);
     }
 
-    void Decide(Actor actor)
-    {
-        var others = this.Actors.Except([actor]);//.Select(actor.World.Resolve<Actor>);
-        var byReaction = others.GroupBy(actor.IsEnemy);
-        var action = ActorCombatAISystem.DecideNew(actor, others);
-        WorldActionSystem.Begin(actor, action);
-    }
-
-    internal void Remove(Actor actor)
-    {
-        this.Actors.Remove(actor);
-    }
-
-    internal void MarkComplete()
-    {
-        this.Complete = true;
-    }
+    internal int ActorCount => this.Actors.Count;
 
     internal bool IsComplete => this.Complete;
 }

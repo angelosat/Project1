@@ -44,8 +44,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
 
     readonly List<Actor> toKill = [];
 
-    internal ChangeNotifier Notifier = new();
-
     static FrontierManager()
     {
         foreach (var type in AppDomain.CurrentDomain.GetAssemblies().SelectMany(a => a.GetTypes()))
@@ -154,6 +152,23 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         this.World.DisposeEntity(actor);
     }
 
+    void RollEncounter(Actor actor)
+    {
+        if (actor.IsIncapacitated)
+            return;
+        var frontier = this.GetFrontier(actor);
+        ArgumentNullException.ThrowIfNull(frontier);
+        //EncounterSystem.Roll(actor, frontier);
+        //return;
+        var candidates = this.GetAvailableEncounters(actor).SelectMany(e => e.Worker.GetCandidates(frontier, actor).Where(c => c.encounter is not null)).ToArray();
+        var (encounter, context, weight) = candidates.SelectRandomWeighted(this.World.Random, f => f.weight);
+        var data = encounter.Worker.DecideAction(actor, context);
+        if (data is null)
+            return;
+        //EncounterSystem.Handle(actor, encounter, context);
+        WorldActionSystem.Begin(actor, data);
+    }
+
     void TickIncapacitatedActors()
     {
         var now = this.World.CurrentTick;
@@ -172,23 +187,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
             Kill(actor);
         }
         this.toKill.Clear();
-    }
-
-    void RollEncounter(Actor actor)
-    {
-        if (actor.IsIncapacitated)
-            return;
-        var frontier = this.GetFrontier(actor);
-        ArgumentNullException.ThrowIfNull(frontier);
-        //EncounterSystem.Roll(actor, frontier);
-        //return;
-        var candidates = this.GetAvailableEncounters(actor).SelectMany(e => e.Worker.GetCandidates(frontier, actor).Where(c => c.encounter is not null)).ToArray();
-        var (encounter, context, weight) = candidates.SelectRandomWeighted(this.World.Random, f => f.weight);
-        var data = encounter.Worker.DecideAction(actor, context);
-        if (data is null)
-            return;
-        //EncounterSystem.Handle(actor, encounter, context);
-        WorldActionSystem.Begin(actor, data);
     }
 
     protected internal override (string label, Control control)? GetGui()
@@ -256,6 +254,8 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
     }
 
     #region IWorldSpaceManager implementations
+    public ChangeNotifier Notifier { get; private set; } = new();
+
     public override void Tick()
     {
         var world = this.World;

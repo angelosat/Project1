@@ -14,26 +14,32 @@ namespace Project1.Core.World.Combat;
 
 internal sealed record WorldActionData_Attack : WorldActionData
 {
-    internal override WorldActionDef Def => WorldActionDefOf.Attack;
 
     internal required EntityRefId TargetId;
+
+    protected override void ReadInt(IDataReader r)
+    {
+        this.TargetId = r.ReadEntityRefId();
+    }
 
     protected override void WriteInt(IDataWriter w)
     {
         w.Write(this.TargetId);
     }
 
-    protected override void ReadInt(IDataReader r)
-    {
-        this.TargetId = r.ReadEntityRefId();
-    }
+    internal override WorldActionDef Def => WorldActionDefOf.Attack;
 }
 
 internal sealed class WorldActionWorker_Attack : WorldActionWorker
 {
-    internal override Type DataType => typeof(WorldActionData_Attack);
 
     static WorldActionData_Attack Typed(WorldActionData data) => (WorldActionData_Attack)data;
+
+    internal override float GetDurationMultiplier(Actor actor, WorldActionData data)
+        => actor[StatDefOf.SwingSpeed];
+
+    internal override string GetStatusText(WorldActionRuntime runtime) =>
+        $"{base.GetStatusText(runtime)}: {runtime.World.Resolve(Typed(runtime.Data).TargetId).Name}";
 
     internal override void Resolve(Actor actor, WorldActionData data)
     {
@@ -68,14 +74,11 @@ internal sealed class WorldActionWorker_Attack : WorldActionWorker
         }
     }
 
-    internal override string GetStatusText(WorldActionRuntime runtime) =>
-        $"{base.GetStatusText(runtime)}: {runtime.World.Resolve(Typed(runtime.Data).TargetId).Name}";
-
-    internal override float GetDurationMultiplier(Actor actor, WorldActionData data)
-    {
-        var dexterity = actor.Attributes.Get(AttributeDefOf.Dexterity);
-        var dexMultiplier = 1 - dexterity / 100f;
-        var speed = actor[StatDefOf.SwingSpeed];
-        return speed * dexMultiplier;
-    }
+    internal override Type DataType => typeof(WorldActionData_Attack);
+    //{
+    //    var dexterity = actor.Attributes.Get(AttributeDefOf.Dexterity);
+    //    var dexMultiplier = 1 - dexterity / 100f;
+    //    var speed = actor[StatDefOf.SwingSpeed];
+    //    return speed * dexMultiplier;
+    //}
 }

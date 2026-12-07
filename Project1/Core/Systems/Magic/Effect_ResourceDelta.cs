@@ -29,10 +29,14 @@ public sealed class Effect_ResourceDelta
     protected override float Score(Actor actor, EffectConfig_ResourceDelta dto)
     {
         var delta = dto.Delta;
+        var resource = actor.Resources.View(dto.Resource);
+
         if (delta > 0f)
         {
             var payload = dto.Delta;
-            var resource = actor.Resources.View(dto.Resource);
+            //var resource = actor.Resources.View(dto.Resource);
+            if (resource.Percentage >= 1)
+                return 0;
             var urgency = resource.Percentage;
             var deficit = resource.Deficit;
             var overshoot = Math.Max(0, payload - deficit);
@@ -43,6 +47,8 @@ public sealed class Effect_ResourceDelta
 
         if (delta < 0f)
         {
+            if (resource.Percentage <= 0)
+                return 0;
             var available = actor.Resources.GetValue(dto.Resource);
             return -Math.Min(available, -delta);
         }

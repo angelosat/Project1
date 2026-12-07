@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.World.Combat;
+using System;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Encounters;
@@ -33,22 +34,22 @@ internal class WorldComp_Encounters : WorldComp
 
     int NextId => ++field;
 
-    internal void Create(IEnumerable<Actor> actors)
-    {
-        var runtime = new EncounterRuntime(this.NextId);
-        foreach (var a in actors)
-        {
+    //internal void Create(IEnumerable<Actor> actors)
+    //{
+    //    var runtime = new EncounterRuntime(this.NextId);
+    //    foreach (var a in actors)
+    //    {
 
-            runtime.Add(a);
-            this.ActorsToEncounters.Add(a.RefId, runtime.Id);
-        }
-        this.ActiveEncounters.Add(runtime.Id, runtime);
-        this.World.Space.Notifier.Notify(); // HACK
-    }
+    //        runtime.Add(a);
+    //        this.ActorsToEncounters.Add(a.RefId, runtime.Id);
+    //    }
+    //    this.ActiveEncounters.Add(runtime.Id, runtime);
+    //    this.World.Space.Notifier.Notify(); // HACK
+    //}
 
     EncounterRuntime Create(Actor actor)
     {
-        var runtime = new EncounterRuntime(this.NextId);
+        var runtime = new EncounterRuntime(this.NextId, actor.World.CurrentTick);
         runtime.Add(actor);
         this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
         this.ActiveEncounters.Add(runtime.Id, runtime);
@@ -117,5 +118,11 @@ internal class WorldComp_Encounters : WorldComp
         {
             EncounterSystem.RemoveEncounter(this.World, enc.Id);
         }
+    }
+
+    internal void Record(EntityRefId targetId, EntityRefId attackerId, int damage)
+    {
+        var runtime = this.Get(targetId);
+        runtime.Record(targetId, attackerId, damage);
     }
 }

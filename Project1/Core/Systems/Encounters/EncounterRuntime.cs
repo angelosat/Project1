@@ -2,13 +2,17 @@
 using Project1.Core.Simulation;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Combat;
+using Project1.Framework.Helpers;
+using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Project1.Core.Systems.Encounters;
 
-internal class EncounterRuntime(int id)
+
+
+internal class EncounterRuntime(int id, SimulationTick startTick)
 {
 
     readonly HashSet<Actor> Actors = [];
@@ -17,21 +21,17 @@ internal class EncounterRuntime(int id)
 
     readonly Queue<Actor> ToRemove = [];
 
+    readonly Dictionary<EntityRefId, EncounterDamageTracker> Trackers = [];
+
     internal SimulationTick FinishTick;
+
     internal int Id = id;
 
     internal bool InCombat;
 
     internal bool IsResolved;
 
-    internal readonly SimulationTick StartTick;
-
-    void Decide(Actor actor)
-    {
-        var others = this.Actors.Except([actor]);
-        var action = ActorCombatAISystem.DecideNew(actor, others);
-        WorldActionSystem.Begin(actor, action);
-    }
+    internal readonly SimulationTick StartTick = startTick;
 
     bool TryAction(Actor actor)
     {
@@ -51,6 +51,13 @@ internal class EncounterRuntime(int id)
     internal void MarkComplete()
     {
         this.Complete = true;
+    }
+
+    internal void Record(EntityRefId target, EntityRefId source, float damage)
+    {
+        if (!this.Trackers.TryGetValue(target, out var tracker))
+            this.Trackers[target] = tracker = new(target);
+        tracker.Add(source, damage);
     }
 
     internal void Remove(Actor actor)

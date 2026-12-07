@@ -213,6 +213,8 @@ public sealed class ResourcesComp : EntityComp
     public EntityResourceView View(ResourceDef def)
         => this.Resources.TryGetValue(def, out _) ? new(this, def) : null;
 
+
+
     public override void Write(IDataWriter writer)
     {
         writer.WriteValues(this.Resources);
@@ -233,3 +235,8 @@ public sealed class ResourcesComp : EntityComp
         }
     }
 }
+
+//record struct ResourceSnapshot(ResourceDef Def, float Value, float Max)
+//{
+
+//}

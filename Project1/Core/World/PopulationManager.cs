@@ -6,6 +6,7 @@ using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Encounters;
+using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Materials;
@@ -34,7 +35,7 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
 {
     const int InitialApproval = 50;
     //const int TargetCount_Adventurers = 10, TargetCount_Bandits = 8;
-    const int TargetCount_Adventurers = 1, TargetCount_Bandits = 1;
+    const int TargetCount_Adventurers = 2, TargetCount_Bandits = 1;
     const float TickRate = 1 / 3f, InitialChance = .05f, VisitChanceBaseRate = .001f;// 2 seconds per tick //1 tick per second 
     const int WorldPopulationCap = 6;//3;//1;//0;//6;
 
@@ -108,6 +109,7 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         var text = new GroupBox();
         text.AddControlsVertically(//btnName,
                                    barName,
+                                   new LabelNew(() => npc.Faction.Def.LabelReadable),
                                    btnActivity,
                                    barActivity);
         btnnew.AddControlsHorizontally(render, text);
@@ -145,7 +147,7 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         actor.Skills.SetLevel(SkillDefOf.Daggers, 50);
         actor.Skills.SetLevel(SkillDefOf.Maces, 50);
 
-        //actor.Spellbook.Add(SpellDefOf.Healing);
+        actor.Spellbook.Add(SpellDefOf.Healing);
         //actor.Spellbook.Add(SpellDefOf.Fireball);
 
         //actor.Resources.SetPercentage(ResourceDefOf.Health, .2f);

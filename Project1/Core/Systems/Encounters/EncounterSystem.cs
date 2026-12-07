@@ -68,7 +68,9 @@ internal static class EncounterSystem
         var target = e.World.Resolve<Actor>(e.TargetId);
         if (!IsInCombat(target))
             WorldActionSystem.Interrupt(target);
-        GetComp(e.World).SetInCombat(target, true);
+        var comp = GetComp(e.World);
+        comp.SetInCombat(target, true);
+        comp.Record(e.TargetId, e.AttackerId, e.Result.Damage.Value);
     }
 
     private static void OnWorldInitializing(WorldInitializingEvent e)
@@ -76,9 +78,6 @@ internal static class EncounterSystem
         var world = e.World;
         world.Comps.Add(new WorldComp_Encounters(world));
     }
-
-    internal static void Join(StaticWorld world, Actor actor, Actor target)// IEnumerable<Actor> actors) =>
-        => world.Events.Post(new EncounterJoinRequestEvent(world, actor.RefId, target.RefId));
 
     internal static bool IsAvailableForEncounter(Actor a)
         => GetComp(a.World).IsEngaged(a);
@@ -88,6 +87,9 @@ internal static class EncounterSystem
 
     internal static bool IsInCombat(Actor actor)
         => GetComp(actor.World).IsInCombat(actor);
+
+    internal static void Join(StaticWorld world, Actor actor, Actor target)// IEnumerable<Actor> actors) =>
+        => world.Events.Post(new EncounterJoinRequestEvent(world, actor.RefId, target.RefId));
 
     internal static void RemoveActor(Actor actor)
     {

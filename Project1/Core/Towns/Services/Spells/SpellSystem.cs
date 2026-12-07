@@ -165,6 +165,11 @@ internal static class SpellSystem
                  .Select(s => (spell: s, score: Score(target, s)))
                  .OrderByDescending(r => r.score);
 
+    internal static IOrderedEnumerable<(SpellDef spell, float score)> RankSpells(Actor actor, Actor target, SpellCategory category) =>
+    actor.Spellbook.Spells.Where(s => s.Category == category && CanCastSpell(actor, s))
+             .Select(s => (spell: s, score: Score(target, s)))
+             .OrderByDescending(r => r.score);
+
     extension(Actor caster)
     {
         public void Cast(SpellDef spell, InteractionTarget target)

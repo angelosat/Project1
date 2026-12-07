@@ -38,8 +38,10 @@ static class ActorCombatAISystem
     {
         if (target.IsIncapacitated)
             yield break; // TODO or return a loot action here?
-        foreach (var (spell, score) in SpellSystem.RankSpells(actor.Spellbook.Spells, target, SpellCategory.Offensive))
+        foreach (var (spell, score) in SpellSystem.RankSpells(actor, target, SpellCategory.Offensive))
         {
+            if (score <= 0)
+                continue;
             yield return (new WorldActionData_CastSpell
             {
                 SpellDef = spell,
@@ -54,8 +56,10 @@ static class ActorCombatAISystem
 
     static IEnumerable<(WorldActionData action, float score)> DecideSupport(Actor actor, Actor target)
     {
-        foreach (var (spell, score) in SpellSystem.RankSpells(actor.Spellbook.Spells, target, SpellCategory.Defensive))
+        foreach (var (spell, score) in SpellSystem.RankSpells(actor, target, SpellCategory.Defensive))
         {
+            if (score <= 0)
+                continue;
             yield return (new WorldActionData_CastSpell
             {
                 SpellDef = spell,

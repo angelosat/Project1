@@ -20,8 +20,6 @@ internal static class EncounterSystem
 {
     static readonly EncounterDef[] EncounterDefs;
 
-    //static WorldComp_Encounters Comp;
-
     static EncounterSystem()
     {
         EncounterDefs = [.. Def.Get<EncounterDef>()];
@@ -58,14 +56,11 @@ internal static class EncounterSystem
         world.GetComp<WorldComp_Encounters>();
 
     private static void OnEncounterBeginRequest(EncounterBeginRequestEvent e)
-        //=> Engage(e.World, e.ActorIds.Select(id => e.World.Resolve<Actor>(id)));
         => GetComp(e.World).Create(e.ActorIds.Select(id => e.World.Resolve<Actor>(id)));
 
     private static void OnWorldInitializing(WorldInitializingEvent e)
     {
         var world = e.World;
-        //Comp = new WorldComp_Encounters(world);
-        //world.Comps.Add(Comp);
         world.Comps.Add(new WorldComp_Encounters(world));
     }
 
@@ -90,6 +85,11 @@ internal static class EncounterSystem
 
     internal static bool IsInCombat(Actor actor)
         => GetComp(actor.World).IsInCombat(actor);
+
+    extension(Actor actor)
+    {
+        public bool IsInCombat => IsInCombat(actor);
+    }
 }
 
 [NetworkReplicate]

@@ -27,6 +27,8 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
             return;
         if (world.Combat.IsEngaged(actor))
             return;
+        if (!WorldActionSystem.CanAct(actor))
+            return;
         var result = SmartEquipSystem.EvaluateEquipmentChangeNew(actor);
         if (result.ItemId != EntityRefId.Null)
         {

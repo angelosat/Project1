@@ -71,7 +71,15 @@ internal class WorldComp_Encounters : WorldComp
     }
 
     internal bool IsInCombat(Actor actor)
-        => this.ActiveEncounters[this.ActorsToEncounters[actor.RefId]].InCombat;
+        //=> this.ActiveEncounters[this.ActorsToEncounters[actor.RefId]].InCombat;
+        => this.Get(actor.RefId)?.InCombat ?? false;
+
+    EncounterRuntime? Get(EntityRefId actorId)
+    { 
+        if (!this.ActorsToEncounters.TryGetValue(actorId, out var runtimeId))
+            return null;
+        return this.ActiveEncounters[runtimeId];
+    }
 
     internal void SetInCombat(Actor actor, bool v)
         => this.ActiveEncounters[this.ActorsToEncounters[actor.RefId]].InCombat = v;

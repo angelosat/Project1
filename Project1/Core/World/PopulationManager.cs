@@ -5,6 +5,7 @@ using Project1.Core.Networking;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
+using Project1.Core.Systems.Encounters;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Materials;
@@ -266,8 +267,10 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
     {
         if (actor.IsIncapacitated)
             return $"Incapacitated";
-        if(this.World.Combat.Get(actor) is CombatRuntime combat)
-            return $"Fighting: {combat.GetOther(actor)}";
+        //if(this.World.Combat.Get(actor) is CombatRuntime combat)
+        //    return $"Fighting: {combat.GetOther(actor)}";
+        if (actor.IsInCombat)
+            return $"In Combat";
         return ((FrontierManager)this.World.Space).GetStatusText(actor);
     }
 

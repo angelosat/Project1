@@ -1,4 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Simulation;
+using Project1.Core.Systems.Magic;
 using Project1.Framework;
 
 #nullable enable
@@ -18,6 +20,14 @@ static class EffectsSystem
 
         Registry.WorldEventHooksClient.Register<ActorEffectRemovedIndexedEvent>(OnActorEffectIndexedRemoved);
         Registry.WorldEventHooksServer.Register<ActorEffectRemovedIndexedEvent>(OnActorEffectIndexedRemoved);
+    }
+
+    public static void RequestEffectApplication(Actor actor, EffectConfig config, EffectSchedule schedule)
+    {
+        actor.World.Events.Post(new ActorEffectAppliedNewNewEvent((StaticWorld)actor.World,
+                                                                  actor.RefId,
+                                                                  config,
+                                                                  schedule));
     }
 
     private static void OnActorEffectAppliedNew(ActorEffectAppliedNewNewEvent e)

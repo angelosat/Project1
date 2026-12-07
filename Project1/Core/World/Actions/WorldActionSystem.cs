@@ -67,7 +67,7 @@ internal static class WorldActionSystem
 
     public static bool CanAct(Actor actor) =>
         !actor.IsIncapacitated &&
-        !actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor);
+        actor.World.GetComp<WorldComp_Actions>().CanAct(actor);
 
     internal static void Interrupt(Actor other)
     {

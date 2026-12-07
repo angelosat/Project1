@@ -229,9 +229,12 @@ internal static class CombatSystem
         var session = world.Combat.Get(actor);
         ArgumentNullException.ThrowIfNull(session);
 
-        world.Events.Post(new ActorEffectAppliedNewNewEvent(world, actor.RefId,
-           new EffectConfig_Flee(),
-           EffectSchedule.Timed(Ticks.FromMinutes(30), 1)));
+        //world.Events.Post(new ActorEffectAppliedNewNewEvent(world, actor.RefId,
+        //   new EffectConfig_Flee(),
+        //   EffectSchedule.Timed(Ticks.FromMinutes(30), 1)));
+        EffectsSystem.RequestEffectApplication(actor,
+                                               new EffectConfig_Flee(),
+                                               EffectSchedule.Timed(Ticks.FromMinutes(30), 1));
 
         var fleeChance = actor[StatDefOf.FleeChance];
         var success = world.Random.Roll(fleeChance);

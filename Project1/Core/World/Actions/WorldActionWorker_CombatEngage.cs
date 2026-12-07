@@ -33,7 +33,7 @@ internal sealed class WorldActionWorker_CombatEngage : WorldActionWorker
         var typed = (WorldActionData_CombatEngage)data;
         var world = (StaticWorld)actor.World;
         var other = world.Resolve<Actor>(typed.TargetId);
-        EncounterSystem.Engage(world, [actor, other]);
+        EncounterSystem.Join(world, actor, other);
     }
 
     internal override Type DataType => typeof(WorldActionData_CombatEngage);

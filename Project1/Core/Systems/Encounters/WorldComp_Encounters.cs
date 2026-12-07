@@ -24,6 +24,13 @@ internal class WorldComp_Encounters : WorldComp
         return this.ActiveEncounters[runtimeId];
     }
 
+    EncounterRuntime GetOrCreate(EntityRefId actorId)
+    {
+        if (!this.ActorsToEncounters.TryGetValue(actorId, out var runtimeId))
+            runtimeId = this.Create(this.World.Resolve<Actor>(actorId)).Id;
+        return this.ActiveEncounters[runtimeId];
+    }
+
     int NextId => ++field;
 
     internal void Create(IEnumerable<Actor> actors)
@@ -36,6 +43,25 @@ internal class WorldComp_Encounters : WorldComp
             this.ActorsToEncounters.Add(a.RefId, runtime.Id);
         }
         this.ActiveEncounters.Add(runtime.Id, runtime);
+        this.World.Space.Notifier.Notify(); // HACK
+    }
+
+    EncounterRuntime Create(Actor actor)
+    {
+        var runtime = new EncounterRuntime(this.NextId);
+        runtime.Add(actor);
+        this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
+        this.ActiveEncounters.Add(runtime.Id, runtime);
+        this.World.Space.Notifier.Notify(); // HACK
+        return runtime;
+    }
+
+    internal void Join(EntityRefId actorId, EntityRefId targetId)
+    {
+        var runtime = this.GetOrCreate(targetId);
+        var actor = this.World.Resolve<Actor>(actorId);
+        runtime.Add(actor);
+        this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
         this.World.Space.Notifier.Notify(); // HACK
     }
 

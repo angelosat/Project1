@@ -25,7 +25,7 @@ internal static class EncounterSystem
         EncounterDefs = [.. Def.Get<EncounterDef>()];
 
         Registry.WorldRegister<WorldInitializingEvent>(OnWorldInitializing);
-        Registry.WorldRegister<EncounterBeginRequestEvent>(OnEncounterBeginRequest);
+        Registry.WorldRegister<EncounterJoinRequestEvent>(OnEncounterJoinRequest);
         Registry.WorldRegister<EncounterActorRemoveEvent>(OnEncounterActorRemove);
         Registry.WorldRegister<EncounterRemoveEvent>(OnEncounterRemove);
         Registry.WorldRegister<WorldMeleeAttackEvent>(OnWorldAttackEvent);
@@ -54,8 +54,9 @@ internal static class EncounterSystem
         e.World.GetComp<WorldComp_Encounters>().RemoveActors(e.ActorIds);
     }
 
-    private static void OnEncounterBeginRequest(EncounterBeginRequestEvent e)
-        => GetComp(e.World).Create(e.ActorIds.Select(id => e.World.Resolve<Actor>(id)));
+    private static void OnEncounterJoinRequest(EncounterJoinRequestEvent e)
+        //=> GetComp(e.World).Create(e.ActorIds.Select(id => e.World.Resolve<Actor>(id)));
+        => GetComp(e.World).Join(e.ActorId, e.TargetId);
 
     private static void OnEncounterRemove(EncounterRemoveEvent e)
     {
@@ -76,8 +77,8 @@ internal static class EncounterSystem
         world.Comps.Add(new WorldComp_Encounters(world));
     }
 
-    internal static void Engage(StaticWorld world, IEnumerable<Actor> actors) =>
-        world.Events.Post(new EncounterBeginRequestEvent(world, [.. actors.Select(a => a.RefId)]));
+    internal static void Join(StaticWorld world, Actor actor, Actor target)// IEnumerable<Actor> actors) =>
+        => world.Events.Post(new EncounterJoinRequestEvent(world, actor.RefId, target.RefId));
 
     internal static bool IsAvailableForEncounter(Actor a)
         => GetComp(a.World).IsEngaged(a);
@@ -118,17 +119,21 @@ internal static class EncounterSystem
 }
 
 [NetworkReplicate]
-internal record struct EncounterBeginRequestEvent(StaticWorld World, EntityRefId[] ActorIds)
-    : IWorldEvent, ISerializableNewNew<EncounterBeginRequestEvent>
+internal record struct EncounterJoinRequestEvent(StaticWorld World, EntityRefId ActorId, EntityRefId TargetId)// EntityRefId[] ActorIds)
+    : IWorldEvent, ISerializableNewNew<EncounterJoinRequestEvent>
 {
     #region ISerializableNewNew implementations
-    public static EncounterBeginRequestEvent Create(IDataReader r) => new()
+    public static EncounterJoinRequestEvent Create(IDataReader r) => new()
     {
-        ActorIds = r.ReadArrayEntityRefId()
+        //ActorIds = r.ReadArrayEntityRefId()
+        ActorId = r.ReadEntityRefId(),
+        TargetId = r.ReadEntityRefId()
     };
 
     public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.ActorIds);
+        //=> w.Write(this.ActorIds);
+        => w.Write(this.ActorId)
+            .Write(this.TargetId);
     #endregion
 }
 

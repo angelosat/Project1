@@ -1,8 +1,8 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
-using Project1.Core.World.Combat;
-using System;
+using Project1.Core.Systems.Biology;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Project1.Core.Systems.Encounters;
 
@@ -15,7 +15,40 @@ internal class WorldComp_Encounters : WorldComp
 
     public WorldComp_Encounters(WorldBase world) : base(world)
     {
+        world.Events.ListenTo<ActorIncapacitatedEvent>(OnActorIncapacitated);
+        world.Events.ListenTo<EncounterActorRemoveEvent>(OnEncounterActorRemove);
+    }
 
+
+    private void OnEncounterActorRemove(EncounterActorRemoveEvent e)
+    {
+        this.RemoveActors(e.ActorIds);
+    }
+
+    private void OnActorIncapacitated(ActorIncapacitatedEvent e)
+    {
+        if (!this.ActorsToEncounters.TryGetValue(e.Actor.RefId, out var encId))
+            return;
+        this.TryUpdateCombatStatus(encId);
+    }
+
+    private void TryUpdateCombatStatus(int encId)
+    {
+        var runtime = this.ActiveEncounters[encId];
+        if (runtime.InCombat && !runtime.HasHostileActors())
+        {
+            EncounterSystem.SetCombat(this.World, encId, false);
+        }
+    }
+
+    EncounterRuntime Create(Actor actor)
+    {
+        var runtime = new EncounterRuntime(this.World, this.NextId, actor.World.CurrentTick);
+        runtime.Add(actor);
+        this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
+        this.ActiveEncounters.Add(runtime.Id, runtime);
+        this.World.Space.Notifier.Notify(); // HACK
+        return runtime;
     }
 
     EncounterRuntime? Get(EntityRefId actorId)
@@ -34,37 +67,8 @@ internal class WorldComp_Encounters : WorldComp
 
     int NextId => ++field;
 
-    //internal void Create(IEnumerable<Actor> actors)
-    //{
-    //    var runtime = new EncounterRuntime(this.NextId);
-    //    foreach (var a in actors)
-    //    {
-
-    //        runtime.Add(a);
-    //        this.ActorsToEncounters.Add(a.RefId, runtime.Id);
-    //    }
-    //    this.ActiveEncounters.Add(runtime.Id, runtime);
-    //    this.World.Space.Notifier.Notify(); // HACK
-    //}
-
-    EncounterRuntime Create(Actor actor)
-    {
-        var runtime = new EncounterRuntime(this.NextId, actor.World.CurrentTick);
-        runtime.Add(actor);
-        this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
-        this.ActiveEncounters.Add(runtime.Id, runtime);
-        this.World.Space.Notifier.Notify(); // HACK
-        return runtime;
-    }
-
-    internal void Join(EntityRefId actorId, EntityRefId targetId)
-    {
-        var runtime = this.GetOrCreate(targetId);
-        var actor = this.World.Resolve<Actor>(actorId);
-        runtime.Add(actor);
-        this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
-        this.World.Space.Notifier.Notify(); // HACK
-    }
+    internal IEnumerable<Actor> GetActors(int encounterId)
+        => this.ActiveEncounters[encounterId].GetActors();
 
     internal bool IsEngaged(Actor actor)
     {
@@ -76,11 +80,27 @@ internal class WorldComp_Encounters : WorldComp
     internal bool IsInCombat(Actor actor)
         => this.Get(actor.RefId)?.InCombat ?? false;
 
+    internal void Join(EntityRefId actorId, EntityRefId targetId)
+    {
+        var runtime = this.GetOrCreate(targetId);
+        var actor = this.World.Resolve<Actor>(actorId);
+        runtime.Add(actor);
+        this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
+        this.World.Space.Notifier.Notify(); // HACK
+    }
+
+    internal void Record(EntityRefId targetId, EntityRefId attackerId, int damage)
+    {
+        var runtime = this.Get(targetId);
+        runtime.Record(this.World.CurrentTick, targetId, attackerId, damage);
+    }
+
     internal void RemoveActor(EntityRefId actorId)
     {
         var encounter = this.ActiveEncounters[this.ActorsToEncounters[actorId]];
         encounter.Remove(this.World.Resolve<Actor>(actorId));
         this.ActorsToEncounters.Remove(actorId);
+        this.TryUpdateCombatStatus(encounter.Id);
         this.World.Space.Notifier.Notify();
     }
 
@@ -96,10 +116,19 @@ internal class WorldComp_Encounters : WorldComp
         this.World.Space.Notifier.Notify();
     }
 
+    internal void SetInCombat(int encounterId, bool v)
+    {
+        this.ActiveEncounters[encounterId].InCombat = v;
+        this.World.Space.Notifier.Notify(); // HACK
+    }
+
     internal void SetInCombat(Actor actor, bool v)
     {
-        this.ActiveEncounters[this.ActorsToEncounters[actor.RefId]].InCombat = v;
-        this.World.Space.Notifier.Notify(); // HACK
+        var enc = this.ActiveEncounters[this.ActorsToEncounters[actor.RefId]];
+        if(enc.InCombat != v)
+            EncounterSystem.SetCombat(this.World, enc.Id, v);
+        //this.ActiveEncounters[this.ActorsToEncounters[actor.RefId]].InCombat = v;
+        //this.World.Space.Notifier.Notify(); // HACK
     }
 
     public override void Tick()
@@ -118,11 +147,5 @@ internal class WorldComp_Encounters : WorldComp
         {
             EncounterSystem.RemoveEncounter(this.World, enc.Id);
         }
-    }
-
-    internal void Record(EntityRefId targetId, EntityRefId attackerId, int damage)
-    {
-        var runtime = this.Get(targetId);
-        runtime.Record(this.World.CurrentTick, targetId, attackerId, damage);
     }
 }

@@ -1,6 +1,4 @@
-﻿using Project1.Core.Simulation;
-using Project1.Core.Systems.Biology;
-using Project1.Core.World.Combat;
+﻿using Project1.Core.Systems.Biology;
 
 namespace Project1.Core.Systems.Thoughts;
 

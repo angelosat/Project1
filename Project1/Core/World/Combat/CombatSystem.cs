@@ -236,6 +236,7 @@ internal static class CombatSystem
 
     public static bool IsInCombat(Actor actor)
         => EncounterSystem.IsInCombat(actor);
+
     static public void PerformMeleeAttack(Actor attacker, Actor defender)
     {
         if (!attacker.Net.IsServer)

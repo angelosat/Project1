@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Events;
 using Project1.Core.Needs;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Resources;
@@ -55,4 +56,5 @@ internal class BiologyComp : EntityComp
 }
 
 internal record struct ActorIncapacitatedEvent(Actor Actor) : IEventPayload;
+
 internal record struct ActorRecoveredEvent(Actor Actor) : IEventPayload;

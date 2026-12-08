@@ -16,7 +16,6 @@ internal static class WorldActionSystem
         Registry.WorldRegister<WorldActionBeginRequestEvent>(OnWorldActionBeginRequest);
         Registry.WorldRegister<WorldActionFinishRequestEvent>(OnWorldActionFinishRequest);
         Registry.WorldRegister<WorldCombatFleeEvent>(OnCombatFlee);
-
         //Registry.WorldRegister<WorldMeleeAttackEvent>(OnAttack);
     }
 

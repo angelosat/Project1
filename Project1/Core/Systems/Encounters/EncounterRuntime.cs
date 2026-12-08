@@ -1,9 +1,9 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Biology;
+using Project1.Core.Systems.Factions;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Combat;
-using Project1.Framework.Helpers;
-using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,8 +12,10 @@ namespace Project1.Core.Systems.Encounters;
 
 
 
-internal class EncounterRuntime(int id, SimulationTick startTick)
+internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startTick)
 {
+
+    readonly StaticWorld World = world;
 
     readonly HashSet<Actor> Actors = [];
 
@@ -33,7 +35,7 @@ internal class EncounterRuntime(int id, SimulationTick startTick)
 
     internal readonly SimulationTick StartTick = startTick;
 
-    bool TryAction(Actor actor)
+    bool TryCombatAction(Actor actor)
     {
         var others = this.Actors.Except([actor]);
         var action = ActorCombatAISystem.DecideNew(actor, others);
@@ -41,6 +43,11 @@ internal class EncounterRuntime(int id, SimulationTick startTick)
             return false;
         WorldActionSystem.Begin(actor, action);
         return true;
+    }
+
+    bool TryNonCombatAction(Actor actor)
+    {
+        return false; // TODO
     }
 
     internal void Add(Actor actor)
@@ -69,19 +76,52 @@ internal class EncounterRuntime(int id, SimulationTick startTick)
     {
         if (this.Complete)
             throw new InvalidOperationException($"Ticked a completed encounter.");
+        //bool shouldClearCombat = true;
+
         foreach (var actor in this.Actors)
         {
             if (!WorldActionSystem.CanAct(actor))
                 continue;
-            if (!this.TryAction(actor))
+            if (!this.TryCombatAction(actor))
                 this.ToRemove.Enqueue(actor);
+            //if (this.TryCombatAction(actor))
+            //{
+            //    shouldClearCombat = false;
+            //    continue;
+            //}
+            //if (this.TryNonCombatAction(actor))
+            //    continue;
+            //this.ToRemove.Enqueue(actor);
         }
         while (this.ToRemove.TryDequeue(out var actor))
-            //this.Actors.Remove(actor);
             EncounterSystem.RemoveActor(actor);
+        //if (this.InCombat && shouldClearCombat)
+        //    EncounterSystem.SetCombat(this.World, this.Id, false);
+    }
+
+    internal IEnumerable<Actor> GetActors()
+    {
+        foreach (var actor in this.Actors)
+            yield return actor;
     }
 
     internal int ActorCount => this.Actors.Count;
 
     internal bool IsComplete => this.Complete;
+
+    internal bool HasHostileActors()
+    {
+        //var byFaction = this.Actors.Where(a => !a.IsIncapacitated).GroupBy(a => a.Faction);
+        var factions = this.Actors
+           .Where(a => !a.IsIncapacitated)
+           .Select(a => a.Faction)
+           .Distinct()
+           .ToArray();
+        for (int i = 0; i < factions.Length; i++)
+            for (int j = i + 1; j < factions.Length; j++)
+                if (FactionsSystem.AreEnemies(factions[i], factions[j]))
+                    return true;
+
+        return false;
+    }
 }

@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Entities.Actors;
+using System;
 
 namespace Project1.Core.Systems.Factions;
 
@@ -18,6 +19,15 @@ static class FactionsSystem
 
         var relationship = thisFaction.GetRelation(second.FactionId.Value);
         return relationship < 0;
+    }
+
+    public static bool AreEnemies(Faction faction1, Faction faction2)
+    {
+        if (faction1 == faction2)
+            throw new Exception();
+        //if (faction1.Def == FactionDefOf.Bandits || faction2.Def == FactionDefOf.Bandits)
+        //    return true;
+        return faction1.GetRelation(faction2.Id) < 0;
     }
 
     extension(Actor actor)

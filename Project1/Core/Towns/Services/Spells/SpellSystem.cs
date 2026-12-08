@@ -19,8 +19,7 @@ internal static class SpellSystem
 {
     static SpellSystem()
     {
-        Registry.WorldEventHooksClient.Register<ActorCastSpellEvent>(OnActorCastSpell);
-        Registry.WorldEventHooksServer.Register<ActorCastSpellEvent>(OnActorCastSpell);
+        Registry.WorldRegister<ActorCastSpellEvent>(OnActorCastSpell);
     }
 
     private static float CalculateScaleBonus(Actor actor, SpellDef spell)

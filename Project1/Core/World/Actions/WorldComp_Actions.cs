@@ -12,6 +12,8 @@ using System.Linq;
 
 namespace Project1.Core.World.Actions;
 
+
+
 internal sealed class WorldComp_Actions : WorldComp
 {
     readonly static SimulationDuration BaseCooldown = Ticks.FromMinutes(1);
@@ -28,7 +30,8 @@ internal sealed class WorldComp_Actions : WorldComp
     private void HandleActorIncapacitated(ActorIncapacitatedEvent e)
     {
         this.Interrupt(e.Actor);
-        this.InterruptWhere(r => r.Data is WorldActionData_Attack attack && attack.TargetId == e.Actor.RefId); // HACK
+        //this.InterruptWhere(r => r.Data is WorldActionData_Attack attack && attack.TargetId == e.Actor.RefId); // HACK
+        this.InterruptWhereTarget(e.Actor.RefId);
     }
 
     void TickActions()
@@ -94,6 +97,9 @@ internal sealed class WorldComp_Actions : WorldComp
         foreach (var action in this.ActiveActions.Values.Where(filter))
             WorldActionSystem.Finish(action.Actor);
     }
+
+    internal void InterruptWhereTarget(EntityRefId targetId)
+        => this.InterruptWhere(a => a.Data is IEntityTargetedWorldActionData action && action.TargetId == targetId);
 
     internal void SetCooldown(Actor actor, SimulationTick tick)
         => this.Cooldowns[actor.RefId] = tick;

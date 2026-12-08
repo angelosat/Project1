@@ -22,7 +22,9 @@ internal static class WorldActionSystem
     private static void OnCombatFlee(WorldCombatFleeEvent e)
     {
         if (e.Success)
-            e.World.Actions.InterruptWhere(r => r.Data is WorldActionData_Attack attack && attack.TargetId == e.ActorId); // HACK
+            //e.World.Actions.InterruptWhere(r => r.Data is WorldActionData_Attack attack && attack.TargetId == e.ActorId); // HACK
+            e.World.Actions.InterruptWhereTarget(e.Actor.RefId);
+
     }
 
     private static void OnWorldActionBeginRequest(WorldActionBeginRequestEvent e)

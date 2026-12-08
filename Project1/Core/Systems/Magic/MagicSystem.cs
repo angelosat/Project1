@@ -93,8 +93,8 @@ internal static class MagicSystem
 public enum EffectApplicationType { Direct, Periodic }
 
 public record struct EffectResourceDeltaAppliedEvent(StaticWorld World,
-                                                     EntityRefId Source,
-                                                     EntityRefId Target,
+                                                     EntityRefId SourceId,
+                                                     EntityRefId TargetId,
                                                      float Delta,
                                                      SpellDef? Spell,
                                                      EffectApplicationType ApplicationType) 

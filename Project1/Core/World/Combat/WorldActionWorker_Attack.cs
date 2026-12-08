@@ -12,10 +12,10 @@ using System.Linq;
 
 namespace Project1.Core.World.Combat;
 
-internal sealed record WorldActionData_Attack : WorldActionData
+internal sealed record WorldActionData_Attack : WorldActionData, IEntityTargetedWorldActionData
 {
 
-    internal required EntityRefId TargetId;
+    public required EntityRefId TargetId { get; internal set; }
 
     protected override void ReadInt(IDataReader r)
     {

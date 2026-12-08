@@ -60,7 +60,7 @@ internal sealed class Encounter_OtherActor : EncounterWorker
             if (other.IsIncapacitated)
             {
                 if (SpellSystem.BestDefensiveSpell(actor, other, out var spell))
-                    return new WorldActionData_CastSpell { TargetId = other.RefId, SpellDef = spell };
+                    return new WorldActionData_CastSpell(other.RefId) { TargetId = other.RefId, SpellDef = spell };
             }
             else
             {

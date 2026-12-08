@@ -8,11 +8,12 @@ using System;
 
 namespace Project1.Core.World.Combat;
 
-internal sealed record WorldActionData_CastSpell : WorldActionData
+internal sealed record WorldActionData_CastSpell : WorldActionData, IEntityTargetedWorldActionData
 {
+
     internal override WorldActionDef Def => WorldActionDefOf.CastSpell;
 
-    internal required EntityRefId TargetId;
+    public required EntityRefId TargetId { get; internal set; }
 
     internal required SpellDef SpellDef;
 
@@ -44,7 +45,7 @@ internal sealed class WorldActionWorker_CastSpell : WorldActionWorker
         => $"Casting: {Typed(runtime.Data).SpellDef.LabelReadable}";
 
     public static (WorldActionDef def, WorldActionData data) Create(Actor actor, Actor target, SpellDef spell)
-        => (WorldActionDefOf.CastSpell, new WorldActionData_CastSpell//(actor)
+        => (WorldActionDefOf.CastSpell, new WorldActionData_CastSpell
         {
             TargetId = target.RefId,
             SpellDef = spell

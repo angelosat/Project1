@@ -3,6 +3,7 @@ using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
+using Project1.Core.Systems.Magic;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Combat;
 using Project1.Core.World.Frontiers;
@@ -26,22 +27,11 @@ internal static class EncounterSystem
 
         Registry.WorldRegister<WorldInitializingEvent>(OnWorldInitializing);
         Registry.WorldRegister<EncounterJoinRequestEvent>(OnEncounterJoinRequest);
-        //Registry.WorldRegister<EncounterActorRemoveEvent>(OnEncounterActorRemove);
         Registry.WorldRegister<EncounterRemoveEvent>(OnEncounterRemove);
         Registry.WorldRegister<EncounterSetCombatEvent>(OnEncounterSetCombat);
-        Registry.WorldRegister<WorldMeleeAttackEvent>(OnWorldAttackEvent);
+        Registry.WorldRegister<WorldMeleeAttackEvent>(OnWorldAttack);
+        Registry.WorldRegister<EffectResourceDeltaAppliedEvent>(OnEffectResourceDeltaApplied);
         Registry.WorldRegister<WorldCombatFleeEvent>(OnCombatFlee);
-        //Registry.WorldRegister<ActorIncapacitatedEvent>(OnActorIncapacitated);
-    }
-
-    //private static void OnActorIncapacitated(ActorIncapacitatedEvent e)
-    //{
-    //    if(GetComp(e.World).get
-    //}
-
-    private static void OnEncounterSetCombat(EncounterSetCombatEvent e)
-    {
-        GetComp(e.World).SetInCombat(e.EncounterId, e.Value);
     }
 
     static IEnumerable<EncounterDef> GetAvailableEncounters(Actor actor)
@@ -52,33 +42,46 @@ internal static class EncounterSystem
         return EncounterDefs;
     }
 
-    static WorldComp_Encounters GetComp(WorldBase world) =>
-        world.GetComp<WorldComp_Encounters>();
-
     private static void OnCombatFlee(WorldCombatFleeEvent e)
     {
         if (e.Success)
-            GetComp(e.World).RemoveActor(e.ActorId);
+            e.World.Encounters.RemoveActor(e.ActorId);
     }
 
-    //private static void OnEncounterActorRemove(EncounterActorRemoveEvent e)
-    //{
-    //    e.World.GetComp<WorldComp_Encounters>().RemoveActors(e.ActorIds);
-    //}
+    private static void OnEffectResourceDeltaApplied(EffectResourceDeltaAppliedEvent e)
+    {
+        var target = e.World.Resolve<Actor>(e.TargetId);
+        var comp = e.World.Encounters;
+
+        if (e.Delta > 0)
+            return;
+
+        if (!IsInCombat(target))
+        {
+            WorldActionSystem.Interrupt(target);
+            comp.SetInCombat(target, true);
+        }
+
+        comp.Record(e.TargetId, e.SourceId, e.Delta);
+    }
 
     private static void OnEncounterJoinRequest(EncounterJoinRequestEvent e)
-        //=> GetComp(e.World).Create(e.ActorIds.Select(id => e.World.Resolve<Actor>(id)));
-        => GetComp(e.World).Join(e.ActorId, e.TargetId);
+        => e.World.Encounters.Join(e.ActorId, e.TargetId);
 
     private static void OnEncounterRemove(EncounterRemoveEvent e)
     {
         e.World.GetComp<WorldComp_Encounters>().RemoveEncounter(e.EncounterId);
     }
 
-    private static void OnWorldAttackEvent(WorldMeleeAttackEvent e)
+    private static void OnEncounterSetCombat(EncounterSetCombatEvent e)
+    {
+        e.World.Encounters.SetInCombat(e.EncounterId, e.Value);
+    }
+
+    private static void OnWorldAttack(WorldMeleeAttackEvent e)
     {
         var target = e.World.Resolve<Actor>(e.TargetId);
-        var comp = GetComp(e.World);
+        var comp = e.World.Encounters;
 
         if (!IsInCombat(target))
         {
@@ -95,14 +98,17 @@ internal static class EncounterSystem
         world.Comps.Add(new WorldComp_Encounters(world));
     }
 
-    internal static bool IsAvailableForEncounter(Actor a)
-        => GetComp(a.World).IsEngaged(a);
+    internal static IEnumerable<Actor> GetActors(StaticWorld world, int encounterId)
+        => world.Encounters.GetActors(encounterId);
+
+    internal static bool IsAvailableForEncounter(Actor actor)
+        => actor.World.Encounters.IsEngaged(actor);
 
     internal static bool IsEngaged(Actor actor) =>
-        GetComp(actor.World).IsEngaged(actor);
+        actor.World.Encounters.IsEngaged(actor);
 
     internal static bool IsInCombat(Actor actor)
-        => GetComp(actor.World).IsInCombat(actor);
+        => actor.World.Encounters.IsInCombat(actor);
 
     internal static void Join(StaticWorld world, Actor actor, Actor target)// IEnumerable<Actor> actors) =>
         => world.Events.Post(new EncounterJoinRequestEvent(world, actor.RefId, target.RefId));
@@ -133,12 +139,14 @@ internal static class EncounterSystem
     internal static void SetCombat(StaticWorld world, int encounterId, bool value)
         => world.Events.Post(new EncounterSetCombatEvent(world, encounterId, value));
 
-    internal static IEnumerable<Actor> GetActors(StaticWorld world, int encounterId)
-        => GetComp(world).GetActors(encounterId);
-
     extension(Actor actor)
     {
         public bool IsInCombat => IsInCombat(actor);
+    }
+
+    extension(WorldBase world)
+    {
+        public WorldComp_Encounters Encounters => world.GetComp<WorldComp_Encounters>();
     }
 }
 
@@ -149,13 +157,11 @@ internal record struct EncounterJoinRequestEvent(StaticWorld World, EntityRefId 
     #region ISerializableNewNew implementations
     public static EncounterJoinRequestEvent Create(IDataReader r) => new()
     {
-        //ActorIds = r.ReadArrayEntityRefId()
         ActorId = r.ReadEntityRefId(),
         TargetId = r.ReadEntityRefId()
     };
 
     public readonly IDataWriter Write(IDataWriter w)
-        //=> w.Write(this.ActorIds);
         => w.Write(this.ActorId)
             .Write(this.TargetId);
     #endregion

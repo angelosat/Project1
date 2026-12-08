@@ -89,8 +89,8 @@ sealed class Thought_ResourceDeltaApplication : ThoughtSource<EffectResourceDelt
         if (e.Spell is not SpellDef spell)
             return;
 
-        var source = world.ResolveOrNull<Actor>(e.Source);
-        var target = world.Resolve<Actor>(e.Target);
+        var source = world.ResolveOrNull<Actor>(e.SourceId);
+        var target = world.Resolve<Actor>(e.TargetId);
         var dmgType = spell.School.DamageType;
         var delta = e.Delta;
         var udelta = Math.Abs(e.Delta);

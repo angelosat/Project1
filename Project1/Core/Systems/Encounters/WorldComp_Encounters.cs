@@ -2,7 +2,6 @@
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 
 namespace Project1.Core.Systems.Encounters;
 
@@ -89,7 +88,7 @@ internal class WorldComp_Encounters : WorldComp
         this.World.Space.Notifier.Notify(); // HACK
     }
 
-    internal void Record(EntityRefId targetId, EntityRefId attackerId, int damage)
+    internal void Record(EntityRefId targetId, EntityRefId attackerId, float damage)
     {
         var runtime = this.Get(targetId);
         runtime.Record(this.World.CurrentTick, targetId, attackerId, damage);

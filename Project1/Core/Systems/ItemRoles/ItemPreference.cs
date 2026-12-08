@@ -141,7 +141,7 @@ public record struct ItemPreference : ISaveable, ISaveableNewNew<ItemPreference>
     //    this.InventoryScore = score;
     //}
 
-    public ItemRoleDef GetKey() => this.Role;
+    public readonly ItemRoleDef Key => this.Role;
     //public bool ShouldCopy() => this.Item is not null;
     public bool ShouldCopy() => this.ItemRefId != EntityRefId.Null;
 }

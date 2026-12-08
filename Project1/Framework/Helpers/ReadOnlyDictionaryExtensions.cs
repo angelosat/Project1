@@ -12,7 +12,7 @@ namespace Project1.Framework.Helpers
             var list = r.ReadList<TValue>();
             foreach (var source in list)
             {
-                var key = source.GetKey();
+                var key = source.Key;
 
                 if (!dic.TryGetValue(key, out var target))
                     throw new Exception($"Deserialized value refers to a missing key: {key}");

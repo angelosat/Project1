@@ -53,11 +53,11 @@ internal class EncounterRuntime(int id, SimulationTick startTick)
         this.Complete = true;
     }
 
-    internal void Record(EntityRefId target, EntityRefId source, float damage)
+    internal void Record(SimulationTick now, EntityRefId target, EntityRefId source, float damage)
     {
         if (!this.Trackers.TryGetValue(target, out var tracker))
             this.Trackers[target] = tracker = new(target);
-        tracker.Add(source, damage);
+        tracker.Add(now, source, damage);
     }
 
     internal void Remove(Actor actor)

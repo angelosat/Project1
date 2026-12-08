@@ -9,7 +9,8 @@ public interface IDictionarySyncable<TKey, TValue> :
 
 public interface IKeyable<T>
 {
-    T GetKey();
+    //T GetKey();
+    T Key { get; }
 }
 
 public interface ICopyable<T> where T : ICopyable<T>, ISerializableNew<T>

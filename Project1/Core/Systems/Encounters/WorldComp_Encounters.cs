@@ -123,6 +123,6 @@ internal class WorldComp_Encounters : WorldComp
     internal void Record(EntityRefId targetId, EntityRefId attackerId, int damage)
     {
         var runtime = this.Get(targetId);
-        runtime.Record(targetId, attackerId, damage);
+        runtime.Record(this.World.CurrentTick, targetId, attackerId, damage);
     }
 }

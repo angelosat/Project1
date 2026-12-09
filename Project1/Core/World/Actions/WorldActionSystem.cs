@@ -16,13 +16,11 @@ internal static class WorldActionSystem
         Registry.WorldRegister<WorldActionBeginRequestEvent>(OnWorldActionBeginRequest);
         Registry.WorldRegister<WorldActionFinishRequestEvent>(OnWorldActionFinishRequest);
         Registry.WorldRegister<WorldCombatFleeEvent>(OnCombatFlee);
-        //Registry.WorldRegister<WorldMeleeAttackEvent>(OnAttack);
     }
 
     private static void OnCombatFlee(WorldCombatFleeEvent e)
     {
         if (e.Success)
-            //e.World.Actions.InterruptWhere(r => r.Data is WorldActionData_Attack attack && attack.TargetId == e.ActorId); // HACK
             e.World.Actions.InterruptWhereTarget(e.Actor.RefId);
 
     }

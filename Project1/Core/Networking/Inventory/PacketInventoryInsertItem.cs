@@ -37,7 +37,7 @@ namespace Project1.Core.Networking.Inventory
             var item = net.World.Resolve(itemID) as Entity;
             var actor = net.World.Resolve(actorID) as Actor;
             var area = Def.Get<FrontierDef>(r.ReadString());
-            actor.Loot(item, area);
+            actor.LootFrontier(item, area);
         }
     }
 }

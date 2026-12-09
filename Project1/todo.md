@@ -1,4 +1,7 @@
 # todo 2026
+## encounters
+- make looting an encounter action instead of chaining from worldaction_attack
+- consider actor relations during combat decisions
 ## stats
 - make interaction/animation speed influenced by a stat
 ## world actions

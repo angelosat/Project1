@@ -60,7 +60,7 @@ internal sealed class Encounter_OtherActor : EncounterWorker
             if (other.IsIncapacitated)
             {
                 if (SpellSystem.BestDefensiveSpell(actor, other, out var spell))
-                    return new WorldActionData_CastSpell(other.RefId) { TargetId = other.RefId, SpellDef = spell };
+                    return new WorldActionData_CastSpell { TargetId = other.RefId, SpellDef = spell };
             }
             else
             {
@@ -71,12 +71,12 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         {
             if (other.IsIncapacitated)
             {
-                if (other.Inventory.GetChildren().Any() || other.Gear.GetChildren().Any())
-                    return new WorldActionData_Loot { Loot = [], LootTargetId = other.RefId };
+                if (other.HasLoot)
+                    return new WorldActionData_Loot { Loot = [], TargetId = other.RefId };
             }
             else
             {
-                if (ActorCombatAISystem.IsConfident(actor))
+                if (actor.IsConfident)
                     // TODO maybe start an attack immediately and create a combat session implicitly
                     return new WorldActionData_CombatEngage { TargetId = ctx.Other };
             }

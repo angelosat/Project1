@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities;
-using Project1.Core.Simulation;
 using Project1.Core.Systems;
 using Project1.Core.Systems.Biology;
+using Project1.Core.Systems.Encounters;
 using Project1.Core.Systems.ItemRoles;
 using Project1.Core.Towns.Services.Shops;
 using Project1.Core.World.Actions;
@@ -15,7 +15,6 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
         var actor = state.Owner;
         if (actor.IsIncapacitated)
             return;
-        var world = (StaticWorld)actor.World;
 
         var managerPreferences = actor.AI.State.ItemPreferences;
         var managerEvaluation = actor.AI.State.ItemEvaluation;
@@ -23,12 +22,15 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
         while (managerEvaluation.Dequeue() is Entity item)
             managerPreferences.TryCommitNew(item);
 
-        if (world.Actions.HasActiveAction(actor))
+        if (WorldActionSystem.HasActiveAction(actor))
             return;
-        if (world.Combat.IsEngaged(actor))
+
+        if (actor.IsInCombat)
             return;
+
         if (!WorldActionSystem.CanAct(actor))
             return;
+
         var result = SmartEquipSystem.EvaluateEquipmentChangeNew(actor);
         if (result.ItemId != EntityRefId.Null)
         {

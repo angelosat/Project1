@@ -31,22 +31,6 @@ internal static class SpellSystem
             ResourcesSystem.RequestApplyDelta(caster, cost.Resource, -cost.Value, caster);
     }
 
-    static bool RollHit(Actor caster, SpellDef spell)
-    {
-        var random = caster.World.Random;
-        var toHit = caster[StatDefOf.SpellHitChance];
-        var roll = random.Roll(toHit);
-        return roll;
-    }
-
-    static bool RollCrit(Actor caster)
-    {
-        var random = caster.World.Random;
-        var chance = caster[StatDefOf.SpellCritChance];
-        var roll = random.Roll(chance);
-        return roll;
-    }
-
     private static void OnActorCastSpell(ActorCastSpellEvent e)
     {
         var world = e.World;
@@ -70,6 +54,22 @@ internal static class SpellSystem
 
         ConsumeResource(caster, spell);
         TriggerCooldown(caster, spell);
+    }
+
+    static bool RollCrit(Actor caster)
+    {
+        var random = caster.World.Random;
+        var chance = caster[StatDefOf.SpellCritChance];
+        var roll = random.Roll(chance);
+        return roll;
+    }
+
+    static bool RollHit(Actor caster, SpellDef spell)
+    {
+        var random = caster.World.Random;
+        var toHit = caster[StatDefOf.SpellHitChance];
+        var roll = random.Roll(toHit);
+        return roll;
     }
 
     static void TriggerCooldown(Actor caster, SpellDef spell)
@@ -105,19 +105,16 @@ internal static class SpellSystem
         }
     }
 
-    public static bool CanCastSpell(Actor actor)
-        => true;
+    internal static bool BestDefensiveSpell(Actor caster, Actor target, out SpellDef spell) =>
+        //=> BestDefensiveSpell(caster.Spellbook.Spells, caster, target, out spell);
+        BestSpell(caster, target, SpellCategory.Defensive, out spell);
 
-    public static bool CanCastSpell(Actor actor, SpellDef spell) =>
-        (spell.Cost is not { } cost || actor.Resources.GetValue(cost.Resource) >= cost.Value) 
-        && !actor.Spellbook.IsOnCooldown(spell);
-
-    [Obsolete]
-    static public int Score(Actor actor, EffectDef effect, Def target)
-        => throw new Exception();
-
-    static public float Score(Actor target, SpellDef spell)
-        => spell.EffectsNew.Sum(e => e.Config.Score(target));
+    internal static bool BestDefensiveSpell(IEnumerable<SpellDef> spellbook, Actor caster, Actor target, out SpellDef spell)
+    {
+        spell = RankSpells(spellbook, caster, target, SpellCategory.Defensive)
+                    .FirstOrDefault().spell;
+        return spell is not null;
+    }
 
     internal static bool BestOffensiveSpell(Actor caster, Actor target, out SpellDef spell) =>
         //=> BestOffensiveSpell(caster.Spellbook.Spells, caster, target, out spell);
@@ -126,17 +123,6 @@ internal static class SpellSystem
     internal static bool BestOffensiveSpell(IEnumerable<SpellDef> spellbook, Actor caster, Actor target, out SpellDef spell)
     {
         spell = RankSpells(spellbook, caster, target, SpellCategory.Offensive)
-                    .FirstOrDefault().spell;
-        return spell is not null;
-    }
-
-    internal static bool BestDefensiveSpell(Actor caster, Actor target, out SpellDef spell) =>
-        //=> BestDefensiveSpell(caster.Spellbook.Spells, caster, target, out spell);
-        BestSpell(caster, target, SpellCategory.Defensive, out spell);
-
-    internal static bool BestDefensiveSpell(IEnumerable<SpellDef> spellbook, Actor caster, Actor target, out SpellDef spell)
-    {
-        spell = RankSpells(spellbook, caster, target, SpellCategory.Defensive)
                     .FirstOrDefault().spell;
         return spell is not null;
     }
@@ -154,11 +140,6 @@ internal static class SpellSystem
         return spell is not null;
     }
 
-    internal static IOrderedEnumerable<(SpellDef spell, float score)> RankSpells(IEnumerable<SpellDef> spellbook, Actor caster, Actor target, SpellCategory category) =>
-        spellbook.Where(s => s.Category == category && CanCastSpell(caster, s))
-                 .Select(s => (spell: s, score: Score(target, s)))
-                 .OrderByDescending(r => r.score);
-
     internal static IOrderedEnumerable<(SpellDef spell, float score)> RankSpells(IEnumerable<SpellDef> spellbook, Actor target, SpellCategory category) =>
         spellbook.Where(s => s.Category == category)
                  .Select(s => (spell: s, score: Score(target, s)))
@@ -168,6 +149,25 @@ internal static class SpellSystem
     actor.Spellbook.Spells.Where(s => s.Category == category && CanCastSpell(actor, s))
              .Select(s => (spell: s, score: Score(target, s)))
              .OrderByDescending(r => r.score);
+
+    internal static IOrderedEnumerable<(SpellDef spell, float score)> RankSpells(IEnumerable<SpellDef> spellbook, Actor caster, Actor target, SpellCategory category) =>
+        spellbook.Where(s => s.Category == category && CanCastSpell(caster, s))
+                 .Select(s => (spell: s, score: Score(target, s)))
+                 .OrderByDescending(r => r.score);
+
+    public static bool CanCastSpell(Actor actor)
+        => true;
+
+    public static bool CanCastSpell(Actor actor, SpellDef spell) =>
+        (spell.Cost is not { } cost || actor.Resources.GetValue(cost.Resource) >= cost.Value)
+        && !actor.Spellbook.IsOnCooldown(spell);
+
+    static public float Score(Actor target, SpellDef spell)
+        => spell.EffectsNew.Sum(e => e.Config.Score(target));
+
+    [Obsolete]
+    static public int Score(Actor actor, EffectDef effect, Def target)
+        => throw new Exception();
 
     extension(Actor caster)
     {

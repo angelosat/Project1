@@ -1,6 +1,5 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
-using Project1.Core.Systems.Biology;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Encounters;
@@ -14,30 +13,7 @@ internal class WorldComp_Encounters : WorldComp
 
     public WorldComp_Encounters(WorldBase world) : base(world)
     {
-        world.Events.ListenTo<ActorIncapacitatedEvent>(OnActorIncapacitated);
         world.Events.ListenTo<EncounterActorRemoveEvent>(OnEncounterActorRemove);
-    }
-
-
-    private void OnEncounterActorRemove(EncounterActorRemoveEvent e)
-    {
-        this.RemoveActors(e.ActorIds);
-    }
-
-    private void OnActorIncapacitated(ActorIncapacitatedEvent e)
-    {
-        if (!this.ActorsToEncounters.TryGetValue(e.Actor.RefId, out var encId))
-            return;
-        this.TryUpdateCombatStatus(encId);
-    }
-
-    private void TryUpdateCombatStatus(int encId)
-    {
-        var runtime = this.ActiveEncounters[encId];
-        if (runtime.InCombat && !runtime.HasHostileActors())
-        {
-            EncounterSystem.SetCombat(this.World, encId, false);
-        }
     }
 
     EncounterRuntime Create(Actor actor)
@@ -62,6 +38,11 @@ internal class WorldComp_Encounters : WorldComp
         if (!this.ActorsToEncounters.TryGetValue(actorId, out var runtimeId))
             runtimeId = this.Create(this.World.Resolve<Actor>(actorId)).Id;
         return this.ActiveEncounters[runtimeId];
+    }
+
+    private void OnEncounterActorRemove(EncounterActorRemoveEvent e)
+    {
+        this.RemoveActors(e.ActorIds);
     }
 
     int NextId => ++field;
@@ -99,7 +80,6 @@ internal class WorldComp_Encounters : WorldComp
         var encounter = this.ActiveEncounters[this.ActorsToEncounters[actorId]];
         encounter.Remove(this.World.Resolve<Actor>(actorId));
         this.ActorsToEncounters.Remove(actorId);
-        this.TryUpdateCombatStatus(encounter.Id);
         this.World.Space.Notifier.Notify();
     }
 
@@ -124,10 +104,8 @@ internal class WorldComp_Encounters : WorldComp
     internal void SetInCombat(Actor actor, bool v)
     {
         var enc = this.ActiveEncounters[this.ActorsToEncounters[actor.RefId]];
-        if(enc.InCombat != v)
+        if (enc.InCombat != v)
             EncounterSystem.SetCombat(this.World, enc.Id, v);
-        //this.ActiveEncounters[this.ActorsToEncounters[actor.RefId]].InCombat = v;
-        //this.World.Space.Notifier.Notify(); // HACK
     }
 
     public override void Tick()

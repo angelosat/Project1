@@ -11,7 +11,6 @@ using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
-using Project1.Core.World.Actions;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
@@ -50,51 +49,12 @@ internal static class CombatSystem
         return roll;
     }
 
-    private static void OnActorCastSpell(ActorCastSpellEvent e)
-    {
-        var world = e.World;
-        if (!world.Net.IsServer)
-            return;
-        var actor = world.Resolve<Actor>(e.ActorId);
-        if (!world.Combat.TryGet(actor, out var session))
-            return;
-        var spell = e.SpellDef;
-        switch (spell.Category)
-        {
-            case SpellCategory.Neutral:
-            case SpellCategory.Defensive:
-                //SpellSuccess(actor, actor, spell);
-                break;
-
-            case SpellCategory.Offensive:
-                var target = world.Resolve<Actor>(e.TargetId);
-                ResolveMagicHit(actor, target, spell);
-                break;
-
-            default:
-                throw new UnreachableException();
-        }
-    }
-
     private static void OnResourceDepleted(ResourceDepletedEvent e)
     {
         if (e.Resource != ResourceDefOf.Health)
             return;
         if (e.SourceId != e.EntityId && e.World.ResolveOrNull<Actor>(e.SourceId) is Actor actor)
             e.World.Events.Post(new KillingBlowEvent(e.World, e.SourceId, e.EntityId));
-    }
-
-    private static void OnWorldCombatFlee(WorldCombatFleeEvent e)
-    {
-        if (!e.Success)
-            return;
-        var world = e.World;
-        var actor = world.Resolve<Actor>(e.ActorId);
-        var session = world.Combat.Get(e.ActorId);
-        var other = session.GetOther(actor);
-        //world.Actions.Interrupt(other);
-        WorldActionSystem.Interrupt(other);
-        session.MarkResolved();
     }
 
     internal static void AttemptFlee(Actor actor)
@@ -106,7 +66,6 @@ internal static class CombatSystem
 
         var fleeChance = actor[StatDefOf.FleeChance];
         var success = world.Random.Roll(fleeChance);
-        //success = false;
         if (!success)
         {
             world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, false));
@@ -127,8 +86,6 @@ internal static class CombatSystem
         var attacker = world.Resolve<Actor>(e.AttackerId);
         if (attacker[GearSlotDefOf.Mainhand] is Entity weapon)
             weapon.ToolComponent.OnAttackLanded(e.Result.Damage.Value);
-        //var combat = world.Combat.Get(e.AttackerId);
-        //var defender = combat.GetOther(attacker);
         var defender = world.Resolve<Actor>(e.TargetId);
         var slotDef = e.Result.BodyPart;
         if (slotDef is null)
@@ -244,8 +201,8 @@ internal static class CombatSystem
 
         var world = (StaticWorld)attacker.World;
 
-        if (!world.Combat.TryGet(attacker, out var runtime))
-            world.Combat.Engage(attacker, defender);
+        //if (!world.Combat.TryGet(attacker, out var runtime))
+        //    world.Combat.Engage(attacker, defender);
 
         //if (runtime.GetOther(attacker) != defender)
         //    throw new InvalidOperationException(

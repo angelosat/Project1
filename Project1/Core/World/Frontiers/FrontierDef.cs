@@ -45,7 +45,7 @@ namespace Project1.Core.World.Frontiers
             var actor = visitor.Actor;
             var world = visitor.World;
             if (actor.Inventory.HasFreeSpace)
-                actor.Loot(this.GenerateLoot(world.Random), this);
+                actor.LootFrontier(this.GenerateLoot(world.Random), this);
         }
 
         internal Entity GenerateLoot(Random rand)

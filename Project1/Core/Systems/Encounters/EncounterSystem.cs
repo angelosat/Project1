@@ -1,6 +1,4 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Events;
-using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Magic;
@@ -9,7 +7,6 @@ using Project1.Core.World.Combat;
 using Project1.Core.World.Frontiers;
 using Project1.Framework;
 using Project1.Framework.Helpers;
-using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,7 +50,7 @@ internal static class EncounterSystem
         var target = e.World.Resolve<Actor>(e.TargetId);
         var comp = e.World.Encounters;
 
-        if (e.Delta > 0)
+        if (e.Delta >= 0)
             return;
 
         if (!IsInCombat(target))
@@ -62,7 +59,7 @@ internal static class EncounterSystem
             comp.SetInCombat(target, true);
         }
 
-        comp.Record(e.TargetId, e.SourceId, e.Delta);
+        comp.Record(e.TargetId, e.SourceId, -e.Delta);
     }
 
     private static void OnEncounterJoinRequest(EncounterJoinRequestEvent e)
@@ -148,68 +145,4 @@ internal static class EncounterSystem
     {
         public WorldComp_Encounters Encounters => world.GetComp<WorldComp_Encounters>();
     }
-}
-
-[NetworkReplicate]
-internal record struct EncounterJoinRequestEvent(StaticWorld World, EntityRefId ActorId, EntityRefId TargetId)// EntityRefId[] ActorIds)
-    : IWorldEvent, ISerializableNewNew<EncounterJoinRequestEvent>
-{
-    #region ISerializableNewNew implementations
-    public static EncounterJoinRequestEvent Create(IDataReader r) => new()
-    {
-        ActorId = r.ReadEntityRefId(),
-        TargetId = r.ReadEntityRefId()
-    };
-
-    public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.ActorId)
-            .Write(this.TargetId);
-    #endregion
-}
-
-[NetworkReplicate]
-internal record struct EncounterActorRemoveEvent(StaticWorld World, EntityRefId[] ActorIds)
-    : IWorldEvent, ISerializableNewNew<EncounterActorRemoveEvent>
-{
-    #region ISerializableNewNew implementations
-    public static EncounterActorRemoveEvent Create(IDataReader r) => new()
-    {
-        ActorIds = r.ReadArrayEntityRefId()
-    };
-
-    public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.ActorIds);
-    #endregion
-}
-
-[NetworkReplicate]
-internal record struct EncounterRemoveEvent(StaticWorld World, int EncounterId)
-    : IWorldEvent, ISerializableNewNew<EncounterRemoveEvent>
-{
-    #region ISerializableNewNew implementations
-    public static EncounterRemoveEvent Create(IDataReader r) => new()
-    {
-        EncounterId = r.ReadInt32()
-    };
-
-    public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.EncounterId);
-    #endregion
-}
-
-[NetworkReplicate]
-internal record struct EncounterSetCombatEvent(StaticWorld World, int EncounterId, bool Value)
-    : IWorldEvent, ISerializableNewNew<EncounterSetCombatEvent>
-{
-    #region ISerializableNewNew implementations
-    public static EncounterSetCombatEvent Create(IDataReader r) => new()
-    {
-        EncounterId = r.ReadInt32(),
-        Value = r.ReadBoolean()
-    };
-
-    public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.EncounterId)
-            .Write(this.Value);
-    #endregion
 }

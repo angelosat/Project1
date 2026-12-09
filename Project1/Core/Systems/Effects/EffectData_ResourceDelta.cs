@@ -5,8 +5,6 @@ using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
 
-#nullable enable
-
 namespace Project1.Core.Systems.Effects;
 
 public sealed record EffectConfig_ResourceDelta : EffectConfig

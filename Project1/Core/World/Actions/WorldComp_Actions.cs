@@ -12,8 +12,6 @@ using System.Linq;
 
 namespace Project1.Core.World.Actions;
 
-
-
 internal sealed class WorldComp_Actions : WorldComp
 {
     readonly static SimulationDuration BaseCooldown = Ticks.FromMinutes(1);

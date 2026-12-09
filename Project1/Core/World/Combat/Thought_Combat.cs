@@ -62,12 +62,12 @@ sealed class Thought_Flee : ThoughtSource<WorldCombatFleeEvent>
 {
     internal override void Handle(WorldCombatFleeEvent e)
     {
-        if(e.Combat is CombatRuntime combat)
-        {
-            var other = combat.GetOther(e.Actor);
-            other.Log.Write(e.Success ? $"My opponent has fled" : $"My opponent attempted to flee but was unsuccessful");
-        }
-        e.Actor.Log.Write(e.Success ? $"I have successfully fled" : $"My flee attempt was unsuccessful");
+        //if(e.Combat is CombatRuntime combat)
+        //{
+        //    var other = combat.GetOther(e.Actor);
+        //    other.Log.Write(e.Success ? $"My opponent has fled" : $"My opponent attempted to flee but was unsuccessful");
+        //}
+        //e.Actor.Log.Write(e.Success ? $"I have successfully fled" : $"My flee attempt was unsuccessful");
     }
 }
 

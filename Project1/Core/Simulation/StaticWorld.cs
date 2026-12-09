@@ -10,7 +10,6 @@ using Project1.Core.UI;
 using Project1.Core.UI.Hud;
 using Project1.Core.World;
 using Project1.Core.World.Actions;
-using Project1.Core.World.Combat;
 using Project1.Core.World.Frontiers;
 using Project1.Core.WorldGen;
 using Project1.Framework;
@@ -33,22 +32,29 @@ public class StaticWorld : WorldBase
     static readonly string[] NameFirst = {"glory", "thunder", "realm", "world", "city", "town", "far", "outer", "rim", "border",
         "land", "ville", "honor", "elder", "rock", "stone", "wood", "gold", "silver", "iron", "vale", "spring", "lake",
         "high", "view", "mount", "valor", "thorn"};
+
     static readonly string WorldsPath = GlobalVars.SaveDir + "/Worlds/Static/";
+
     TimeSpan ClockOffset = TimeSpan.FromHours(12);
+
     ulong currentTick;
 
     readonly PopulationManager PopulationManager;
+
     internal readonly WorldComp_Actions Actions;
-    internal readonly WorldComp_Combat Combat;
+
     internal readonly WorldComp_Factions Factions;
+
     internal readonly FrontierManager Frontiers;
+
     internal readonly WorldComp_LifeCycle LifeCycle;
 
-    //public const int TickTime = (int)(60 * 1.44f);
     public bool Flat;
 
     public bool Lighting;
+
     public IWorldSpaceManager Space;
+
     public bool Trees;
 
     StaticWorld() : base()
@@ -60,7 +66,6 @@ public class StaticWorld : WorldBase
         this.PopulationManager = new PopulationManager(this);
         this.Ownership = new(this);
         this.Factions = new(this);
-        this.Combat = new(this);
         this.Actions = new(this);
         this.LifeCycle = new(this);
         this.Space = new FrontierManager(this);
@@ -71,7 +76,6 @@ public class StaticWorld : WorldBase
             this.Ownership,
             this.Factions,
             this.Actions,
-            this.Combat,
             this.LifeCycle
             //new RecipeMasterySystem(this)
             );

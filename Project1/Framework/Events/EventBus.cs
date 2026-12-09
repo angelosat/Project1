@@ -7,20 +7,16 @@ namespace Project1.Framework.Events;
 
 public sealed class EventBus
 {
-    private sealed class Subscription
-    {
-        public object Owner;
-        public Delegate OriginalHandler;
-        public Action<GameEvent> WrappedHandler;
-    }
 
     readonly Dictionary<int, List<Subscription>> _eventBus = [];
-    public void Post<T>(T args) where T : IEventPayload
+
+    void _unsubscribe<TPayload>(Action<TPayload> handler) where TPayload : IEventPayload
     {
-        if (Registry.GameEvents.TryGet<T>(out var id))
+        var id = Registry.GameEvents.Register<TPayload>();
+        if (_eventBus.TryGetValue(id, out var list))
         {
-            var e = new GameEvent(id, args);
-            this.Post(e);
+            var sub = list.FirstOrDefault(s => s.OriginalHandler == (Delegate)handler);
+            if (sub != null) list.Remove(sub);
         }
     }
     void Post(GameEvent a)
@@ -65,14 +61,12 @@ public sealed class EventBus
 
         return () => _unsubscribe(handler);
     }
-
-    void _unsubscribe<TPayload>(Action<TPayload> handler) where TPayload : IEventPayload
+    public void Post<T>(T args) where T : IEventPayload
     {
-        var id = Registry.GameEvents.Register<TPayload>();
-        if (_eventBus.TryGetValue(id, out var list))
+        if (Registry.GameEvents.TryGet<T>(out var id))
         {
-            var sub = list.FirstOrDefault(s => s.OriginalHandler == (Delegate)handler);
-            if (sub != null) list.Remove(sub);
+            var e = new GameEvent(id, args);
+            this.Post(e);
         }
     }
 
@@ -80,5 +74,12 @@ public sealed class EventBus
     {
         foreach (var list in _eventBus.Values)
             list.RemoveAll(s => s.Owner == owner);
+    }
+
+    private sealed class Subscription
+    {
+        public Delegate OriginalHandler;
+        public object Owner;
+        public Action<GameEvent> WrappedHandler;
     }
 }

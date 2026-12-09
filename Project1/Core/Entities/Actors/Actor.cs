@@ -104,7 +104,7 @@ public sealed class Actor : Entity
         return this;
     }
 
-    internal void Loot(Entity loot, FrontierDef area)
+    internal void LootFrontier(Entity loot, FrontierDef area)
     {
         var net = this.Net;
         if (net is Server server)

@@ -15,7 +15,6 @@ public sealed class Effect_ResourceDelta
         => $"Restore {dto.Delta} {dto.Resource.LabelReadable}";
 
     protected override void OnPerform(Actor actor, EffectData_ResourceDelta dto)
-    //=> actor.Resources.ApplyDelta(dto.Resource, dto.Delta);
     {
         MagicSystem.ApplyResourceDelta(actor.World.ResolveOrNull<Actor>(dto.MetaData.Source),
                                        actor,
@@ -34,7 +33,6 @@ public sealed class Effect_ResourceDelta
         if (delta > 0f)
         {
             var payload = dto.Delta;
-            //var resource = actor.Resources.View(dto.Resource);
             if (resource.Percentage >= 1)
                 return 0;
             var urgency = resource.Percentage;

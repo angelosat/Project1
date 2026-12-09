@@ -52,26 +52,27 @@ internal sealed class WorldActionWorker_Attack : WorldActionWorker
         var frontiers = (FrontierManager)world.Space;
 
         // check if the target is still in the relevant overworld context and cancel the combat if not
-        if (actor.Frontier != target.Frontier)
-        {
-            world.Combat.Cancel(actor);
-            return;
-        }
+        // NO this action is not responsible for cancelling combat
+        //if (actor.Frontier != target.Frontier)
+        //{
+        //    world.Combat.Cancel(actor);
+        //    return;
+        //}
 
-        if (frontiers.GetPoi(actor) != frontiers.GetPoi(target))
-        {
-            world.Combat.Cancel(actor);
-            return;
-        }
+        //if (frontiers.GetPoi(actor) != frontiers.GetPoi(target))
+        //{
+        //    world.Combat.Cancel(actor);
+        //    return;
+        //}
 
         CombatSystem.PerformMeleeAttack(actor, target);
-        if (target.IsIncapacitated)
-        {
-            var invItems = target.Inventory.GetItems();
-            var gear = target.Gear.GetItems();
-            var loot = invItems.Union(gear).Select(i => (EntityRefId)i.RefId).ToArray();
-            WorldActionWorker_Loot.Begin(actor, loot);
-        }
+        //if (target.IsIncapacitated)
+        //{
+        //    var invItems = target.Inventory.GetItems();
+        //    var gear = target.Gear.GetItems();
+        //    var loot = invItems.Union(gear).Select(i => i.RefId).ToArray();
+        //    WorldActionWorker_Loot.Begin(actor, loot);
+        //}
     }
 
     internal override Type DataType => typeof(WorldActionData_Attack);

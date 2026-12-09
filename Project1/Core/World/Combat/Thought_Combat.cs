@@ -2,6 +2,7 @@
 using Project1.Core.Systems.Encounters;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Thoughts;
+using Project1.Core.World.Actions;
 using System;
 
 namespace Project1.Core.World.Combat;
@@ -62,12 +63,10 @@ sealed class Thought_Flee : ThoughtSource<WorldCombatFleeEvent>
 {
     internal override void Handle(WorldCombatFleeEvent e)
     {
-        //if(e.Combat is CombatRuntime combat)
-        //{
-        //    var other = combat.GetOther(e.Actor);
-        //    other.Log.Write(e.Success ? $"My opponent has fled" : $"My opponent attempted to flee but was unsuccessful");
-        //}
-        //e.Actor.Log.Write(e.Success ? $"I have successfully fled" : $"My flee attempt was unsuccessful");
+        //foreach(var actor in WorldActionSystem.WhereTarget(e.Actor))
+        foreach(var actor in EncounterSystem.GetCurrentEnemiesOf(e.Actor))
+                actor.Log.Write(e.Success ? $"My target has fled" : $"My target attempted to flee but was unsuccessful");
+        e.Actor.Log.Write(e.Success ? $"I have successfully fled" : $"My flee attempt was unsuccessful");
     }
 }
 

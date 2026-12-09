@@ -71,8 +71,9 @@ internal sealed class Encounter_OtherActor : EncounterWorker
         {
             if (other.IsIncapacitated)
             {
+                // TODO create an encounter instead , because i changed looting to loot only one item at a time
                 if (other.HasLoot)
-                    return new WorldActionData_Loot { Loot = [], TargetId = other.RefId };
+                    return new WorldActionData_Loot { TargetId = other.RefId };
             }
             else
             {

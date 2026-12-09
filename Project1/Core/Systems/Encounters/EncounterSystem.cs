@@ -41,9 +41,14 @@ internal static class EncounterSystem
 
     private static void OnCombatFlee(WorldCombatFleeEvent e)
     {
-        if (e.Success)
-            e.World.Encounters.RemoveActor(e.ActorId);
+        if (!e.Success)
+            return;
+        var comp = e.World.Encounters;
+        comp.RemoveActor(e.ActorId);
     }
+
+    internal static IEnumerable<Actor> GetCurrentEnemiesOf(Actor actor)
+        => actor.World.Encounters.GetEnemiesOf(actor);
 
     private static void OnEffectResourceDeltaApplied(EffectResourceDeltaAppliedEvent e)
     {

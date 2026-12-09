@@ -87,7 +87,7 @@ static class ActorCombatAISystem
         foreach(var target in byReaction[true])
         {
             if (target.HasLoot)
-                return new WorldActionData_Loot { TargetId = target.RefId, Loot = null };
+                return new WorldActionData_Loot { TargetId = target.RefId };
         }
         return null;
     }

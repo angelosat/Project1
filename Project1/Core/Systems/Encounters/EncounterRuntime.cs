@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Biology;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Combat;
 using System;
@@ -90,6 +91,9 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
 
         foreach (var actor in this.Actors)
         {
+            if (actor.IsIncapacitated)
+                continue;
+
             if (!WorldActionSystem.CanAct(actor))
             {
                 allActorsHadOpportunity = false;

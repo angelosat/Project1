@@ -1,6 +1,8 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Factions;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Project1.Core.Systems.Encounters;
 
@@ -81,6 +83,14 @@ internal class WorldComp_Encounters : WorldComp
         encounter.Remove(this.World.Resolve<Actor>(actorId));
         this.ActorsToEncounters.Remove(actorId);
         this.World.Space.Notifier.Notify();
+    }
+    
+    internal IEnumerable<Actor> GetEnemiesOf(Actor actor)
+    {
+        if (this.Get(actor.RefId) is not EncounterRuntime runtime)
+            yield break;
+        foreach (var a in runtime.GetActors().Where(a => a.IsEnemy(actor)))
+            yield return a;
     }
 
     internal void RemoveActors(IEnumerable<EntityRefId> actorIds)

@@ -4,6 +4,7 @@ using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.World.Combat;
 using Project1.Framework;
+using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using Project1.Framework.UI.Primitives;
 using System;
@@ -117,4 +118,9 @@ internal sealed class WorldComp_Actions : WorldComp
     {
         this.TickActions(); // moved the client guard inside so i can increment its progress on clients
     }
+
+    internal IEnumerable<Actor> WhereTarget(EntityRefId refId)
+        => this.ActiveActions.Values.Where(a => a.Data is IEntityTargetedWorldActionData withTarget
+                                                && withTarget.TargetId == refId)
+                                    .Select(r => r.Actor);
 }

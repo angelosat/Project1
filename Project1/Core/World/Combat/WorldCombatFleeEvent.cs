@@ -7,7 +7,7 @@ using Project1.Framework.Serialization;
 namespace Project1.Core.World.Combat;
 
 [NetworkReplicate]
-record struct WorldCombatFleeEvent(StaticWorld World, EntityRefId ActorId, bool Success)
+record struct WorldCombatFleeEvent(StaticWorld World, EntityRefId ActorId, EntityRefId[] AffectedEnemyIds, bool Success)
     : IWorldEvent, ISerializableNewNew<WorldCombatFleeEvent>
 {
     public Actor Actor => field ??= this.World.Resolve<Actor>(this.ActorId);

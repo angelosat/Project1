@@ -191,14 +191,27 @@ public sealed class InventoryComp : EntityComp
 
     public bool Insert(Entity item)
     {
+        return Insert(item, out Entity _);
+        //ArgumentNullException.ThrowIfNull(item);
+        //this.Contents.Add(item);
+        //return true;
+    }
+    public bool Insert(Entity item, out Entity destinationStack)
+    {
         ArgumentNullException.ThrowIfNull(item);
-        this.Contents.Add(item);
+        this.Contents.Add(item, out destinationStack);
         return true;
     }
     public void InsertAndClaim(Entity item)
     {
+        this.InsertAndClaim(item, out _);
+        //item.SetOwnerNew(this.Owner.RefId);
+        //this.Insert(item);
+    }
+    public void InsertAndClaim(Entity item, out Entity destinationStack)
+    {
         item.SetOwnerNew(this.Owner.RefId);
-        this.Insert(item);
+        this.Insert(item, out destinationStack);
     }
     public bool Insert(Entity obj, out int newTotal)
     {

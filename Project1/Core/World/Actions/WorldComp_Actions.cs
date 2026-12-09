@@ -2,7 +2,6 @@
 using Project1.Core.Networking;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
-using Project1.Core.World.Combat;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
@@ -29,7 +28,6 @@ internal sealed class WorldComp_Actions : WorldComp
     private void HandleActorIncapacitated(ActorIncapacitatedEvent e)
     {
         this.Interrupt(e.Actor);
-        //this.InterruptWhere(r => r.Data is WorldActionData_Attack attack && attack.TargetId == e.Actor.RefId); // HACK
         this.InterruptWhereTarget(e.Actor.RefId);
     }
 

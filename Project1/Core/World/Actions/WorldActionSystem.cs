@@ -5,9 +5,7 @@ using Project1.Core.World.Combat;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 
 namespace Project1.Core.World.Actions;
 
@@ -20,6 +18,8 @@ internal static class WorldActionSystem
         Registry.WorldRegister<WorldActionFinishRequestEvent>(OnWorldActionFinishRequest);
         Registry.WorldRegister<WorldCombatFleeEvent>(OnCombatFlee);
     }
+
+    static WorldComp_Actions GetComp(WorldBase world) => world.GetComp<WorldComp_Actions>();
 
     private static void OnCombatFlee(WorldCombatFleeEvent e)
     {
@@ -55,19 +55,17 @@ internal static class WorldActionSystem
     }
 
     public static bool CanAct(Actor actor) =>
-        //!actor.IsIncapacitated &&
+        !actor.IsIncapacitated &&
         actor.World.GetComp<WorldComp_Actions>().CanAct(actor);
-
-    static WorldComp_Actions GetComp(WorldBase world) => world.GetComp<WorldComp_Actions>();
 
     public static void Finish(Actor actor)
     {
         actor.World.Events.Post(new WorldActionFinishRequestEvent((StaticWorld)actor.World, actor.RefId));
     }
 
+    public static bool HasActiveAction(Actor actor)
+        => actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor);
+
     static public IEnumerable<Actor> WhereTarget(Actor actor)
         => GetComp(actor.World).WhereTarget(actor.RefId);
-
-    public static bool HasActiveAction(Actor actor) 
-        => actor.World.GetComp<WorldComp_Actions>().HasActiveAction(actor);
 }

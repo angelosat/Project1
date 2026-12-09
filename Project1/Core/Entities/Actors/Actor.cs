@@ -23,7 +23,6 @@ using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Towns;
-using Project1.Core.Towns.AI.Behaviors.ItemEvaluators;
 using Project1.Core.Towns.Duties;
 using Project1.Core.UI;
 using Project1.Core.World.Frontiers;
@@ -115,15 +114,15 @@ public sealed class Actor : Entity
         }
         this.Inventory.Insert(loot);
     }
-    internal bool InitiateTrade(Actor actor, Entity item, int itemcost)
-    {
-        // TODO do stuff with item and itemcost
-        var state = this.AI.State;
-        if (state.TradingPartner != null)
-            return false;
-        state.TradingPartner = actor;
-        return true;
-    }
+    //internal bool InitiateTrade(Actor actor, Entity item, int itemcost)
+    //{
+    //    // TODO do stuff with item and itemcost
+    //    var state = this.AI.State;
+    //    if (state.TradingPartner != null)
+    //        return false;
+    //    state.TradingPartner = actor;
+    //    return true;
+    //}
 
     internal bool HasMoney(int amount)
     {
@@ -327,29 +326,29 @@ public sealed class Actor : Entity
         return max;
     }
 
-    internal int GetHaulStackLimitFromEndurance(GameObject haulable)
-    {
-        return this.GetHaulStackLimitFromEndurance(haulable.Def);
-    }
+    //internal int GetHaulStackLimitFromEndurance(GameObject haulable)
+    //{
+    //    return this.GetHaulStackLimitFromEndurance(haulable.Def);
+    //}
 
-    internal float GetOpportunisticHaulSearchRange(int baseSearchRange)
-    {
-        var organizationValue = this[TraitDefOf.Deliberation];
-        var num = baseSearchRange * organizationValue * .5f;
-        return baseSearchRange + num;
-    }
+    //internal float GetOpportunisticHaulSearchRange(int baseSearchRange)
+    //{
+    //    var organizationValue = this[TraitDefOf.Deliberation];
+    //    var num = baseSearchRange * organizationValue * .5f;
+    //    return baseSearchRange + num;
+    //}
 
-    public bool IsTooTiredToWork
-    {
-        get
-        {
-            var stamina = this.GetResource(ResourceDefOf.Stamina);
-            var staminaPercentage = stamina.Percentage;
-            var threshold = StatDefOf.StaminaThresholdForWork.CalculateFor(this);
-            var tired = staminaPercentage < threshold;
-            return tired;
-        }
-    }
+    //public bool IsTooTiredToWork
+    //{
+    //    get
+    //    {
+    //        var stamina = this.GetResource(ResourceDefOf.Stamina);
+    //        var staminaPercentage = stamina.Percentage;
+    //        var threshold = StatDefOf.StaminaThresholdForWork.CalculateFor(this);
+    //        var tired = staminaPercentage < threshold;
+    //        return tired;
+    //    }
+    //}
 
     public GameObject AttackTarget => null;
 
@@ -417,22 +416,11 @@ public sealed class Actor : Entity
         return this.GetComponent<GearComp>().Equipment.Slots.Where(sl => sl.Object != null).Select(sl => sl.Object as Entity).ToArray();
     }
 
-    //internal Entity? GetEquipmentSlot(GearSlotDef type)
-    //{
-    //    return this.Gear.GetSlot(type).Object as Entity;
-    //}
-
     public ButtonNew GetButton(int width, Func<string> bottomText, Action onLeftClick)
     {
         return ButtonNew.CreateBig(onLeftClick, width, this.RenderIcon(), () => this.Name, bottomText);
     }
    
-    public int EvaluateItem(Entity item)
-    {
-        var score = ItemUsefulnessEvaluator.Evaluate(this, item);
-        return score;
-    }
-
     internal override void OnSpawn(MapBase map)
     {
         base.OnSpawn(map);

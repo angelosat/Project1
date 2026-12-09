@@ -64,15 +64,17 @@ internal static class CombatSystem
                                                new EffectConfig_Flee(),
                                                EffectSchedule.Timed(Ticks.FromMinutes(30), 1));
 
+        var affectedActors = EncounterSystem.GetCurrentEnemiesOf(actor).Select(a => a.RefId).ToArray();
+
         var fleeChance = actor[StatDefOf.FleeChance];
         var success = world.Random.Roll(fleeChance);
         if (!success)
         {
-            world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, false));
+            world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, affectedActors, false));
             return;
         }
 
-        world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, true));
+        world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, affectedActors, true));
     }
 
     internal static bool AvoidedCombat(Actor actor) =>

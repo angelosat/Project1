@@ -52,6 +52,14 @@ internal class WorldComp_Encounters : WorldComp
     internal IEnumerable<Actor> GetActors(int encounterId)
         => this.ActiveEncounters[encounterId].GetActors();
 
+    internal IEnumerable<Actor> GetEnemiesOf(Actor actor)
+    {
+        if (this.Get(actor.RefId) is not EncounterRuntime runtime)
+            yield break;
+        foreach (var a in runtime.GetActors().Where(a => a.IsEnemy(actor)))
+            yield return a;
+    }
+
     internal bool IsEngaged(Actor actor)
     {
         if (!this.ActorsToEncounters.TryGetValue(actor.RefId, out var runtimeId))
@@ -83,14 +91,6 @@ internal class WorldComp_Encounters : WorldComp
         encounter.Remove(this.World.Resolve<Actor>(actorId));
         this.ActorsToEncounters.Remove(actorId);
         this.World.Space.Notifier.Notify();
-    }
-    
-    internal IEnumerable<Actor> GetEnemiesOf(Actor actor)
-    {
-        if (this.Get(actor.RefId) is not EncounterRuntime runtime)
-            yield break;
-        foreach (var a in runtime.GetActors().Where(a => a.IsEnemy(actor)))
-            yield return a;
     }
 
     internal void RemoveActors(IEnumerable<EntityRefId> actorIds)

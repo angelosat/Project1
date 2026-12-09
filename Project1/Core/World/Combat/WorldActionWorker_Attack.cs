@@ -2,13 +2,11 @@
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Attributes;
-using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Stats;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Frontiers;
 using Project1.Framework.Serialization;
 using System;
-using System.Linq;
 
 namespace Project1.Core.World.Combat;
 

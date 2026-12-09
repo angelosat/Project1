@@ -3,8 +3,6 @@ using Project1.Core.World.Actions;
 using Project1.Core.World.Frontiers;
 using System;
 
-#nullable enable
-
 namespace Project1.Core.Systems.Encounters;
 
 internal sealed class WorldActionWorker_FindTreasure : WorldActionWorker

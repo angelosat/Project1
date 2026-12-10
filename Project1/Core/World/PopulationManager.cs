@@ -35,7 +35,7 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
 {
     const int InitialApproval = 50;
     //const int TargetCount_Adventurers = 10, TargetCount_Bandits = 8;
-    const int TargetCount_Adventurers = 0, TargetCount_Bandits = 0;
+    const int TargetCount_Adventurers = 2, TargetCount_Bandits = 1;
     const float TickRate = 1 / 3f, InitialChance = .05f, VisitChanceBaseRate = .001f;// 2 seconds per tick //1 tick per second 
     const int WorldPopulationCap = 6;//3;//1;//0;//6;
 

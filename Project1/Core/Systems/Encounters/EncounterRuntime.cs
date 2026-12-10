@@ -1,8 +1,10 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Interactions;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Combat;
+using Project1.Framework.Events;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -101,16 +103,25 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
             }
             if (this.TryCombatAction(actor))
                 hasCombatParticipants = true;
-            else if(!this.TryNonCombatAction(actor))
-                this.ToRemove.Enqueue(actor);
+            //else if (!this.TryNonCombatAction(actor))
+            //    this.ToRemove.Enqueue(actor);
+            else if(!this.InCombat && !this.TryNonCombatAction(actor))
+                    this.ToRemove.Enqueue(actor);
         }
         while (this.ToRemove.TryDequeue(out var actor))
             EncounterSystem.RemoveActor(actor);
         if (this.InCombat && allActorsHadOpportunity && !hasCombatParticipants)
+        {
             EncounterSystem.SetCombat(this.World, this.Id, false);
+
+            var incapacitated = this.Actors.ToLookup(a => a.IsIncapacitated);
+            this.World.Events.Post(new CombatFinishedEvent(incapacitated[false], incapacitated[true]));
+        }
     }
 
     internal int ActorCount => this.Actors.Count;
 
     internal bool IsComplete => this.Complete;
 }
+
+internal record struct CombatFinishedEvent(IEnumerable<Actor> Winners, IEnumerable<Actor> Loosers) : IEventPayload;

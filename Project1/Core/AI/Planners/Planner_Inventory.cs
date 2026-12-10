@@ -78,17 +78,6 @@ sealed class Planner_Inventory : Planner
         return null;
     }
 
-    public override PlanDef CanGiveTask(Actor actor, InteractionTarget target)
-    {
-        if (target.Object is not Entity item)
-            return null;
-        var itemmanager = actor.ItemPreferences;
-        var (role, _) = itemmanager.FindBestRole(item);
-        if (role is not null)
-            return PlanDefOf.PickUp;
-        return null;
-    }
-
     static Plan TryClaimEntitledItems(Actor actor)
     {
         var world = actor.World;

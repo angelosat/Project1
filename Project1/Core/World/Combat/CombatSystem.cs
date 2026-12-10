@@ -59,7 +59,6 @@ internal static class CombatSystem
 
     internal static void AttemptFlee(Actor actor)
     {
-        return;
         var world = (StaticWorld)actor.World;
         EffectsSystem.RequestEffectApplication(actor,
                                                new EffectConfig_Flee(),
@@ -69,6 +68,7 @@ internal static class CombatSystem
 
         var fleeChance = actor[StatDefOf.FleeChance];
         var success = world.Random.Roll(fleeChance);
+        success = false;
         if (!success)
         {
             world.Events.Post(new WorldCombatFleeEvent(world, actor.RefId, affectedActors, false));

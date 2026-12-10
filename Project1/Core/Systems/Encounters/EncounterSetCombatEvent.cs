@@ -1,8 +1,6 @@
 ﻿using Project1.Core.Events;
 using Project1.Core.Simulation;
 using Project1.Framework.Serialization;
-using System;
-using System.Linq;
 
 namespace Project1.Core.Systems.Encounters;
 

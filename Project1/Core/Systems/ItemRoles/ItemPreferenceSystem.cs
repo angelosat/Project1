@@ -17,13 +17,18 @@ internal static class ItemPreferenceSystem
     private static void OnEntityDisposed(EntityDisposedNewEvent e)
     {
         foreach (var actor in e.World.GetEntities<Actor>())
-            actor.AI.State.ItemPreferences.ClearItem(e.EntityId);
+            actor.ItemPrefs.ClearItem(e.EntityId);
     }
 
     private static void OnInventoryItemAdded(InventoryItemAddedNewEvent e)
     {
         var actor = e.World.Resolve<Actor>(e.ActorId);
         var item = e.World.Resolve(e.ItemId);
-        actor.AI.State.ItemPreferences.TryCommitNew(item);
+        actor.ItemPrefs.TryCommitNew(item);
+    }
+
+    extension(Actor actor)
+    {
+        internal ItemPreferenceManager ItemPrefs => actor.AI.State.ItemPreferences;
     }
 }

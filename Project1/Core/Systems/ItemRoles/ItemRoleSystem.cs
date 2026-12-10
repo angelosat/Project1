@@ -34,6 +34,7 @@ public static class ItemRoleSystem
 
         return new ItemEvalNew(item.RefId, [.. results]);
     }
+
     private static void OnEntityDisposed(EntityDisposedNewEvent e)
     {
         foreach (var actor in e.World.GetEntities<Actor>())

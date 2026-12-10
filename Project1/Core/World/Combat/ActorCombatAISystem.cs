@@ -84,11 +84,20 @@ static class ActorCombatAISystem
     static internal WorldActionData? DecideNonCombat(Actor actor, IEnumerable<Actor> targets)
     {
         var byReaction = targets.ToLookup(actor.IsEnemy);
-        foreach(var target in byReaction[true])
+
+        foreach (var target in byReaction[false])
         {
-            if (target.HasLoot)
+            var supportOptions = DecideSupport(actor, target);
+            if (supportOptions.Any())
+                return supportOptions.MaxBy(a => a.score).action;
+        }
+
+        foreach (var target in byReaction[true])
+        {
+            if (target.IsIncapacitated && target.HasLoot)
                 return new WorldActionData_Loot { TargetId = target.RefId };
         }
+
         return null;
     }
 

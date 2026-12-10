@@ -22,4 +22,11 @@ public sealed class Registry
         WorldEventHooksServer.Register(handler);
         WorldEventHooksClient.Register(handler);
     }
+
+    public static void Register<T>(Action<T> handler)
+        where T : IEventPayload
+    {
+        WorldEventHooksServer.Register(handler);
+        WorldEventHooksClient.Register(handler);
+    }
 }

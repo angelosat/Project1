@@ -325,5 +325,11 @@ public class StaticWorld : WorldBase
     public StaticMap Map => this.Maps.First() as StaticMap;
     public override PopulationManager Population => this.PopulationManager;
 
-
+    public override bool DisposeEntity(EntityRefId netId)
+    {
+        if (!base.DisposeEntity(netId))
+            return false;
+        this.Events.Post(new EntityDisposedNewEvent(this, netId));
+        return true;
+    }
 }

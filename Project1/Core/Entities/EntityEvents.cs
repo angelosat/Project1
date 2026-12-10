@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Events;
 using Project1.Core.Needs;
 using Project1.Core.Simulation;
 using Project1.Framework.Events;
@@ -9,6 +10,7 @@ internal record struct EntityStackChangedEvent(Entity Entity, int Delta) : IEven
 //internal record struct EntityStackIncreased(Entity Entity, int Amount) : IEventPayload { }
 internal record struct EntityRegisteredEvent(Entity Entity, bool Immediate = false) : IEventPayload { }
 internal record struct EntityDisposedEvent(Entity Entity) : IEventPayload { }
+internal record struct EntityDisposedNewEvent(StaticWorld World, EntityRefId EntityId) : IWorldEvent { }
 internal record struct EntitySpawnedEvent(MapBase Map, Entity Entity, bool Immediate = false) : IEventPayload { }
 internal record struct EntityDespawnedEvent(Entity Entity) : IEventPayload { }
 internal record struct EntityForbiddenEvent(Entity Entity) : IEventPayload { }

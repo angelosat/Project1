@@ -11,10 +11,10 @@ namespace Project1.Core.Interactions
         internal override void OnFinish(Interaction i)
         {
             var actor = i.Context.Actor;
-            actor.Inventory.StoreHauled();
-            //if (!actor.IsHauling)
-            //    throw new InvalidOperationException($"Tried store hauled action without hauled item.");
-            //InventorySystem.Give(actor, actor.Hauled, out _);
+            if (!actor.IsHauling)
+                throw new InvalidOperationException($"Tried store hauled action without hauled item.");
+            //actor.Inventory.StoreHauled();
+            InventorySystem.Give(actor, actor.Hauled, out _);
         }
     }
     //class InteractionStoreHauled : Interaction

@@ -160,7 +160,7 @@ public abstract class WorldBase : Inspectable, IEntityProvider
         return false;
     }
     public bool DisposeEntity(Entity entity) => this.DisposeEntity(entity.RefId);
-    public bool DisposeEntity(EntityRefId netId)
+    public virtual bool DisposeEntity(EntityRefId netId)
     {
         if (!this.EntityRegistry.TryGetValue(netId, out Entity? o))
             throw new Exception();

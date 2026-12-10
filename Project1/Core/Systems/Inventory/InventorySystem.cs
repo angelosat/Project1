@@ -1,10 +1,10 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Entities.Stats.Resolvers;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Framework;
+using Project1.Framework.Events;
 using Project1.Framework.Serialization;
 using System;
 using System.Linq;
@@ -26,6 +26,7 @@ internal static class InventorySystem
         var item = e.World.Resolve(e.ItemId);
         var container = actor.Inventory.Contents;
         container.DetachAndAddInternal(item);
+        actor.World.Events.Post(new InventoryItemAddedNewEvent((StaticWorld)actor.World, actor.RefId, item.RefId));
     }
 
     private static void OnInventoryRemoveItem(InventoryRemoveItemEvent e)
@@ -90,6 +91,9 @@ internal static class InventorySystem
         destinationStack = item;
     }
 }
+
+internal record struct InventoryItemAddedNewEvent(StaticWorld World, EntityRefId ActorId, EntityRefId ItemId) : IWorldEvent;
+//internal record struct InventoryItemAddedNewEvent(EntityRefId ActorId, EntityRefId ItemId) : IEventPayload;
 
 [NetworkReplicate]
 internal record struct InventoryAddItemEvent(StaticWorld World, EntityRefId ActorId, EntityRefId ItemId)

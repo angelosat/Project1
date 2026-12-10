@@ -24,12 +24,11 @@ internal sealed class ThoughtProcess_ItemEvaluatorTownMember : ThoughtProcess
                 return;
             if (item.IsForSale)
                 return;
-            //var result = ItemEvaluationSystem.GetOrEvaluateAndRegister(actor, item);
             var result = ItemEvaluationSystem.GetOrEvaluateAndRegisterNew(actor, item);
             if (actor.Map.Town.IsClaimedBySystem(item))
                 return;
-            //preferences.TryPreCommit(item, result);
-            preferences.TryPreCommitNew(item, result);
+            //preferences.TryPreCommitNew(item, result);
+            preferences.TryAddToWishlist(item, result);
         }
     }
 }

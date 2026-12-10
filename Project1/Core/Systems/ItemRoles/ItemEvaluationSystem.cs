@@ -4,8 +4,6 @@ using Project1.Framework;
 using System;
 using System.Collections.Generic;
 
-#nullable enable
-
 namespace Project1.Core.Systems.ItemRoles;
 
 [EnsureStaticCtorCall]

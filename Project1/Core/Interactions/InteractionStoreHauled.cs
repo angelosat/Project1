@@ -1,6 +1,8 @@
 ﻿using Project1.Core.Interactions;
 using Project1.Core;
 using Project1.Core.Networking.Entities;
+using Project1.Core.Systems.Inventory;
+using System;
 
 namespace Project1.Core.Interactions
 {
@@ -10,6 +12,9 @@ namespace Project1.Core.Interactions
         {
             var actor = i.Context.Actor;
             actor.Inventory.StoreHauled();
+            //if (!actor.IsHauling)
+            //    throw new InvalidOperationException($"Tried store hauled action without hauled item.");
+            //InventorySystem.Give(actor, actor.Hauled, out _);
         }
     }
     //class InteractionStoreHauled : Interaction

@@ -46,7 +46,8 @@ sealed class GearRoleWorker_MainHand : GearRoleWorker
             yield return new LabelNew(() => $"{min} - {max} {profile.Damage.LabelReadable}");
         }
         var speed = comp.GetAttribute(GearAttributeDefOf.Speed);
-        yield return new LabelNew(() => $"Speed: {new SimulationDuration(Ticks.FromSeconds(speed)).FormatRealTime()}");
+        //yield return new LabelNew(() => $"Speed: {new SimulationDuration(Ticks.FromSeconds(speed)).FormatRealTime()}");
+        yield return new LabelNew(() => $"Speed: {speed}");
         if (profile.ToolUses is not null)
             foreach (var usage in profile.ToolUses)
             {

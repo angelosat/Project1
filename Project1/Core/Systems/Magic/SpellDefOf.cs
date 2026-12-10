@@ -35,7 +35,7 @@ public static class SpellDefOf
     {
         EffectsNew = [
             new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, DamageType = DamageDefOf.Fire, Delta = -10, RandomVariance = 3 }, EffectSchedule.Instant),
-            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, DamageType = DamageDefOf.Fire, Delta = -3 }, EffectSchedule.Timed(Ticks.FromSeconds(2f), tickCount: 3))]
+            new(new EffectConfig_ResourceDelta { Resource = ResourceDefOf.Health, DamageType = DamageDefOf.Fire, Delta = -3 }, EffectSchedule.Timed(Ticks.FromSeconds(2), tickCount: 3))]
     };
 
     public static readonly SpellDef Healing = new("Healing",

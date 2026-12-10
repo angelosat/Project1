@@ -9,7 +9,7 @@ namespace Project1.Core.AI.Planners;
 
 sealed class Planner_Inventory : Planner
 {
-    protected override Plan TryPlan(Actor actor)
+    protected override Plan? TryPlan(Actor actor)
     {
         // TODO associate labors with tool, if labor is enabled, look for and store tools in inventory.
         // if labor is disabled, remove unnecessary tools from inventory
@@ -35,8 +35,9 @@ sealed class Planner_Inventory : Planner
         // if carrying an item that's set as an itempreference, then store it in inventory
         if (actor.Hauled is Entity carried)
         {
-            if (manager.IsUseful(carried))
-                return new Plan(PlanDefOf.StoreInInventory) { Continuation = PlanContinuationPolicy.Yield };
+            //if (manager.IsUseful(carried))
+            if (manager.InWishlist(carried))
+                    return new Plan(PlanDefOf.StoreInInventory) { Continuation = PlanContinuationPolicy.Yield };
             else // else fallback to next planner
                 return null;
         }
@@ -48,14 +49,24 @@ sealed class Planner_Inventory : Planner
         //manager.EvaluateOne();
         if (evaluations.IsScanning)
             return null;
-        var potentialAll = manager.TryGetPotentialNew();
-        foreach (var (key, item, score) in potentialAll)
+
+
+        //var potentialAll = manager.TryGetPotentialNew();
+        //foreach (var (key, item, score) in potentialAll)
+        //{
+        //    if (!actor.CanReachAndReserve(item))
+        //        continue;
+
+        //    //manager.CommitNew(key, item.RefId, score);
+        //    actor.World.Events.Post(new ItemPrefsDeltaEventNew(world, actor.RefId, [(key, item.RefId, score)]));
+
+        //    return new Plan(PlanDefOf.GoHaul) { TargetA = item };
+        //}
+        var wished = manager.GetWished();
+        foreach (var item in wished)
         {
             if (!actor.CanReachAndReserve(item))
                 continue;
-
-            //manager.CommitNew(key, item.RefId, score);
-            actor.World.Events.Post(new ItemPrefsDeltaEventNew(world, actor.RefId, [(key, item.RefId, score)]));
 
             return new Plan(PlanDefOf.GoHaul) { TargetA = item };
         }

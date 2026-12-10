@@ -21,8 +21,9 @@ struct Ticks
 
     public const int PerGameDay = 24 * PerGameHour;
 
-    public static int FromSeconds(float seconds)
-        => (int)(PerSecond * seconds);
+    public static int FromSeconds(int seconds)
+        //=> (int)(PerSecond * seconds);
+        => PerGameSecond * seconds;
     
     public static int FromMinutes(int minutes)
         => PerGameMinute * minutes;

@@ -8,7 +8,7 @@ static public class WorldActionDefOf
 {
     static public readonly WorldActionDef Attack = new("Attacking",
                                                        workerType: typeof(WorldActionWorker_Attack),
-                                                       duration: Ticks.FromMinutes(1));
+                                                       duration: Ticks.FromSeconds(20));
 
     static public readonly WorldActionDef AvoidInjury = new("AvoidInjury", typeof(WorldActionWorker_AvoidInjury), duration: Ticks.FromMinutes(10));
 

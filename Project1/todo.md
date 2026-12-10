@@ -1,4 +1,6 @@
 # todo 2026
+## item preferences
+- fix commiting only one role from TryGetPotentialNew(); for the item chosen to be picked up in PlannerInventory
 ## encounters
 - make looting an encounter action instead of chaining from worldaction_attack
 - consider actor relations during combat decisions

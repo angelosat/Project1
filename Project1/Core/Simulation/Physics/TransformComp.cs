@@ -37,6 +37,12 @@ public sealed class TransformComp : EntityComp
         this.Map?.Despawn(this.Owner);
         this.Map = null;
     }
+    public void DetachInternal()
+    {
+        this.Anchor = null;
+        this.Map?.DespawnInternal(this.Owner);
+        this.Map = null;
+    }
     public override string ToString()
     {
         return this.Global.ToString() + "\n" +

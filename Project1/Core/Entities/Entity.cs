@@ -251,6 +251,17 @@ public class Entity : GameObject
         this.Transform.Detach();
         this.Parent = null;
     }
+    internal void DetachInternal()
+    {
+        this.ContainerNew?.Remove(this);
+        this.ContainerNew = null;
+        this.Container?.RemoveInternal(this);
+        this.Container = null;
+        this.Slot?.Assign(null, out var _);
+        this.Slot = null;
+        this.Transform.DetachInternal();
+        this.Parent = null;
+    }
     public IEnumerable<Entity> GetSelfAndChildren()
     {
         // moving this to the end because this is usually called when registering entities to the entity registry

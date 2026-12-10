@@ -35,12 +35,27 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
             this.Add(item);
     }
 
+    internal void DetachAndAddInternal(Entity item)
+    {
+        item.DetachInternal();
+        this.Contents.Add(item);
+        item.Container = this;
+        item.Parent = this.Parent;
+        this.ItemAdded?.Invoke(item);
+    }
+
     internal void AddInternal(Entity item)
     {
         this.Contents.Add(item);
         item.Container = this;
         item.Parent = this.Parent;
         this.ItemAdded?.Invoke(item);
+    }
+
+    internal IEnumerable<Entity> GetContents()
+    {
+        foreach (var i in this.Contents)
+            yield return i;
     }
 
     internal void RemoveInternal(Entity item)

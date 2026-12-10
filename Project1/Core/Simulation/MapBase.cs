@@ -706,6 +706,17 @@ public abstract class MapBase : Inspectable
         this.EntityTracker.OnEntityDespawned(obj);
         return true;
     }
+    public bool DespawnInternal(Entity obj)
+    {
+        if (obj.Map != this)
+            return false;
+        obj.OnDespawn(this);
+        if (!this.Remove(obj)) // TODO: move this to map.despawn
+            throw new Exception();
+        obj.Map = null;
+        this.EntityTracker.OnEntityDespawned(obj);
+        return true;
+    }
     internal bool Remove(Entity obj)
     {
         return this.GetChunk(obj.Global).Remove(obj);

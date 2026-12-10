@@ -3,6 +3,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Inventory;
 using Project1.Framework.Serialization;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,9 +17,9 @@ internal static class LootingSystem
         var allItems = target.Loot;
         if (allItems.FirstOrDefault() is not Entity item)
             return;
-        looter.Inventory.InsertAndClaim(item, out var targetStack);
+        //looter.Inventory.InsertAndClaim(item, out var targetStack);
+        InventorySystem.Give(looter, item, out var targetStack);
         looter.World.Events.Post(new ActorLootedItemEvent((StaticWorld)looter.World, looter.RefId, targetStack.RefId));
-
     }
 
     extension(Actor actor)

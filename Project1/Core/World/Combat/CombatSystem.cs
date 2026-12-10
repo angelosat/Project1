@@ -59,6 +59,7 @@ internal static class CombatSystem
 
     internal static void AttemptFlee(Actor actor)
     {
+        return;
         var world = (StaticWorld)actor.World;
         EffectsSystem.RequestEffectApplication(actor,
                                                new EffectConfig_Flee(),

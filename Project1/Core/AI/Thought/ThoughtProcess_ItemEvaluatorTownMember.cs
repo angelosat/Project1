@@ -24,7 +24,7 @@ internal sealed class ThoughtProcess_ItemEvaluatorTownMember : ThoughtProcess
                 return;
             if (item.IsForSale)
                 return;
-            var result = ItemEvaluationSystem.GetOrEvaluateAndRegisterNew(actor, item);
+            var result = ItemRoleSystem.GetOrEvaluateAndRegisterNew(actor, item);
             if (actor.Map.Town.IsClaimedBySystem(item))
                 return;
             //preferences.TryPreCommitNew(item, result);

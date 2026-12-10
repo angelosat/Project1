@@ -371,7 +371,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         if (item.World is null)
             throw new InvalidOperationException($"Tried to evaluate disposed item {item}");
         //var results = this.EvaluateAndRegister(item);
-        var results = ItemEvaluationSystem.GetOrEvaluateAndRegisterNew(this.Actor, item);
+        var results = ItemRoleSystem.GetOrEvaluateAndRegisterNew(this.Actor, item);
         bool commited = false;
         // commit item for roles where it scores higher than existing items
         foreach (var (Key, Score) in results.Roles)
@@ -483,7 +483,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         if (this.IsIgnored(item))
             return false;
 
-        var result = ItemEvaluationSystem.GetOrEvaluateNew(this.Actor, item);
+        var result = ItemRoleSystem.GetOrEvaluateNew(this.Actor, item);
         foreach (var (role, score) in result.Roles)
         {
             if (this.CompareNew(role, score))

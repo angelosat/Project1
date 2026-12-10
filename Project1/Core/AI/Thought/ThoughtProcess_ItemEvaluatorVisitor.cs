@@ -52,7 +52,7 @@ internal sealed class ThoughtProcess_ItemEvaluatorVisitor : ThoughtProcess
         {
             if (!nextEntity.IsForSale)
                 continue;
-            var tempEvaluation = ItemEvaluationSystem.GetOrEvaluateNew(actor, nextEntity);
+            var tempEvaluation = ItemRoleSystem.GetOrEvaluateNew(actor, nextEntity);
 
             if (tempEvaluation.Roles.Length == 0)
                 continue;

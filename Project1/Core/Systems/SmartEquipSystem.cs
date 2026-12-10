@@ -22,8 +22,10 @@ static internal class SmartEquipSystem
             (GearSlotDef slot, Entity? item, float score) mostImpactfulInSlot = (gt, null, 0);
 
             var current = actor[gt];
-            var currentItemScore = current is not null ? manager.GetTotalSituationalScoreForNew(current) : 0;
-            var candidates = manager.GetItemsBySituationalScoreNewNewNew(actor, i => (i.Profile as GearProfileDef)?.Role.Slot == gt);
+            var currentItemScore = current is not null ? manager.GetTotalSituationalEquipScoreForNew(current) : 0;
+            //var currentItemScore = current is not null ? manager.GetTotalSituationalScoreForNew(current) : 0;
+            var candidates = manager.GetItemsBySituationalEquipScore(actor, i => (i.Profile as GearProfileDef)?.Role.Slot == gt);
+            //var candidates = manager.GetItemsBySituationalScoreNewNewNew(actor, i => (i.Profile as GearProfileDef)?.Role.Slot == gt);
             currentPerSlot[gt] = (gt, current, currentItemScore);
             if (currentItemScore > 0)
                 mostImpactfulInSlot = (slot: gt, item: current, score: currentItemScore);

@@ -10,6 +10,9 @@ internal abstract record ItemRoleKey(ItemRoleDef RoleDef) : ISerializable//NewNe
     internal float GetSituationalScore(Actor actor, Entity item)
         => this.RoleDef.Worker.GetSituationalScore(actor, this, item);
 
+    internal float GetSituationalEquipScore(Actor actor, Entity item)
+        => this.RoleDef.Worker.GetSituationalEquipScore(actor, this, item);
+
     public ISerializable Read(IDataReader r)
         => this;
 

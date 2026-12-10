@@ -39,7 +39,7 @@ sealed class ItemRoleWorker_Gear : ItemRoleWorker<ItemRoleWorker_Gear.Key>
             yield return (new Key(slot, attribute), value);
     }
 
-    protected override float GetSituationalScore(Actor actor, Key key, Entity item)
+    protected override float GetSituationalEquipScore(Actor actor, Key key, Entity item)
     {
         var profile = (GearProfileDef)item.Profile;
         var gearRole = profile.Role;

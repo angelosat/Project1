@@ -70,35 +70,31 @@ static class ActorCombatAISystem
     static IEnumerable<(WorldActionData action, float score)> DecideSupport(Actor actor, IEnumerable<Actor> targets)
         => targets.SelectMany(t => DecideSupport(actor, t));
 
+    static bool TryDefensiveAction(Actor actor, out WorldActionData? action)
+    {
+        var defensiveActions = new List<(WorldActionData action, float score)>();
+
+        if (ConsumableSystem.CanUsePotion(actor))
+            defensiveActions.AddRange(TryPotion(actor, 1));// dangerFactor));
+
+        defensiveActions.AddRange(DecideSupport(actor, actor));//.Select(r => (r.action, r.score * dangerFactor)));
+        action = null;
+        if (defensiveActions.Count > 0)
+            action = defensiveActions.MaxBy(result => result.score).action;
+        else if (CanFlee(actor))
+            action = new WorldActionData_Default(WorldActionDefOf.Flee);
+        return action is not null;
+    }
+
     static IEnumerable<(WorldActionData action, float score)> TryPotion(Actor actor, float modifier)
     {
-        var potionBySpell = actor.Inventory.Where(i => i.Profile == ConsumableDefOf.Potion).GroupBy(p => p.Consumable.Spell);// ..Select(p => (potion: p, spell: p.Consumable.Spell));
+        var potionBySpell = actor.Inventory.Where(i => i.Profile == ConsumableDefOf.Potion).GroupBy(p => p.Consumable.Spell);
         foreach (var spell in potionBySpell)
         {
             var spellScore = SpellSystem.Score(actor, spell.Key) * modifier;
             var potion = spell.First();
             yield return ((new WorldActionData_Consume { ItemId = potion.RefId }, spellScore));
         }
-    }
-
-    static internal WorldActionData? DecideNonCombat(Actor actor, IEnumerable<Actor> targets)
-    {
-        var byReaction = targets.ToLookup(actor.IsEnemy);
-
-        foreach (var target in byReaction[false])
-        {
-            var supportOptions = DecideSupport(actor, target);
-            //if (supportOptions.Any())
-                return supportOptions.MaxBy(a => a.score).action;
-        }
-
-        foreach (var target in byReaction[true])
-        {
-            if (target.IsIncapacitated && target.HasLoot)
-                return new WorldActionData_Loot { TargetId = target.RefId };
-        }
-
-        return null;
     }
 
     static internal WorldActionData? DecideNew(Actor actor, IEnumerable<Actor> targets)
@@ -121,38 +117,34 @@ static class ActorCombatAISystem
             return null;
 
         if (random.Roll(danger))
-            if(TryDefensiveAction(actor, out var defensiveAction))
+            if (TryDefensiveAction(actor, out var defensiveAction))
                 return defensiveAction;
 
         var byReaction = targets.ToLookup(actor.IsEnemy);
-        //var scored = defensiveActions.Union(DecideOffensive(actor, byReaction[true])).Union(DecideSupport(actor, byReaction[false]));
         var scored = DecideOffensive(actor, byReaction[true]).Union(DecideSupport(actor, byReaction[false]));
-        if (!scored.Any())
-            return null;
         return scored.MaxBy(result => result.score).action;
     }
 
-    static bool TryDefensiveAction(Actor actor, out WorldActionData? action)
+    static internal WorldActionData? DecideNonCombat(Actor actor, IEnumerable<Actor> targets)
     {
-        var defensiveActions = new List<(WorldActionData action, float score)>();
+        var byReaction = targets.ToLookup(actor.IsEnemy);
 
-        if (ConsumableSystem.CanUsePotion(actor))
-            defensiveActions.AddRange(TryPotion(actor, 1));// dangerFactor));
+        foreach (var target in byReaction[false])
+        {
+            var supportOptions = DecideSupport(actor, target);
+            var action = supportOptions.MaxBy(a => a.score).action;
+            if (action is not null)
+                return action;
+        }
 
-        defensiveActions.AddRange(DecideSupport(actor, actor));//.Select(r => (r.action, r.score * dangerFactor)));
-        action = null;
-        if (defensiveActions.Count > 0)
-            action = defensiveActions.MaxBy(result => result.score).action;
-        else if (CanFlee(actor))
-            action = new WorldActionData_Default(WorldActionDefOf.Flee);
-        return action is not null;
+        foreach (var target in byReaction[true])
+        {
+            if (target.IsIncapacitated && target.HasLoot)
+                return new WorldActionData_Loot { TargetId = target.RefId };
+        }
+
+        return null;
     }
-
-    //static internal bool IsConfident(Actor actor)
-    //{
-    //    var health = actor.Resources.Get(ResourceDefOf.Health);
-    //    return health.Percentage >= .9f;
-    //}
 
     extension(Actor actor)
     {

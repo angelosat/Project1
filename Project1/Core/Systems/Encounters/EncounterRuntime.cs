@@ -13,6 +13,7 @@ namespace Project1.Core.Systems.Encounters;
 
 internal record struct EncounterConfig(int TreasureCount) : ISerializable
 {
+    #region ISerializable implementations
     public ISerializable Read(IDataReader r)
     {
         this.TreasureCount = r.ReadInt32();
@@ -23,14 +24,11 @@ internal record struct EncounterConfig(int TreasureCount) : ISerializable
     {
         w.Write(this.TreasureCount);
     }
+    #endregion
 }
 
 internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startTick, int treasureCount = 0)
 {
-    internal void ReadConfig(EncounterConfig config)
-    {
-        this.TreasureCount = config.TreasureCount;
-    }
 
     readonly HashSet<Actor> Actors = [];
 
@@ -50,9 +48,9 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
 
     internal bool IsResolved;
 
-    internal int TreasureCount = treasureCount;
-
     internal readonly SimulationTick StartTick = startTick;
+
+    internal int TreasureCount = treasureCount;
 
     bool TryCombatAction(Actor actor)
     {
@@ -65,16 +63,6 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
     }
 
     bool TryNonCombatAction(Actor actor)
-    {
-        var others = this.Actors.Except([actor]);
-        var action = ActorCombatAISystem.DecideNonCombat(actor, others);
-        if (action is null)
-            return false;
-        WorldActionSystem.Begin(actor, action);
-        return true;
-    }
-
-    bool TryNonCombatActionNew(Actor actor)
     {
         var others = this.Actors.Except([actor]);
         if (ActorCombatAISystem.DecideNonCombat(actor, others) is WorldActionData action)
@@ -105,6 +93,10 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
     internal void MarkComplete()
     {
         this.Complete = true;
+    }
+    internal void ReadConfig(EncounterConfig config)
+    {
+        this.TreasureCount = config.TreasureCount;
     }
 
     internal void Record(SimulationTick now, EntityRefId target, EntityRefId source, float damage)
@@ -139,7 +131,7 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
             if (this.TryCombatAction(actor))
                 hasCombatParticipants = true;
             //else if(!this.InCombat && !this.TryNonCombatAction(actor))
-            else if(!this.InCombat && !this.TryNonCombatActionNew(actor))
+            else if (!this.InCombat && !this.TryNonCombatAction(actor))
                 this.ToRemove.Enqueue(actor);
         }
         while (this.ToRemove.TryDequeue(out var actor))

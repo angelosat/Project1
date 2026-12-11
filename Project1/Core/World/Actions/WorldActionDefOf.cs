@@ -19,6 +19,13 @@ static public class WorldActionDefOf
     static public readonly WorldActionDef Combat = new("Combat",
                                                        workerType: typeof(WorldActionWorker_CombatEngage));
 
+    static public readonly WorldActionDef EnterEncounter = new("EnterEncounter",
+                                                   workerType: typeof(WorldActionWorker_EnterEncounter));
+
+    static public readonly WorldActionDef LootTreasureNew = new("LootTreasureNew",
+                                                                workerType: typeof(WorldActionWorker_LootTreasureNew),
+                                                                duration: Ticks.FromMinutes(3));
+
     static public readonly WorldActionDef Consume = new("Consume",
                                                  workerType: typeof(WorldActionWorker_Consume),
                                                  duration: Ticks.FromMinutes(2));

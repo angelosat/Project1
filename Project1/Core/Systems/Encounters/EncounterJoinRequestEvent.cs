@@ -2,8 +2,6 @@
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Framework.Serialization;
-using System;
-using System.Linq;
 
 namespace Project1.Core.Systems.Encounters;
 
@@ -21,5 +19,22 @@ internal record struct EncounterJoinRequestEvent(StaticWorld World, EntityRefId 
     public readonly IDataWriter Write(IDataWriter w)
         => w.Write(this.ActorId)
             .Write(this.TargetId);
+    #endregion
+}
+
+[NetworkReplicate]
+internal record struct EncounterJoinRequestNewEvent(StaticWorld World, EntityRefId ActorId, int EncounterId)// EntityRefId[] ActorIds)
+    : IWorldEvent, ISerializableNewNew<EncounterJoinRequestNewEvent>
+{
+    #region ISerializableNewNew implementations
+    public static EncounterJoinRequestNewEvent Create(IDataReader r) => new()
+    {
+        ActorId = r.ReadEntityRefId(),
+        EncounterId = r.ReadInt32()
+    };
+
+    public readonly IDataWriter Write(IDataWriter w)
+        => w.Write(this.ActorId)
+            .Write(this.EncounterId);
     #endregion
 }

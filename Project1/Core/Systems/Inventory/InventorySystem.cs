@@ -4,7 +4,6 @@ using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Framework;
-using Project1.Framework.Events;
 using Project1.Framework.Serialization;
 using System;
 using System.Linq;
@@ -82,11 +81,11 @@ internal static class InventorySystem
         }
 
         if (item.World is null)
-            throw new Exception();
-        //actor.World?.Register(item);
+            //throw new Exception();
+            actor.World?.Register(item);
 
         //container.AddInt(item);
-        actor.World.Events.Post(new InventoryAddItemEvent((StaticWorld)actor.World, actor.RefId, item.RefId));
+        actor.World?.Events.Post(new InventoryAddItemEvent((StaticWorld)actor.World, actor.RefId, item.RefId));
         //actor.World?.Events.Post(new InventoryItemAddedEvent(actor, item));
         destinationStack = item;
     }

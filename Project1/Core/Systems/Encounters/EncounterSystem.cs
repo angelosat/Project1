@@ -1,4 +1,7 @@
-﻿using Project1.Core.Entities.Actors;
+﻿using Microsoft.Extensions.Logging;
+using Project1.Core.Entities.Actors;
+using Project1.Core.Events;
+using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Magic;
@@ -7,6 +10,7 @@ using Project1.Core.World.Combat;
 using Project1.Core.World.Frontiers;
 using Project1.Framework;
 using Project1.Framework.Helpers;
+using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,12 +28,16 @@ internal static class EncounterSystem
 
         Registry.WorldRegister<WorldInitializingEvent>(OnWorldInitializing);
         Registry.WorldRegister<EncounterJoinRequestEvent>(OnEncounterJoinRequest);
+        Registry.WorldRegister<EncounterJoinRequestNewEvent>(OnEncounterJoinRequest);
         Registry.WorldRegister<EncounterRemoveEvent>(OnEncounterRemove);
         Registry.WorldRegister<EncounterSetCombatEvent>(OnEncounterSetCombat);
         Registry.WorldRegister<WorldMeleeAttackEvent>(OnWorldAttack);
         Registry.WorldRegister<EffectResourceDeltaAppliedEvent>(OnEffectResourceDeltaApplied);
         Registry.WorldRegister<WorldCombatFleeEvent>(OnCombatFlee);
+        Registry.WorldRegister<RequestNewEncounterEvent>(OnRequestNewEncounter);
     }
+
+    
 
     static IEnumerable<EncounterDef> GetAvailableEncounters(Actor actor)
     {
@@ -70,9 +78,15 @@ internal static class EncounterSystem
     private static void OnEncounterJoinRequest(EncounterJoinRequestEvent e)
         => e.World.Encounters.Join(e.ActorId, e.TargetId);
 
+    private static void OnEncounterJoinRequest(EncounterJoinRequestNewEvent e)
+        => e.World.Encounters.Join(e.ActorId, e.EncounterId);
+
+    private static void OnRequestNewEncounter(RequestNewEncounterEvent e)
+        => e.World.Encounters.Create(e.ActorId, e.Config);
+
     private static void OnEncounterRemove(EncounterRemoveEvent e)
     {
-        e.World.GetComp<WorldComp_Encounters>().RemoveEncounter(e.EncounterId);
+        e.World.Encounters.RemoveEncounter(e.EncounterId);
     }
 
     private static void OnEncounterSetCombat(EncounterSetCombatEvent e)
@@ -115,6 +129,9 @@ internal static class EncounterSystem
     internal static void Join(StaticWorld world, Actor actor, Actor target)// IEnumerable<Actor> actors) =>
         => world.Events.Post(new EncounterJoinRequestEvent(world, actor.RefId, target.RefId));
 
+    internal static void Join(StaticWorld world, Actor actor, int encounterId)// IEnumerable<Actor> actors) =>
+       => world.Events.Post(new EncounterJoinRequestNewEvent(world, actor.RefId, encounterId));
+
     internal static void RemoveActor(Actor actor)
     {
         actor.World.Events.Post(new EncounterActorRemoveEvent((StaticWorld)actor.World, [actor.RefId]));
@@ -141,6 +158,18 @@ internal static class EncounterSystem
     internal static void SetCombat(StaticWorld world, int encounterId, bool value)
         => world.Events.Post(new EncounterSetCombatEvent(world, encounterId, value));
 
+    //internal static int RequestNewEncounter(StaticWorld world, EncounterConfig config)
+    //    //=> world.Encounters.Create(config)
+    //    => world.Events.Post(new RequestNewEncounterEvent(world, config));
+
+    internal static void LootTreasure(Actor actor)
+    {
+        actor.World.Encounters.LootTreasure(actor);
+    }
+
+    internal static void Start(StaticWorld world, Actor actor, EncounterConfig config)
+        => world.Events.Post(new RequestNewEncounterEvent(world, actor.RefId, config));
+
     extension(Actor actor)
     {
         public bool IsInCombat => IsInCombat(actor);
@@ -149,5 +178,24 @@ internal static class EncounterSystem
     extension(WorldBase world)
     {
         public WorldComp_Encounters Encounters => world.GetComp<WorldComp_Encounters>();
+    }
+}
+
+[NetworkReplicate]
+internal record struct RequestNewEncounterEvent(StaticWorld World, EntityRefId ActorId, EncounterConfig Config)
+    : IWorldEvent, ISerializableNewNew<RequestNewEncounterEvent>
+{
+    public static RequestNewEncounterEvent Create(IDataReader r)
+        => new()
+        {
+            ActorId = r.ReadEntityRefId(),
+            Config = (EncounterConfig)(new EncounterConfig().Read(r))
+        };
+
+    public readonly IDataWriter Write(IDataWriter w)
+    {
+        w.Write(this.ActorId);
+        this.Config.Write(w);
+        return w;
     }
 }

@@ -7,24 +7,6 @@ using System;
 
 namespace Project1.Core.World.Actions;
 
-internal sealed record WorldActionData_CombatEngage : WorldActionData
-{
-
-    internal required EntityRefId TargetId;
-
-    protected override void ReadInt(IDataReader r)
-    {
-        TargetId = r.ReadEntityRefId();
-    }
-
-    protected override void WriteInt(IDataWriter w)
-    {
-        w.Write(TargetId);
-    }
-
-    internal override WorldActionDef Def => WorldActionDefOf.Combat;
-}
-
 internal sealed class WorldActionWorker_CombatEngage : WorldActionWorker
 {
 

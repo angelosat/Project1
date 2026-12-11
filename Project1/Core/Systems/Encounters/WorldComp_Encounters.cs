@@ -1,6 +1,9 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Factions;
+using Project1.Core.Systems.Inventory;
+using Project1.Core.Systems.Tools;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -20,9 +23,18 @@ internal class WorldComp_Encounters : WorldComp
 
     EncounterRuntime Create(Actor actor)
     {
-        var runtime = new EncounterRuntime(this.World, this.NextId, actor.World.CurrentTick);
+        var runtime = new EncounterRuntime(this.World, this.NextId, this.World.CurrentTick);
         runtime.Add(actor);
         this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
+        this.ActiveEncounters.Add(runtime.Id, runtime);
+        this.World.Space.Notifier.Notify(); // HACK
+        return runtime;
+    }
+
+    internal EncounterRuntime Create(EncounterConfig config)
+    {
+        var runtime = new EncounterRuntime(this.World, this.NextId, this.World.CurrentTick);
+        runtime.ReadConfig(config);
         this.ActiveEncounters.Add(runtime.Id, runtime);
         this.World.Space.Notifier.Notify(); // HACK
         return runtime;
@@ -76,6 +88,24 @@ internal class WorldComp_Encounters : WorldComp
         var actor = this.World.Resolve<Actor>(actorId);
         runtime.Add(actor);
         this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
+        this.World.Space.Notifier.Notify(); // HACK
+    }
+
+    internal void Join(EntityRefId actorId, int encounterId)
+    {
+        var runtime = this.ActiveEncounters[encounterId];
+        var actor = this.World.Resolve<Actor>(actorId);
+        runtime.Add(actor);
+        this.ActorsToEncounters.Add(actor.RefId, runtime.Id);
+        this.World.Space.Notifier.Notify(); // HACK
+    }
+
+    internal void Create(EntityRefId actorId, EncounterConfig config)
+    {
+        var actor = this.World.Resolve<Actor>(actorId);
+        var runtime = Create(config);
+        runtime.Add(actor);
+        this.ActorsToEncounters.Add(actorId, runtime.Id);
         this.World.Space.Notifier.Notify(); // HACK
     }
 
@@ -134,5 +164,15 @@ internal class WorldComp_Encounters : WorldComp
         {
             EncounterSystem.RemoveEncounter(this.World, enc.Id);
         }
+    }
+
+    internal void LootTreasure(Actor actor)
+    {
+        var runtime = this.Get(actor.RefId);
+        runtime.TreasureCount--;
+        var item = ToolSystem.CreateRandomNew(this.World.Random);
+        item.SetOwnerNew(actor);
+        InventorySystem.Give(actor, item, out var stack);
+        this.World.Events.Post(new ActorLootedItemEvent(this.World, actor.RefId, stack.RefId));
     }
 }

@@ -1,20 +1,36 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Interactions;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Combat;
 using Project1.Framework.Events;
+using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Project1.Core.Systems.Encounters;
 
-
-
-internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startTick)
+internal record struct EncounterConfig(int TreasureCount) : ISerializable
 {
+    public ISerializable Read(IDataReader r)
+    {
+        this.TreasureCount = r.ReadInt32();
+        return this;
+    }
+
+    public readonly void Write(IDataWriter w)
+    {
+        w.Write(this.TreasureCount);
+    }
+}
+
+internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startTick, int treasureCount = 0)
+{
+    internal void ReadConfig(EncounterConfig config)
+    {
+        this.TreasureCount = config.TreasureCount;
+    }
 
     readonly HashSet<Actor> Actors = [];
 
@@ -33,6 +49,8 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
     internal bool InCombat;
 
     internal bool IsResolved;
+
+    internal int TreasureCount = treasureCount;
 
     internal readonly SimulationTick StartTick = startTick;
 
@@ -54,6 +72,23 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
             return false;
         WorldActionSystem.Begin(actor, action);
         return true;
+    }
+
+    bool TryNonCombatActionNew(Actor actor)
+    {
+        var others = this.Actors.Except([actor]);
+        if (ActorCombatAISystem.DecideNonCombat(actor, others) is WorldActionData action)
+        {
+            WorldActionSystem.Begin(actor, action);
+            return true;
+        }
+        if (this.TreasureCount > 0)
+        {
+            action = new WorldActionData_LootTreasureNew();
+            WorldActionSystem.Begin(actor, action);
+            return true;
+        }
+        return false;
     }
 
     internal void Add(Actor actor)
@@ -103,10 +138,9 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
             }
             if (this.TryCombatAction(actor))
                 hasCombatParticipants = true;
-            //else if (!this.TryNonCombatAction(actor))
-            //    this.ToRemove.Enqueue(actor);
-            else if(!this.InCombat && !this.TryNonCombatAction(actor))
-                    this.ToRemove.Enqueue(actor);
+            //else if(!this.InCombat && !this.TryNonCombatAction(actor))
+            else if(!this.InCombat && !this.TryNonCombatActionNew(actor))
+                this.ToRemove.Enqueue(actor);
         }
         while (this.ToRemove.TryDequeue(out var actor))
             EncounterSystem.RemoveActor(actor);

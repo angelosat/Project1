@@ -4,8 +4,6 @@ using Project1.Core.World.Actions;
 using Project1.Core.World.Frontiers;
 using System.Collections.Generic;
 
-#nullable enable
-
 namespace Project1.Core.Systems.Encounters;
 
 internal class Encounter_ResourceNode : EncounterWorker
@@ -23,6 +21,7 @@ internal class Encounter_ResourceNode : EncounterWorker
     internal override WorldActionData? DecideAction(Actor actor, EncounterContext context)
     {
         var typed = (Context)context;
-        return new WorldActionData_HarvestResource { Refinement = typed.Refinement, Material = typed.Material };
+        //return new WorldActionData_HarvestResource { Refinement = typed.Refinement, Material = typed.Material };
+        return new WorldActionData_EnterEncounter { Config = new EncounterConfig(Frontier: actor.Frontier.Def, TreasureCount: 0, ResourceNodeCount: 1) };
     }
 }

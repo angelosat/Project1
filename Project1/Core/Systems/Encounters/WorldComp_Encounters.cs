@@ -2,7 +2,11 @@
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Inventory;
+using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Tools;
+using Project1.Core.World.Actions;
+using Project1.Core.World.Frontiers;
+using Project1.Framework.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -169,7 +173,7 @@ internal class WorldComp_Encounters : WorldComp
     internal void LootTreasure(Actor actor)
     {
         var runtime = this.Get(actor.RefId)!;
-        if (runtime.TreasureCount == 0)
+        if (runtime.TreasureCount <= 0)
         {
             this.World.Events.Post(new ActorLootedItemEvent(this.World, actor.RefId, EntityRefId.Null));
             return;
@@ -179,5 +183,26 @@ internal class WorldComp_Encounters : WorldComp
         item.SetOwnerNew(actor);
         InventorySystem.Give(actor, item, out var stack);
         this.World.Events.Post(new ActorLootedItemEvent(this.World, actor.RefId, stack.RefId));
+    }
+
+    internal bool TryHarvestResource(Actor actor)
+    {
+        var runtime = this.Get(actor.RefId)!;
+        if (runtime.HarvestCount <= 0)
+        {
+            this.World.Events.Post(new ActorLootedItemEvent(this.World, actor.RefId, EntityRefId.Null));
+            return false;
+        }
+        runtime.HarvestCount--;
+        return true;
+        var frontier = actor.Frontier;
+        var resources = frontier.Def.ResourceTypes;
+        var (matRef, mat) = resources.SelectRandomWeighted(actor.World.Random, a => a.Value).Key;
+        var skill = mat.Type.GatheringSkill;
+        var item = MaterialSystem.Create(matRef, mat, 1);
+        InventorySystem.Give(actor, item, out var stack);
+        this.World.Events.Post(new ActorLootedItemEvent(this.World, actor.RefId, stack.RefId));
+        actor.Skills.ApplyXp(skill, 10);
+        return true;
     }
 }

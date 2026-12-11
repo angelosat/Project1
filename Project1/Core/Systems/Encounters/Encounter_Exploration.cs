@@ -11,5 +11,5 @@ internal sealed class Encounter_Exploration : EncounterWorker
         => new WorldActionData_Default(WorldActionDefOf.Explore);// (WorldActionDefOf.Explore, null);
 
     internal override IEnumerable<(EncounterDef encounter, EncounterContext context, int weight)> GetCandidates(FrontierRuntime frontier, Actor actor)
-        => [(EncounterDefOf.Exploration, null, (int)((1 - frontier.Exploration.Percentage) * 100))];
+        => [(EncounterDefOf.Exploration, null, (int)((1 - frontier.Exploration.Percentage) * 10))];
 }

@@ -51,7 +51,7 @@ static public class WorldActionDefOf
 
     static public readonly WorldActionDef HarvestResource = new("HarvestResource",
                                                                 workerType: typeof(WorldActionWorker_HarvestResource),
-                                                                duration: Ticks.FromMinutes(1));
+                                                                duration: Ticks.FromMinutes(5));
 
     static public readonly WorldActionDef Loot = new("Looting",
                                                      workerType: typeof(WorldActionWorker_Loot),

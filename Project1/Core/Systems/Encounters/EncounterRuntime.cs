@@ -1,9 +1,12 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Combat;
+using Project1.Core.World.Frontiers;
 using Project1.Framework.Events;
+using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
@@ -11,18 +14,24 @@ using System.Linq;
 
 namespace Project1.Core.Systems.Encounters;
 
-internal record struct EncounterConfig(int TreasureCount) : ISerializable
+internal record struct EncounterConfig(FrontierDef Frontier, int TreasureCount, int ResourceNodeCount /*MaterialRefinementDef ResourceNode*/) : ISerializable
 {
     #region ISerializable implementations
     public ISerializable Read(IDataReader r)
     {
+        this.Frontier = r.ReadDef<FrontierDef>();
         this.TreasureCount = r.ReadInt32();
+        this.ResourceNodeCount = r.ReadInt32();
+        //this.ResourceNode = r.ReadDef<MaterialRefinementDef>();
         return this;
     }
 
     public readonly void Write(IDataWriter w)
     {
+        w.Write(this.Frontier);
         w.Write(this.TreasureCount);
+        w.Write(this.ResourceNodeCount);
+        //w.Write(this.ResourceNode);
     }
     #endregion
 }
@@ -51,6 +60,7 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
     internal readonly SimulationTick StartTick = startTick;
 
     internal int TreasureCount = treasureCount;
+    internal int HarvestCount;
 
     bool TryCombatAction(Actor actor)
     {
@@ -76,6 +86,15 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
             WorldActionSystem.Begin(actor, action);
             return true;
         }
+        if (this.HarvestCount > 0)
+        {
+            var frontier = actor.Frontier;
+            var resources = frontier.Def.ResourceTypes;
+            var (matRef, mat) = resources.SelectRandomWeighted(actor.World.Random, a => a.Value).Key;
+            action = new WorldActionData_HarvestResource { Refinement = matRef, Material = mat };
+            WorldActionSystem.Begin(actor, action);
+            return true;
+        }
         return false;
     }
 
@@ -97,6 +116,7 @@ internal class EncounterRuntime(StaticWorld world, int id, SimulationTick startT
     internal void ReadConfig(EncounterConfig config)
     {
         this.TreasureCount = config.TreasureCount;
+        this.HarvestCount = config.ResourceNodeCount;
     }
 
     internal void Record(SimulationTick now, EntityRefId target, EntityRefId source, float damage)

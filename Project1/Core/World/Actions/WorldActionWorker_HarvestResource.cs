@@ -1,6 +1,11 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
+using Project1.Core.Simulation;
+using Project1.Core.Systems;
+using Project1.Core.Systems.Encounters;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Skills;
 using Project1.Core.World.Frontiers;
 using Project1.Framework.Serialization;
 using System;
@@ -36,6 +41,9 @@ internal sealed class WorldActionWorker_HarvestResource : WorldActionWorker
 
     internal override void Resolve(Actor actor, WorldActionData data)
     {
+        if (!EncounterSystem.TryHarvestResource(actor))
+            return;
+
         var typed = Typed(data);
         var frontier = actor.Frontier;
         var tier = frontier.Def.Tier;
@@ -44,8 +52,9 @@ internal sealed class WorldActionWorker_HarvestResource : WorldActionWorker
         var selectedMat = typed.Material;
         var skill = selectedMat.Type.GatheringSkill;
         var item = MaterialSystem.Create(selectedRef, selectedMat, 1);
-        actor.Inventory.Insert(item);
-        actor.Skills.ApplyXp(skill, 10);
+        InventorySystem.Give(actor, item, out var stack);
+        actor.World.Events.Post(new ActorLootedItemEvent((StaticWorld)actor.World, actor.RefId, stack.RefId));
+        SkillsSystem.SkillUp(actor, skill, 10);
     }
 
     internal override string GetStatusText(WorldActionRuntime runtime)

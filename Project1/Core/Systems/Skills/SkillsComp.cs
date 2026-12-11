@@ -136,6 +136,15 @@ public class SkillsComp : EntityComp, IGui
             actor.World.Events.Post(new SkillLevelUpEvent(actor, s));
     }
 
+    internal void ApplyXpInt(SkillDef skill, int xp)
+    {
+        var actor = this.Owner as Actor;
+        var s = this.SkillsNew[skill];
+        var result = s.AwardInt(xp);
+        if (result == SkillRuntime.SkillXpAwardResult.LevelUp)
+            actor.World.Events.Post(new SkillLevelUpEvent(actor, s));
+    }
+
     //public override IEnumerable<(StatDef target, float value)> GetModifiers()
     //{
     //    foreach(var (stat, tooluse) in WorkSystem.StatToTooluse)

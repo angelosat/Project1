@@ -146,7 +146,6 @@ internal static class EncounterSystem
     {
         if (actor.IsIncapacitated)
             return;
-        //ArgumentNullException.ThrowIfNull(frontier);
         var world = actor.World;
         var candidates = GetAvailableEncounters(actor).SelectMany(e => e.Worker.GetCandidates(frontier, actor).Where(c => c.encounter is not null)).ToArray();
         var (encounter, context, weight) = candidates.SelectRandomWeighted(world.Random, f => f.weight);
@@ -158,14 +157,11 @@ internal static class EncounterSystem
     internal static void SetCombat(StaticWorld world, int encounterId, bool value)
         => world.Events.Post(new EncounterSetCombatEvent(world, encounterId, value));
 
-    //internal static int RequestNewEncounter(StaticWorld world, EncounterConfig config)
-    //    //=> world.Encounters.Create(config)
-    //    => world.Events.Post(new RequestNewEncounterEvent(world, config));
-
     internal static void LootTreasure(Actor actor)
-    {
-        actor.World.Encounters.LootTreasure(actor);
-    }
+        => actor.World.Encounters.LootTreasure(actor);
+
+    internal static bool TryHarvestResource(Actor actor)
+        => actor.World.Encounters.TryHarvestResource(actor);
 
     internal static void Start(StaticWorld world, Actor actor, EncounterConfig config)
         => world.Events.Post(new RequestNewEncounterEvent(world, actor.RefId, config));

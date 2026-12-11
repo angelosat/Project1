@@ -168,7 +168,12 @@ internal class WorldComp_Encounters : WorldComp
 
     internal void LootTreasure(Actor actor)
     {
-        var runtime = this.Get(actor.RefId);
+        var runtime = this.Get(actor.RefId)!;
+        if (runtime.TreasureCount == 0)
+        {
+            this.World.Events.Post(new ActorLootedItemEvent(this.World, actor.RefId, EntityRefId.Null));
+            return;
+        }
         runtime.TreasureCount--;
         var item = ToolSystem.CreateRandomNew(this.World.Random);
         item.SetOwnerNew(actor);

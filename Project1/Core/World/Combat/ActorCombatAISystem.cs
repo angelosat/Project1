@@ -88,7 +88,7 @@ static class ActorCombatAISystem
         foreach (var target in byReaction[false])
         {
             var supportOptions = DecideSupport(actor, target);
-            if (supportOptions.Any())
+            //if (supportOptions.Any())
                 return supportOptions.MaxBy(a => a.score).action;
         }
 

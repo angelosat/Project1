@@ -4,6 +4,7 @@
 ## encounters
 - make looting an encounter action instead of chaining from worldaction_attack
 - consider actor relations during combat decisions
+- make noncombat support an ally in need compete with looting a deafeted enemy by making personality (greediness) influence scores
 ## stats
 - make interaction/animation speed influenced by a stat
 ## world actions

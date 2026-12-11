@@ -26,21 +26,21 @@ public static class DamageDefOf
     {
         Def.Register(typeof(DamageDefOf));
 
-        var toRegister = Def.Get<DamageDef>().Select(d => new DamageResistanceDef($"{d.LabelReadable}", d)).ToArray();
-        foreach (var def in toRegister)
-        {
-            Def.Register(def);
-            _mapping.Add(def.Source, def);
-        }
+        //var toRegister = Def.Get<DamageDef>().Select(d => new DamageResistanceDef($"{d.LabelReadable}", d)).ToArray();
+        //foreach (var def in toRegister)
+        //{
+        //    Def.Register(def);
+        //    _mapping.Add(def.Source, def);
+        //}
     }
 
-    static readonly Dictionary<DamageDef, DamageResistanceDef> _mapping = [];
+    //static readonly Dictionary<DamageDef, DamageResistanceDef> _mapping = [];
 
-    static public DamageResistanceDef GetResistanceDef(DamageDef def)
-        => _mapping[def];
+    //static public DamageResistanceDef GetResistanceDef(DamageDef def)
+    //    => _mapping[def];
 }
 
-public sealed class DamageResistanceDef(string name, DamageDef source) : Def(name)
-{
-    public readonly DamageDef Source = source;
-}
+//public sealed class DamageResistanceDef(string name, DamageDef source) : Def(name)
+//{
+//    public readonly DamageDef Source = source;
+//}

@@ -50,7 +50,7 @@ internal static class MagicSystem
     }
 
     internal static float GetResistance(Actor actor, DamageDef damageType) =>
-        actor[StatSystem.GetDerivedStat(DamageDefOf.GetResistanceDef(damageType))];
+        actor[StatDefOf.ResistanceBonus, damageType];
 
     public static SpellDef? ConsiderDefensiveSpell(Actor actor, EffectDef effect, Def? effectTarget)
         => actor.Spellbook.Spells

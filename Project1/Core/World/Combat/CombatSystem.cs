@@ -28,12 +28,12 @@ public enum CombatEndReason { Flee, ParticipantIncapacitated }
 internal static class CombatSystem
 {
     static readonly GearSlotDef[] AttackTargets;
-    static readonly Dictionary<DamageDef, DamageResistanceDef> DamageToResistanceDefs;
+    //static readonly Dictionary<DamageDef, DamageResistanceDef> DamageToResistanceDefs;
     internal static readonly float DamageVariance = .05f;
 
     static CombatSystem()
     {
-        DamageToResistanceDefs = Def.Get<DamageResistanceDef>().ToDictionary(r => r.Source, r => r);
+        //DamageToResistanceDefs = Def.Get<DamageResistanceDef>().ToDictionary(r => r.Source, r => r);
         AttackTargets = [.. Def.Get<GearSlotDef>().Where(s => s.AttackTargetWeight > 0)];
 
         Registry.WorldEventHooksClient.Register<WorldMeleeAttackEvent>(IncrementTrackingStats);
@@ -117,9 +117,10 @@ internal static class CombatSystem
 
         var damageType = spell.School.DamageType;
 
-        var resistandeDef = DamageToResistanceDefs[damageType];
-        var resistanceStat = StatSystem.GetDerivedStat(resistandeDef);
-        var resistance = target[resistanceStat];
+        //var resistanceDef = DamageToResistanceDefs[damageType];
+        //var resistanceStat = StatSystem.GetDerivedStat(resistandeDef);
+        //var resistance = target[resistanceStat];
+        var resistance = target[StatDefOf.ResistanceBonus, damageType];
 
         var multiplier = 1f;// isCrit ? 1.5f : 1f;
 
@@ -159,9 +160,10 @@ internal static class CombatSystem
         var bodyPartGear = defender[bodyPartTargetDef];
         float armor = bodyPartGear?.ToolComponent.Armor ?? 0f;
 
-        var resistandeDef = DamageToResistanceDefs[damageType];
-        var resistanceStat = StatSystem.GetDerivedStat(resistandeDef);
-        var resistance = defender[resistanceStat];
+        //var resistandeDef = DamageToResistanceDefs[damageType];
+        //var resistanceStat = StatSystem.GetDerivedStat(resistandeDef);
+        //var resistance = defender[resistanceStat];
+        var resistance = defender[StatDefOf.ResistanceBonus, damageType];
 
         var multiplier = isCrit ? 1.5f : 1f;
 

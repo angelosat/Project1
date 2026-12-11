@@ -30,9 +30,10 @@ public static class StatSystem
 
     static readonly Dictionary<GearRoleDef, List<StatDef>> BonusRolesEligibility = [];
 
-    static Dictionary<StatKey, StatResolver> DerivedResolvers = [];
+    static readonly Dictionary<StatKey, StatResolver> DerivedResolvers = [];
 
-    static readonly Dictionary<Def, StatDef> DerivedStats = [];
+    //static readonly Dictionary<Def, StatDef> DerivedStats = [];
+
     static readonly Random r = new();
 
     static public readonly StatDef[] AllStats, ActorStats;
@@ -72,8 +73,8 @@ public static class StatSystem
 
         ActorStats = [.. AllStats.Where(s => /*s.IsActorStat && */s.Worker.IsApplicable(s, ActorDnaDefOf.Npc))];
 
-        foreach (var stat in statdefs.Where(s => s.TargetDef is not null))
-            DerivedStats[stat.TargetDef] = stat;
+        //foreach (var stat in statdefs.Where(s => s.TargetDef is not null))
+        //    DerivedStats[stat.TargetDef] = stat;
 
         foreach (var role in Def.Get<GearRoleDef>())
             BonusRolesEligibility.Add(role, []);
@@ -204,9 +205,6 @@ public static class StatSystem
             foreach (var r in GetInteractionsFor(result))
                 yield return r;
     }
-
-    static public StatDef GetDerivedStat(Def def)
-        => DerivedStats[def];
 
     static public IEnumerable<InteractionDef> GetInteractionsFor(ToolUseDef toolUse)
     {

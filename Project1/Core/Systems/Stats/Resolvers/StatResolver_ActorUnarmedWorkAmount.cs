@@ -4,38 +4,27 @@ using Project1.Core.Systems.Tools;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
 
-sealed class StatResolver_ActorUnarmedWorkAmount : StatResolver<ToolUseUnarmedDef>
+//sealed class StatResolver_ActorUnarmedWorkAmount : StatResolver<ToolUseUnarmedDef>
+sealed class StatResolver_ActorUnarmedWorkAmount : StatResolver<ToolUseDef>
 {
-    //readonly ToolUseDef ToolUse;
-
-    //public StatResolver_ActorUnarmedWorkAmount(ToolUseDef toolUse)
+    //public override float CalculateActorStat(StatDef def, Actor actor)
     //{
-    //    this.ToolUse = toolUse;
+    //    var toolUseUnarmed = (ToolUseUnarmedDef)def.TargetDef;
+    //    var toolUse = toolUseUnarmed.Source;
+    //    var skill = actor.Skills[toolUse.Skill];
+    //    return skill.Level * .01f;
     //}
 
-    //public StatResolver_ActorUnarmedWorkAmount()
-    //{
-
-    //}
-    public override float CalculateActorStat(StatDef def, Actor actor)
+    protected override float CalculateActorStat(StatDef statDef, ToolUseDef targetDef, Actor actor)
     {
-        var toolUseUnarmed = (ToolUseUnarmedDef)def.TargetDef;
-        var toolUse = toolUseUnarmed.Source;
-        var skill = actor.Skills[toolUse.Skill];
-        return skill.Level * .01f;
-    }
-
-    protected override float CalculateActorStat(StatDef statDef, ToolUseUnarmedDef targetDef, Actor actor)
-    {
-        var toolUse = targetDef.Source;
-        var skill = actor[toolUse.Skill];
+        var skill = actor[targetDef.Skill];
         return skill * .01f;
     }
 
-    internal override string Format(StatDef def, Entity item)
-    {
-        var toolUseUnarmed = (ToolUseUnarmedDef)def.TargetDef;
-        var toolUse = toolUseUnarmed.Source;
-        return $"Unarmed {toolUse.LabelReadable}";
-    }
+    //internal override string Format(StatDef def, Entity item)
+    //{
+    //    var toolUseUnarmed = (ToolUseUnarmedDef)def.TargetDef;
+    //    var toolUse = toolUseUnarmed.Source;
+    //    return $"Unarmed {toolUse.LabelReadable}";
+    //}
 }

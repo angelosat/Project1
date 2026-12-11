@@ -3,15 +3,11 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
 using Project1.Core.Entities.Stats.Resolvers;
 using Project1.Core.Stats;
-using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Inventory;
-using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Resources;
-using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats.Resolvers;
 using Project1.Core.Systems.Tools;
-using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Stats;
 
@@ -164,12 +160,12 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         Format = "#"
     };
 
-    public static readonly StatDef WorkEffectiveness = new("Work Effectiveness", typeof(StatResolver_WorkEffectiveness), typeof(ToolComp))
-    {
-        Description = "Work effectiveness",
-        Type = StatDef.Types.Scalar,
-        StringFormat = "+##0"
-    };
+    //public static readonly StatDef WorkEffectivenessOld = new("Work Effectiveness", typeof(StatResolver_WorkEffectiveness), typeof(ToolComp))
+    //{
+    //    Description = "Work effectiveness",
+    //    Type = StatDef.Types.Scalar,
+    //    StringFormat = "+##0"
+    //};
 
     public static readonly StatDef WeaponLearning = new("Weapon Learning", typeof(StatResolver_WeaponLearning))
     {
@@ -187,6 +183,21 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
     };
 
     public static readonly StatDef HarvestSpeed = new("Harvest Speed", typeof(StatResolver_HarvestSpeed))
+    {
+        Type = StatDef.Types.Percentile
+    };
+
+    public static readonly StatDef ResistanceBonus = new("Resistance Bonus", typeof(StatResolver_ActorResistanceBonus))
+    {
+        Type = StatDef.Types.Percentile
+    };
+
+    public static readonly StatDef ToollessWork = new("Toolless", typeof(StatResolver_ActorUnarmedWorkAmount))
+    {
+        Type = StatDef.Types.Percentile
+    };
+
+    public static readonly StatDef WorkEffectiveness = new("Work Effectiveness", typeof(StatResolver_ActorWorkEffectiveness))
     {
         Type = StatDef.Types.Percentile
     };

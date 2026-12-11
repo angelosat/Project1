@@ -15,15 +15,15 @@ public static class WorkSystem
 {
     static readonly Dictionary<StatDef, ToolUseDef> StatToTooluse = [];
 
-    static readonly Dictionary<ToolUseDef, ToolUseUnarmedDef> ToolToUnarmed = [];
+    //static readonly Dictionary<ToolUseDef, ToolUseUnarmedDef> ToolToUnarmed = [];
 
     static WorkSystem()
     {
         foreach (var def in StatSystem.AllStats.Where(s => s.Worker is StatResolver_ActorWorkEffectiveness))
             StatToTooluse[def] = def.TargetDef as ToolUseDef;
 
-        foreach (var def in Def.Get<ToolUseUnarmedDef>())
-            ToolToUnarmed[def.Source] = def;
+        //foreach (var def in Def.Get<ToolUseUnarmedDef>())
+        //    ToolToUnarmed[def.Source] = def;
     }
 
     static public bool TryGetStatToToolUse(StatDef def, out ToolUseDef capability) => 
@@ -38,8 +38,9 @@ public static class WorkSystem
             var workTypes = Def.Get<ToolUseDef>();
             foreach (var work in workTypes)
             {
-                var unarmedDef = StatSystem.GetDerivedStat(work);
-                var unarmedStat = actor[unarmedDef];
+                //var unarmedDef = StatSystem.GetDerivedStat(work);
+                //var unarmedStat = actor[unarmedDef];
+                var unarmedStat = actor[StatDefOf.ToollessWork, work];
                 dic.Add(work, unarmedStat);
             }
         }
@@ -62,15 +63,17 @@ public static class WorkSystem
         var mainHand = actor[GearSlotDefOf.Mainhand];
         if (mainHand is null)
         {
-            var unarmedDef = ToolToUnarmed[capability];
-            var unarmedStat = StatSystem.GetDerivedStat(unarmedDef);
-            var unarmedStatValue = actor[unarmedStat];
+            //var unarmedDef = ToolToUnarmed[capability];
+            //var unarmedStat = StatSystem.GetDerivedStat(unarmedDef);
+            //var unarmedStatValue = actor[unarmedStat];
+            var unarmedStatValue = actor[StatDefOf.ToollessWork, capability];
             return unarmedStatValue;
         }
         var profile = mainHand.Profile as GearProfileDef;
         var power = mainHand.ToolComponent.IntrinsicStats[StatDefOf.ItemPower];
         var itemMod = profile.ToolUsesModifiers.GetValueOrDefault(capability);
-        var actorMod = actor[StatSystem.GetDerivedStat(capability)];
+        //var actorMod = actor[StatSystem.GetDerivedStat(capability)];
+        var actorMod = actor[StatDefOf.WorkEffectiveness, capability];
         var final = power * itemMod * actorMod;
         final = Math.Max(final, 1);
         return final;

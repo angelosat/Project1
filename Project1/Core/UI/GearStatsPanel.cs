@@ -22,14 +22,13 @@ class GearStatsPanel : SelectionBoundControl
         this.Controls.Clear();
         this.Gear = actor.GetComponent<GearComp>();
 
-        var statsCache = actor.Stats.GetAllStatRuntimes();
+        //var statsCache = actor.Stats.GetAllStatRuntimes();
+        //foreach (var stat in statsCache)
+        //    AddControls(new LabelNew(() => $"{stat.Def.LabelReadable}: {stat.Format()} + {stat.Mod}").InvalidateOn(stat.Notifier));
+        var statsCache = actor.Stats.GetAllStatRuntimesNew();
         foreach (var stat in statsCache)
-        {
-            //var value = stat.Resolve(actor);
-            //var formatted = stat.Format();
-            //AddControls(new LabelNew(() => $"{stat.Def.LabelReadable}: {stat.Format()} + {stat.Bonus}").InvalidateOn(stat.Notifier));
-            AddControls(new LabelNew(() => $"{stat.Def.LabelReadable}: {stat.Format()} + {stat.Mod}").InvalidateOn(stat.Notifier));
-        }
+            AddControls(new LabelNew(() => 
+            $"{stat.Key.StatDef.LabelReadable}:{stat.Key.TargetDef?.LabelReadable ?? string.Empty} {stat.Format()} + {stat.Mod}").InvalidateOn(stat.Notifier));
         AlignTopToBottom();
     }
 }

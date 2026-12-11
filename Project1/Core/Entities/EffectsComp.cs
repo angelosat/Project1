@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
+using Project1.Core.Entities.Stats.Resolvers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
 using Project1.Framework;
@@ -138,6 +139,11 @@ public sealed class EffectsComp : EntityComp
         => this.ActiveEffects.SelectMany(e => e.GetStatModifiers())
                              .Where(b => b.statDef == target)
                              .Sum(b => b.value);
+
+    public float GetStatMod(StatKey key)
+    => this.ActiveEffects.SelectMany(e => e.GetStatModifiers())
+                         .Where(b => b.statDef == key.TargetDef)
+                         .Sum(b => b.value);
 
     internal bool Any(EffectDef effect, Def target)
         => this.ActiveEffects.Any(f => f.Def == effect && f.Target == target);

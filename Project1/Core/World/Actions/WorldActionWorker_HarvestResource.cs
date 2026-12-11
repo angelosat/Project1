@@ -6,6 +6,7 @@ using Project1.Core.Systems.Encounters;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Skills;
+using Project1.Core.Systems.Stats;
 using Project1.Core.World.Frontiers;
 using Project1.Framework.Serialization;
 using System;
@@ -61,5 +62,13 @@ internal sealed class WorldActionWorker_HarvestResource : WorldActionWorker
     {
         var typed = Typed(runtime.Data);
         return $"Harvesting {typed.Material.LabelReadable} {typed.Refinement.LabelReadable}";
+    }
+
+    internal override float GetDurationMultiplier(Actor actor, WorldActionData data)
+    {
+        var typed = Typed(data);
+        var material = typed.Material;
+        var stat = actor[StatDefOf.HarvestSpeed, material.Type.GatheringSkill];
+        return stat;
     }
 }

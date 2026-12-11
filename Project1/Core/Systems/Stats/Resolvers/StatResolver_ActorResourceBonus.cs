@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Project1.Core.Entities.Stats.Resolvers
 {
-    sealed class StatResolver_ActorResourceBonus : StatResolver
+    sealed class StatResolver_ActorResourceBonus : StatResolver<ResourceDef>
     {
         public StatResolver_ActorResourceBonus(ResourceDef target)
         {
@@ -30,5 +30,8 @@ namespace Project1.Core.Entities.Stats.Resolvers
         {
             return $"{Target.LabelReadable} effectiveness";
         }
+
+        protected override float CalculateActorStat(StatDef statDef, ResourceDef targetDef, Actor actor)
+            => 0;
     }
 }

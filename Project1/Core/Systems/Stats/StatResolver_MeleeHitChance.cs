@@ -16,6 +16,25 @@ sealed class StatResolver_SwingSpeed : StatResolver
     }
 }
 
+sealed class StatResolver_MeleeCritChance : StatResolver
+{
+    const float _min = .05f, _fromSkill = .85f, _fromDex = 0.05f;
+    const float _k = 20f;
+    public override float CalculateActorStat(StatDef def, Actor actor)
+    {
+        // TODO just copy pasted from hit chance temporarily
+        var skill = CombatSystem.GetWeaponSkill(actor);
+        var meleeSkill = actor[skill];
+        var dexterity = actor[AttributeDefOf.Dexterity];
+
+        var s = (float)Math.Clamp(meleeSkill, 0, 100);
+        s /= 100f;
+        var d = Math.Max(0, dexterity);
+        var h = _min + _fromSkill * s + _fromDex * s * d / (d + _k);
+        return h;
+    }
+}
+
 sealed class StatResolver_MeleeHitChance : StatResolver
 {
     const float _min = .05f, _fromSkill = .85f, _fromDex = 0.05f;

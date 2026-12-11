@@ -16,4 +16,8 @@ sealed class StatResolver_Damage : StatResolver
 
     public override float CalculateActorStat(StatDef def, Actor actor)
         => actor.Gear.GetDamage();
+
+    //public override float CalculateActorStat(StatKey key, Actor actor)
+    //        => actor.Gear.GetDamage();
+
 }

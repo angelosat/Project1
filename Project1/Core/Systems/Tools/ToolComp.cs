@@ -2,6 +2,7 @@
 using Project1.Core.Animations;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Stats;
+using Project1.Core.Entities.Stats.Resolvers;
 using Project1.Core.Helpers;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Quality;
@@ -32,6 +33,7 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
     public readonly Dictionary<StatDef, float> IntrinsicStats = [];
 
     public readonly Dictionary<StatDef, float> StatContributions = [];
+    public readonly Dictionary<StatKey, float> StatContributionsNew = [];
 
     public GearProfileDef ToolDef;
 

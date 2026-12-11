@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace Project1.Core.Entities.Stats.Resolvers
 {
-    sealed class StatResolver_ActorDamageBonus : StatResolver
+    sealed class StatResolver_ActorDamageBonus : StatResolver<DamageDef>
     {
         readonly DamageDef Target;
 
@@ -26,5 +26,8 @@ namespace Project1.Core.Entities.Stats.Resolvers
         {
             return $"{Target.LabelReadable} damage";
         }
+
+        protected override float CalculateActorStat(StatDef statDef, DamageDef targetDef, Actor actor)
+            => 0;
     }
 }

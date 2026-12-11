@@ -52,7 +52,7 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         BaseValue = 1f,
     };
 
-    public static readonly StatDef CriticalChance = new ("Critical Chance", typeof(StatResolver))
+    public static readonly StatDef CriticalChance = new ("Critical Chance", typeof(StatResolver_MeleeCritChance))
     {
         Description = "Critical chance",
         Type = StatDef.Types.Percentile,
@@ -181,51 +181,60 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         Type = StatDef.Types.Percentile,
     };
 
+    public static readonly StatDef SkillBonus = new("Skill Bonus", typeof(StatResolver_ActorSkillBonus))
+    {
+        Type = StatDef.Types.Scalar
+    };
+
+    public static readonly StatDef HarvestSpeed = new("Harvest Speed", typeof(StatResolver_HarvestSpeed))
+    {
+        Type = StatDef.Types.Percentile
+    };
+
     static StatDefOf()
     {
         Def.Register(typeof(StatDefOf));
 
-        List<Def> toRegister = [];
-        foreach (var target in Def.Get<ToolUseDef>())
-            toRegister.Add(new StatDef($"{target.LabelReadable} Work", target, typeof(StatResolver_ActorWorkEffectiveness), typeof(ToolComp))
-            {
-                Type = StatDef.Types.Percentile,
-            });
-        foreach (var target in Def.Get<ToolUseUnarmedDef>())
-            toRegister.Add(new StatDef($"Unarmed {target.LabelReadable}", target, typeof(StatResolver_ActorUnarmedWorkAmount), typeof(ToolComp)) 
-            {   
-                EligibleBonusTargets = [GearRoleDefOf.Feet, GearRoleDefOf.Torso, GearRoleDefOf.Head],  
-                Type = StatDef.Types.Scalar ,
-                BaseValue = 1f,
-            });
-        foreach (var target in Def.Get<AttributeDef>())
-            toRegister.Add(new StatDef($"{target.LabelReadable}", target, typeof(StatResolver_ActorAttributeBonus), typeof(ToolComp))
-            {
-                Type = StatDef.Types.Scalar,
-            });
-        foreach (var target in Def.Get<TraitDef>())
-            toRegister.Add(new StatDef($"{target.LabelReadable} trait", target, typeof(StatResolver_ActorTraitBonus), typeof(ToolComp))
-            {
-                Type = StatDef.Types.Scalar,
-            });
-        foreach (var target in Def.Get<ResourceDef>())
-            toRegister.Add(new StatDef($"{target.LabelReadable}", target, typeof(StatResolver_ActorResourceBonus), typeof(ToolComp))
-            {
-                Type = StatDef.Types.Scalar,
-            });
-        foreach (var target in Def.Get<SkillDef>())
-            toRegister.Add(new StatDef($"{target.LabelReadable} skill", target, typeof(StatResolver_ActorSkillBonus), typeof(ToolComp))
-            {
-                Type = StatDef.Types.Scalar,
-            });
-        foreach (var target in Def.Get<DamageResistanceDef>())
-            toRegister.Add(new StatDef($"{target.LabelReadable} resistance", target, typeof(StatResolver_ActorResistanceBonus), typeof(ToolComp))
-            { 
-                EligibleBonusTargets = [GearRoleDefOf.Feet, GearRoleDefOf.Torso, GearRoleDefOf.Head],
-                Type = StatDef.Types.Percentile,
-            });
-
-        foreach (var to in toRegister)
-            Def.Register(to);
+        //List<Def> toRegister = [];
+        //foreach (var target in Def.Get<ToolUseDef>())
+        //    toRegister.Add(new StatDef($"{target.LabelReadable} Work", target, typeof(StatResolver_ActorWorkEffectiveness), typeof(ToolComp))
+        //    {
+        //        Type = StatDef.Types.Percentile,
+        //    });
+        //foreach (var target in Def.Get<ToolUseUnarmedDef>())
+        //    toRegister.Add(new StatDef($"Unarmed {target.LabelReadable}", target, typeof(StatResolver_ActorUnarmedWorkAmount), typeof(ToolComp)) 
+        //    {   
+        //        EligibleBonusTargets = [GearRoleDefOf.Feet, GearRoleDefOf.Torso, GearRoleDefOf.Head],  
+        //        Type = StatDef.Types.Scalar ,
+        //        BaseValue = 1f,
+        //    });
+        //foreach (var target in Def.Get<AttributeDef>())
+        //    toRegister.Add(new StatDef($"{target.LabelReadable}", target, typeof(StatResolver_ActorAttributeBonus), typeof(ToolComp))
+        //    {
+        //        Type = StatDef.Types.Scalar,
+        //    });
+        //foreach (var target in Def.Get<TraitDef>())
+        //    toRegister.Add(new StatDef($"{target.LabelReadable} trait", target, typeof(StatResolver_ActorTraitBonus), typeof(ToolComp))
+        //    {
+        //        Type = StatDef.Types.Scalar,
+        //    });
+        //foreach (var target in Def.Get<ResourceDef>())
+        //    toRegister.Add(new StatDef($"{target.LabelReadable}", target, typeof(StatResolver_ActorResourceBonus), typeof(ToolComp))
+        //    {
+        //        Type = StatDef.Types.Scalar,
+        //    });
+        //foreach (var target in Def.Get<SkillDef>())
+        //    toRegister.Add(new StatDef($"{target.LabelReadable} skill", target, typeof(StatResolver_ActorSkillBonus), typeof(ToolComp))
+        //    {
+        //        Type = StatDef.Types.Scalar,
+        //    });
+        //foreach (var target in Def.Get<DamageResistanceDef>())
+        //    toRegister.Add(new StatDef($"{target.LabelReadable} resistance", target, typeof(StatResolver_ActorResistanceBonus), typeof(ToolComp))
+        //    { 
+        //        EligibleBonusTargets = [GearRoleDefOf.Feet, GearRoleDefOf.Torso, GearRoleDefOf.Head],
+        //        Type = StatDef.Types.Percentile,
+        //    });
+        //foreach (var to in toRegister)
+        //    Def.Register(to);
     }
 }

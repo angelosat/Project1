@@ -29,7 +29,7 @@ public sealed class StatDef : Def
     readonly Type ValueGetterType;
     StatResolver _valueGetter;
     public readonly Type? CompRequired;
-    public StatResolver Worker => this._valueGetter ??= ActivatorSafe<StatResolver>.CreateInstance(this.ValueGetterType);
+    internal StatResolver Worker => this._valueGetter ??= ActivatorSafe<StatResolver>.CreateInstance(this.ValueGetterType);
 
     public StatDef(string name) : base(name)
     {

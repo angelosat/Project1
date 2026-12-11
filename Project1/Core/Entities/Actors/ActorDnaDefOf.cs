@@ -35,6 +35,10 @@ public class ActorDnaDefOf
         Skills = [
             SkillDefOf.Digging,
             SkillDefOf.Mining,
+            SkillDefOf.Smithing,
+            SkillDefOf.Scribing,
+            SkillDefOf.Scouting,
+            SkillDefOf.Melee,
             SkillDefOf.Construction,
             SkillDefOf.Cooking,
             SkillDefOf.Tinkering,
@@ -52,6 +56,7 @@ public class ActorDnaDefOf
             SkillDefOf.Axes,
             SkillDefOf.Maces,
             SkillDefOf.Holy,
+            SkillDefOf.Nature,
             SkillDefOf.Fire
             ],
         Gear = [

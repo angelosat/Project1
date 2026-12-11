@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
+using Project1.Core.Entities.Stats.Resolvers;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
@@ -188,6 +189,9 @@ public sealed class GearComp : EntityComp
 
     public float GetModifier(StatDef stat)
         => this.GetItems().Sum(g => g.ToolComponent.StatContributions.GetValueOrDefault(stat));
+
+    public float GetModifier(StatKey stat)
+    => this.GetItems().Sum(g => g.ToolComponent.StatContributionsNew.GetValueOrDefault(stat));
 
     public float GetArmor()
         => this.GetItems().Sum(g => g.ToolComponent.Armor);

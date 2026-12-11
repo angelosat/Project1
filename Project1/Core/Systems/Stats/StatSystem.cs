@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
+using Project1.Core.Entities.Stats.Resolvers;
 using Project1.Core.Interactions;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Skills;
@@ -41,6 +42,10 @@ public static class StatSystem
     static public IReadOnlyDictionary<ToolUseDef, InteractionDef> ToolToInteraction => _toolToInteraction;
 
     static public readonly StatDef[] AllStats, ActorStats;
+
+    static Dictionary<StatKey, StatResolver> DerivedResolvers = [];
+
+    static internal IEnumerable<StatKey> AllKeys => DerivedResolvers.Keys;
 
     static StatSystem()
     {
@@ -91,6 +96,12 @@ public static class StatSystem
             else
                 foreach (var role in stat.EligibleBonusTargets)
                     BonusRolesEligibility[role].Add(stat);
+        }
+
+        foreach(var statdef in statdefs)
+        {
+            foreach (var key in statdef.Worker.GetKeys(statdef))
+                DerivedResolvers[key] = statdef.Worker;
         }
 
         //Registry.WorldEventHooksClient.Register<ActorStatBonusModifiedEvent>(OnActorStatBonusModified);
@@ -208,8 +219,13 @@ public static class StatSystem
             actor.Stats.MarkDirty(statDef);
     }
 
+    internal static float GetDerivedStat(Actor actor, StatDef statDef, Def? targetDef = null)
+        => DerivedResolvers[new(statDef, targetDef)].CalculateActorStat(statDef, actor);
+
     extension(Actor actor)
     {
-        public float this[StatDef stat] => actor.Stats.GetResolved(stat);
+        //public float this[StatDef stat] => actor.Stats.GetResolved(stat);
+        public float this[StatDef statDef] => actor[statDef, null];
+        public float this[StatDef statDef, Def? target] => actor.Stats.GetResolved(new StatKey(statDef, target));
     }
 }

@@ -16,4 +16,15 @@ sealed class StatResolver_Encumberance : StatResolver
         ratio = MathHelper.Clamp(ratio, 0, 1);
         return ratio;
     }
+
+    //public override float CalculateActorStat(StatKey key, Actor actor)
+    //{
+    //    var haulWeight = actor.Hauled?.TotalWeight ?? 0;
+    //    if (haulWeight == 0)
+    //        return 0;
+    //    var maxWeight = StatDefOf.MaxHaulWeight.CalculateFor(actor); // TODO wtf?
+    //    var ratio = haulWeight / maxWeight;
+    //    ratio = MathHelper.Clamp(ratio, 0, 1);
+    //    return ratio;
+    //}
 }

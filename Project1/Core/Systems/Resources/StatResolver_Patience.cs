@@ -12,4 +12,10 @@ internal class StatResolver_Patience : StatResolver
         var patience = actor[TraitDefOf.Patience];
         return 100 + patience / 2f;
     }
+
+    //public override float CalculateActorStat(StatKey key, Actor actor)
+    //{
+    //    var patience = actor[TraitDefOf.Patience];
+    //    return 100 + patience / 2f;
+    //}
 }

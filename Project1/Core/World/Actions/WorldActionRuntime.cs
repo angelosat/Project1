@@ -4,8 +4,6 @@ using Project1.Core.World.Frontiers;
 using Project1.Framework.Interfaces;
 using System;
 
-#nullable enable
-
 namespace Project1.Core.World.Actions;
 
 internal sealed class WorldActionRuntime : IProgressBar

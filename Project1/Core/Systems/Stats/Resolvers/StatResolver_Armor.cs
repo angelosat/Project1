@@ -13,4 +13,7 @@ sealed class StatResolver_Armor : StatResolver
 
     public override float CalculateActorStat(StatDef def, Actor actor)
         => actor.Gear.GetArmor();
+
+    //public override float CalculateActorStat(StatKey key, Actor actor)
+    //    => actor.Gear.GetArmor();
 }

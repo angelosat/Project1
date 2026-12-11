@@ -17,35 +17,25 @@ namespace Project1.Core.Systems.Stats;
 [EnsureStaticCtorCall]
 public static class StatSystem
 {
-    static readonly Random r = new();
 
     static readonly Dictionary<SkillDef, ToolUseDef> _skillsToTools = [];
 
-    static readonly Dictionary<ToolUseDef, GearProfileDef> _useToProfile = [];
-
     static readonly Dictionary<SkillDef, InteractionDef> _skillToInteraction = [];
-
-    static readonly Dictionary<ToolUseDef, InteractionDef> _toolToInteraction = [];
-
-    static readonly Dictionary<Def, StatDef> DerivedStats = [];
-
-    static readonly Dictionary<GearRoleDef, List<StatDef>> BonusRolesEligibility = [];
 
     static readonly Dictionary<Type, List<StatDef>> _statsByCompType = [];
 
-    static public IReadOnlyDictionary<SkillDef, ToolUseDef> SkillsToTools => _skillsToTools;
+    static readonly Dictionary<ToolUseDef, InteractionDef> _toolToInteraction = [];
 
-    static public IReadOnlyDictionary<ToolUseDef, GearProfileDef> UseToProfile => _useToProfile;
+    static readonly Dictionary<ToolUseDef, GearProfileDef> _useToProfile = [];
 
-    static public IReadOnlyDictionary<SkillDef, InteractionDef> SkillToInteraction => _skillToInteraction;
-
-    static public IReadOnlyDictionary<ToolUseDef, InteractionDef> ToolToInteraction => _toolToInteraction;
-
-    static public readonly StatDef[] AllStats, ActorStats;
+    static readonly Dictionary<GearRoleDef, List<StatDef>> BonusRolesEligibility = [];
 
     static Dictionary<StatKey, StatResolver> DerivedResolvers = [];
 
-    static internal IEnumerable<StatKey> AllKeys => DerivedResolvers.Keys;
+    static readonly Dictionary<Def, StatDef> DerivedStats = [];
+    static readonly Random r = new();
+
+    static public readonly StatDef[] AllStats, ActorStats;
 
     static StatSystem()
     {
@@ -88,7 +78,7 @@ public static class StatSystem
         foreach (var role in Def.Get<GearRoleDef>())
             BonusRolesEligibility.Add(role, []);
 
-        foreach(var stat in ActorStats)
+        foreach (var stat in ActorStats)
         {
             if (stat.EligibleBonusTargets is null)
                 foreach (var list in BonusRolesEligibility.Values)
@@ -98,7 +88,7 @@ public static class StatSystem
                     BonusRolesEligibility[role].Add(stat);
         }
 
-        foreach(var statdef in statdefs)
+        foreach (var statdef in statdefs)
         {
             foreach (var key in statdef.Worker.GetKeys(statdef))
                 DerivedResolvers[key] = statdef.Worker;
@@ -118,60 +108,25 @@ public static class StatSystem
         Registry.WorldEventHooksServer.Register<ActorEffectRemovedEvent>(OnActorEffectRemoved);
     }
 
-    static public StatDef GetDerivedStat(Def def)
-        => DerivedStats[def];
-
-    static public IEnumerable<ToolUseDef> GetToolUsesFor(SkillDef skill)
+    private static void InvalidateStats(Actor actor, EntityEffectRuntime effect)
     {
-        if (SkillsToTools.TryGetValue(skill, out var result))
-            yield return result;
+        //var bonuses = effect.GetStatModifiers();
+        //foreach (var (statDef, _) in bonuses)
+        //    actor.Stats.MarkDirty(statDef);
+        var bonuses = effect.GetStatModifiersNew();
+        foreach (var (key, _) in bonuses)
+            actor.Stats.MarkDirty(key);
     }
 
-    static public IEnumerable<InteractionDef> GetInteractionsFor(ToolUseDef toolUse)
+    private static void InvalidateStats(Actor actor, EffectDef effect)
     {
-        if (ToolToInteraction.TryGetValue(toolUse, out var result))
-            yield return result;
+        //var bonuses = effect.Worker.GetStatModifiers();
+        //foreach (var (statDef, _) in bonuses)
+        //    actor.Stats.MarkDirty(statDef);
+        var bonuses = effect.Worker.GetStatModifiersNew();
+        foreach (var (key, _) in bonuses)
+            actor.Stats.MarkDirty(key);
     }
-
-    static public IEnumerable<InteractionDef> GetAffectedInteractionsFor(SkillDef skill)
-    {
-        foreach (var result in GetToolUsesFor(skill))
-            foreach (var r in GetInteractionsFor(result))
-                yield return r;
-    }
-
-    static public string Format(StatDef def, float value)
-    {
-        if (def.Type == StatDef.Types.Scalar)
-            return $"{value}";
-        else if (def.Type == StatDef.Types.Percentile)
-            //return $"{value:0.##}%";
-            return $"{100 * value:0.##}%";
-        throw new UnreachableException();
-    }
-
-    internal static IEnumerable<StatDef> RollBonuses(ActorDnaDef species, GearRoleDef role, int count)
-    {
-        var collection = BonusRolesEligibility[role];
-        var indices = new int[collection.Count];
-        for (int i = 0; i < collection.Count; i++)
-            indices[i] = i;
-        indices = [.. indices.Shuffle()];
-        for (int i = 0; i < count; i++)
-            yield return collection[indices[i]];
-    }
-
-    internal static IEnumerable<StatDef> RollBonuses(GearRoleDef role, int count, Random random)
-    {
-        var eligible = BonusRolesEligibility[role];
-        var shuffled = eligible.Shuffle(random).ToArray();
-        for (int i = 0; i < count && i < eligible.Count; i++)
-            yield return shuffled[i]; 
-        // TODO cache a shuffled array, store the current index, and reshuffle it when the index reaches max ?
-    }
-
-    internal static IReadOnlyCollection<StatDef> GetEligibleBonuses(GearRoleDef role)
-        => BonusRolesEligibility[role];
 
     //private static void OnActorStatBonusModified(ActorStatBonusModifiedEvent e)
     //{
@@ -205,22 +160,73 @@ public static class StatSystem
         InvalidateStats(actor, wrapper);
     }
 
-    private static void InvalidateStats(Actor actor, EntityEffectRuntime effect)
-    {
-        var bonuses = effect.GetStatModifiers();
-        foreach (var (statDef, _) in bonuses)
-            actor.Stats.MarkDirty(statDef);
-    }
-
-    private static void InvalidateStats(Actor actor, EffectDef effect)
-    {
-        var bonuses = effect.Worker.GetStatModifiers();
-        foreach (var (statDef, _) in bonuses)
-            actor.Stats.MarkDirty(statDef);
-    }
-
     internal static float GetDerivedStat(Actor actor, StatDef statDef, Def? targetDef = null)
         => DerivedResolvers[new(statDef, targetDef)].CalculateActorStat(statDef, actor);
+
+    internal static IReadOnlyCollection<StatDef> GetEligibleBonuses(GearRoleDef role)
+        => BonusRolesEligibility[role];
+
+    internal static IEnumerable<StatDef> RollBonuses(ActorDnaDef species, GearRoleDef role, int count)
+    {
+        var collection = BonusRolesEligibility[role];
+        var indices = new int[collection.Count];
+        for (int i = 0; i < collection.Count; i++)
+            indices[i] = i;
+        indices = [.. indices.Shuffle()];
+        for (int i = 0; i < count; i++)
+            yield return collection[indices[i]];
+    }
+
+    internal static IEnumerable<StatDef> RollBonuses(GearRoleDef role, int count, Random random)
+    {
+        var eligible = BonusRolesEligibility[role];
+        var shuffled = eligible.Shuffle(random).ToArray();
+        for (int i = 0; i < count && i < eligible.Count; i++)
+            yield return shuffled[i];
+        // TODO cache a shuffled array, store the current index, and reshuffle it when the index reaches max ?
+    }
+
+    static internal IEnumerable<StatKey> AllKeys => DerivedResolvers.Keys;
+
+    static public string Format(StatDef def, float value)
+    {
+        if (def.Type == StatDef.Types.Scalar)
+            return $"{value}";
+        else if (def.Type == StatDef.Types.Percentile)
+            //return $"{value:0.##}%";
+            return $"{100 * value:0.##}%";
+        throw new UnreachableException();
+    }
+
+    static public IEnumerable<InteractionDef> GetAffectedInteractionsFor(SkillDef skill)
+    {
+        foreach (var result in GetToolUsesFor(skill))
+            foreach (var r in GetInteractionsFor(result))
+                yield return r;
+    }
+
+    static public StatDef GetDerivedStat(Def def)
+        => DerivedStats[def];
+
+    static public IEnumerable<InteractionDef> GetInteractionsFor(ToolUseDef toolUse)
+    {
+        if (ToolToInteraction.TryGetValue(toolUse, out var result))
+            yield return result;
+    }
+
+    static public IEnumerable<ToolUseDef> GetToolUsesFor(SkillDef skill)
+    {
+        if (SkillsToTools.TryGetValue(skill, out var result))
+            yield return result;
+    }
+
+    static public IReadOnlyDictionary<SkillDef, ToolUseDef> SkillsToTools => _skillsToTools;
+
+    static public IReadOnlyDictionary<SkillDef, InteractionDef> SkillToInteraction => _skillToInteraction;
+
+    static public IReadOnlyDictionary<ToolUseDef, InteractionDef> ToolToInteraction => _toolToInteraction;
+
+    static public IReadOnlyDictionary<ToolUseDef, GearProfileDef> UseToProfile => _useToProfile;
 
     extension(Actor actor)
     {

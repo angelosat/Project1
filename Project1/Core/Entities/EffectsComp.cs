@@ -1,5 +1,4 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Entities.Stats;
 using Project1.Core.Entities.Stats.Resolvers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
@@ -16,24 +15,75 @@ namespace Project1.Core.Entities;
 
 public sealed class EffectsComp : EntityComp
 {
-    int NextInstanceId => ++field;
+
+    List<EntityEffectRuntime> ActiveEffects = [];
+
+    readonly List<EntityEffectRuntime> toRemove = [];
     public ChangeNotifier Notifier = new();
 
     public event Action<(IEnumerable<EntityEffectRuntime> added, IEnumerable<EntityEffectRuntime> removed)> Changed;
 
-    public override EntityCompDef CompDef => EntityCompDefOf.Effects;
+    int NextInstanceId => ++field;
 
-    public new class Spec : Spec<EffectsComp> { }
+    internal void Abort(EffectDef effect, Def target)
+    {
+        var relevantEffects = this.ActiveEffects
+            .Where(f => f.Def == effect && f.Target == target);
 
-    public EntityEffectRuntime GetEffect(EffectDef def) => this.ActiveEffects.First(e => e.Def == def);
+        foreach (var f in relevantEffects)
+        {
+            if (f.IsFinished || f.IsExpired)
+                continue;
 
-    public EntityEffectRuntime? GetEffect(EffectDef def, Def target) => this.ActiveEffects.FirstOrDefault(e => e.Def == def && e.Target == target);
+            f.Abort();
+            f.Finish(this.Owner as Actor);
 
-    public override string Name => "Effects";
+            this.Owner.Map.World.Events.Post(
+                new ActorEffectAbortedEvent(this.Owner as Actor, f));
+        }
+    }
 
-    List<EntityEffectRuntime> ActiveEffects = [];
+    internal bool Any<T>() where T : EffectData
+        => this.ActiveEffects.Any(e => e.Dto is T typed);
 
-    public IReadOnlyList<EntityEffectRuntime> Active => this.ActiveEffects;
+    internal bool Any(EffectConfig inc)
+        => this.ActiveEffects.Any(e => e.Matches(inc));
+
+    internal bool Any<T>(Func<T, bool> condition) where T : EffectData
+        => this.ActiveEffects.Any(e => (e.Dto is T typed) && condition(typed));
+
+    internal bool Any(EffectDef def)
+      => this.ActiveEffects.Any(e => e.Dto.Def == def);
+
+    internal bool Any(EffectDef effect, Def target)
+        => this.ActiveEffects.Any(f => f.Def == effect && f.Target == target);
+
+    internal override GroupBox GetDetailedGui()
+        => base.GetDetailedGui();
+
+    internal override void LoadExtra(SaveTag tag)
+    {
+        this.ActiveEffects = tag.LoadList<EntityEffectRuntime>("ActiveEffects");
+    }
+
+    internal void RemoveAt(int effectIndex)
+    {
+        var f = this.ActiveEffects[effectIndex];
+        this.ActiveEffects.RemoveAt(effectIndex);
+        this.Changed?.Invoke(([], [f]));
+    }
+
+    internal void RemoveInternal(EffectDef f)
+    {
+        var wrapper = this.ActiveEffects.First(w => w.Def == f); // HACK
+        this.ActiveEffects.Remove(wrapper);
+        this.Changed?.Invoke(([], [wrapper]));
+    }
+
+    internal override void SaveExtra(SaveTag tag)
+    {
+        tag.Save("ActiveEffects", this.ActiveEffects);
+    }
 
     public void Add(EntityEffectRuntime runtime)
     {
@@ -57,32 +107,19 @@ public sealed class EffectsComp : EntityComp
         //this.Owner.World.Events.Post(new ActorEffectAppliedEvent(this.Owner as Actor, effect));
     }
 
-    internal void RemoveInternal(EffectDef f)
+    public EntityEffectRuntime GetEffect(EffectDef def) => this.ActiveEffects.First(e => e.Def == def);
+
+    public EntityEffectRuntime? GetEffect(EffectDef def, Def target) => this.ActiveEffects.FirstOrDefault(e => e.Def == def && e.Target == target);
+
+    public float GetStatMod(StatKey key)
+    => this.ActiveEffects.SelectMany(e => e.GetStatModifiersNew())
+                         .Where(b => b.statKey == key)
+                         .Sum(b => b.value);
+
+    public override void Read(IDataReader r)
     {
-        var wrapper = this.ActiveEffects.First(w => w.Def == f); // HACK
-        this.ActiveEffects.Remove(wrapper);
-        this.Changed?.Invoke(([], [wrapper]));
+        this.ActiveEffects = r.ReadList<EntityEffectRuntime>();
     }
-    
-    internal void Abort(EffectDef effect, Def target)
-    {
-        var relevantEffects = this.ActiveEffects
-            .Where(f => f.Def == effect && f.Target == target);
-
-        foreach (var f in relevantEffects)
-        {
-            if (f.IsFinished || f.IsExpired)
-                continue;
-
-            f.Abort();
-            f.Finish(this.Owner as Actor);
-
-            this.Owner.Map.World.Events.Post(
-                new ActorEffectAbortedEvent(this.Owner as Actor, f));
-        }
-    }
-
-    readonly List<EntityEffectRuntime> toRemove = [];
 
     public override void Tick()
     {
@@ -99,8 +136,8 @@ public sealed class EffectsComp : EntityComp
             }
         }
         foreach (var f in toRemove)
-            if(actor.Net.IsServer)
-            this.Owner.World.Events.Post(new ActorEffectRemovedIndexedEvent((StaticWorld)this.Owner.World, this.Owner.RefId, this.ActiveEffects.IndexOf(f)));
+            if (actor.Net.IsServer)
+                this.Owner.World.Events.Post(new ActorEffectRemovedIndexedEvent((StaticWorld)this.Owner.World, this.Owner.RefId, this.ActiveEffects.IndexOf(f)));
         toRemove.Clear();
     }
 
@@ -114,56 +151,11 @@ public sealed class EffectsComp : EntityComp
         IOHelper.Write(w, this.ActiveEffects);
     }
 
-    public override void Read(IDataReader r)
-    {
-        this.ActiveEffects = r.ReadList<EntityEffectRuntime>();
-    }
+    public IReadOnlyList<EntityEffectRuntime> Active => this.ActiveEffects;
 
-    internal override void SaveExtra(SaveTag tag)
-    {
-        tag.Save("ActiveEffects", this.ActiveEffects);
-    }
+    public override EntityCompDef CompDef => EntityCompDefOf.Effects;
 
-    internal override void LoadExtra(SaveTag tag)
-    {
-        this.ActiveEffects = tag.LoadList<EntityEffectRuntime>("ActiveEffects");
-    }
+    public override string Name => "Effects";
 
-    internal override GroupBox GetDetailedGui()
-        => base.GetDetailedGui();
-
-    //public override IEnumerable<(StatDef target, float value)> GetModifiers()
-    //    => this.ActiveEffects.SelectMany(e => e.GetStatModifiers((Actor)this.Owner));
-
-    public float GetStatMod(StatDef target)
-        => this.ActiveEffects.SelectMany(e => e.GetStatModifiers())
-                             .Where(b => b.statDef == target)
-                             .Sum(b => b.value);
-
-    public float GetStatMod(StatKey key)
-    => this.ActiveEffects.SelectMany(e => e.GetStatModifiers())
-                         .Where(b => b.statDef == key.TargetDef)
-                         .Sum(b => b.value);
-
-    internal bool Any(EffectDef effect, Def target)
-        => this.ActiveEffects.Any(f => f.Def == effect && f.Target == target);
-
-    internal bool Any(EffectConfig inc)
-        => this.ActiveEffects.Any(e => e.Matches(inc));
-
-    internal bool Any<T>(Func<T, bool> condition) where T : EffectData
-        => this.ActiveEffects.Any(e => (e.Dto is T typed) && condition(typed));
-
-    internal bool Any<T>() where T : EffectData
-        => this.ActiveEffects.Any(e => e.Dto is T typed);
-
-    internal bool Any(EffectDef def)
-      => this.ActiveEffects.Any(e => e.Dto.Def == def);
-
-    internal void RemoveAt(int effectIndex)
-    {
-        var f = this.ActiveEffects[effectIndex];
-        this.ActiveEffects.RemoveAt(effectIndex);
-        this.Changed?.Invoke(([], [f]));
-    }
+    public new class Spec : Spec<EffectsComp> { }
 }

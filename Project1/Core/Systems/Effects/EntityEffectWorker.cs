@@ -1,9 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.Stats;
+using Project1.Core.Entities.Stats.Resolvers;
 using System.Collections.Generic;
-
-#nullable enable
 
 namespace Project1.Core.Systems.Effects;
 
@@ -16,6 +15,7 @@ public abstract class EntityEffectWorker
     internal virtual void Finish(Actor actor, EffectData dto) { }
     internal virtual float Score(Actor actor, EffectConfig config) => 0f;
     internal virtual IEnumerable<(StatDef statDef, float value)> GetStatModifiers() => [];
+    internal virtual IEnumerable<(StatKey statKey, float value)> GetStatModifiersNew() => [];
     internal abstract string GetString(EffectData dto);
 
     //internal abstract bool Matches(EffectData existing, EffectConfig incoming);// => false;

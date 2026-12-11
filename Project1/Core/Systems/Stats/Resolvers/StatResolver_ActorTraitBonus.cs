@@ -17,11 +17,6 @@ sealed class StatResolver_ActorTraitBonus : StatResolver<TraitDef>
     }
     readonly TraitDef Target;
     
-    public override float CalculateActorStat(StatDef def, Actor actor)
-    {
-        var bonus = actor.Effects.GetStatMod(def) + actor.Gear.GetModifier(def);
-        return bonus;
-    }
     internal override bool IsApplicable(StatDef statDef, ActorDnaDef actorDef)
     {
         var target = (TraitDef)statDef.TargetDef;

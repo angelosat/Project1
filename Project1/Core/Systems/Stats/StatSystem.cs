@@ -32,8 +32,6 @@ public static class StatSystem
 
     static readonly Dictionary<StatKey, StatResolver> DerivedResolvers = [];
 
-    //static readonly Dictionary<Def, StatDef> DerivedStats = [];
-
     static readonly Random r = new();
 
     static public readonly StatDef[] AllStats, ActorStats;
@@ -71,10 +69,7 @@ public static class StatSystem
 
         AllStats = [.. statdefs];
 
-        ActorStats = [.. AllStats.Where(s => /*s.IsActorStat && */s.Worker.IsApplicable(s, ActorDnaDefOf.Npc))];
-
-        //foreach (var stat in statdefs.Where(s => s.TargetDef is not null))
-        //    DerivedStats[stat.TargetDef] = stat;
+        ActorStats = [.. AllStats.Where(s => s.Worker.IsApplicable(s, ActorDnaDefOf.Npc))];
 
         foreach (var role in Def.Get<GearRoleDef>())
             BonusRolesEligibility.Add(role, []);
@@ -95,14 +90,6 @@ public static class StatSystem
                 DerivedResolvers[key] = statdef.Worker;
         }
 
-        //Registry.WorldEventHooksClient.Register<ActorStatBonusModifiedEvent>(OnActorStatBonusModified);
-        //Registry.WorldEventHooksServer.Register<ActorStatBonusModifiedEvent>(OnActorStatBonusModified);
-
-        //Registry.WorldEventHooksClient.Register<ActorEffectAppliedEvent>(OnActorEffectApplied);
-        //Registry.WorldEventHooksServer.Register<ActorEffectAppliedEvent>(OnActorEffectApplied);
-
-        //Registry.WorldEventHooksClient.Register<ActorEffectAppliedNewEvent>(OnActorEffectApplied);
-        //Registry.WorldEventHooksServer.Register<ActorEffectAppliedNewEvent>(OnActorEffectApplied);
         Registry.WorldEventHooksClient.Register<ActorEffectAppliedNewNewEvent>(OnActorEffectApplied);
         Registry.WorldEventHooksServer.Register<ActorEffectAppliedNewNewEvent>(OnActorEffectApplied);
         Registry.WorldEventHooksClient.Register<ActorEffectRemovedEvent>(OnActorEffectRemoved);
@@ -111,9 +98,6 @@ public static class StatSystem
 
     private static void InvalidateStats(Actor actor, EntityEffectRuntime effect)
     {
-        //var bonuses = effect.GetStatModifiers();
-        //foreach (var (statDef, _) in bonuses)
-        //    actor.Stats.MarkDirty(statDef);
         var bonuses = effect.GetStatModifiersNew();
         foreach (var (key, _) in bonuses)
             actor.Stats.MarkDirty(key);
@@ -121,32 +105,11 @@ public static class StatSystem
 
     private static void InvalidateStats(Actor actor, EffectDef effect)
     {
-        //var bonuses = effect.Worker.GetStatModifiers();
-        //foreach (var (statDef, _) in bonuses)
-        //    actor.Stats.MarkDirty(statDef);
         var bonuses = effect.Worker.GetStatModifiersNew();
         foreach (var (key, _) in bonuses)
             actor.Stats.MarkDirty(key);
     }
 
-    //private static void OnActorStatBonusModified(ActorStatBonusModifiedEvent e)
-    //{
-    //    var actor = e.World.Resolve<Actor>(e.ActorId);
-    //    actor.Stats.ModifyBonus(e.StatDef, e.Delta);
-    //}
-
-    //private static void OnActorEffectApplied(ActorEffectAppliedEvent e)
-    //{
-    //    var actor = e.Actor;
-    //    var effect = e.Effect;
-    //    InvalidateStats(actor, effect);
-    //}
-    //private static void OnActorEffectApplied(ActorEffectAppliedNewEvent e)
-    //{
-    //    var actor = e.World.Resolve<Actor>(e.ActorId);
-    //    var effect = e.EffectDef;
-    //    InvalidateStats(actor, effect);
-    //}
     private static void OnActorEffectApplied(ActorEffectAppliedNewNewEvent e)
     {
         var actor = e.World.Resolve<Actor>(e.ActorId);

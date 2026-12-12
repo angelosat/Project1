@@ -3,7 +3,7 @@ using Project1.Core.Systems.Effects;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 
-namespace Project1.Core.Needs
+namespace Project1.Core.Systems.Needs
 {
     public class NeedMod : ISerializableNew<NeedMod>, ISaveable
     {

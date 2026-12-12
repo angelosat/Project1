@@ -1,6 +1,7 @@
 ﻿using Project1.Framework;
 using Project1.Core.Helpers;
 using Project1.Core.Entities;
+using System.Diagnostics;
 
 namespace Project1.Core.Networking;
 
@@ -13,7 +14,7 @@ internal class PacketsEntities
         _pRegister = Registry.PacketHandlers.Register(OnRegister);
         _pDispose = Registry.PacketHandlers.Register(OnDispose);
         _pStackDecrease = Registry.PacketHandlers.Register(ReceiveEntityStackChanged);
-        _pSpawn = Registry.PacketHandlers.Register(OnSpawn);
+        //_pSpawn = Registry.PacketHandlers.Register(OnSpawn);
         _pDespawn = Registry.PacketHandlers.Register(OnDespawn);
         _pCompUpdated = Registry.PacketHandlers.Register(OnCompUpdated);
 
@@ -62,6 +63,7 @@ internal class PacketsEntities
 
     private static void SendEntitySpawned(EntitySpawnedEvent e)
     {
+        throw new UnreachableException();
         var w = 
             e.Immediate ? 
             Server.Instance.BeginPacketImmediate(_pSpawn) 
@@ -74,17 +76,17 @@ internal class PacketsEntities
             .Write(e.Entity.Velocity);
     }
 
-    private static void OnSpawn(NetEndpoint endpoint, Packet packet)
-    {
-        var r = packet.PacketReader;
-        var id = r.ReadEntityRefId();
-        var mapid = r.ReadMapId();
-        var map = endpoint.World.Get(mapid);
-        var global = r.ReadVector3();
-        var vel = r.ReadVector3();
-        var entity = endpoint.World.Resolve(id);
-        map.Spawn(entity, global, vel);
-    }
+    //private static void OnSpawn(NetEndpoint endpoint, Packet packet)
+    //{
+    //    var r = packet.PacketReader;
+    //    var id = r.ReadEntityRefId();
+    //    var mapid = r.ReadMapId();
+    //    var map = endpoint.World.Get(mapid);
+    //    var global = r.ReadVector3();
+    //    var vel = r.ReadVector3();
+    //    var entity = endpoint.World.Resolve(id);
+    //    map.Spawn(entity, global, vel);
+    //}
 
     private static void SendEntityStackChanged(EntityStackChangedEvent decreased)
     {

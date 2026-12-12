@@ -1,6 +1,6 @@
-﻿using Project1.Core.Needs;
-using Project1.Core.Systems.Consumables;
+﻿using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Magic;
+using Project1.Core.Systems.Needs;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Stats;
 using Project1.Framework;

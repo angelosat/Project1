@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Networking;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
@@ -26,9 +27,18 @@ internal static class EventReplicationSystem
         where T : IWorldEvent, ISerializableNewNew<T>
     {
         var packetId = Registry.PacketHandlers.Register(Receive<T>);
-
+        var a = (NetworkReplicateAttribute)Attribute.GetCustomAttribute(typeof(EntitySpawnedNewEvent), typeof(NetworkReplicateAttribute));
         Registry.WorldEventHooksServer.Register<T>(
             e => e.Write(Server.Instance.BeginPacket(packetId)));
+    }
+
+    private static void RegisterImmediate<T>()
+        where T : IWorldEvent, ISerializableNewNew<T>
+    {
+        var packetId = Registry.PacketHandlers.Register(Receive<T>);
+
+        Registry.WorldEventHooksServer.Register<T>(
+            e => e.Write(Server.Instance.BeginPacketImmediate(packetId)));
     }
 
     private static void Receive<T>(NetEndpoint endpoint, Packet packet)
@@ -41,6 +51,13 @@ internal static class EventReplicationSystem
     }
 
     private static IEnumerable<Type> DiscoverReplicatedEvents()
+    {
+        return typeof(EventReplicationSystem).Assembly
+            .GetTypes()
+            .Where(t => t.IsDefined(typeof(NetworkReplicateAttribute), false));
+    }
+
+    private static IEnumerable<Type> DiscoverImmediateReplicatedEvents()
     {
         return typeof(EventReplicationSystem).Assembly
             .GetTypes()

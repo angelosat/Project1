@@ -1,6 +1,6 @@
 ﻿using Project1.Core.AI;
 using Project1.Core.AI.Thought;
-using Project1.Core.Needs;
+using Project1.Core.Systems.Needs;
 
 namespace Project1.Core.Systems.Conversations
 {

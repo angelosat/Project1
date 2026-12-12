@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Magic;
 using System;
 
@@ -21,7 +22,8 @@ internal sealed class ConsumableEffect_TownScroll : ConsumableEffect
         if (!town.Waypoint.HasValue)
             throw new InvalidOperationException();
         var waypoint = town.Waypoint.Value;
-        map.Spawn(actor, waypoint.Above, Vector3.Zero);
+        //map.Spawn(actor, waypoint.Above, Vector3.Zero);
+        EntitySystem.Spawn(actor, map, waypoint.Above, Vector3.Zero);
         map.Events.Post(new SpellCastEvent(actor, actor, SpellDefOf.Teleporting));
     }
 }

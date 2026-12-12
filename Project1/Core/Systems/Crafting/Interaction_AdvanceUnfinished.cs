@@ -2,6 +2,7 @@
 using Project1.Core.Entities;
 using Project1.Core.Interactions;
 using Project1.Core.Legacy.Crafting;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Resources;
 using System;
 
@@ -52,7 +53,7 @@ sealed class Interaction_AdvanceUnfinished : InteractionLogic
         var product = creationReq.Create();
         product.Author = actor;
 
-        map.Spawn(product, unfinishedItem.Global, unfinishedItem.Velocity);
+        EntitySystem.Spawn(product, map, unfinishedItem.Global, unfinishedItem.Velocity);
         map.World.DisposeEntity(unfinishedItem);
         var order = map.Town.Crafting.Get(orderId);
         order.CompletedBy(actor);

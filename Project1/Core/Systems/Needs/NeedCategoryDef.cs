@@ -1,4 +1,4 @@
-﻿namespace Project1.Core.Needs
+﻿namespace Project1.Core.Systems.Needs
 {
     public sealed class NeedCategoryDef : Def
     {

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Blocks;
 using Project1.Core.Interactions;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Skills;
 using Project1.Framework;
 using System.Linq;
@@ -42,7 +43,7 @@ sealed class Interaction_Crafting : InteractionLogic
         var product = order.CreateProduct(actor, ingredients);
         //var product = map.Town.Crafting.CreateProductFromOrder(actor, order, ingredients);
 
-        map.Spawn(product, workstation.Global.Above(), Vector3.Zero);
+        EntitySystem.Spawn(product, map, workstation.Global.Above(), Vector3.Zero);
         //order.CompletedBy(actor);
         actor.Map.Town.Crafting.MarkCompleted(order, actor, product);
     }

@@ -14,6 +14,7 @@ using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation.Lighting;
 using Project1.Core.Simulation.Physics;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Towns;
 using Project1.Core.Towns.Stockpiles;
@@ -1121,7 +1122,7 @@ public abstract class MapBase : Inspectable
     
     internal virtual void OnHudCreated(Hud hud) { }
   
-    public void Spawn(Entity entity, Vector3 position, Vector3 velocity, bool immediate = false)
+    internal void Spawn(Entity entity, Vector3 position, Vector3 velocity, bool immediate = false)
     {
         if (!entity.IsRegistered)
             this.World.Register(entity, immediate);
@@ -1147,7 +1148,8 @@ public abstract class MapBase : Inspectable
         entity.Velocity = velocity;
         this.Add(entity);
         entity.OnSpawn(this);
-        this.Events.Post(new EntitySpawnedEvent(this, entity, immediate));
+        this.World.Events.Post(new EntitySpawnedNewEvent((StaticWorld)this.World, entity.RefId));
+        //this.Events.Post(new EntitySpawnedEvent(this, entity, immediate));
         this.EntityTracker.OnEntitySpawned(entity);
     }
     internal void ApplyBlockDamage(IntVec3 global, int workAmount)

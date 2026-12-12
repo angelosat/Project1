@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Events;
-using Project1.Core.Needs;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Needs;
 using Project1.Framework.Events;
 
 namespace Project1.Core.Entities;

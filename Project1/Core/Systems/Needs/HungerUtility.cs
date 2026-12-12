@@ -5,7 +5,7 @@ using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Materials;
 using System;
 
-namespace Project1.Core.Needs;
+namespace Project1.Core.Systems.Needs;
 
 public static class HungerUtility
 {

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Entities;
 
 namespace Project1.Core.Interactions
 {
@@ -16,7 +17,7 @@ namespace Project1.Core.Interactions
             var prevCarried = actor.Hauled;
             prevCarried.Slot.Clear();
             //prevCarried.Spawn(a.Map, global);
-            a.Map.Spawn(prevCarried as Entity, global, Vector3.Zero);
+            EntitySystem.Spawn(prevCarried, a.Map, global, Vector3.Zero);
             actor.Inventory.Haul(item);
         }
     }

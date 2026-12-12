@@ -1,6 +1,6 @@
 ﻿using Project1.Framework;
 using Project1.Core.AI.Planners;
-using Project1.Core.Needs;
+using Project1.Core.Systems.Needs;
 
 namespace Project1.Core.Towns.AI.Needs
 {

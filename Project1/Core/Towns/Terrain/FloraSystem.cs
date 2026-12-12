@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Blocks;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Plants;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -72,7 +73,8 @@ namespace Project1.Core.Towns.Terrain
             var randomPlant = this.AllSpieces.SelectRandom(map.Random);
             var plant = randomPlant.Create(PlantStageDefOf.Plant);
             map.World.Register(plant);
-            map.Spawn(plant, global.Above, Vector3.Zero);
+            //map.Spawn(plant, global.Above, Vector3.Zero);
+            EntitySystem.Spawn(plant, map, global.Above, Vector3.Zero);
         }
 
         private void SpawnBlock(MapBase map, IntVec3 global)

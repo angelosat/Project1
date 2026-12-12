@@ -1,5 +1,5 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Needs;
+using Project1.Core.Systems.Needs;
 
 namespace Project1.Core.Systems.Personality;
 

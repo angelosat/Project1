@@ -1,7 +1,7 @@
 ﻿using Project1.Core.AI;
 using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Needs;
+using Project1.Core.Systems.Needs;
 using Project1.Core.Systems.Personality;
 using System;
 

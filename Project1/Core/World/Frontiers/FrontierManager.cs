@@ -5,6 +5,7 @@ using Project1.Core.Networking;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Encounters;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using Project1.Core.World.Actions;
@@ -289,7 +290,8 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
                 {
                     if (isServer)
                     {
-                        world.Map.Spawn(actor, world.Map.GetRandomEdgeCell().Above, IntVec3.Zero);
+                        //world.Map.Spawn(actor, world.Map.GetRandomEdgeCell().Above, IntVec3.Zero);
+                        EntitySystem.Spawn(actor, world.Map, world.Map.GetRandomEdgeCell().Above, IntVec3.Zero);
                         server.SyncReport($"{actor.Name} has arrived!");
                         actor.AI.State.Log.Write("I arrived in town.");
                     }
@@ -325,12 +327,17 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         if (!this.ActorPositions.TryGetValue(actor, out WorldSpacePosition value))
             return null;
         var distance = (int)Math.Ceiling(value);
-        if (distance == 0)
-            return null;
+        //if (distance == 0)
+        //    return null;
         for (byte i = 0; i < FrontiersByTier.Count; i++)
         {
-            if (i < distance && distance <= i + 1)
-                return this.Frontiers[FrontiersByTier[(Tier)(byte)(i + 1)]];
+            //if (i < distance && distance <= i + 1)
+            if (i <= distance && distance < i + 1)
+            {
+                //var index = FrontiersByTier[(Tier)(byte)(i + 1)];
+                var index = FrontiersByTier[(Tier)i];
+                return this.Frontiers[index];
+            }
         }
         throw new Exception("Actor distance out of bounds");
     }

@@ -33,5 +33,6 @@ static class FactionsSystem
     extension(Actor actor)
     {
         public bool IsEnemy(Actor other) => AreEnemies(actor, other);
+        public bool IsTownMember => actor.Faction.Def == FactionDefOf.Colony;
     }
 }

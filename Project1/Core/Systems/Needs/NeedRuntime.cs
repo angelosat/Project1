@@ -15,7 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Project1.Core.Needs
+namespace Project1.Core.Systems.Needs
 {
     public sealed class NeedRuntime : MetricWrapper, IProgressBar, IDefWrapper<NeedDef>, INamed, ISerializableNew<NeedRuntime>, ISaveableNewNew<NeedRuntime>
     {

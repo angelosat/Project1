@@ -1,12 +1,7 @@
 ﻿using Project1.Core.Entities;
-using Project1.Core.Entities.Actors;
-using Project1.Core.Events;
 using Project1.Core.Simulation;
 using Project1.Framework;
-using Project1.Framework.Events;
 using System;
-
-#nullable enable
 
 namespace Project1.Core.Systems.Resources;
 
@@ -16,7 +11,6 @@ internal static class ResourcesSystem
     static ResourcesSystem()
     {
         Registry.WorldEventHooksServer.Register<ActorResourceDeltaEvent>(OnActorResourceDelta);
-
         Registry.WorldRegister<ResourceDeltaApplicationNewEvent>(OnResourceDeltaApplication);
     }
 

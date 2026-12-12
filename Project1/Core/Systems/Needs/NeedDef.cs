@@ -1,7 +1,7 @@
 ﻿using Project1.Core.AI.Planners;
 using System;
 
-namespace Project1.Core.Needs;
+namespace Project1.Core.Systems.Needs;
 
 public class NeedDef : Def
 {

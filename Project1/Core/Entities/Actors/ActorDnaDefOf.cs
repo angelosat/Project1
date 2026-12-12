@@ -1,5 +1,4 @@
 ﻿using Project1.Framework;
-using Project1.Core.Needs;
 using Project1.Core.AI.Behaviors;
 using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Core.Systems.Materials;
@@ -9,6 +8,7 @@ using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Gear;
+using Project1.Core.Systems.Needs;
 
 namespace Project1.Core.Entities.Actors;
 

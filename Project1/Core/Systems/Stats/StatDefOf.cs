@@ -113,6 +113,12 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         Type = StatDef.Types.Percentile,
     };
 
+    public static readonly StatDef DisarmTraps = new("DisarmTraps", typeof(StatResolver_DisarmTram))
+    {
+        Description = "Chance the actor will disarm trapped treasure caches.",
+        Type = StatDef.Types.Percentile,
+    };
+
     public static readonly StatDef StaminaThresholdForWork = new("Stamina Threshold For Work", typeof(StatResolver_StaminaWorkThreshold), typeof(ResourcesComp))
     {
         Description = "Won't start new tasks if stamina below this percentage.",
@@ -194,7 +200,8 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
 
     public static readonly StatDef ToollessWork = new("Toolless", typeof(StatResolver_ActorUnarmedWorkAmount))
     {
-        Type = StatDef.Types.Percentile
+        Type = StatDef.Types.Scalar,
+        BaseValue = 1f
     };
 
     public static readonly StatDef WorkEffectiveness = new("Work Effectiveness", typeof(StatResolver_ActorWorkEffectiveness))

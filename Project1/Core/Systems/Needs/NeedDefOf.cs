@@ -2,7 +2,7 @@
 using Project1.Core.AI.Planners;
 using Project1.Core.Systems.Conversations;
 
-namespace Project1.Core.Needs;
+namespace Project1.Core.Systems.Needs;
 
 [EnsureStaticCtorCall]
 public static class NeedDefOf

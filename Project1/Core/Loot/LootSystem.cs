@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Networking;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Framework.Helpers;
 using System;
 
@@ -25,7 +26,7 @@ internal class LootSystem : SimulationSystem
         {
             map.World.Register(entity);
             var velocity = vel + RandomPopVelocity(rng);
-            map.Spawn(entity, global, velocity);
+            EntitySystem.Spawn(entity, map, global, velocity);
         }
     }
 

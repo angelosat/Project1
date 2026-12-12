@@ -1,6 +1,4 @@
-﻿using Project1.Core.Needs;
-
-namespace Project1.Core.Needs.Types
+﻿namespace Project1.Core.Systems.Needs
 {
     class NeedCuriosity : NeedWorker
     {

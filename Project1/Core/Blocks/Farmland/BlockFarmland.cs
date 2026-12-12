@@ -2,6 +2,7 @@
 using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Plants;
 using Project1.Framework;
 using Project1.Framework.Graphics;
@@ -45,7 +46,7 @@ namespace Project1.Core
             var plantdef = obj.Profile as PlantSpeciesDef;
             var plant = plantdef.Create(PlantStageDefOf.Plant);
             map.World.Register(plant);
-            map.Spawn(plant, global.Above, Vector3.Zero);
+            EntitySystem.Spawn(plant, map, global.Above, Vector3.Zero);
             MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Soil, map.GetCell(global).Material, 0, 0, 0);
             //map.Town.ZoneManager.GetZoneAt(global).MarkDirty();
             obj.Consume(1);

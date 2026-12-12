@@ -10,7 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Project1.Core.Needs;
+namespace Project1.Core.Systems.Needs;
 
 public sealed class NeedsComp : EntityComp<NeedsComp.Spec>, IGui
 {

@@ -2,6 +2,7 @@
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Resources;
 using Project1.Framework;
 using System;
@@ -28,7 +29,7 @@ namespace Project1.Core.Interactions
                 return;
 
             var finalItem = carried.Take(amount == -1 ? null : amount);
-            actor.Map.Spawn(finalItem, global, actor.Velocity);
+            EntitySystem.Spawn(finalItem, actor.Map, global, actor.Velocity);
         }
 
         public static void TryDepositCarriedItemInsideBlockOrSpawn(
@@ -44,7 +45,7 @@ namespace Project1.Core.Interactions
                 return;
 
             var finalItem = carried.Take(amount == -1 ? null : amount);
-            actor.Map.Spawn(finalItem, global, actor.Velocity);
+            EntitySystem.Spawn(finalItem, actor.Map, global, actor.Velocity);
         }
         public static void TrySwapHauledItem(
            Actor actor,
@@ -53,7 +54,7 @@ namespace Project1.Core.Interactions
         {
             var carried = actor.Hauled;
             ArgumentNullException.ThrowIfNull(carried);
-            actor.Map.Spawn(carried, target.Global, target.Velocity);
+            EntitySystem.Spawn(carried, actor.Map, target.Global, target.Velocity);
             actor.Inventory.HaulNew(target, amount);
         }
         public static void DepositResource(Interaction i)

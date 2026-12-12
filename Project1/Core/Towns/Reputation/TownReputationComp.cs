@@ -2,6 +2,7 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.TownReputation;
 using Project1.Framework.Events;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
@@ -37,6 +38,17 @@ public sealed class TownReputationComp : TownComp, IGuiNew
             this.Removed?.Invoke([entry]);
     }
 
+    internal void EnsureEntry(Actor actor)
+    {
+        if (this._table.TryGetValue(actor.RefId, out _))
+            return;
+        var entry = new ActorReputationEntry(actor, this.Town.Map.World.CurrentTick);
+        this._table.Add(actor.RefId, entry);
+        this.Added?.Invoke([entry]);
+        if (actor.Net.IsServer)
+            ReputationSystem.RequestDelta(actor, this.World.Random.Next(-100, 100));
+    }
+
     private void HandleEntitySpawned(EntitySpawnedEvent e)
     {
         if (e.Entity is not Actor actor)
@@ -45,10 +57,6 @@ public sealed class TownReputationComp : TownComp, IGuiNew
             return;
         if (this.Town.Members.Contains(actor))
             return;
-        var entry = new ActorReputationEntry(actor, this.Town.Map.World.CurrentTick);
-        //entry.ApplyDelta(debugValue);
-        this._table.Add(actor.RefId, entry);
-        this.Added?.Invoke([entry]);
 
         if (this.Net.IsServer)
         {
@@ -61,6 +69,10 @@ public sealed class TownReputationComp : TownComp, IGuiNew
     {
         this._table[actor.RefId].ApplyDelta(v);
         this.Map.Events.Post(new ReputationDeltaAppliedEvent(this.Map, actor, v));
+    }
+    internal void ApplyDeltaInt(Actor actor, int v)
+    {
+        this._table[actor.RefId].ApplyDelta(v);
     }
     public Control CreateControl()
     {

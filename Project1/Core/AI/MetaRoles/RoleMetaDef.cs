@@ -1,6 +1,6 @@
 ﻿using Project1.Core.AI.Thought;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Needs;
+using Project1.Core.Systems.Needs;
 using Project1.Core.World.Frontiers;
 using Project1.Framework.Helpers;
 using System;

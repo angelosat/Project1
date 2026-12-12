@@ -1,6 +1,6 @@
 ﻿using Project1.Core.AI.MetaRoles.Adventurer;
 using Project1.Core.AI.Thought;
-using Project1.Core.Needs;
+using Project1.Core.Systems.Needs;
 using Project1.Core.Towns.AI.Needs;
 using Project1.Framework;
 

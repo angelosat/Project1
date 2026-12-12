@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Entities;
 using Project1.Framework.Serialization;
 using System;
 
@@ -51,7 +52,7 @@ public sealed class Effect_TownTeleport
         if (!town.Waypoint.HasValue)
             throw new InvalidOperationException();
         var waypoint = town.Waypoint.Value;
-        map.Spawn(actor, waypoint.Above, Vector3.Zero);
+        EntitySystem.Spawn(actor, map, waypoint.Above, Vector3.Zero);
         map.Events.Post(new SpellCastEvent(actor, actor, SpellDefOf.Teleporting));
     }
     //internal override string Label(Def target)

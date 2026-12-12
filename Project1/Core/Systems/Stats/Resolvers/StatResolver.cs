@@ -45,6 +45,14 @@ public abstract class StatResolver<T> : StatResolver where T : Def
     {
 
     }
+    public virtual bool IsApplicable(StatKey key, ActorDnaDef actorDef)
+    {
+        if (key.TargetDef is null)
+            return this.IsApplicable(key.StatDef, actorDef);
+        else
+            return this.IsApplicableInt(key.StatDef, (T)key.TargetDef, actorDef);
+    }
+    protected virtual bool IsApplicableInt(StatDef statDef, T targetDef, ActorDnaDef actorDef) => true;
 
     protected abstract float CalculateActorStat(StatDef statDef, T targetDef, Actor actor);// => 0;// def.BaseValue;
 

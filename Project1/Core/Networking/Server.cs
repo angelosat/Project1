@@ -5,6 +5,7 @@ using Project1.Core.Networking.Packets;
 using Project1.Core.Networking.Simulation;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.UI;
 using Project1.Framework;
 using Project1.Framework.Events;
@@ -567,7 +568,7 @@ public class Server : NetEndpoint
 
             case TargetType.Cell:
                 //this.Map.Spawn(entity, target.Global, Vector3.Zero, immediate: true);
-                map.Spawn(entity, target.Global, Vector3.Zero, immediate: true);
+                EntitySystem.Spawn(entity, map, target.Global, Vector3.Zero);
                 break;
 
             default:

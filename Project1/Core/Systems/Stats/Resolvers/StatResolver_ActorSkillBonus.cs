@@ -2,21 +2,16 @@
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats;
-using System.Diagnostics;
 using System.Linq;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Project1.Core.Entities.Stats.Resolvers;
 
-sealed class StatResolver_HarvestSpeed : StatResolver<MaterialTypeDef>
+sealed class StatResolver_HarvestSpeed : StatResolver<SkillDef>
 {
-    public override float CalculateActorStat(StatDef def, Actor actor)
+    protected override float CalculateActorStat(StatDef statDef, SkillDef targetDef, Actor actor)
     {
-        throw new UnreachableException();
-    }
-
-    protected override float CalculateActorStat(StatDef statDef, MaterialTypeDef targetDef, Actor actor)
-    {
-        var skill = actor[targetDef.GatheringSkill];
+        var skill = actor[targetDef];
         var final = skill / (skill + 100f);
         return final;
     }
@@ -24,20 +19,6 @@ sealed class StatResolver_HarvestSpeed : StatResolver<MaterialTypeDef>
 
 sealed class StatResolver_ActorSkillBonus : StatResolver<SkillDef>
 {
-
-    public StatResolver_ActorSkillBonus(SkillDef target)
-    {
-        Target = target;
-    }
-
-    public StatResolver_ActorSkillBonus()
-    {
-
-    }
-
-    readonly SkillDef Target;
-
-
     public override float CalculateActorStat(StatDef def, Actor actor)
     {
         return 0;
@@ -47,6 +28,8 @@ sealed class StatResolver_ActorSkillBonus : StatResolver<SkillDef>
         var target = (SkillDef)statDef.TargetDef;
         return actorDef.Skills.Contains(target);
     }
+    protected override bool IsApplicableInt(StatDef statDef, SkillDef targetDef, ActorDnaDef actorDef)
+        => actorDef.Skills.Contains(targetDef);
     internal override string Format(StatDef def, Entity item)
     {
         return $"{def.TargetDef.LabelReadable} skill";

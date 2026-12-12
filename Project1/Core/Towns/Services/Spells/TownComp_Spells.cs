@@ -30,8 +30,8 @@ public sealed class TownComp_Spells : TownComp
     {
         var allspells = Def.Get<SpellDef>();
         var validspells = allspells.Where(spell => (spell.Subject & SpellSubject.Other) == SpellSubject.Other);
-        foreach (var spell in validspells)
-            this._spellsOffered.Add(spell, new(spell, price: spell.Cost?.Value ?? 0, enabled: true));
+        //foreach (var spell in validspells)
+        //    this._spellsOffered.Add(spell, new(spell, price: spell.Cost?.Value ?? 0, enabled: true));
 
         town.Map.Events.ListenTo<SpellCastEvent>(HandleSpellCast);
     }

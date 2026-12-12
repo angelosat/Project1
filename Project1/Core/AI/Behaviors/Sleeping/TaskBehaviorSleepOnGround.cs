@@ -1,6 +1,4 @@
 ﻿using Project1.Core.AI.Behaviors.NodeTypes;
-using Project1.Core.Interactions;
-using Project1.Core.Needs;
 using System;
 using System.Collections.Generic;
 

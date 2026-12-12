@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Towns.AI.Needs;
 using Project1.Core.World.Frontiers;
+using Project1.Core.Systems.Needs;
 using Project1.Framework.Helpers;
 using System.Linq;
 
@@ -15,11 +16,13 @@ internal class RoleWorker_Adventurer : RoleMetaWorker
             return;
 
         var world = actor.World;
-
-        var typedMeta = (RoleAdventurerData)meta;
-        DecideFrontier(actor, world, typedMeta);
-        return;
-        var roll = world.Random.Roll(actor.Needs.GetPercentage(AdventurerNeedsDefOf.Adventuring));
+        if (!meta.LocationDecision.CanEvaluate(world.CurrentTick))
+            return;
+        //var typedMeta = (RoleAdventurerData)meta;
+        //DecideFrontier(actor, world, typedMeta);
+        //return;
+        var need = actor[AdventurerNeedsDefOf.Adventuring];
+        var roll = world.Random.Roll(need);
         if (roll)
         {
             meta.LocationDecision.RegisterSuccess();

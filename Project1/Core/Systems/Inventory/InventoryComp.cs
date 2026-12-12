@@ -3,6 +3,7 @@ using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Legacy;
 using Project1.Core.Networking;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Gear;
 using Project1.Framework;
 using Project1.Framework.Serialization;
@@ -79,7 +80,7 @@ public sealed class InventoryComp : EntityComp
         var thrownItem = this.HaulSlot.Object as Entity;
         ArgumentNullException.ThrowIfNull(thrownItem);
         var parent = this.Owner;
-        parent.Map.Spawn(thrownItem, parent.Global + (1 + parent.Height) * Vector3.UnitZ, this.Owner.Velocity + velocity);
+        EntitySystem.Spawn(thrownItem, parent.Map, parent.Global + (1 + parent.Height) * Vector3.UnitZ, this.Owner.Velocity + velocity);
     }
 
     public override IEnumerable<Entity> GetChildren()
@@ -113,7 +114,7 @@ public sealed class InventoryComp : EntityComp
         if (amount < item.StackSize)
         {
         }
-        parent.Map.Spawn(item as Entity, parent.Global + new Vector3(0, 0, parent.Physics.Height), Vector3.Zero);
+        EntitySystem.Spawn(item as Entity, parent.Map, parent.Global + new Vector3(0, 0, parent.Physics.Height), Vector3.Zero);
         return item;
     }
     internal override IEnumerable<GameObjectSlot> GetSlots()
@@ -169,7 +170,7 @@ public sealed class InventoryComp : EntityComp
             throw new Exception();
         this.Contents.Remove(item);
         item.Container = null;
-        parent.Map.Spawn(item, parent.Global + new Vector3(0, 0, parent.Physics.Height), Vector3.Zero);
+        EntitySystem.Spawn(item, parent.Map, parent.Global + new Vector3(0, 0, parent.Physics.Height), Vector3.Zero);
 
     }
     public bool StoreHauled()
@@ -340,7 +341,8 @@ public sealed class InventoryComp : EntityComp
         newobj.Global = parent.Global + new Vector3(0, 0, parent.Physics.Height);
         newobj.Velocity = velocity;
         newobj.Physics.Enable();
-        parent.Map.Spawn(newobj, newobj.Global, newobj.Velocity);
+        EntitySystem.Spawn(newobj, parent.Map, newobj.Global, newobj.Velocity);
+
         //newobj.SyncSpawnNew(parent.Map);
 
         if (all)

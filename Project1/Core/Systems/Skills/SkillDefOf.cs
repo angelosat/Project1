@@ -6,6 +6,11 @@ namespace Project1.Core.Systems.Skills;
 [EnsureStaticCtorCall]
 public static class SkillDefOf
 {
+    static public readonly SkillDef DisarmTraps = new("DisarmTraps")
+    {
+        Description = "Chance to successfully disarm traps.",
+        Icon = new Icon(UIManager.Icons32, 12, 32)
+    };
     static public readonly SkillDef Smithing = new("Smithing")
     {
         Description = "Efficiency when working with metals.",

@@ -3,7 +3,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Networking;
 using Project1.Core.Helpers;
 
-namespace Project1.Core.Needs
+namespace Project1.Core.Systems.Needs
 {
     [EnsureStaticCtorCall]
     static class PacketNeedModify

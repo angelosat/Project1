@@ -1,8 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Animations;
-using Project1.Core.Needs;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Needs;
 using System;
 
 namespace Project1.Core.Interactions;

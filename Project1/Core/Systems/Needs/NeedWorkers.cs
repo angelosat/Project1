@@ -1,4 +1,4 @@
-﻿namespace Project1.Core.Needs
+﻿namespace Project1.Core.Systems.Needs
 {
     internal sealed class NeedHungerWorker : NeedWorker
     {

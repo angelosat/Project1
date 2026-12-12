@@ -107,26 +107,17 @@ internal class PacketsEntities
     }
     private static void SendEntityRegistered(EntityRegisteredEvent e)
     {
+        throw new UnreachableException();
         var w = e.Immediate ? Server.Instance.BeginPacketImmediate(_pRegister) : Server.Instance.BeginPacket(_pRegister);
         e.Entity.Write(w);
-        //var end = w.Position;
-        //if(e.Entity.RefId == 99)
-        //{
-        //    "test".ToConsole();
-        //}
     }
     private static void OnRegister(NetEndpoint endpoint, Packet packet)
     {
-        var client = endpoint as Client;
-        var r = packet.PacketReader;
-        //var start = r.Position;
-        var obj = GameObject.Create(r, client.World);
-        //var end = r.Position;
-        client.World.RegisterInt(obj);
-        //if(obj.RefId == 99)
-        //{
-        //    "test".ToConsole();
-        //}
+        throw new UnreachableException();
+        //var client = endpoint as Client;
+        //var r = packet.PacketReader;
+        //var obj = GameObject.Create(r, client.World);
+        //client.World.RegisterInt(obj);
     }
     private static void SendEntityDisposed(EntityDisposedEvent @event)
     {

@@ -92,7 +92,7 @@ namespace Project1.Core.Towns.Terrain
         {
             var randomPlant = this.AllSpieces.SelectRandom(map.Random);
             var plant = randomPlant.Create(PlantStageDefOf.Plant);
-            map.World.Register(plant);
+            EntitySystem.Register(plant, map.World);
             EntitySystem.Spawn(plant, map, global.Above, Vector3.Zero);
             //map.Spawn(plant, global.Above, Vector3.Zero);
         }

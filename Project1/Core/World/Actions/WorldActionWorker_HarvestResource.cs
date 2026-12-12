@@ -68,7 +68,7 @@ internal sealed class WorldActionWorker_HarvestResource : WorldActionWorker
     {
         var typed = Typed(data);
         var material = typed.Material;
-        var stat = actor[StatDefOf.HarvestSpeed, material.Type.GatheringSkill];
+        var stat = 1f - actor[StatDefOf.HarvestSpeed, material.Type.GatheringSkill];
         return stat;
     }
 }

@@ -2,6 +2,7 @@
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using System;
 using System.Linq;
 
@@ -16,7 +17,8 @@ internal class WorldComp_Factions : WorldComp
 
     public WorldComp_Factions(WorldBase world) : base(world)
     {
-        world.Events.ListenTo<EntityRegisteredEvent>(OnEntityRegistered);
+        //world.Events.ListenTo<EntityRegisteredEvent>(OnEntityRegistered);
+        world.Events.ListenTo<EntityRegisteredNewEvent>(OnEntityRegistered);
     }
 
     void AddToFaction(Actor actor, FactionId factionId)
@@ -53,9 +55,10 @@ internal class WorldComp_Factions : WorldComp
         return null;
     }
 
-    private void OnEntityRegistered(EntityRegisteredEvent e)
+    private void OnEntityRegistered(EntityRegisteredNewEvent e)
     {
-        if (e.Entity is not Actor actor)
+        var entity = e.World.Resolve(e.EntityId);
+        if (entity is not Actor actor)
             return;
         var faction = this.GetFactionForRole(actor.AI.Meta.Def);
         AddToFaction(actor, faction.Value);

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Blocks;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Plants;
 using Project1.Framework.Helpers;
 using System.Linq;
@@ -39,7 +40,8 @@ namespace Project1.Core.WorldGen
                         comp.GrowthFruit.Percentage = 1;
                         int gx = x + (int)chunk.Start.X, gy = y + (int)chunk.Start.Y;
                         plant.Global = new Vector3(gx, gy, z + 1);
-                        chunk.World.Register(plant);
+                        //chunk.World.Register(plant);
+                        EntitySystem.Register(plant, chunk.World);
                         chunk.Add(plant);
                     }
                 }

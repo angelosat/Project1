@@ -72,7 +72,8 @@ namespace Project1.Core.Towns.Terrain
         {
             var randomPlant = this.AllSpieces.SelectRandom(map.Random);
             var plant = randomPlant.Create(PlantStageDefOf.Plant);
-            map.World.Register(plant);
+            //map.World.Register(plant);
+            EntitySystem.Register(plant, map.World);
             //map.Spawn(plant, global.Above, Vector3.Zero);
             EntitySystem.Spawn(plant, map, global.Above, Vector3.Zero);
         }

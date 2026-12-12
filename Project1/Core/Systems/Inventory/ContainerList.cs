@@ -3,6 +3,8 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Input;
 using Project1.Core.Screens;
+using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.UI;
 using Project1.Framework;
 using Project1.Framework.Serialization;
@@ -19,6 +21,7 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
     TableObservable<Entity> _gui;
 
     readonly List<Entity> Contents = [];
+    readonly List<EntityRefId> ContentsIds = [];
 
     public Entity Parent;
 
@@ -95,7 +98,8 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
         }
 
         if (item.World is null)
-            this.Parent.World?.Register(item);
+            //this.Parent.World?.Register(item);
+        EntitySystem.Register(item, this.Parent.World);
 
         item.Detach();
 
@@ -203,13 +207,25 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
         for (int i = 0; i < count; i++)
         {
             var id = r.ReadEntityRefId();
-            var obj = this.Parent.World.Resolve<Entity>(id);
-            this.Contents.Add(obj);
-            obj.Container = this;
+            //var obj = this.Parent.World.Resolve<Entity>(id);
+            //this.Contents.Add(obj);
+            //obj.Container = this;
+            this.ContentsIds.Add(id);
         }
         return this;
     }
 
     public static ContainerList Create(IDataReader r) => new ContainerList().Read(r);
+
+    internal void ResolveItems(WorldBase world)
+    {
+        foreach (var id in this.ContentsIds)
+        {
+            var entity = world.Resolve(id);
+            this.Contents.Add(entity);
+            entity.Container = this;
+        }
+        this.ContentsIds.Clear();
+    }
     #endregion
 }

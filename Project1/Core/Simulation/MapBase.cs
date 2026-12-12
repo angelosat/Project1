@@ -1125,7 +1125,8 @@ public abstract class MapBase : Inspectable
     internal void Spawn(Entity entity, Vector3 position, Vector3 velocity, bool immediate = false)
     {
         if (!entity.IsRegistered)
-            this.World.Register(entity, immediate);
+            throw new InvalidOperationException($"Tried to spawn unregistered entity {entity}");
+            //this.World.Register(entity, immediate);
         var entitiesAtCell = this.GetEntitiesAt(position);
         if(entitiesAtCell.FirstOrDefault(e => e.CanAbsorb(entity)) is Entity absorbingEntity)
         {

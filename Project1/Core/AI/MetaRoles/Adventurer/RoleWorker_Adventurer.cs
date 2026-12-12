@@ -14,13 +14,15 @@ internal class RoleWorker_Adventurer : RoleMetaWorker
         var actor = meta.Actor;
         if (actor.Net.IsClient)
             return;
-
+        if (meta.TargetFrontier is null) // actor is already returning to town
+            return;
         var world = actor.World;
         if (!meta.LocationDecision.CanEvaluate(world.CurrentTick))
             return;
         //var typedMeta = (RoleAdventurerData)meta;
         //DecideFrontier(actor, world, typedMeta);
         //return;
+        
         var need = actor[AdventurerNeedsDefOf.Adventuring];
         var roll = world.Random.Roll(need);
         if (roll)

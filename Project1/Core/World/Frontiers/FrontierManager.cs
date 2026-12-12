@@ -104,7 +104,8 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
             while (f.Treasures.Count < targetloot)
             {
                 var item = ToolSystem.CreateRandomNew(this.World.Random);
-                this.World.Register(item);
+                //this.World.Register(item);
+                EntitySystem.Register(item, this.World);
                 f.AddTreasure(item);
             }
         }
@@ -320,12 +321,39 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         }
     }
 
+    public FrontierRuntime? FrontierAt(WorldSpacePosition pos)
+    {
+        var distance = (int)Math.Ceiling(pos);
+        //if (distance == 0)
+        //    return null;
+        for (byte i = 0; i < FrontiersByTier.Count; i++)
+        {
+            //if (i < distance && distance <= i + 1)
+            if (i <= distance && distance < i + 1)
+            {
+                //var index = FrontiersByTier[(Tier)(byte)(i + 1)];
+                var index = FrontiersByTier[(Tier)i];
+                return this.Frontiers[index];
+            }
+        }
+        //var distance = (int)Math.Ceiling(pos);
+        //if (distance == 0)
+        //    return null;
+        //for (byte i = 0; i < FrontiersByTier.Count; i++)
+        //{
+        //    if (i < distance && distance <= i + 1)
+        //        return this.Frontiers[FrontiersByTier[(Tier)(byte)(i + 1)]].Def;
+        //}
+        throw new ArgumentOutOfRangeException(nameof(pos), "World-space position out of bounds");
+    }
+
     public FrontierRuntime? GetFrontier(Entity entity)
     {
         if (entity is not Actor actor)
             throw new NotImplementedException();
         if (!this.ActorPositions.TryGetValue(actor, out WorldSpacePosition value))
             return null;
+        return this.FrontierAt(value);
         var distance = (int)Math.Ceiling(value);
         //if (distance == 0)
         //    return null;
@@ -342,18 +370,7 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         throw new Exception("Actor distance out of bounds");
     }
 
-    public FrontierDef? FrontierAt(WorldSpacePosition pos)
-    {
-        var distance = (int)Math.Ceiling(pos);
-        if (distance == 0)
-            return null;
-        for (byte i = 0; i < FrontiersByTier.Count; i++)
-        {
-            if (i < distance && distance <= i + 1)
-                return this.Frontiers[FrontiersByTier[(Tier)(byte)(i + 1)]].Def;
-        }
-        throw new ArgumentOutOfRangeException(nameof(pos), "World-space position out of bounds");
-    }
+
 
     public void Exit(Actor actor)
     {

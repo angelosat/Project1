@@ -3,6 +3,7 @@ using Project1.Core.Blocks.Comps;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Towns;
@@ -306,7 +307,8 @@ public sealed class TownComp_Quests : TownComp
             throw new InvalidOperationException();
         var reward = quest.Reward;
         var coins = ItemDefOf.Coins.Create(null, reward);
-        this.World.Register(coins);
+        //this.World.Register(coins);
+        EntitySystem.Register(coins, this.World);
         this.UnassignQuest(actor, quest);
         return coins;
     }

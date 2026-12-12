@@ -8,7 +8,7 @@ public interface IWorldSpaceManager
 {
     void Exit(Actor actor);
 
-    FrontierDef? FrontierAt(WorldSpacePosition pos);
+    FrontierRuntime? FrontierAt(WorldSpacePosition pos);
 
     FrontierRuntime Get(FrontierDef def);
 

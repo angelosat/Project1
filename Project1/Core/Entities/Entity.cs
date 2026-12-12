@@ -7,6 +7,7 @@ using Project1.Core.Entities.Stats;
 using Project1.Core.Input;
 using Project1.Core.Networking;
 using Project1.Core.Screens;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Stats;
@@ -291,7 +292,8 @@ public class Entity : GameObject
             throw new ArgumentOutOfRangeException(nameof(amount));
         var newObject = this.Clone() as Entity;
         newObject._stackSize = amount;
-        this.World.Register(newObject);
+        //this.World.Register(newObject);
+        EntitySystem.Register(newObject, this.World);
         this.Consume(amount);
         newObject.SetOwnerNew(this.OwnerId);
         return newObject;

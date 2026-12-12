@@ -559,7 +559,8 @@ public class Server : NetEndpoint
         //target.Map = Instance.Map;
         //this.Map.World.Register(entity, immediate: true);
         var map = target.Map;
-        map.World.Register(entity, immediate: true);
+        //map.World.Register(entity, immediate: true);
+        EntitySystem.RegisterDebug(entity, map.World);
         switch (target.Type)
         {
             case TargetType.Slot:

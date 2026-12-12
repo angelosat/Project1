@@ -374,6 +374,11 @@ public sealed class InventoryComp : EntityComp
         this.HaulSlot.Read(r);
     }
 
+    protected override void OnAttachedToWorldInt()
+    {
+        this.Contents.ResolveItems(this.World);
+    }
+
     internal override List<SaveTag> Save()
     {
         var data = new List<SaveTag>();

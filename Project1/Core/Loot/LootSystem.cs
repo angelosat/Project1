@@ -24,7 +24,8 @@ internal class LootSystem : SimulationSystem
         var vel = e.Velocity;
         foreach (var entity in e.Entities)
         {
-            map.World.Register(entity);
+            //map.World.Register(entity);
+            EntitySystem.Register(entity, map.World);
             var velocity = vel + RandomPopVelocity(rng);
             EntitySystem.Spawn(entity, map, global, velocity);
         }

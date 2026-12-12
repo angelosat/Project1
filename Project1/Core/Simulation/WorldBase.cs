@@ -2,6 +2,7 @@
 using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Networking;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Ownership;
 using Project1.Core.UI;
@@ -73,7 +74,7 @@ public abstract class WorldBase : Inspectable, IEntityProvider
     internal void RegisterInt(Entity entity)
     {
         this.EntityRegistry.Add(entity);
-        this.Events.Post(new EntityRegisteredEvent(entity));
+        //this.Events.Post(new EntityRegisteredEvent(entity));
     }
     public void Register(Entity entity, bool immediate = false)
     {

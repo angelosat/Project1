@@ -13,6 +13,7 @@ using Project1.Core.Networking;
 using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation.Physics;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Towns;
 using Project1.Core.UI;
@@ -953,7 +954,8 @@ public sealed class StaticMap : MapBase, ITooltippable
                 current = radial.Current;
             } while (!this.IsStandableIn(current));
             actor.Global = current;
-            this.World.Register(actor);
+            //this.World.Register(actor);
+            EntitySystem.Register(actor, this.World);
             this.Spawn(actor, actor.Global, Vector3.Zero);
         }
     }

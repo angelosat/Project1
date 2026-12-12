@@ -684,6 +684,20 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         obj.RefId = r.ReadInt32();
         var amount = r.ReadInt32();
         obj._stackSize = amount < 0 ? def.StackCapacity : amount;
+        obj.OwnerId = r.ReadEntityRefId();
+        obj.Components.Read(r);
+        return obj;
+    }
+
+    public static Entity CreateOld(IDataReader r)
+    {
+        string defName = r.ReadString();
+        var def = Core.Def.Get<ItemDef>(defName);
+        var profile = Core.Def.GetDef(r.ReadString());
+        var obj = def.Create(profile);
+        obj.RefId = r.ReadInt32();
+        var amount = r.ReadInt32();
+        obj._stackSize = amount < 0 ? def.StackCapacity : amount;
         obj.Components.Read(r);
         return obj;
     }

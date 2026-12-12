@@ -1,6 +1,5 @@
 ﻿using Project1.Core.Networking;
 using Project1.Core.Simulation;
-using Project1.Core.Systems.Entities;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
@@ -23,22 +22,66 @@ internal static class EventReplicationSystem
             registerMethod.MakeGenericMethod(eventType).Invoke(null, null);
     }
 
-    private static void Register<T>()
+    private static void RegisterOld<T>()
         where T : IWorldEvent, ISerializableNewNew<T>
     {
+        var attribute = typeof(T).GetCustomAttribute<NetworkReplicateAttribute>()!;
         var packetId = Registry.PacketHandlers.Register(Receive<T>);
-        var a = (NetworkReplicateAttribute)Attribute.GetCustomAttribute(typeof(EntitySpawnedNewEvent), typeof(NetworkReplicateAttribute));
-        Registry.WorldEventHooksServer.Register<T>(
-            e => e.Write(Server.Instance.BeginPacket(packetId)));
+        Action<T> write = attribute.Mode switch
+        {
+            NetworkReplicationMode.Simulation =>
+                e => e.Write(Server.Instance.BeginPacket(packetId)),
+
+            NetworkReplicationMode.Immediate =>
+                e => e.Write(Server.Instance.BeginPacketImmediate(packetId)),
+
+            _ => throw new ArgumentOutOfRangeException(nameof(attribute.Mode))
+        };
+        Registry.WorldEventHooksServer.Register(write);
+        //Registry.WorldEventHooksServer.Register<T>(
+        //    e => e.Write(Server.Instance.BeginPacket(packetId)));
     }
 
-    private static void RegisterImmediate<T>()
-        where T : IWorldEvent, ISerializableNewNew<T>
+    private static void Register<T>()
+    where T : IWorldEvent, ISerializableNewNew<T>
     {
+        var attribute = typeof(T).GetCustomAttribute<NetworkReplicateAttribute>();
+        var usesInterface = typeof(INetworkReplicate).IsAssignableFrom(typeof(T));
+
+        if (attribute is not null && usesInterface)
+            throw new InvalidOperationException(
+                $"{typeof(T).Name} cannot use both {nameof(NetworkReplicateAttribute)} and {nameof(INetworkReplicate)}.");
+
+        if (attribute is null && !usesInterface)
+            throw new InvalidOperationException(
+                $"{typeof(T).Name} is not configured for network replication.");
+
         var packetId = Registry.PacketHandlers.Register(Receive<T>);
 
-        Registry.WorldEventHooksServer.Register<T>(
-            e => e.Write(Server.Instance.BeginPacketImmediate(packetId)));
+        var fixedMode = attribute?.Mode;
+
+        Registry.WorldEventHooksServer.Register<T>(e =>
+        {
+            if (e.World.Net.IsClient)
+                throw new InvalidOperationException();
+
+            var mode = usesInterface
+                ? ((INetworkReplicate)e).ReplicationMode
+                : fixedMode!.Value;
+
+            var writer = mode switch
+            {
+                NetworkReplicationMode.Simulation =>
+                    Server.Instance.BeginPacket(packetId),
+
+                NetworkReplicationMode.Immediate =>
+                    Server.Instance.BeginPacketImmediate(packetId),
+
+                _ => throw new ArgumentOutOfRangeException(nameof(mode))
+            };
+
+            e.Write(writer);
+        });
     }
 
     private static void Receive<T>(NetEndpoint endpoint, Packet packet)
@@ -50,17 +93,24 @@ internal static class EventReplicationSystem
         world.Events.Post(e);
     }
 
-    private static IEnumerable<Type> DiscoverReplicatedEvents()
+    private static IEnumerable<Type> DiscoverReplicatedEventsOld()
     {
         return typeof(EventReplicationSystem).Assembly
             .GetTypes()
             .Where(t => t.IsDefined(typeof(NetworkReplicateAttribute), false));
     }
 
-    private static IEnumerable<Type> DiscoverImmediateReplicatedEvents()
+    private static IEnumerable<Type> DiscoverReplicatedEvents()
     {
         return typeof(EventReplicationSystem).Assembly
             .GetTypes()
-            .Where(t => t.IsDefined(typeof(NetworkReplicateAttribute), false));
+            .Where(t =>
+                !t.IsInterface &&
+                !t.IsAbstract &&
+                !t.ContainsGenericParameters &&
+                (
+                    t.IsDefined(typeof(NetworkReplicateAttribute), false) ||
+                    typeof(INetworkReplicate).IsAssignableFrom(t)
+                ));
     }
 }

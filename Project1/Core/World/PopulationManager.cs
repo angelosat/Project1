@@ -6,6 +6,7 @@ using Project1.Core.Simulation;
 using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Encounters;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Magic;
@@ -52,7 +53,8 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
     {
         this.World = world;
         world.Events.ListenTo<EntityDisposedEvent>(OnEntityDisposed);
-        world.Events.ListenTo<EntityRegisteredEvent>(OnEntityRegistered);
+        //world.Events.ListenTo<EntityRegisteredEvent>(OnEntityRegistered);
+        world.Events.ListenTo<EntityRegisteredNewEvent>(OnEntityRegistered);
     }
 
     RoleMetaDef? ChooseRole()
@@ -193,7 +195,8 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         for (int i = 0; i < WorldPopulationCap; i++)
         {
             var actor = GenerateInhabitant(RoleMetaDefOf.Adventurer);
-            this.World.Register(actor);
+            //this.World.Register(actor);
+            EntitySystem.Register(actor, this.World);
             this.RegisterVisitor(actor);
         }
     }
@@ -209,17 +212,18 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         }
 
     }
-    private void OnEntityRegistered(EntityRegisteredEvent e)
+    private void OnEntityRegistered(EntityRegisteredNewEvent e)
     {
-        if (e.Entity is Actor actor)
-        {
-            if (this.WorldInhabitants.FirstOrDefault(v => v.Actor == actor) is WorldInhabitantView existing)
-                throw new Exception();
-            this.WorldInhabitants.Add(new(actor));
-            this.WorldPopulationCount++;
-            this.Undiscovered.Add(actor.RefId);
-        }
+        var entity = e.World.Resolve(e.EntityId);
+        if (entity is not Actor actor)
+            return;
+        if (this.WorldInhabitants.FirstOrDefault(v => v.Actor == actor) is WorldInhabitantView existing)
+            throw new Exception();
+        this.WorldInhabitants.Add(new(actor));
+        this.WorldPopulationCount++;
+        this.Undiscovered.Add(actor.RefId);
     }
+    
 
     private Actor? PopulateRuntime()
     {
@@ -230,7 +234,8 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
         if (this.ChooseRole() is RoleMetaDef role)
         {
             var actor = GenerateInhabitant(role);
-            this.World.Register(actor);
+            //this.World.Register(actor);
+            EntitySystem.Register(actor, this.World);
             var chosenPlace = this.World.PlaceAtRandom(actor);
             actor.AI.Meta.SetTargetFrontier(chosenPlace);
             net.Report($"{actor.Name} created and placed at {chosenPlace.LabelReadable}");

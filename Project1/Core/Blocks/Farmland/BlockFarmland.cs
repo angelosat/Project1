@@ -50,7 +50,9 @@ namespace Project1.Core
             EntitySystem.Spawn(plant, map, global.Above, Vector3.Zero);
             MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Soil, map.GetCell(global).Material, 0, 0, 0);
             //map.Town.ZoneManager.GetZoneAt(global).MarkDirty();
-            obj.Consume(1);
+            //obj.Consume(1);
+            EntitySystem.ApplyStackDelta((Entity)obj, -1);
+
         }
     }
 }

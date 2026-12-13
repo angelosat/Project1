@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Blocks.Comps;
 using Project1.Core.Entities;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Entities;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
@@ -41,7 +42,8 @@ namespace Project1.Core.Blocks
             if (totake == 0)
                 throw new InvalidOperationException($"{nameof(totake)} was 0");
             this.Fuel.ApplyWorkDelta(fuel * totake);
-            item.Consume(totake);
+            //item.Consume(totake);
+            EntitySystem.ApplyStackDelta(item, -totake);
             this.Parent.Map.Events.Post(new BlockEntityCompUpdatedEvent(this));
             return true;
         }

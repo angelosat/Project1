@@ -3,6 +3,7 @@ using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Systems.Skills;
@@ -46,7 +47,9 @@ internal class WorkstationCapability_PlantProcessing : WorkstationCapabilityWork
     {
         var fruit = ingredients.First();
         var seeds = PlantSystem.CreateSeeds(fruit.PrimaryMaterial);
-        fruit.Consume(1);
+        //fruit.Consume(1);
+        EntitySystem.ApplyStackDelta(fruit, -1);
+
         return seeds;
     }
 }

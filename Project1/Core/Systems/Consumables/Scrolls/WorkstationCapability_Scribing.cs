@@ -3,6 +3,7 @@ using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Skills;
@@ -45,7 +46,9 @@ public sealed class WorkstationCapability_Scribing : WorkstationCapabilityWorker
         var parameters = (AddOrderRequest_Scribing)order.Source;
         var item = ConsumableSystem.CreateScroll(parameters.Spell, mat, quality);
         foreach (var i in ingredients)
-            i.Consume(1);
+            //i.Consume(1);
+            EntitySystem.ApplyStackDelta(i, -1);
+
         return item;
     }
 }

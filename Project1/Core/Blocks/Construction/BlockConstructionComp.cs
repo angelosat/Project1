@@ -2,6 +2,7 @@
 using Project1.Core.Entities;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -71,8 +72,8 @@ namespace Project1.Core.Blocks
             // only take what i need
             quantity = Math.Min(quantity, this.Missing);
             this.Fulfillment.ApplyWorkDelta(quantity);
-            entity.Consume(quantity);
-
+            //entity.Consume(quantity);
+            EntitySystem.ApplyStackDelta(entity, -quantity);
             // solidify the designation into a construction block 
             var args = this.Args;
             MapEdit.PaintWithOrigin(MapEditContext.Simulation, this.Map, this.Parent.CellsOccupied, BlockDefOf.Construction.Block, args.Material, 0, 0, args.Orientation);

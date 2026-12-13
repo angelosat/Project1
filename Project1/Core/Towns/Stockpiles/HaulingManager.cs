@@ -67,7 +67,8 @@ public sealed class HaulingManager : MapComponent
 
     private void HandleEntityStackChanged(EntityStackChangedEvent e)
     {
-        this.TrackerManager.Update(e.Entity, e.Entity.StackSize - e.Delta);
+        //this.TrackerManager.Update(e.Entity, e.Entity.StackSize - e.Delta);
+        this.TrackerManager.Update(e.Entity, e.Entity.StackSize);
     }
 
     private void OnBlockEntityRemoved(BlockEntityRemovedEvent e)

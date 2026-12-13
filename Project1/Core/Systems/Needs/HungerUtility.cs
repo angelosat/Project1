@@ -2,6 +2,7 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
 using System;
 
@@ -28,6 +29,7 @@ public static class HungerUtility
                                                         actor.RefId,
                                                         new EffectConfig_ModifyNeed { Need = NeedDefOf.Hunger, Delta = nutrition },
                                                         EffectSchedule.Instant));
-        item.Consume(1);
+        //item.Consume(1);
+        EntitySystem.ApplyStackDelta(item, -1);
     }
 }

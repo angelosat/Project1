@@ -1,6 +1,7 @@
 ﻿using Project1.Core.AI.Thought;
 using Project1.Core.Entities;
 using Project1.Core.Systems.Consumables;
+using Project1.Core.Systems.Entities;
 
 namespace Project1.Core.AI.MetaRoles.Adventurer;
 
@@ -20,7 +21,8 @@ internal class ThoughtProcess_UseTownScroll : ThoughtProcess
         if (!map.Town.Waypoint.HasValue)
             return;
         ConsumableDefOf.Scroll.Effect.Execute(actor);
-        item.Consume(1);
+        //item.Consume(1);
+        EntitySystem.ApplyStackDelta(item, -1);
     }
 
     internal override void TickOnMap(AIState state)

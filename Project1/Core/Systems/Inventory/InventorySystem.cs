@@ -74,8 +74,9 @@ internal static class InventorySystem
             if (item.StackSize > existing.StackAvailableSpace)
                 throw new NotImplementedException();
             var amount = item.StackSize;
-            existing.Add(amount);
-            item.Consume(amount);
+            //existing.Add(amount);
+            //item.Consume(amount);
+            EntitySystem.TransferStack(item, existing, amount);
             item.World?.Events.Post(new InventoryItemMergedEvent(actor, existing, amount));
             destinationStack = existing;
             return;

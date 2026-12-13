@@ -6,6 +6,7 @@ using Project1.Framework.Serialization;
 using Project1.Core.Entities;
 using Project1.Core.Helpers;
 using Project1.Core.Legacy;
+using Project1.Core.Systems.Entities;
 
 namespace Project1.Core
 {
@@ -44,7 +45,8 @@ namespace Project1.Core
                         var item = req.Value;
                         if (item.Amount > item.Object.StackSize)
                             throw new Exception("required amount is larger than actual amount");
-                        item.Object.Consume(item.Amount);
+                        //item.Object.Consume(item.Amount);
+                        EntitySystem.ApplyStackDelta(item.Object, -item.Amount);
                     }
                     if (this.RequirementsNew.Values.Any(o => o.Object.StackSize > 0))
                     {

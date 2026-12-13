@@ -11,20 +11,20 @@ internal class PacketsEntities
     static readonly PacketId _pRegister, _pDispose, _pStackDecrease, _pSpawn, _pDespawn, _pCompUpdated;
     static PacketsEntities()
     {
-        _pRegister = Registry.PacketHandlers.Register(OnRegister);
-        _pDispose = Registry.PacketHandlers.Register(OnDispose);
-        _pStackDecrease = Registry.PacketHandlers.Register(ReceiveEntityStackChanged);
+        //_pRegister = Registry.PacketHandlers.Register(OnRegister);
+        //_pDispose = Registry.PacketHandlers.Register(OnDispose);
+        //_pStackDecrease = Registry.PacketHandlers.Register(ReceiveEntityStackChanged);
         //_pSpawn = Registry.PacketHandlers.Register(OnSpawn);
         //_pDespawn = Registry.PacketHandlers.Register(OnDespawn);
         _pCompUpdated = Registry.PacketHandlers.Register(OnCompUpdated);
 
         //Registry.WorldEventHooksServer.Register<EntityRegisteredEvent>(SendEntityRegistered);
-        Registry.WorldEventHooksServer.Register<EntityStackChangedEvent>(SendEntityStackChanged);
+        //Registry.WorldEventHooksServer.Register<EntityStackChangedEvent>(SendEntityStackChanged);
         //Registry.WorldEventHooksServer.Register<EntityDisposedEvent>(SendEntityDisposed);
         Registry.WorldEventHooksServer.Register<EntityCompUpdatedEvent>(SendEntityCompUpdated);
 
-        Registry.MapEventHooksServer.Register<EntitySpawnedEvent>(SendEntitySpawned);
-        Registry.MapEventHooksServer.Register<EntityDespawnedEvent>(SendEntityDespawned);
+        //Registry.MapEventHooksServer.Register<EntitySpawnedEvent>(SendEntitySpawned);
+        //Registry.MapEventHooksServer.Register<EntityDespawnedEvent>(SendEntityDespawned);
     }
 
     private static void OnCompUpdated(NetEndpoint endpoint, Packet packet)
@@ -89,23 +89,23 @@ internal class PacketsEntities
     //    map.Spawn(entity, global, vel);
     //}
 
-    private static void SendEntityStackChanged(EntityStackChangedEvent decreased)
-    {
-        Server.Instance.BeginPacket(_pStackDecrease)
-            .Write(decreased.Entity.RefId)
-            .Write(decreased.Delta);
-    }
-    private static void ReceiveEntityStackChanged(NetEndpoint endpoint, Packet packet)
-    {
-        var client = endpoint as Client;
-        var r = packet.PacketReader;
-        var entity = client.World.Resolve(r.ReadEntityRefId());
-        var amount = r.ReadInt32();
-        if (amount < 0)
-            entity.Consume(-amount);
-        else
-            entity.Add(amount);
-    }
+    //private static void SendEntityStackChanged(EntityStackChangedEvent decreased)
+    //{
+    //    Server.Instance.BeginPacket(_pStackDecrease)
+    //        .Write(decreased.Entity.RefId)
+    //        .Write(decreased.Delta);
+    //}
+    //private static void ReceiveEntityStackChanged(NetEndpoint endpoint, Packet packet)
+    //{
+    //    var client = endpoint as Client;
+    //    var r = packet.PacketReader;
+    //    var entity = client.World.Resolve(r.ReadEntityRefId());
+    //    var amount = r.ReadInt32();
+    //    if (amount < 0)
+    //        entity.Consume(-amount);
+    //    else
+    //        entity.Add(amount);
+    //}
     private static void SendEntityRegistered(EntityRegisteredEvent e)
     {
         throw new UnreachableException();

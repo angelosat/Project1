@@ -157,8 +157,9 @@ public sealed class InventoryComp : EntityComp
         // if the amount specified to haul will make the existing hauled item exceed the stackmax, there's been a bug
         if (existing.StackSize + amount > existing.StackMax)
             throw new Exception();
-        existing.Add(amount);
-        finalItem.Consume(amount);
+        //existing.Add(amount);
+        //finalItem.Consume(amount);
+        EntitySystem.TransferStack(finalItem, (Entity)existing, amount);
         actor.Map.Events.Post(new ActorHaulingNewItemEvent(actor, target));
 
     }
@@ -310,7 +311,8 @@ public sealed class InventoryComp : EntityComp
         if (current != null)
             if (current.CanAbsorb(obj))
             {
-                current.Add(1);
+                //current.Add(1);
+                EntitySystem.ApplyStackDelta((Entity)current, 1);
                 obj.OnDespawn();
                 net.DisposeObject(obj);
                 return true;

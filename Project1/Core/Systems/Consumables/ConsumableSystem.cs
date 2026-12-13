@@ -3,6 +3,7 @@ using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Quality;
@@ -81,7 +82,9 @@ internal static class ConsumableSystem
             throw new InvalidOperationException(
                 $"Tried to activate {item} while {family} cooldown is active.");
 
-        item.Consume(1);
+        //item.Consume(1);
+        EntitySystem.ApplyStackDelta(item, -1);
+
         var world = (StaticWorld)item.World;
         //item.Consumable.ApplyEffects(target);
         var placeHolderScale = 1f;

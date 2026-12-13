@@ -17,7 +17,6 @@ using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Alchemy;
-using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Consumables.Scrolls;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Magic;
@@ -82,8 +81,6 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         sprite.Draw(sb, pos - new Vector2(source.Width, source.Height) * 0.5f, Color.White, 0, Vector2.Zero, 1, SpriteEffects.None, 0);
     }
 
-    //internal AttributeRuntime GetAttribute(AttributeDef att) => this.GetComponent<AttributesComp>().GetAttribute(att);
-
     public GameObjectSlot ToSlotLink(int amount = 1) => new() { Link = this };
     
     public Memory ToMemory(GameObject actor) => new(this, 100, 100, 1, actor);
@@ -95,12 +92,6 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         foreach (var t in MaterialSystem.GenerateTemplates().Where(t => t is not null))
             AddTemplate(t);
 
-        //foreach (var toolProp in Core.Def.Get<GearProfileDef>())
-        //{
-        //    var obj = ToolSystem.CreateToolOrWeapon(toolProp, MaterialDefOf.LightWood, MaterialDefOf.LightWood);
-        //    AddTemplate(obj);
-        //}
-
         AddTemplates(PotionSystem.GenerateTemplates());
         AddTemplates(ScrollSystem.GenerateTemplates());
         AddTemplates(ToolSystem.GenerateTemplates());
@@ -111,7 +102,6 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     #region Common Properties
     public virtual string Name
     {
-        //get => $"{this.GetInfo().ParentName}";//{(this.StackSize > 1 ? $" (x{this.StackSize})" : "")}";
         get => $"{this.GetInfo().ParentName}{(this.StackSize > 1 ? $" ({this.StackSize})" : "")}";
         set
         {
@@ -156,18 +146,10 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         get => this.Transform.Map;
         set
         {
-            //this._map = value;
             this.Transform.Map = value;
             if (value is not null)
                 this.LastMap = value;
         }
-        //get => this._map;
-        //set
-        //{
-        //    this._map = value;
-        //    if (value is not null)
-        //        this.LastMap = value;
-        //}
     }
     public Town Town;
    
@@ -182,21 +164,14 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
             yield return groupbox;
         }
     }
-    //public virtual IEnumerable<IconButton> GetMiniButtons()
-    //{
-    //    yield return IconCameraFollow.Value;
-    //}
+    
     public virtual IEnumerable<(string label, Type type)> GetInspectorTabs() { yield break; }
     
     internal void AttackTelegraph(GameObject parent)
     {
         throw new NotImplementedException();
     }
-    //static readonly Lazy<IconButton> IconCameraFollow = new(()=> new(Icon.Replace) { BackgroundTexture = UIManager.Icon16Background, LeftClickAction = FollowCam, HoverText = "Camera follow" });
-    //static void FollowCam()
-    //{
-    //    ScreenManager.CurrentScreen.Renderer.ToggleFollowing(SelectionManager.Instance.SelectedSource as GameObject);
-    //}
+    
     public void ToggleForbidden()
     {
         this.IsForbidden = !this.IsForbidden;
@@ -275,24 +250,26 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     }
     public int StackMax => this.Def.StackCapacity;
     public bool IsEmpty => this.StackSize == 0;
-    public void Consume(int amount)
-    {
-        if (amount <= 0)
-            return;
-        this.StackSize -= amount;
-        if (this.IsEmpty)
-            this.World?.DisposeEntity(this.RefId);
-        else
-            this.World?.Events.Post(new EntityStackChangedEvent(this as Entity, -amount));
-    }
+
+    //public void Consume(int amount)
+    //{
+    //    if (amount <= 0)
+    //        return;
+    //    this.StackSize -= amount;
+    //    if (this.IsEmpty)
+    //        this.World?.DisposeEntity(this.RefId);
+    //    else
+    //        this.World?.Events.Post(new EntityStackChangedEvent(this as Entity, -amount));
+    //}
     
-    public void Add(int amount)
-    {
-        if (amount <= 0)
-            return;
-        this.StackSize += amount;
-        this.World?.Events.Post(new EntityStackChangedEvent(this as Entity, amount));
-    }
+    //public void Add(int amount)
+    //{
+    //    if (amount <= 0)
+    //        return;
+    //    this.StackSize += amount;
+    //    this.World?.Events.Post(new EntityStackChangedEvent(this as Entity, amount));
+    //}
+
     internal ChangeNotifier StackNotifier = new();
     protected int _stackSize = 1;
     public int StackSize
@@ -319,6 +296,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
             }
             else if (value < 0)
                 throw new Exception();
+            this.World?.Events.Post(new EntityStackChangedEvent(this as Entity));
         }
     }
     public bool IsStackFull => this.StackSize == this.StackMax; 
@@ -350,11 +328,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         this.StackSize = value;
         return this as Entity;
     }
-    public IEnumerable<GameObject> GetNearbyObjects(Func<float, bool> range, Func<GameObject, bool> filter = null)
-    {
-        return this.Map.GetNearbyObjectsNew(this.Global, range, filter).Except(new GameObject[] { this });
-    }
-
+   
     public QualityDef? Quality => this.QualityComp?.Tier;
     public Color QualityColor => this.QualityComp?.Tier.Color ?? Color.White;
 
@@ -386,9 +360,6 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
     [InspectorHidden]
     internal StatsComp StatsOld => field ??= this.GetComponent<StatsComp>();
-
-    //[InspectorHidden]
-    //public AttributeRuntime this[AttributeDef att] => this.GetAttribute(att);
 
     public EntityCompCollection Components;
 
@@ -515,36 +486,21 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     
     public void GetTooltipHeader(Control tooltip)//Message msg)
     {
-        //GetInfo().OnTooltipCreated(this, tooltip);
-        // TODO: LOL fix, i need the object name to be on top
-        //foreach (var comp in Components.Except(new KeyValuePair<string, EntityComp>[] { new KeyValuePair<string, EntityComp>("Info", GetInfo()) }))
-        //tooltip.Controls.Add(new LabelNew(() => this.LabelReadable));
-
-        //tooltip.Controls.Add(new Label(this.Quality.LabelReadable) { Fill = Color.Gold, Location = tooltip.Controls.BottomLeft, TextColorFunc = () => Color.Gold });
-
         var qualityColor = this.QualityColor;// this.GetNameplateColor();
         tooltip.Color = qualityColor;
-        //var namelabel = new Label(Vector2.Zero, this.Name, qualityColor, Color.Black, UIManager.FontBold) { TextColorFunc = () => qualityColor, TextFunc = () => this.Name };
         var namelabel = new LabelNew(Vector2.Zero, this.Name, qualityColor, Color.Black, UIManager.FontBold)
         {
-            //TextColorFunc = () => this.QualityColor,
             TintFunc = () => this.QualityColor,
             TextFunc = () => this.Name
         };
         tooltip.AddControlsBottomLeft(namelabel);
 
         foreach (var comp in Components.Values)
-        {
-            //if(comp.GetType() != typeof(DefComponent))
-            //if(!comp.GetType().IsAssignableFrom(typeof(DefComponent)))
-                comp.OnTooltipCreated(tooltip);
-        }
+            comp.OnTooltipCreated(tooltip);
 
         var value = this.GetValueScore();
         if (value > 0)
             tooltip.AddControlsBottomLeft(new Label($"Value: {value * this.StackSize} ({value})"));
-
-        //tooltip.AddControlsBottomLeft(new Label($"{nameof(this.RefId)}: {this.RefId}"));
     }
 
     public IEnumerable<Control> GetTooltipFooter()
@@ -563,20 +519,13 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     }
     public void OnDespawn(MapBase oldMap)
     {
-        
         foreach (var comp in this.Components.Values.ToList())
             comp.OnDespawn(oldMap);
-
-        //oldMap.EventOccured(Message.Types.EntityDespawned, this);
-        //oldMap.Events.Post(new EntityDespawnedEvent(this as Entity));
         oldMap.Events.Unsubscribe(this);
-        //this.Unreserve(); // UNDONE dont unreserve here because the ai might continue manipulating (placing/carrying) the item during the same behavior
     }
     
     internal virtual void OnSpawn(MapBase newMap)
     {
-        //this.Net = newMap.Net;
-        //this.Container?.Remove(this);
         this.Parent = null;
         this.Map = newMap;
         if (!newMap.TryGetChunk(this.Global, out var chunk))
@@ -1230,7 +1179,6 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     public IEnumerable<Control> GetTooltipControls()
     {
         var box = new GroupBox();
-        //box.AddControls(new LabelNew(() => this.LabelReadable));
         this.GetTooltipHeader(box);
         foreach (var ctrl in this.GetTooltipExtra())
             box.AddControlsBottomLeft(ctrl);

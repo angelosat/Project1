@@ -96,8 +96,9 @@ public sealed class InventoryList
 
             var toTake = Math.Min(existing.StackAvailableSpace, item.StackSize);
 
-            existing.Add(toTake);
-            item.Consume(toTake);
+            //existing.Add(toTake);
+            //item.Consume(toTake);
+            EntitySystem.TransferStack(item, existing, toTake);
             merged.Add(existing);
             total += toTake;
             if (item.StackSize == 0)

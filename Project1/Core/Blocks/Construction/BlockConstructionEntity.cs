@@ -13,6 +13,7 @@ using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using Project1.Framework;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Entities;
 
 namespace Project1.Core.Blocks
 {
@@ -74,7 +75,8 @@ namespace Project1.Core.Blocks
                 throw new Exception();
             var req = this.Container.FirstOrDefault(r => r.Item == dropped.Def);
             req.Amount += amount;
-            dropped.Consume(amount);
+            //dropped.Consume(amount);
+            EntitySystem.ApplyStackDelta((Entity)dropped, -amount);
             if (req.Amount > this.Product.Requirement.Amount)
                 throw new Exception();
         }

@@ -300,7 +300,8 @@ public class GameObjectSlot : ITooltippable, IUpdatable
         if (this.Object is null)
             return;
         if (this.Object.StackSize > amount)
-            this.Object.Consume(amount);
+            //this.Object.Consume(amount);
+            EntitySystem.ApplyStackDelta((Entity)this.Object, -amount);
         else
         {
             this.Object.Net.DisposeObject(this.Object as Entity);

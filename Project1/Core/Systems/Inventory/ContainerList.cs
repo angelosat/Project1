@@ -91,8 +91,9 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
             if (item.StackSize > existing.StackAvailableSpace)
                 throw new NotImplementedException();
             var amount = item.StackSize;
-            existing.Add(amount);
-            item.Consume(amount);
+            //existing.Add(amount);
+            //item.Consume(amount);
+            EntitySystem.TransferStack(item, existing, amount);
             item.World?.Events.Post(new InventoryItemMergedEvent(this.Parent as Actor, existing, amount));
             destinationStack = existing;
             return;

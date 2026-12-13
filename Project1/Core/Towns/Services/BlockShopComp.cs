@@ -3,6 +3,7 @@ using Project1.Core.Blocks.Comps;
 using Project1.Core.Entities;
 using Project1.Core.Helpers;
 using Project1.Core.Screens;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Resources;
 using Project1.Framework;
 using Project1.Framework.Events;
@@ -95,7 +96,8 @@ internal class BlockShopComp : BlockComp
             return false;
         if (!this._resourcesComp.TryApplyDelta(ResourceDefOf.Cash, item.StackSize))
             return false;
-        item.Consume(item.StackSize);
+        //item.Consume(item.StackSize);
+        EntitySystem.ApplyStackDelta(item, -item.StackSize);
         return true;
     }
 

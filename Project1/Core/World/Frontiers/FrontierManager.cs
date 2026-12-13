@@ -401,7 +401,7 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         this.BeginSchedule(actor);
 
         //actor.Map?.Despawn(actor);
-        EntitySystem.Despawn(actor);
+            EntitySystem.Despawn(actor);
         this.World.Events.Post(new InhabitantPlacedInWorldEvent(actor, pos));
     }
 

@@ -1136,8 +1136,9 @@ public abstract class MapBase : Inspectable
         {
             if (entity.StackSize <= absorbingEntity.StackAvailableSpace)
             {
-                absorbingEntity.Add(entity.StackSize);
-                entity.Consume(entity.StackSize);
+                //absorbingEntity.Add(entity.StackSize);
+                //entity.Consume(entity.StackSize);
+                EntitySystem.TransferStack(entity, absorbingEntity, entity.StackSize);
                 return;
             }
         }

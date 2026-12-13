@@ -21,16 +21,15 @@ internal static class EntitySystem
         Registry.WorldRegister<EntityRegisteringEvent>(OnEntityRegister);
         Registry.WorldRegister<EntityRegisteringDebugEvent>(OnEntityRegisterDebug);
         Registry.WorldRegister<EntityDisposingEvent>(OnEntityDispose);
-
+        Registry.WorldRegister<EntityStackUpdatingEvent>(OnEntityStackDelta);
     }
-
-    private static void OnEntityDispose(EntityDisposingEvent e)
-        => e.World.DisposeEntity(e.EntityId);
 
     private static void OnEntityDespawn(EntityDespawnNewEvent e)
     {
         var entity = e.World.Resolve(e.EntityId);
         var map = entity.Map;
+        if (map is null)
+            return;
         entity.OnDespawn(map);
         if (!map.Remove(entity))
             throw new Exception();
@@ -41,12 +40,16 @@ internal static class EntitySystem
     {
         var entity = e.World.Resolve(e.EntityId);
         var map = entity.Map;
-        //var map = entity.LastMap;
+        if (map is null)
+            return;
         entity.OnDespawn(map);
         if (!map.Remove(entity))
             throw new Exception();
         entity.Map = null;
     }
+
+    private static void OnEntityDispose(EntityDisposingEvent e)
+        => e.World.DisposeEntity(e.EntityId);
 
     private static void OnEntityRegister(EntityRegisteringEvent e)
     {
@@ -76,11 +79,47 @@ internal static class EntitySystem
         map.Spawn(entity, e.Position, e.Velocity);
     }
 
+    private static void OnEntityStackDelta(EntityStackUpdatingEvent e)
+    {
+        var entity = e.World.Resolve(e.EntityId);
+        entity.SetStackSize(e.Size);
+        if (entity.IsEmpty)
+            Dispose(entity);
+    }
+
     internal static void Despawn(Entity entity)
         => entity.World.Events.Post(new EntityDespawnNewEvent((StaticWorld)entity.World, entity.RefId));
 
     internal static void DespawnDebug(Entity entity)
-      => entity.World.Events.Post(new EntityDespawnNewDebugEvent((StaticWorld)entity.World, entity.RefId));
+        => entity.World.Events.Post(new EntityDespawnNewDebugEvent((StaticWorld)entity.World, entity.RefId));
+
+    internal static void Detach(Entity entity)
+    {
+        entity.ContainerNew?.Remove(entity);
+        entity.ContainerNew = null;
+        entity.Container?.RemoveInternal(entity);
+        entity.Container = null;
+        entity.Slot?.Assign(null, out var _);
+        entity.Slot = null;
+        entity.Transform.Anchor = null;
+        if (entity.Map is not null)
+            Despawn(entity);
+        entity.Parent = null;
+    }
+
+    //public static void SetStack(Entity item, int size)
+    //    => item.World.Events.Post(new EntityStackUpdatingEvent((StaticWorld)item.World, item.RefId, size));
+
+    public static void ApplyStackDelta(Entity item, int delta)
+    {
+        if (item.World is not null)
+            item.World.Events.Post(new EntityStackUpdatingEvent((StaticWorld)item.World, item.RefId, item.StackSize + delta));
+        else
+            item.SetStackSize(item.StackSize + delta);
+    }
+
+    public static void Dispose(Entity entity)
+        => entity.World.Events.Post(new EntityDisposingEvent((StaticWorld)entity.World, entity.RefId));
 
     public static void Register(Entity entity, WorldBase world)//, bool immediate = false)
     {
@@ -116,35 +155,44 @@ internal static class EntitySystem
                                                           position,
                                                           velocity));
 
-    internal static void Detach(Entity entity)
+    public static void TransferStack(Entity source, Entity destination, int amount)
     {
-        entity.ContainerNew?.Remove(entity);
-        entity.ContainerNew = null;
-        entity.Container?.RemoveInternal(entity);
-        entity.Container = null;
-        entity.Slot?.Assign(null, out var _);
-        entity.Slot = null;
-        //this.Transform.DetachInternal();
-        entity.Transform.Anchor = null;
-        if(entity.Map is not null)
-            Despawn(entity);
-        entity.Parent = null;
+        if (!destination.CanAbsorb(source))
+            throw new InvalidOperationException();
+        ApplyStackDelta(source, -amount);
+        ApplyStackDelta(destination, amount);
     }
-
-    public static void Dispose(Entity entity)
-        => entity.World.Events.Post(new EntityDisposingEvent((StaticWorld)entity.World, entity.RefId));
 }
 
+[NetworkReplicate]
+internal record struct EntityStackUpdatingEvent(StaticWorld World, EntityRefId EntityId, int Size)
+    : IWorldEvent, ISerializableNewNew<EntityStackUpdatingEvent>
+{
+    #region ISerializableNewNew implementations
+    public static EntityStackUpdatingEvent Create(IDataReader r)
+        => new()
+        {
+            EntityId = r.ReadEntityRefId(),
+            Size = r.ReadInt32()
+        };
+
+    public readonly IDataWriter Write(IDataWriter w)
+        => w.Write(this.EntityId)
+            .Write(this.Size);
+    #endregion
+}
 
 [NetworkReplicate]
 internal record struct EntityDisposingEvent(StaticWorld World, EntityRefId EntityId)
     : IWorldEvent, ISerializableNewNew<EntityDisposingEvent>
 {
+    #region ISerializableNewNew implementations
     public static EntityDisposingEvent Create(IDataReader r)
      => new() { EntityId = r.ReadEntityRefId() };
 
     public readonly IDataWriter Write(IDataWriter w)
         => w.Write(this.EntityId);
+    #endregion
 }
 
 [NetworkReplicate]

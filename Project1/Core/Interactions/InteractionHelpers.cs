@@ -70,7 +70,8 @@ namespace Project1.Core.Interactions
             var comp = actor.Map.GetBlockEntity(global).GetComp<BlockResourcesComp>();
             var fuel = CraftingSystem.GetFuelValue(carried) * carried.StackSize;
             comp.ApplyDelta(ResourceDefOf.Fuel, fuel);
-            carried.Consume(amount == -1 ? carried.StackSize : amount);
+            //carried.Consume(amount == -1 ? carried.StackSize : amount);
+            EntitySystem.ApplyStackDelta(carried, amount == -1 ? -carried.StackSize : -amount);
         }
     }
 }

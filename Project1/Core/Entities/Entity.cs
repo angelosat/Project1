@@ -15,33 +15,15 @@ using Project1.Framework;
 using Project1.Framework.Helpers;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Project1.Core.Entities;
 
 public class Entity : GameObject
 {
     bool _initialized;
-   
-    public MobileComp Mobile => field ??= this.GetComponent<MobileComp>();
 
-    public SpriteComp Sprite => field ??= this.GetComponent<SpriteComp>();
+    internal TrackingStatsManager TrackingStats = new();
 
-    //[InspectorHidden]
-    //public float this[StatDef stat] => stat.CalculateFor(this);
-    /// <summary>
-    /// here or in tool class?
-    /// </summary>
-    public ToolComp ToolComponent => field ??= this.GetComponent<ToolComp>();
-
-    public GearComp Gear => field ??= this.GetComponent<GearComp>();
-
-    public OwnershipComponent Ownership => field ??= this.GetComponent<OwnershipComponent>();
-    public Actor Author
-    {
-        get => this.DefComponent.Author;
-        set => this.DefComponent.Author = value;
-    }
     public Entity()
     {
         this.Components.Add(EntityCompDefOf.Transform);
@@ -49,6 +31,7 @@ public class Entity : GameObject
         this.Components.Add(EntityCompDefOf.Physics);
         this.Components.Add(EntityCompDefOf.Sprite);
     }
+
     public Entity(ItemDef def, int amount) : base(def, amount)
     {
         this.Components.Add(EntityCompDefOf.Transform);
@@ -57,43 +40,68 @@ public class Entity : GameObject
         this.Components.Add(EntityCompDefOf.Sprite);
     }
 
-    internal TrackingStatsManager TrackingStats = new();
-
-    internal void TickOffMap()
+    internal void ApplySpecs(List<EntityComp.Spec> overrides)
     {
-        this.Components.TickOffMap();
+        this.Components.ApplySpecs(overrides);
     }
-    public Entity Initialize()
-    {
-        if (this._initialized)
-            throw new InvalidOperationException($"{this} initialized twice");
-        this._initialized = true;
-        this.Components.Initialize();
-        return this;
-    }
-    internal void InitComps(ItemDef def)
-    {
-        this.Components.CreateAndResolve(def);
-        this.EnumerateSlots();
-    }
-    //internal bool ProvidesSkill(ToolUseDef skill)
-    //{
-    //    return this.ToolComponent?.ToolUse == skill;
-    //}
 
     internal MaterialDef GetMaterial(BoneDef def)
     {
         return this.Sprite.GetMaterial(def);
     }
-    internal virtual GameObject SetName(string v)
+
+    internal int GetUnreservedAmount()
     {
-        this.Name = v;
-        return this;
+        return this.Map.Town.ReservationManager.GetUnreservedAmount(this);
+    }
+
+    internal void HitTest(MapView viewport)
+    {
+        this.SpriteComp.HitTest(this, viewport);
+    }
+
+    internal void InitComps(ItemDef def)
+    {
+        this.Components.CreateAndResolve(def);
+        this.EnumerateSlots();
+    }
+
+    internal void Kill()
+    {
+        this.IsDead = true;
+        foreach (var comp in this.Components.Values)
+            comp.OnKill();
+    }
+
+    internal void OnAttachedToWorld()
+    {
+        foreach (var c in this.Components.Values)
+            c.OnAttachedToWorld();
     }
 
     internal Texture2D RenderIcon(int scale = 1)
     {
         return this.Body.RenderIcon(this, scale);
+    }
+
+    /// <summary>
+    /// reset name in case of errors or def changes
+    /// </summary>
+    internal void ResetName()
+    {
+        this.DefComponent.ParentName = this.Def.NameGetter?.Invoke(this) ?? this.DefComponent.ParentName; // reset name
+        this.Name = this.Profile?.LabelReadable ?? this.Def.LabelReadable;
+    }
+
+    internal void Resolve()
+    {
+        this.Components.Resolve();
+    }
+
+    internal void Select()
+    {
+        //SelectionManager.Select(this);
+        Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: new InteractionTarget(this)));
     }
 
     internal Entity SetMaterial(MaterialDef mat)
@@ -106,7 +114,13 @@ public class Entity : GameObject
         mat.Apply(this);
         return this;
     }
-   
+
+    internal virtual GameObject SetName(string v)
+    {
+        this.Name = v;
+        return this;
+    }
+
     internal Entity SetQuality(QualityDef quality)
     {
         if (this.Def.QualityLevels)
@@ -115,59 +129,15 @@ public class Entity : GameObject
         return this;
     }
 
-    public GameObject Randomize(RandomThreaded random)
+    internal void TickOffMap()
     {
-        //if (this.Def.CraftingProperties is not null) // HACK
-        //    QualitySystem.Randomize(this);
-        foreach (var comp in this.Components.Values)
-            comp.Randomize(this, random);
-        return this;
-    }
-    void RandomizeMaterials()
-    {
-        var random = new Random();
-        var materials = Core.Def.Get<MaterialDef>().ToArray();
-        foreach(var bone in this.Body.GetAllBones())
-            bone.Material = materials.SelectRandom(random);
-    }
-    internal void Select()
-    {
-        //SelectionManager.Select(this);
-        Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: new InteractionTarget(this)));
-    }
-    /// <summary>
-    /// reset name in case of errors or def changes
-    /// </summary>
-    internal void ResetName()
-    {
-        this.DefComponent.ParentName = this.Def.NameGetter?.Invoke(this) ?? this.DefComponent.ParentName; // reset name
-        this.Name = this.Profile?.LabelReadable ?? this.Def.LabelReadable;
-    }
-    internal void Resolve()
-    {
-        this.Components.Resolve();
-    }
-    public Entity Take(int? amount)
-    {
-        if (!amount.HasValue)
-            return this;
-        if (amount.Value == this.StackSize)
-            return this;
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(amount.Value, this.StackSize);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount.Value);
-        return this.Split(amount.Value);
+        this.Components.TickOffMap();
     }
 
-    internal void ApplySpecs(List<EntityComp.Spec> overrides)
+    internal void Validate()
     {
-        this.Components.ApplySpecs(overrides);
-    }
-    public bool IsDead { get; private set; }
-    internal void Kill()
-    {
-        this.IsDead = true;
-        foreach (var comp in this.Components.Values)
-            comp.OnKill();
+        foreach (var c in this.Components.Values)
+            c.Validate();
     }
 
     public BoundingBox GetBoundingBoxNext()
@@ -180,14 +150,47 @@ public class Entity : GameObject
             new(x + .25f, y + .25f, z + this.Def.Height));
     }
 
-    internal void HitTest(MapView viewport)
+    public IEnumerable<Entity> GetSelfAndChildren()
     {
-        this.SpriteComp.HitTest(this, viewport);
+        // moving this to the end because this is usually called when registering entities to the entity registry
+        // so inventory items must be registered first so clients can resolve their entityrefids
+        //yield return this;
+        foreach (var c in this.Components.Values)
+            foreach (var ch in c.GetChildren())
+                foreach (var chch in ch.GetSelfAndChildren())
+                    yield return chch;
+        yield return this;
     }
-    internal int GetUnreservedAmount()
+    public IEnumerable<Entity> GetSelfAndChildren(bool includeSelf)
     {
-        return this.Map.Town.ReservationManager.GetUnreservedAmount(this);
+        // moving this to the end because this is usually called when registering entities to the entity registry
+        // so inventory items must be registered first so clients can resolve their entityrefids
+        //yield return this;
+        foreach (var c in this.Components.Values)
+            foreach (var ch in c.GetChildren())
+                foreach (var chch in ch.GetSelfAndChildren(true))
+                    yield return chch;
+        if (includeSelf)
+            yield return this;
     }
+    public Entity Initialize()
+    {
+        if (this._initialized)
+            throw new InvalidOperationException($"{this} initialized twice");
+        this._initialized = true;
+        this.Components.Initialize();
+        return this;
+    }
+
+    public GameObject Randomize(RandomThreaded random)
+    {
+        //if (this.Def.CraftingProperties is not null) // HACK
+        //    QualitySystem.Randomize(this);
+        foreach (var comp in this.Components.Values)
+            comp.Randomize(this, random);
+        return this;
+    }
+
     /// <summary>
     /// Changes the objects global position, removing the object from the previous chunk's object list and adding it to the new one's accordingly.
     /// </summary>
@@ -214,7 +217,7 @@ public class Entity : GameObject
         var lastCell = this.Global.ToCell();
         var nextCell = nextGlobal.ToCell();
         this.Global = nextGlobal;
-        if(LastCell != nextCell)
+        if (LastCell != nextCell)
         {
             this.Map.EntityChangedCell(this, LastCell, nextCell);
         }
@@ -229,88 +232,64 @@ public class Entity : GameObject
         this.Physics.Enable();
         return this;
     }
-    public IntVec3 Cell
-    {
-        get => this.Global.ToCell();
-        set => this.SetPosition(value);
-    }
-    public Vector3 GridCellOffset
-    {
-        get => this.Global - (Vector3)this.Cell;
-        set => this.SetPosition((Vector3)this.Cell + value);
-    }
-    public IntVec3? CellIfSpawned => this.IsSpawned ? this.Cell : null;
-    //internal void Detach()
-    //{
-    //    this.ContainerNew?.Remove(this);
-    //    this.ContainerNew = null;
-    //    this.Container?.Remove(this);
-    //    this.Container = null;
-    //    this.Slot?.Assign(null, out var _);
-    //    this.Slot = null;
-    //    //this.Transform.Detach();
-    //    this.Transform.Anchor = null;
-    //    EntitySystem.Despawn(this);
-    //    this.Parent = null;
-    //}
-    //internal void DetachInternal()
-    //{
-    //    this.ContainerNew?.Remove(this);
-    //    this.ContainerNew = null;
-    //    this.Container?.RemoveInternal(this);
-    //    this.Container = null;
-    //    this.Slot?.Assign(null, out var _);
-    //    this.Slot = null;
-    //    //this.Transform.DetachInternal();
-    //    this.Transform.Anchor = null;
-    //    EntitySystem.Despawn(this);
-    //    this.Parent = null;
-    //}
-    public IEnumerable<Entity> GetSelfAndChildren()
-    {
-        // moving this to the end because this is usually called when registering entities to the entity registry
-        // so inventory items must be registered first so clients can resolve their entityrefids
-        //yield return this;
-        foreach (var c in this.Components.Values)
-            foreach (var ch in c.GetChildren())
-                foreach (var chch in ch.GetSelfAndChildren())
-                    yield return chch;
-        yield return this;
-    }
-    public IEnumerable<Entity> GetSelfAndChildren(bool includeSelf)
-    {
-        // moving this to the end because this is usually called when registering entities to the entity registry
-        // so inventory items must be registered first so clients can resolve their entityrefids
-        //yield return this;
-        foreach (var c in this.Components.Values)
-            foreach (var ch in c.GetChildren())
-                foreach (var chch in ch.GetSelfAndChildren(true))
-                    yield return chch; 
-        if(includeSelf)
-            yield return this;
-    }
+
     public Entity Split(int amount)
     {
         if (amount <= 0 || amount >= _stackSize)
             throw new ArgumentOutOfRangeException(nameof(amount));
         var newObject = this.Clone() as Entity;
         newObject._stackSize = amount;
-        //this.World.Register(newObject);
         EntitySystem.Register(newObject, this.World);
-        this.Consume(amount);
+        EntitySystem.ApplyStackDelta(this, amount);
         newObject.SetOwnerNew(this.OwnerId);
         return newObject;
     }
 
-    internal void OnAttachedToWorld()
+    public Entity Take(int? amount)
     {
-        foreach (var c in this.Components.Values)
-            c.OnAttachedToWorld();
+        if (!amount.HasValue)
+            return this;
+        if (amount.Value == this.StackSize)
+            return this;
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(amount.Value, this.StackSize);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount.Value);
+        return this.Split(amount.Value);
     }
 
-    internal void Validate()
+    public Actor Author
     {
-        foreach (var c in this.Components.Values)
-            c.Validate();
+        get => this.DefComponent.Author;
+        set => this.DefComponent.Author = value;
     }
+
+    public IntVec3 Cell
+    {
+        get => this.Global.ToCell();
+        set => this.SetPosition(value);
+    }
+
+    public IntVec3? CellIfSpawned => this.IsSpawned ? this.Cell : null;
+
+    public GearComp Gear => field ??= this.GetComponent<GearComp>();
+
+    public Vector3 GridCellOffset
+    {
+        get => this.Global - (Vector3)this.Cell;
+        set => this.SetPosition((Vector3)this.Cell + value);
+    }
+
+    public bool IsDead { get; private set; }
+
+    public MobileComp Mobile => field ??= this.GetComponent<MobileComp>();
+
+    public OwnershipComponent Ownership => field ??= this.GetComponent<OwnershipComponent>();
+
+    public SpriteComp Sprite => field ??= this.GetComponent<SpriteComp>();
+
+    //[InspectorHidden]
+    //public float this[StatDef stat] => stat.CalculateFor(this);
+    /// <summary>
+    /// here or in tool class?
+    /// </summary>
+    public ToolComp ToolComponent => field ??= this.GetComponent<ToolComp>();
 }

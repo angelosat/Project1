@@ -569,7 +569,7 @@ public class Server : NetEndpoint
 
             case TargetType.Cell:
                 //this.Map.Spawn(entity, target.Global, Vector3.Zero, immediate: true);
-                EntitySystem.Spawn(entity, map, target.Global, Vector3.Zero);
+                EntitySystem.SpawnDebug(entity, map, target.Global, Vector3.Zero);
                 break;
 
             default:

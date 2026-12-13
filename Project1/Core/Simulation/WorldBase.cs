@@ -74,17 +74,16 @@ public abstract class WorldBase : Inspectable, IEntityProvider
     internal void RegisterInt(Entity entity)
     {
         this.EntityRegistry.Add(entity);
-        //this.Events.Post(new EntityRegisteredEvent(entity));
     }
-    public void Register(Entity entity, bool immediate = false)
-    {
-        var toRegister = entity.GetSelfAndChildren();
-        foreach (var e in toRegister)
-        {
-            this.EntityRegistry.Add(e);
-            this.Events.Post(new EntityRegisteredEvent(e, immediate));
-        }
-    }
+    //public void Register(Entity entity, bool immediate = false)
+    //{
+    //    var toRegister = entity.GetSelfAndChildren();
+    //    foreach (var e in toRegister)
+    //    {
+    //        this.EntityRegistry.Add(e);
+    //        this.Events.Post(new EntityRegisteredEvent(e, immediate));
+    //    }
+    //}
     public EntityRefId AllocateRefId(Entity entity)
         => this.EntityRegistry.AllocateId(entity);
 

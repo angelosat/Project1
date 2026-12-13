@@ -15,7 +15,9 @@ internal static class EntitySystem
     {
         //Registry.WorldRegister<EntityDespawnEvent>(OnEntityDespawnEvent);
         Registry.WorldRegister<EntitySpawningEvent>(OnEntitySpawn);
+        Registry.WorldRegister<EntitySpawningDebugEvent>(OnEntitySpawnDebug);
         Registry.WorldRegister<EntityRegisteringEvent>(OnEntityRegister);
+        Registry.WorldRegister<EntityRegisteringDebugEvent>(OnEntityRegisterDebug);
     }
 
     private static void OnEntityRegister(EntityRegisteringEvent e)
@@ -23,8 +25,18 @@ internal static class EntitySystem
         e.World.RegisterInt(e.Entity);
         e.World.Events.Post(new EntityRegisteredNewEvent(e.World, e.Entity.RefId));
     }
-
+    private static void OnEntityRegisterDebug(EntityRegisteringDebugEvent e)
+    {
+        e.World.RegisterInt(e.Entity);
+        e.World.Events.Post(new EntityRegisteredNewEvent(e.World, e.Entity.RefId));
+    }
     private static void OnEntitySpawn(EntitySpawningEvent e)
+    {
+        var map = e.World.Get(e.MapId);
+        var entity = e.World.Resolve(e.EntityId);
+        map.Spawn(entity, e.Position, e.Velocity);
+    }
+    private static void OnEntitySpawnDebug(EntitySpawningDebugEvent e)
     {
         var map = e.World.Get(e.MapId);
         var entity = e.World.Resolve(e.EntityId);
@@ -44,7 +56,14 @@ internal static class EntitySystem
                                                             position,
                                                             velocity));
 
-    public static void Register(Entity entity, WorldBase world)
+    public static void SpawnDebug(Entity entity, MapBase map, Vector3 position, Vector3 velocity)
+      => map.World.Events.Post(new EntitySpawningDebugEvent((StaticWorld)map.World,
+                                                          entity.RefId,
+                                                          map.ID,
+                                                          position,
+                                                          velocity));
+
+    public static void Register(Entity entity, WorldBase world)//, bool immediate = false)
     //=> world.Events.Post(new EntityRegisteringEvent((StaticWorld)world, entity));
     {
         if (world is null)
@@ -52,7 +71,10 @@ internal static class EntitySystem
         foreach (var e in entity.GetSelfAndChildren())
         {
             world.AllocateRefId(e);
-            world.Events.Post(new EntityRegisteringEvent((StaticWorld)world, e));
+            //if (immediate)
+            //    world.Events.Post(new EntityRegisteringDebugEvent((StaticWorld)world, e));
+            //else
+                world.Events.Post(new EntityRegisteringEvent((StaticWorld)world, e));
         }
     }
 
@@ -60,7 +82,10 @@ internal static class EntitySystem
     //=> world.Events.Post(new EntityRegisteringDebugEvent((StaticWorld)world, entity));
     {
         foreach (var e in entity.GetSelfAndChildren())
+        {
+            world.AllocateRefId(e);
             world.Events.Post(new EntityRegisteringDebugEvent((StaticWorld)world, e));
+        }
     }
 }
 

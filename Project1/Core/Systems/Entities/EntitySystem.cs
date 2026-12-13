@@ -20,7 +20,12 @@ internal static class EntitySystem
         Registry.WorldRegister<EntityDespawnNewDebugEvent>(OnEntityDespawnDebug);
         Registry.WorldRegister<EntityRegisteringEvent>(OnEntityRegister);
         Registry.WorldRegister<EntityRegisteringDebugEvent>(OnEntityRegisterDebug);
+        Registry.WorldRegister<EntityDisposingEvent>(OnEntityDispose);
+
     }
+
+    private static void OnEntityDispose(EntityDisposingEvent e)
+        => e.World.DisposeEntity(e.EntityId);
 
     private static void OnEntityDespawn(EntityDespawnNewEvent e)
     {
@@ -35,8 +40,8 @@ internal static class EntitySystem
     private static void OnEntityDespawnDebug(EntityDespawnNewDebugEvent e)
     {
         var entity = e.World.Resolve(e.EntityId);
-        //var map = entity.Map
-        var map = entity.LastMap;
+        var map = entity.Map;
+        //var map = entity.LastMap;
         entity.OnDespawn(map);
         if (!map.Remove(entity))
             throw new Exception();
@@ -125,6 +130,21 @@ internal static class EntitySystem
             Despawn(entity);
         entity.Parent = null;
     }
+
+    public static void Dispose(Entity entity)
+        => entity.World.Events.Post(new EntityDisposingEvent((StaticWorld)entity.World, entity.RefId));
+}
+
+
+[NetworkReplicate]
+internal record struct EntityDisposingEvent(StaticWorld World, EntityRefId EntityId)
+    : IWorldEvent, ISerializableNewNew<EntityDisposingEvent>
+{
+    public static EntityDisposingEvent Create(IDataReader r)
+     => new() { EntityId = r.ReadEntityRefId() };
+
+    public readonly IDataWriter Write(IDataWriter w)
+        => w.Write(this.EntityId);
 }
 
 [NetworkReplicate]

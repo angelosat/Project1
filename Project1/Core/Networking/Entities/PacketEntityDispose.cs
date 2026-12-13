@@ -28,6 +28,7 @@ namespace Project1.Core.Networking.Entities
             //net.World.DisposeEntity(id);
             var entity = net.World.Resolve(id);
             EntitySystem.DespawnDebug(entity);
+            EntitySystem.Dispose(entity);
             //if (net is Server server)
             //    Send(server, id, player);
         }

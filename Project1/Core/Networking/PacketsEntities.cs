@@ -18,9 +18,9 @@ internal class PacketsEntities
         //_pDespawn = Registry.PacketHandlers.Register(OnDespawn);
         _pCompUpdated = Registry.PacketHandlers.Register(OnCompUpdated);
 
-        Registry.WorldEventHooksServer.Register<EntityRegisteredEvent>(SendEntityRegistered);
+        //Registry.WorldEventHooksServer.Register<EntityRegisteredEvent>(SendEntityRegistered);
         Registry.WorldEventHooksServer.Register<EntityStackChangedEvent>(SendEntityStackChanged);
-        Registry.WorldEventHooksServer.Register<EntityDisposedEvent>(SendEntityDisposed);
+        //Registry.WorldEventHooksServer.Register<EntityDisposedEvent>(SendEntityDisposed);
         Registry.WorldEventHooksServer.Register<EntityCompUpdatedEvent>(SendEntityCompUpdated);
 
         Registry.MapEventHooksServer.Register<EntitySpawnedEvent>(SendEntitySpawned);
@@ -53,14 +53,14 @@ internal class PacketsEntities
             .Write(e.Entity.RefId);
     }
 
-    private static void OnDespawn(NetEndpoint endpoint, Packet packet)
-    {
-        var entityId = packet.PacketReader.ReadEntityRefId();
-        var entity = endpoint.World.Resolve(entityId);
-        if (entity is null)
-            return;
-        entity.Map.Despawn(entity);
-    }
+    //private static void OnDespawn(NetEndpoint endpoint, Packet packet)
+    //{
+    //    var entityId = packet.PacketReader.ReadEntityRefId();
+    //    var entity = endpoint.World.Resolve(entityId);
+    //    if (entity is null)
+    //        return;
+    //    entity.Map.Despawn(entity);
+    //}
 
     private static void SendEntitySpawned(EntitySpawnedEvent e)
     {

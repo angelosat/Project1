@@ -695,30 +695,30 @@ public abstract class MapBase : Inspectable
         return false;
     }
 
-    public bool Despawn(Entity obj)
-    {
-        if (obj.Map != this)
-            return false;
-        obj.OnDespawn(this);
-        if (!this.Remove(obj)) // TODO: move this to map.despawn
-            throw new Exception();
-        obj.Map = null;
-        this.Events.Post(new EntityDespawnedEvent(obj));
-        this.EntityTracker.OnEntityDespawned(obj);
-        return true;
-    }
+    //public bool Despawn(Entity obj)
+    //{
+    //    if (obj.Map != this)
+    //        return false;
+    //    obj.OnDespawn(this);
+    //    if (!this.Remove(obj)) // TODO: move this to map.despawn
+    //        throw new Exception();
+    //    obj.Map = null;
+    //    this.Events.Post(new EntityDespawnedEvent(obj));
+    //    this.EntityTracker.OnEntityDespawned(obj);
+    //    return true;
+    //}
 
-    public bool DespawnInternal(Entity obj)
-    {
-        if (obj.Map != this)
-            return false;
-        obj.OnDespawn(this);
-        if (!this.Remove(obj)) // TODO: move this to map.despawn
-            throw new Exception();
-        obj.Map = null;
-        this.EntityTracker.OnEntityDespawned(obj);
-        return true;
-    }
+    //public bool DespawnInternal(Entity obj)
+    //{
+    //    if (obj.Map != this)
+    //        return false;
+    //    obj.OnDespawn(this);
+    //    if (!this.Remove(obj)) // TODO: move this to map.despawn
+    //        throw new Exception();
+    //    obj.Map = null;
+    //    this.EntityTracker.OnEntityDespawned(obj);
+    //    return true;
+    //}
     internal bool Remove(Entity obj)
     {
         if (!this.GetChunk(obj.Global).Remove(obj))
@@ -1126,7 +1126,7 @@ public abstract class MapBase : Inspectable
     
     internal virtual void OnHudCreated(Hud hud) { }
   
-    internal void Spawn(Entity entity, Vector3 position, Vector3 velocity, bool immediate = false)
+    internal void Spawn(Entity entity, Vector3 position, Vector3 velocity)
     {
         if (!entity.IsRegistered)
             throw new InvalidOperationException($"Tried to spawn unregistered entity {entity}");

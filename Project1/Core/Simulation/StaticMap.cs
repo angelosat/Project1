@@ -956,7 +956,8 @@ public sealed class StaticMap : MapBase, ITooltippable
             actor.Global = current;
             //this.World.Register(actor);
             EntitySystem.Register(actor, this.World);
-            this.Spawn(actor, actor.Global, Vector3.Zero);
+            EntitySystem.Spawn(actor, this, actor.Global, Vector3.Zero);
+            //this.Spawn(actor, actor.Global, Vector3.Zero);
         }
     }
     int Index(int x, int y, int z)

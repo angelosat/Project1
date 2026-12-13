@@ -138,7 +138,8 @@ public sealed class StaticMap : MapBase, ITooltippable
     #region Updating
     public override void Validate()
     {
-        IconOffset = (float)Math.Sin(this.Net.CurrentTick / Ticks.PerSecond);
+        //IconOffset = (float)Math.Sin(this.Net.CurrentTick / Ticks.PerSecond);
+        IconOffset = (float)Math.Sin(this.World.CurrentTick / Ticks.PerSecond);
         this.Sunlight = 1 - (float)this.GetDayTimeNormal();
         this.TryPerformQueuedRandomBlockUpdates();
         //this.CachedAmbientColor = this.UpdateAmbientColor();

@@ -123,7 +123,7 @@ class GuiNewGame : GroupBox
         var loadingDialog = new DialogLoading();
         loadingDialog.ShowDialog();
         var world = new StaticWorld(name, terraformers);
-        Server.Instance.SetWorld(world);
+        //Server.Instance.SetWorld(world);
 
         var loadingtasks = world.GetGenerationTasks();
         var map = new StaticMap(world, "test", Vector2.Zero, size);
@@ -155,14 +155,18 @@ class GuiNewGame : GroupBox
         Server.Start();
         map.ResolveReferences();
         //Server.Instance.SetWorld(world);
-        Server.Instance.AddMap(map);
-        Server.Instance.ViewMap(map.ID).SnapToMapCenter();
+        //Server.Instance.AddMap(map);
+        //Server.Instance.ViewMap(map.ID).SnapToMapCenter();
         foreach (var actor in actors)
             EntitySystem.Register(actor, world);
         map.AddStartingActors(actors);
 
         foreach (var a in actors)
             map.Town.AddMember(a);
+
+        Server.Instance.SetWorld(world);
+        Server.Instance.AddMap(map);
+        Server.Instance.ViewMap(map.ID).SnapToMapCenter();
         Client.Instance.Connect(localHost, "host", a => LobbyWindow.Instance.Console.Write($"Connected to {localHost}")); // TODO dont manipulate the gui in concurrent threads!!!!!
     }
 }

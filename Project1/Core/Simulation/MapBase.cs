@@ -659,8 +659,11 @@ public abstract class MapBase : Inspectable
     }
     internal bool IsStandableIn(Vector3 global)
     {
-        var belowBlockStandableOn = this.GetBlock(global.Below()).IsStandableOn;
-        var curblockStandableIn = this.GetBlock(global)?.IsStandableIn ?? true;
+        var pos = global.Below();
+        var blockPos = this.GetBlock(pos);
+        var belowBlockStandableOn = blockPos.IsStandableOn;
+        var blockGlobal = this.GetBlock(global);
+        var curblockStandableIn = blockGlobal?.IsStandableIn ?? true;
         return curblockStandableIn && belowBlockStandableOn;
     }
     internal bool IsStandableOn(Vector3 global)

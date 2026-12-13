@@ -21,7 +21,7 @@ internal static class EntitySystem
         Registry.WorldRegister<EntityRegisteringEvent>(OnEntityRegister);
         Registry.WorldRegister<EntityRegisteringDebugEvent>(OnEntityRegisterDebug);
         Registry.WorldRegister<EntityDisposingEvent>(OnEntityDispose);
-        Registry.WorldRegister<EntityStackUpdatingEvent>(OnEntityStackDelta);
+        Registry.WorldRegister<EntityStackUpdatingEvent>(OnEntityStackUpdating);
     }
 
     private static void OnEntityDespawn(EntityDespawnNewEvent e)
@@ -79,7 +79,7 @@ internal static class EntitySystem
         map.Spawn(entity, e.Position, e.Velocity);
     }
 
-    private static void OnEntityStackDelta(EntityStackUpdatingEvent e)
+    private static void OnEntityStackUpdating(EntityStackUpdatingEvent e)
     {
         var entity = e.World.Resolve(e.EntityId);
         entity.SetStackSize(e.Size);
@@ -112,10 +112,12 @@ internal static class EntitySystem
 
     public static void ApplyStackDelta(Entity item, int delta)
     {
+        var e = new EntityStackUpdatingEvent((StaticWorld)item.World, item.RefId, item.StackSize + delta);
         if (item.World is not null)
-            item.World.Events.Post(new EntityStackUpdatingEvent((StaticWorld)item.World, item.RefId, item.StackSize + delta));
+            item.World.Events.Post(e);
         else
-            item.SetStackSize(item.StackSize + delta);
+            //item.SetStackSize(item.StackSize + delta);
+            OnEntityStackUpdating(e);
     }
 
     public static void Dispose(Entity entity)
@@ -125,10 +127,14 @@ internal static class EntitySystem
     {
         if (world is null)
             return;
-        foreach (var e in entity.GetSelfAndChildren())
+        foreach (var ent in entity.GetSelfAndChildren())
         {
-            world.AllocateRefId(e);
-            world.Events.Post(new EntityRegisteringEvent((StaticWorld)world, e));
+            world.AllocateRefId(ent);
+            var e = new EntityRegisteringEvent((StaticWorld)world, ent);
+            if (world.Net is not null)
+                world.Events.Post(e);
+            else
+                OnEntityRegister(e);
         }
     }
 
@@ -142,11 +148,17 @@ internal static class EntitySystem
     }
 
     public static void Spawn(Entity entity, MapBase map, Vector3 position, Vector3 velocity)
-        => entity.World.Events.Post(new EntitySpawningEvent((StaticWorld)entity.World,
-                                                            entity.RefId,
-                                                            map.ID,
-                                                            position,
-                                                            velocity));
+    {
+        var e = new EntitySpawningEvent((StaticWorld)map.World,
+                                        entity.RefId,
+                                        map.ID,
+                                        position,
+                                        velocity);
+        if (entity.World.Net is not null)
+            entity.World.Events.Post(e);
+        else
+            OnEntitySpawn(e);
+    }
 
     public static void SpawnDebug(Entity entity, MapBase map, Vector3 position, Vector3 velocity)
         => map.World.Events.Post(new EntitySpawningDebugEvent((StaticWorld)map.World,

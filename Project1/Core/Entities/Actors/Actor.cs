@@ -421,12 +421,12 @@ public sealed class Actor : Entity
         return ButtonNew.CreateBig(onLeftClick, width, this.RenderIcon(), () => this.Name, bottomText);
     }
    
-    internal override void OnSpawn(MapBase map)
-    {
-        base.OnSpawn(map);
-        if (this.GetVisitorProperties() is WorldInhabitantView props)
-            props.OffsiteArea = null;
-    }
+    //internal override void OnSpawn(MapBase map)
+    //{
+    //    base.OnSpawn(map);
+    //    if (this.GetVisitorProperties() is WorldInhabitantView props)
+    //        props.OffsiteArea = null;
+    //}
 
     public bool TryChoosePosition(IEnumerable<IntVec3> positions, out IntVec3 foundPosition)
     {

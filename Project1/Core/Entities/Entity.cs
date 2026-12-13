@@ -140,6 +140,34 @@ public class Entity : GameObject
             c.Validate();
     }
 
+    public int GetAbsorbableAmount(GameObject otherItem, int amount = -1)
+    {
+        ArgumentNullException.ThrowIfNull(otherItem);
+
+        if (this.Def.IsSingleUnit)
+            return 0;
+
+        if (this == otherItem)
+            return 0;
+
+        if (this.IsStackFull)
+            return 0;
+
+        if (otherItem.Def != null && this.Def != otherItem.Def)
+            return 0;
+
+        if (otherItem.Profile is not null && this.Profile != otherItem.Profile)
+            return 0;
+
+        if (!this.HasMatchingBody(otherItem))
+            return 0;
+
+        if (amount == -1)
+            return this.StackAvailableSpace;
+
+        return Math.Min(this.StackAvailableSpace, amount);
+    }
+
     public BoundingBox GetBoundingBoxNext()
     {
         var x = this.Global.X + this.Velocity.X;
@@ -240,7 +268,7 @@ public class Entity : GameObject
         var newObject = this.Clone() as Entity;
         newObject._stackSize = amount;
         EntitySystem.Register(newObject, this.World);
-        EntitySystem.ApplyStackDelta(this, amount);
+        EntitySystem.ApplyStackDelta(this, -amount);
         newObject.SetOwnerNew(this.OwnerId);
         return newObject;
     }

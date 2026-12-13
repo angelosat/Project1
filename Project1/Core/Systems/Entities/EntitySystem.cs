@@ -149,18 +149,19 @@ internal static class EntitySystem
                                                             velocity));
 
     public static void SpawnDebug(Entity entity, MapBase map, Vector3 position, Vector3 velocity)
-      => map.World.Events.Post(new EntitySpawningDebugEvent((StaticWorld)map.World,
-                                                          entity.RefId,
-                                                          map.ID,
-                                                          position,
-                                                          velocity));
+        => map.World.Events.Post(new EntitySpawningDebugEvent((StaticWorld)map.World,
+                                                              entity.RefId,
+                                                              map.ID,
+                                                              position,
+                                                              velocity));
 
     public static void TransferStack(Entity source, Entity destination, int amount)
     {
-        if (!destination.CanAbsorb(source))
+        var finalAmount = destination.GetAbsorbableAmount(source, amount);
+        if (finalAmount == 0)
             throw new InvalidOperationException();
-        ApplyStackDelta(source, -amount);
-        ApplyStackDelta(destination, amount);
+        ApplyStackDelta(source, -finalAmount);
+        ApplyStackDelta(destination, finalAmount);
     }
 }
 

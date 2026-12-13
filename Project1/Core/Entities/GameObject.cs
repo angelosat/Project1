@@ -861,6 +861,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
         return true;
     }
+    
     public bool Matches(GameObject other)
     {
         ArgumentNullException.ThrowIfNull(other);

@@ -518,7 +518,8 @@ public sealed class StaticMap : MapBase, ITooltippable
         var mutatorlist = this.World.Terraformers.ToList();
         mutatorlist.ForEach(m => m.SetWorld(this.World));
         var watch = new Stopwatch();
-        var gradCache = new Dictionary<Chunk, Dictionary<IntVec3Local, double>>();
+        //var gradCache = new Dictionary<Chunk, Dictionary<IntVec3Local, double>>();
+        var gradCache = new Dictionary<Chunk, double[]>();
         yield return ("Initializing Chunks", () =>
         {
             watch.Start();
@@ -528,7 +529,7 @@ public sealed class StaticMap : MapBase, ITooltippable
                 {
                     var pos = new Vector2(i, j);
                     var chunk = Chunk.Create(this, pos);
-                    gradCache[chunk] = chunk.InitCells2(mutatorlist);// WARNING!
+                    gradCache[chunk] = chunk.InitCells2();// WARNING!
                     this.ActiveChunks.Add(GetChunkKey(pos), chunk);
                 }
             }
@@ -536,7 +537,7 @@ public sealed class StaticMap : MapBase, ITooltippable
             $"chunks initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
         }
         );
-        var gradients = gradCache.SelectMany(c => c.Value.Select(cc => (cc.Key.ToGlobal(c.Key), cc.Value))).ToDictionary(c => c.Item1, c => c.Value);
+        //var gradients = gradCache.SelectMany(c => c.Value.Select(cc => (cc.Key.ToGlobal(c.Key), cc.Value))).ToDictionary(c => c.Item1, c => c.Value);
 
         foreach (var m in mutatorlist)
         {
@@ -601,7 +602,7 @@ public sealed class StaticMap : MapBase, ITooltippable
             var mutatorlist = this.World.Terraformers.ToList();
             mutatorlist.ForEach(m => m.SetWorld(this.World));
             var watch = new Stopwatch();
-            var gradCache = new Dictionary<Chunk, Dictionary<IntVec3Local, double>>();
+            var gradCache = new Dictionary<Chunk, double[]>();// Dictionary<IntVec3Local, double>>();
             tasks.Add(("Initializing Chunks", () =>
             {
                 watch.Start();
@@ -611,7 +612,7 @@ public sealed class StaticMap : MapBase, ITooltippable
                     {
                         var pos = new IntVec2(i, j);
                         var chunk = Chunk.Create(this, pos);
-                        gradCache[chunk] = chunk.InitCells2(mutatorlist);// WARNING!
+                        gradCache[chunk] = chunk.InitCells2();// WARNING!
                         this.ActiveChunks.Add(GetChunkKey(pos), chunk);
                     }
                 }
@@ -619,7 +620,7 @@ public sealed class StaticMap : MapBase, ITooltippable
                 $"chunks initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
             }
             ));
-            var gradients = gradCache.SelectMany(c => c.Value.Select(cc => (cc.Key.ToGlobal(c.Key), cc.Value))).ToDictionary(c => c.Item1, c => c.Value);
+            //var gradients = gradCache.SelectMany(c => c.Value.Select(cc => (cc.Key.ToGlobal(c.Key), cc.Value))).ToDictionary(c => c.Item1, c => c.Value);
 
             foreach (var m in mutatorlist)
             {

@@ -30,13 +30,21 @@ namespace Project1.Core.WorldGen
                 c.Block == BlockDefOf.Sand.Block)
                 return;
 
+            //double ridged = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed);
+            //double ridged2 = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed2);
+
+            //if (ridged > -this.Threshold && ridged < this.Threshold && ridged2 > -this.Threshold && ridged2 < this.Threshold)
+            //    if (z > 0)
+            //        c.Block = BlockDefOf.Air.Block;
             double ridged = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed);
+
+            if (ridged <= -this.Threshold || ridged >= this.Threshold)
+                return;
 
             double ridged2 = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed2);
 
-            if (ridged > -this.Threshold && ridged < this.Threshold && ridged2 > -this.Threshold && ridged2 < this.Threshold)
-                if (z > 0)
-                    c.Block = BlockDefOf.Air.Block;
+            if (ridged2 > -this.Threshold && ridged2 < this.Threshold)
+                c.Block = BlockDefOf.Air.Block;
             Watch.Stop();
         }
 

@@ -61,6 +61,7 @@ namespace Project1.Core.Assets
         static public readonly Sprite BerryBushFruit = new Sprite("berrybushFruit", BlockDepthMap) { OriginY = 8, OriginGround = new Vector2(30 / 2, 28 - 8) };
 
         static public readonly Sprite TreeFull = new Sprite("trees/tree1g").SetGroundContact(new Vector2(.5f, 1));
+        //static public readonly Sprite TreeFull = new Sprite("trees/treetest").SetGroundContact(new Vector2(.5f, 1));
 
         static public readonly Sprite SkeletonFull = new Sprite("mobs/skeleton/full", new Vector2(17 / 2, 38)).SetGroundContact(new Vector2(.5f, 1));
 

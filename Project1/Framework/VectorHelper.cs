@@ -357,13 +357,17 @@ namespace Project1.Framework
         {
             return new Vector2(vector.X, vector.Z);
         }
-        static public List<Vector3> GetBox(this BoundingBox box)
-        {
-            return box.Min.GetBox(box.Max);
-        }
+        //static public List<Vector3> GetBox(this BoundingBox box)
+        //{
+        //    return box.Min.GetBox(box.Max);
+        //}
+        static public IEnumerable<IntVec3> GetBox(this BoundingBox box)
+            => IntVec3Helper.GetBox(box.Min, box.Max);
+
         static public List<IntVec3> ToListIntVec3(this BoundingBox box)
         {
-            return ((IntVec3)box.Min).GetBox(box.Max);
+            //return ((IntVec3)box.Min).GetBox(box.Max);
+            return IntVec3Helper.GetBox(box.Min, box.Max).ToList();
         }
         static public IEnumerable<IntVec3> GetBoxIntVec3Lazy(this BoundingBox box)
         {
@@ -482,13 +486,12 @@ namespace Project1.Framework
             var xmax = begin.X + end.X - xmin; // prefer? var xmax = Math.Max(begin.X, end.X);
             var ymax = begin.Y + end.Y - ymin;
             var zmax = begin.Z + end.Z - zmin;
-            //var dx = xmax - xmin + 1;
-            //var dy = ymax - ymin + 1;
-            //var dz = zmax - zmin + 1;
-            var dx = Math.Max(1, xmax - xmin);
-            var dy = Math.Max(1, ymax - ymin);
-            var dz = Math.Max(1, zmax - zmin);
-
+            //var dx = Math.Max(1, xmax - xmin);
+            //var dy = Math.Max(1, ymax - ymin);
+            //var dz = Math.Max(1, zmax - zmin);
+            var dx = xmax - xmin + 1;
+            var dy = ymax - ymin + 1;
+            var dz = zmax - zmin + 1;
             var origin = new IntVec3(xmin, ymin, zmin);
 
             for (int i = 0; i < dx; i++)

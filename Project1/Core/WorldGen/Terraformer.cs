@@ -14,12 +14,12 @@ public abstract class Terraformer : ISaveable, ISerializable
 {
     public TerraformerDef Def;
    
-    public Action<RandomThreaded, WorldBase, Cell, int, int, int>
-        Finalize = (r, w, c, x, y, z) => { };
+    //public Action<RandomThreaded, WorldBase, Cell, int, int, int>
+    //    Finalize = (r, w, c, x, y, z) => { };
 
     public virtual void Initialize(WorldBase w, Cell c, int x, int y, int z, double g) { }
     protected virtual void Finally(Chunk chunk) { }
-    internal virtual void Finally(Chunk newChunk, Dictionary<IntVec3Local, double> gradients)
+    internal virtual void Finally(Chunk newChunk, double[] gradients)
     {
         this.Finally(newChunk);
     }

@@ -123,18 +123,18 @@ class GuiNewGame : GroupBox
         var loadingDialog = new DialogLoading();
         loadingDialog.ShowDialog();
         var world = new StaticWorld(name, terraformers);
-        //Server.Instance.SetWorld(world);
 
-        var loadingtasks = world.GetGenerationTasks();
         var map = new StaticMap(world, "test", Vector2.Zero, size);
-        loadingtasks = loadingtasks.Concat(map.GetGenerationTasks());
-        var taskCount = loadingtasks.Count();
+        var loadingTasks = world.GetGenerationTasks()
+            .Concat(map.GetGenerationTasks())
+            .ToList();
+
+        var taskCount = loadingTasks.Count;
         var i = 0;
-        //Server.Start();
 
         Task.Factory.StartNew(() =>
         {
-            foreach ((string label, Action action) in loadingtasks)
+            foreach ((string label, Action action) in loadingTasks)
             {
                 loadingDialog.Refresh(string.Format(label, i, taskCount), i / (float)taskCount);
                 i++;
@@ -146,17 +146,11 @@ class GuiNewGame : GroupBox
 
     private static void OnMapGenerated(Actor[] actors, StaticWorld world, StaticMap map)
     {
-        //map.AddStartingActors(actors);
-        //world.Maps.Add(map.Coordinates, map);
         world.AddMap(map);
         string localHost = "127.0.0.1";
         UIConnecting.Create(localHost);
-        //map.CameraRecenter();
         Server.Start();
         map.ResolveReferences();
-        //Server.Instance.SetWorld(world);
-        //Server.Instance.AddMap(map);
-        //Server.Instance.ViewMap(map.ID).SnapToMapCenter();
         foreach (var actor in actors)
             EntitySystem.Register(actor, world);
         map.AddStartingActors(actors);
@@ -167,6 +161,7 @@ class GuiNewGame : GroupBox
         Server.Instance.SetWorld(world);
         Server.Instance.AddMap(map);
         Server.Instance.ViewMap(map.ID).SnapToMapCenter();
-        Client.Instance.Connect(localHost, "host", a => LobbyWindow.Instance.Console.Write($"Connected to {localHost}")); // TODO dont manipulate the gui in concurrent threads!!!!!
+        Client.Instance.Connect(localHost, "host", a => LobbyWindow.Instance.Console.Write($"Connected to {localHost}")); 
+        // TODO dont manipulate the gui in concurrent threads!!!!!
     }
 }

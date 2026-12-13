@@ -59,6 +59,7 @@ public sealed class LightingEngine(MapBase map)
             }
         }
     }
+
     void DarkenImmediateWorking(PositionQuery origin)
     {
         this.DarkenQueue.Clear();
@@ -81,27 +82,22 @@ public sealed class LightingEngine(MapBase map)
                 if (nquery.Chunk.IsAboveHeightMap(n))
                 {
                     // force requeue block for brightening even if it was already queued?
-                    //if (!this.Queued.Contains(pos.Global))
-                    //{
                     this.Queue.Enqueue(pos);
-                    //this.Queued.Add(pos.GlobalCellId);
                     this.Queued.Add(pos.Global);
-                    //}
                     continue;
                 }
                 nlight = nquery.Chunk.GetSkylight(nquery.CellIndex);
 
                 if (!nquery.Cell.Opaque)
-                    //if (!this.DarkenQueued.Contains(nquery.GlobalCellId))
                     if (!this.DarkenQueued.Contains(nquery.Global))
                     {
                         this.DarkenQueue.Enqueue(nquery);
-                        //this.DarkenQueued.Add(nquery.GlobalCellId);
                         this.DarkenQueued.Add(nquery.Global);
                     }
             }
         }
     }
+
     byte GetNextBlockLightImmediate(PositionQuery pos)
     {
         byte maxAdjLight = 0;
@@ -122,6 +118,7 @@ public sealed class LightingEngine(MapBase map)
             return pos.Cell.Luminance;
         return (byte)Math.Max(0, maxAdjLight - 1);
     }
+
     byte GetNextSunLightImmediate(PositionQuery pos, IEnumerable<IntVec3> neighbors)
     {
         byte next, maxAdjLight = 0;
@@ -149,6 +146,7 @@ public sealed class LightingEngine(MapBase map)
         }
         return next;
     }
+
     private void HandleBlockGlobalImmediate(PositionQuery pos)
     {
         this.Queued.Remove(pos.Global);
@@ -176,6 +174,7 @@ public sealed class LightingEngine(MapBase map)
             DarkenBlockImmediateWorking(pos);
         }
     }
+
     void HandleSkyGlobalImmediate(PositionQuery pos)
     {
         var neighbors = pos.Global.GetAdjacentLazy();
@@ -217,6 +216,7 @@ public sealed class LightingEngine(MapBase map)
             this.Queued.Add(v.Global);
         }
     }
+
     bool TryQueryPosition(IntVec3 global, out PositionQuery pos)
     {
         if (this.Cache.TryGetValue(global, out pos))

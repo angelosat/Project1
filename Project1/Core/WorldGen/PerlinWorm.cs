@@ -12,6 +12,7 @@ namespace Project1.Core.WorldGen
         readonly TerraformerProperty CaveCount = new("Cave frequency", 5, 0, 20, 1);
         readonly TerraformerProperty CaveSteps = new("Cave average length", 64, 0, 128, 1); //32
 
+
         public override IEnumerable<TerraformerProperty> GetAdjustableParameters()
         {
             yield return this.CaveCount;
@@ -20,6 +21,9 @@ namespace Project1.Core.WorldGen
         public override void Generate(MapBase map)
         {
             var r = map.World.Random;
+            int seed = map.World.Seed;
+            byte[] seedBytes = BitConverter.GetBytes(seed);
+            byte[] seedBytes2 = BitConverter.GetBytes(seed * seed);
             for (int i = 0; i < map.ActiveChunks.Count; i++)
             {
                 for (int j = 0; j < this.CaveCount.Value; j++)
@@ -27,7 +31,13 @@ namespace Project1.Core.WorldGen
                     var x = r.Next(map.GetSizeInChunks() * Chunk.Size);
                     var y = r.Next(map.GetSizeInChunks() * Chunk.Size);
                     var z = r.Next(map.GetHeightmapValue(x, y));
-                    var worm = new PerlinWorm(map, new Vector3(x, y, z), (int)this.CaveSteps.Value, map.World.Seed);
+                    //var worm = new PerlinWorm(map, new Vector3(x, y, z), (int)this.CaveSteps.Value, map.World.Seed);
+                    var worm = new PerlinWorm(
+                        map,
+                        new Vector3(x, y, z),
+                        (int)this.CaveSteps.Value,
+                        seedBytes,
+                        seedBytes2);
                     foreach (var segment in worm.GetBoxes())
                         this.Carve(map, segment);
                 }
@@ -36,8 +46,10 @@ namespace Project1.Core.WorldGen
       
         void Carve(MapBase map, BoundingBox bbox)
         {
-            foreach (var current in bbox.ToListIntVec3())
-            {
+            //foreach (var current in bbox.ToListIntVec3())
+            //foreach (var current in IntVec3Helper.GetBox(bbox.Min, bbox.Max))
+            foreach (var current in bbox.GetBox())
+                {
                 if (current.Z == 0)
                     continue;
 
@@ -57,34 +69,60 @@ namespace Project1.Core.WorldGen
         class PerlinWorm
         {
             private readonly int MaxLength;
-
+            readonly byte[] SeedBytes;
+            readonly byte[] SeedBytes2;
             static readonly double pipi = Math.PI * Math.PI;
             Vector3 Origin;
             readonly int Seed;
             readonly MapBase Map;
-            public PerlinWorm(MapBase map, Vector3 origin, int maxLength, int seed)
+            //public PerlinWorm(MapBase map, Vector3 origin, int maxLength, int seed)
+            //{
+            //    this.Map = map;
+            //    this.MaxLength = maxLength;
+            //    this.Origin = origin;
+            //    this.Seed = seed;
+            //}
+            //public PerlinWorm(MapBase map, Vector3 origin, int maxLength, int seed)
+            //{
+            //    this.Map = map;
+            //    this.MaxLength = maxLength;
+            //    this.Origin = origin;
+            //    this.Seed = seed;
+
+            //    this.SeedBytes = BitConverter.GetBytes(seed);
+            //    this.SeedBytes2 = BitConverter.GetBytes(seed * seed);
+            //}
+            public PerlinWorm(
+                MapBase map,
+                Vector3 origin,
+                int maxLength,
+                byte[] seedBytes,
+                byte[] seedBytes2)
             {
                 this.Map = map;
                 this.MaxLength = maxLength;
                 this.Origin = origin;
-                this.Seed = seed;
+                this.SeedBytes = seedBytes;
+                this.SeedBytes2 = seedBytes2;
             }
-
-            Vector3 GetNextDirectionSpherical(Vector3 global, int seed, float radius)
+            Vector3 GetNextDirectionSpherical(Vector3 global, float radius)
             {
-                return this.GetNextDirectionSpherical((int)global.X, (int)global.Y, (int)global.Z, seed, radius);
+                return this.GetNextDirectionSpherical((int)global.X, (int)global.Y, (int)global.Z, radius);
             }
            
-            Vector3 GetNextDirectionSpherical(int x, int y, int z, int seed, float radius)
+            Vector3 GetNextDirectionSpherical(int x, int y, int z, float radius)
             {
                 var f = 16;
                 
-                var s = BitConverter.GetBytes(seed);
-                var s2 = BitConverter.GetBytes(seed * seed);
+                //var s = BitConverter.GetBytes(seed);
+                //var s2 = BitConverter.GetBytes(seed * seed);
+                //var rtheta = Generator.Perlin3D(x, y, z, f, s);
+                //var rphi = Generator.Perlin3D(x, y, z, f, s2);
 
-                var rtheta = Generator.Perlin3D(x, y, z, f, s);
-                var rphi = Generator.Perlin3D(x, y, z, f, s2);
-                
+                var rtheta = Generator.Perlin3D(x, y, z, f, this.SeedBytes);
+                var rphi = Generator.Perlin3D(x, y, z, f, this.SeedBytes2);
+
+
                 var atheta = (Math.PI / 2) * (1 + rtheta);
                 var aphi = pipi * rphi;
 
@@ -121,7 +159,7 @@ namespace Project1.Core.WorldGen
                 yield return GetBox(current, r);
                 for (int i = 0; i < maxlife; i++)
                 {
-                    current += GetNextDirectionSpherical(current, this.Seed, r);
+                    current += GetNextDirectionSpherical(current, r);
                     if (!this.Map.Contains(current))
                         continue;
                     r = GetRadius(1, 2, i / (float)maxlife, current);

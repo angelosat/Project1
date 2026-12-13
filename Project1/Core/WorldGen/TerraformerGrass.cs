@@ -12,10 +12,10 @@ namespace Project1.Core.WorldGen
 
         public TerraformerGrass()
         {
-            this.Finalize = (RandomThreaded random, WorldBase w, Cell c, int x, int y, int z) =>
-            {
+            //this.Finalize = (RandomThreaded random, WorldBase w, Cell c, int x, int y, int z) =>
+            //{
 
-            };
+            //};
         }
 
         public override Terraformer SetWorld(WorldBase w)

@@ -15,7 +15,7 @@ namespace Project1.Core.WorldGen
             get => (int)this.SeaLevelProp.Value;
             set => this.SeaLevelProp.Value = value;
         }
-        internal override void Finally(Chunk chunk, Dictionary<IntVec3Local, double> gradients)
+        internal override void Finally(Chunk chunk, double[] gradients)
         {
             var sandThickness = .01f;
             var landTerraformer = chunk.Map.World.GetTerraformer<TerraformerNormal>();
@@ -59,7 +59,8 @@ namespace Project1.Core.WorldGen
                 if (c.Material != MaterialDefOf.Soil)
                     continue;
                 //var cellCoords = c.LocalCoords;
-                var soilGradient = zNormal + gradients[cellCoords.ToGlobal(chunk)];
+                var soilGradient = zNormal + gradients[i];
+                //var soilGradient = zNormal + gradients[cellCoords.ToGlobal(chunk)];
                 if (sandThreshold <= soilGradient && soilGradient < landThreshold)
                 {
                     c.Block = BlockDefOf.Sand.Block;

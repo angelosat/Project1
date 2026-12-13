@@ -96,36 +96,85 @@ public sealed class Chunk : Inspectable
     {
         throw new NotImplementedException();
     }
-    public Dictionary<IntVec3Local, double> InitCells2(List<Terraformer> mutators)
+    //public Dictionary<IntVec3Local, double> InitCells2(List<Terraformer> mutators)
+    //{
+    //    var gradientCache = new Dictionary<IntVec3Local, double>();
+    //    int n = 0; ;
+    //    var grad = new GradientLowRes(this.World, this);
+    //    var maxh = MapBase.MaxHeight;
+    //    for (int z = 0; z < maxh; z++)
+    //        for (int j = 0; j < Size; j++)
+    //            for (int i = 0; i < Size; i++)
+    //            {
+    //                Cell cell = new();
+    //                double gradient = grad.GetGradient(i, j, z);
+    //                gradientCache.Add(new IntVec3Local(i, j, z), gradient);
+    //                this.Cells[n++] = cell;
+    //            }
+    //    return gradientCache;
+    //}
+    //public Dictionary<IntVec3Local, double> InitCells2()
+    //{
+    //    var gradientCache = new Dictionary<IntVec3Local, double>();
+    //    var grad = new GradientLowRes(this.World, this);
+
+    //    for (int z = 0; z < MapBase.MaxHeight; z++)
+    //        for (int j = 0; j < Size; j++)
+    //            for (int i = 0; i < Size; i++)
+    //            {
+    //                double gradient = grad.GetGradient(i, j, z);
+    //                gradientCache.Add(new IntVec3Local(i, j, z), gradient);
+    //            }
+
+    //    return gradientCache;
+    //}
+    public double[] InitCells2()
     {
-        var gradientCache = new Dictionary<IntVec3Local, double>();
-        int n = 0; ;
+        var gradientCache = new double[Chunk.Volume];
         var grad = new GradientLowRes(this.World, this);
-        var maxh = MapBase.MaxHeight;
-        for (int z = 0; z < maxh; z++)
+
+        for (int z = 0; z < MapBase.MaxHeight; z++)
             for (int j = 0; j < Size; j++)
                 for (int i = 0; i < Size; i++)
                 {
-                    Cell cell = new();
-                    double gradient = grad.GetGradient(i, j, z);
-                    gradientCache.Add(new IntVec3Local(i, j, z), gradient);
-                    this.Cells[n++] = cell;
+                    int index = Chunk.GetCellIndex(i, j, z);
+                    gradientCache[index] = grad.GetGradient(i, j, z);
                 }
+
         return gradientCache;
     }
-    public void InitCells3(Terraformer m, Dictionary<IntVec3Local, double> gradient)
-    {
-        var maxh = MapBase.MaxHeight;
-        int n = 0;
-        for (int z = 0; z < maxh; z++)
-            for (int j = 0; j < Size; j++)
-                for (int i = 0; i < Size; i++)
-                {
-                    var cell = this.Cells[n++];
-                    m.Initialize(this.Map.World, cell, this.Start.X + i, this.Start.Y + j, z, gradient[new IntVec3(i, j, z)]);
-                }
-        this.UpdateHeightMap();
 
+    //public void InitCells3(Terraformer m, Dictionary<IntVec3Local, double> gradient)
+    //{
+    //    var maxh = MapBase.MaxHeight;
+    //    int n = 0;
+    //    for (int z = 0; z < maxh; z++)
+    //        for (int j = 0; j < Size; j++)
+    //            for (int i = 0; i < Size; i++)
+    //            {
+    //                var cell = this.Cells[n++];
+    //                m.Initialize(this.Map.World, cell, this.Start.X + i, this.Start.Y + j, z, gradient[new IntVec3(i, j, z)]);
+    //            }
+    //    this.UpdateHeightMap();
+
+    //}
+    public void InitCells3(Terraformer m, double[] gradient)
+    {
+        for (int i = 0; i < this.Cells.Length; i++)
+        {
+            var cell = this.Cells[i];
+            var coords = Chunk.GetLocalFromIndex(i);
+
+            m.Initialize(
+                this.Map.World,
+                cell,
+                this.Start.X + coords.X,
+                this.Start.Y + coords.Y,
+                coords.Z,
+                gradient[i]);
+        }
+
+        this.UpdateHeightMap();
     }
     public Chunk InitCells()
     {
@@ -292,18 +341,28 @@ public sealed class Chunk : Inspectable
         this.Controllers.Add(new FlowerController(this));
         this.Controllers.Add(new GrassController(this));
     }
+    //public static Chunk Create(MapBase map, Vector2 pos)
+    //{
+    //    Chunk chunk = new(pos);
+    //    chunk.Map = map;
+    //    return chunk;
+    //}
+    //public static Chunk Create(MapBase map, int x, int y)
+    //{
+    //    Chunk chunk = new(new Vector2(x, y));
+    //    chunk.Map = map;
+    //    return chunk;
+    //}
     public static Chunk Create(MapBase map, Vector2 pos)
     {
-        Chunk chunk = new(pos);
-        chunk.Map = map;
-        return chunk;
+        return new Chunk(map, pos);
     }
+
     public static Chunk Create(MapBase map, int x, int y)
     {
-        Chunk chunk = new(new Vector2(x, y));
-        chunk.Map = map;
-        return chunk;
+        return new Chunk(map, new Vector2(x, y));
     }
+
     public static Chunk Load(MapBase map, Vector2 key, SaveTag tag)
     {
         return new Chunk(map, key).LoadFromTag(tag);

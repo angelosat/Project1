@@ -45,45 +45,96 @@ namespace Project1.Core.WorldGen
         public static double Perlin3D(int x, int y, int z, int frequency, byte[] seedarray)
         {
             int f = frequency;
-            float[] d000, d001, d010, d011, d100, d101, d110, d111;
+            //float[] d000, d001, d010, d011, d100, d101, d110, d111;
 
-            int _x = x % f;
-            int _y = y % f;
-            int _z = z % f;
+            //int _x = x % f;
+            //int _y = y % f;
+            //int _z = z % f;
+            //if (_x < 0)
+            //    _x += f;
+            //if (_y < 0)
+            //    _y += f;
+            //if (_z < 0)
+            //    _z += f;
+            int cellX = Math.DivRem(x, f, out int _x);
+            int cellY = Math.DivRem(y, f, out int _y);
+            int cellZ = Math.DivRem(z, f, out int _z);
+
             if (_x < 0)
+            {
                 _x += f;
+                cellX--;
+            }
+
             if (_y < 0)
+            {
                 _y += f;
+                cellY--;
+            }
+
             if (_z < 0)
+            {
                 _z += f;
+                cellZ--;
+            }
+
 
             double tii = _x / (float)f;
             double tjj = _y / (float)f;
             double tkk = _z / (float)f;
 
   
-            d000 = new float[3]{(float)tii, (float)tjj, (float)tkk};
-            d001 = new float[3]{(float)tii, (float)tjj, (float)tkk - 1};
-            d010 = new float[3]{(float)tii, (float)tjj - 1, (float)tkk};
-            d011 = new float[3]{(float)tii, (float)tjj - 1, (float)tkk - 1};
-            d100 = new float[3]{(float)tii - 1, (float)tjj, (float)tkk};
-            d101 = new float[3]{(float)tii - 1, (float)tjj, (float)tkk - 1};
-            d110 = new float[3]{(float)tii - 1, (float)tjj - 1, (float)tkk};
-            d111 = new float[3]{(float)tii - 1, (float)tjj - 1, (float)tkk - 1};
+            //d000 = new float[3]{(float)tii, (float)tjj, (float)tkk};
+            //d001 = new float[3]{(float)tii, (float)tjj, (float)tkk - 1};
+            //d010 = new float[3]{(float)tii, (float)tjj - 1, (float)tkk};
+            //d011 = new float[3]{(float)tii, (float)tjj - 1, (float)tkk - 1};
+            //d100 = new float[3]{(float)tii - 1, (float)tjj, (float)tkk};
+            //d101 = new float[3]{(float)tii - 1, (float)tjj, (float)tkk - 1};
+            //d110 = new float[3]{(float)tii - 1, (float)tjj - 1, (float)tkk};
+            //d111 = new float[3]{(float)tii - 1, (float)tjj - 1, (float)tkk - 1};
 
-            int xx = seedarray[0] + (int)Math.Floor(x / (float)f) & 255;
-            int yy = seedarray[1] + (int)Math.Floor(y / (float)f) & 255;
-            int zz = seedarray[2] + (int)Math.Floor(z / (float)f) & 255;
+            Vector3 d000 = new((float)tii, (float)tjj, (float)tkk);
+            Vector3 d001 = new((float)tii, (float)tjj, (float)tkk - 1);
+            Vector3 d010 = new((float)tii, (float)tjj - 1, (float)tkk);
+            Vector3 d011 = new((float)tii, (float)tjj - 1, (float)tkk - 1);
+            Vector3 d100 = new((float)tii - 1, (float)tjj, (float)tkk);
+            Vector3 d101 = new((float)tii - 1, (float)tjj, (float)tkk - 1);
+            Vector3 d110 = new((float)tii - 1, (float)tjj - 1, (float)tkk);
+            Vector3 d111 = new((float)tii - 1, (float)tjj - 1, (float)tkk - 1);
 
+            //int xx = seedarray[0] + (int)Math.Floor(x / (float)f) & 255;
+            //int yy = seedarray[1] + (int)Math.Floor(y / (float)f) & 255;
+            //int zz = seedarray[2] + (int)Math.Floor(z / (float)f) & 255;
+            int xx = (seedarray[0] + cellX) & 255;
+            int yy = (seedarray[1] + cellY) & 255;
+            int zz = (seedarray[2] + cellZ) & 255;
 
-            int gi000 = perm[xx + perm[yy + perm[zz + perm[seedarray[3]]]]] % 12;
-            int gi001 = perm[xx + perm[yy + perm[zz + 1 + perm[seedarray[3]]]]] % 12;
-            int gi010 = perm[xx + perm[yy + 1 + perm[zz + perm[seedarray[3]]]]] % 12;
-            int gi011 = perm[xx + perm[yy + 1 + perm[zz + 1 + perm[seedarray[3]]]]] % 12;
-            int gi100 = perm[xx + 1 + perm[yy + perm[zz + perm[seedarray[3]]]]] % 12;
-            int gi101 = perm[xx + 1 + perm[yy + perm[zz + 1 + perm[seedarray[3]]]]] % 12;
-            int gi110 = perm[xx + 1 + perm[yy + 1 + perm[zz + perm[seedarray[3]]]]] % 12;
-            int gi111 = perm[xx + 1 + perm[yy + 1 + perm[zz + 1 + perm[seedarray[3]]]]] % 12;
+            //int gi000 = perm[xx + perm[yy + perm[zz + perm[seedarray[3]]]]] % 12;
+            //int gi001 = perm[xx + perm[yy + perm[zz + 1 + perm[seedarray[3]]]]] % 12;
+            //int gi010 = perm[xx + perm[yy + 1 + perm[zz + perm[seedarray[3]]]]] % 12;
+            //int gi011 = perm[xx + perm[yy + 1 + perm[zz + 1 + perm[seedarray[3]]]]] % 12;
+            //int gi100 = perm[xx + 1 + perm[yy + perm[zz + perm[seedarray[3]]]]] % 12;
+            //int gi101 = perm[xx + 1 + perm[yy + perm[zz + 1 + perm[seedarray[3]]]]] % 12;
+            //int gi110 = perm[xx + 1 + perm[yy + 1 + perm[zz + perm[seedarray[3]]]]] % 12;
+            //int gi111 = perm[xx + 1 + perm[yy + 1 + perm[zz + 1 + perm[seedarray[3]]]]] % 12;
+            int seed = perm[seedarray[3]];
+
+            int z0 = perm[zz + seed];
+            int z1 = perm[zz + 1 + seed];
+
+            int yz00 = perm[yy + z0];
+            int yz01 = perm[yy + z1];
+            int yz10 = perm[yy + 1 + z0];
+            int yz11 = perm[yy + 1 + z1];
+
+            int gi000 = perm[xx + yz00] % 12;
+            int gi001 = perm[xx + yz01] % 12;
+            int gi010 = perm[xx + yz10] % 12;
+            int gi011 = perm[xx + yz11] % 12;
+            int gi100 = perm[xx + 1 + yz00] % 12;
+            int gi101 = perm[xx + 1 + yz01] % 12;
+            int gi110 = perm[xx + 1 + yz10] % 12;
+            int gi111 = perm[xx + 1 + yz11] % 12;
 
 
             float n000 = Dot(grad3[gi000], d000);
@@ -97,9 +148,13 @@ namespace Project1.Core.WorldGen
 
             double nx00, nx01, nx10, nx11, nxy0, nxy1, nxyz;
 
-            double ti = 3 * Math.Pow(tii, 2) - 2 * Math.Pow(tii, 3);
-            double tj = 3 * Math.Pow(tjj, 2) - 2 * Math.Pow(tjj, 3);
-            double tk = 3 * Math.Pow(tkk, 2) - 2 * Math.Pow(tkk, 3);
+            //double ti = 3 * Math.Pow(tii, 2) - 2 * Math.Pow(tii, 3);
+            //double tj = 3 * Math.Pow(tjj, 2) - 2 * Math.Pow(tjj, 3);
+            //double tk = 3 * Math.Pow(tkk, 2) - 2 * Math.Pow(tkk, 3);
+
+            double ti = tii * tii * (3 - 2 * tii);
+            double tj = tjj * tjj * (3 - 2 * tjj);
+            double tk = tkk * tkk * (3 - 2 * tkk);
 
             nx00 = Mix(n000, n100, ti);
             nx01 = Mix(n001, n101, ti);
@@ -119,9 +174,14 @@ namespace Project1.Core.WorldGen
             return b * t + a * (1 - t);
         }
 
-        static float Dot(Vector3 a, float[] b)
+        //static float Dot(Vector3 a, float[] b)
+        //{
+        //    return a.X * b[0] + a.Y * b[1] + a.Z * b[2];
+        //}
+
+        static float Dot(Vector3 a, Vector3 b)
         {
-            return a.X * b[0] + a.Y * b[1] + a.Z * b[2];
+            return a.X * b.X + a.Y * b.Y + a.Z * b.Z;
         }
     }
 }

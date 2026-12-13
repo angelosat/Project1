@@ -15,7 +15,7 @@ namespace Project1.Core.WorldGen
             get => (int)this.SeaLevelProp.Value;
             set => this.SeaLevelProp.Value = value;
         }
-        internal override void Finally(Chunk chunk, Dictionary<IntVec3, double> gradients)
+        internal override void Finally(Chunk chunk, Dictionary<IntVec3Local, double> gradients)
         {
             var sandThickness = .01f;
             var landTerraformer = chunk.Map.World.GetTerraformer<TerraformerNormal>();

@@ -96,9 +96,9 @@ public sealed class Chunk : Inspectable
     {
         throw new NotImplementedException();
     }
-    public Dictionary<IntVec3, double> InitCells2(List<Terraformer> mutators)
+    public Dictionary<IntVec3Local, double> InitCells2(List<Terraformer> mutators)
     {
-        var gradientCache = new Dictionary<IntVec3, double>();
+        var gradientCache = new Dictionary<IntVec3Local, double>();
         int n = 0; ;
         var grad = new GradientLowRes(this.World, this);
         var maxh = MapBase.MaxHeight;
@@ -108,12 +108,12 @@ public sealed class Chunk : Inspectable
                 {
                     Cell cell = new();
                     double gradient = grad.GetGradient(i, j, z);
-                    gradientCache.Add(new IntVec3(i, j, z), gradient);
+                    gradientCache.Add(new IntVec3Local(i, j, z), gradient);
                     this.Cells[n++] = cell;
                 }
         return gradientCache;
     }
-    public void InitCells3(Terraformer m, Dictionary<IntVec3, double> gradient)
+    public void InitCells3(Terraformer m, Dictionary<IntVec3Local, double> gradient)
     {
         var maxh = MapBase.MaxHeight;
         int n = 0;

@@ -28,6 +28,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices.Marshalling;
 using System.Threading.Tasks;
 
 namespace Project1.Core.Simulation;
@@ -516,7 +517,7 @@ public sealed class StaticMap : MapBase, ITooltippable
         var mutatorlist = this.World.Terraformers.ToList();
         mutatorlist.ForEach(m => m.SetWorld(this.World));
         var watch = new Stopwatch();
-        var gradCache = new Dictionary<Chunk, Dictionary<IntVec3, double>>();
+        var gradCache = new Dictionary<Chunk, Dictionary<IntVec3Local, double>>();
         yield return ("Initializing Chunks", () =>
         {
             watch.Start();
@@ -599,7 +600,7 @@ public sealed class StaticMap : MapBase, ITooltippable
             var mutatorlist = this.World.Terraformers.ToList();
             mutatorlist.ForEach(m => m.SetWorld(this.World));
             var watch = new Stopwatch();
-            var gradCache = new Dictionary<Chunk, Dictionary<IntVec3, double>>();
+            var gradCache = new Dictionary<Chunk, Dictionary<IntVec3Local, double>>();
             tasks.Add(("Initializing Chunks", () =>
             {
                 watch.Start();
@@ -955,16 +956,18 @@ public sealed class StaticMap : MapBase, ITooltippable
             } while (!this.IsStandableIn(current));
             actor.Global = current;
             //this.World.Register(actor);
-            EntitySystem.Register(actor, this.World);
+            //EntitySystem.Register(actor, this.World);
             EntitySystem.Spawn(actor, this, actor.Global, Vector3.Zero);
             //this.Spawn(actor, actor.Global, Vector3.Zero);
         }
     }
+
     int Index(int x, int y, int z)
     {
         var index = (z * this.Size.Blocks + y) * this.Size.Blocks + x;
         return index;
     }
+
     int Index(IntVec3 v) => this.Index(v.X, v.Y, v.Z);
 
     public override IEnumerable<Control> GetTooltipControls()

@@ -97,7 +97,8 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
 
     void EnsureFrontierContents()
     {
-        var targetloot = 20;
+        //var targetloot = 20;
+        var targetloot = 0;
         foreach (var f in this.Frontiers.Values)
         {
             f.EnsurePoICount();

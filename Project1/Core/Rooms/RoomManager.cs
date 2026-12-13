@@ -97,7 +97,7 @@ public sealed class RoomManager : TownComp
     private void ScanMap()
     {
         var map = this.Map as StaticMap;
-        if (map.Net.IsClient)
+        if (map.Net?.IsClient ?? false)
             return;
         HashSet<IntVec3> handled = [];
         var size = map.Size.Blocks;

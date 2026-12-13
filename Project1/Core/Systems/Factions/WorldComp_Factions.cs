@@ -17,6 +17,7 @@ internal class WorldComp_Factions : WorldComp
 
     public WorldComp_Factions(WorldBase world) : base(world)
     {
+        Initialize();
         //world.Events.ListenTo<EntityRegisteredEvent>(OnEntityRegistered);
         world.Events.ListenTo<EntityRegisteredNewEvent>(OnEntityRegistered);
     }
@@ -78,7 +79,8 @@ internal class WorldComp_Factions : WorldComp
 
     FactionId NextFactionId => ++field;
 
-    internal override void EnsureInitialized()
+    //internal override void EnsureInitialized()
+    void Initialize()
     {
         if (this.ColonyId == FactionId.Null)
             this.ColonyId = this.GenerateFaction(FactionDefOf.Colony).Id;

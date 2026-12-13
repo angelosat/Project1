@@ -3,11 +3,13 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Networking;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.WorldGen;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
+using System.DirectoryServices.ActiveDirectory;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -121,6 +123,8 @@ class GuiNewGame : GroupBox
         var loadingDialog = new DialogLoading();
         loadingDialog.ShowDialog();
         var world = new StaticWorld(name, terraformers);
+        Server.Instance.SetWorld(world);
+
         var loadingtasks = world.GetGenerationTasks();
         var map = new StaticMap(world, "test", Vector2.Zero, size);
         loadingtasks = loadingtasks.Concat(map.GetGenerationTasks());
@@ -150,8 +154,11 @@ class GuiNewGame : GroupBox
         //map.CameraRecenter();
         Server.Start();
         map.ResolveReferences();
+        //Server.Instance.SetWorld(world);
         Server.Instance.AddMap(map);
         Server.Instance.ViewMap(map.ID).SnapToMapCenter();
+        foreach (var actor in actors)
+            EntitySystem.Register(actor, world);
         map.AddStartingActors(actors);
 
         foreach (var a in actors)

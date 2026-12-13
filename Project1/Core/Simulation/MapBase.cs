@@ -707,6 +707,7 @@ public abstract class MapBase : Inspectable
         this.EntityTracker.OnEntityDespawned(obj);
         return true;
     }
+
     public bool DespawnInternal(Entity obj)
     {
         if (obj.Map != this)
@@ -720,7 +721,10 @@ public abstract class MapBase : Inspectable
     }
     internal bool Remove(Entity obj)
     {
-        return this.GetChunk(obj.Global).Remove(obj);
+        if (!this.GetChunk(obj.Global).Remove(obj))
+            return false;
+        this.EntityTracker.OnEntityDespawned(obj);
+        return true;
     }
     internal void Add(Entity obj)
     {
@@ -1137,13 +1141,12 @@ public abstract class MapBase : Inspectable
                 return;
             }
         }
-        entity.Container?.Remove(entity);
-        if(entity.IsSpawned) entity.Map.Despawn(entity);
+        //entity.Container?.Remove(entity);
+        //if(entity.IsSpawned) entity.Map.Despawn(entity);
         if(entity is Actor actor) (this.World as StaticWorld).Space.Exit(actor);
 
-        entity.Slot?.Assign(null);
-        entity.Detach();
-        //entity.Net = this.Net;
+        //entity.Slot?.Assign(null);
+        //entity.Detach();
         entity.Map = this;
         entity.Global = position;
         entity.Velocity = velocity;

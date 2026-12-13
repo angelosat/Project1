@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Skills;
 using Project1.Core.World.PointsOfInterest;
 using Project1.Core.World.Rooms;
@@ -57,10 +58,11 @@ public sealed class FrontierRuntime : WorldRoom
         this.ActorsIncapacitated.Remove(actor);
     }
 
-    internal void AddTreasure(Entity entity)
+    internal void AddTreasure(Entity item)
     {
-        entity.Detach();
-        this.Treasures.Add(entity);
+        //item.Detach();
+        EntitySystem.Detach(item);
+        this.Treasures.Add(item);
     }
 
     internal bool TryFindTreasure(Random rand, Actor actor, out Entity treasure)

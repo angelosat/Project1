@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Networking.Packets;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Inventory;
 using Project1.Framework;
 using Project1.Framework.Events;
@@ -145,7 +146,8 @@ public class GameObjectSlot : ITooltippable, IUpdatable
         var prevItem = this.Object;
         if (item is not null)
         {
-            item.Detach();
+            //item.Detach();
+            EntitySystem.Detach(item);
             item.Parent = this.Owner;
             item.Transform.Anchor = this.Owner;
         }
@@ -180,7 +182,8 @@ public class GameObjectSlot : ITooltippable, IUpdatable
             //newItem.Owner = this.Owner;
 
             var prevSlot = newItem.Slot;
-            ((Entity)newItem).Detach();
+            //((Entity)newItem).Detach();
+            EntitySystem.Detach((Entity)newItem);
             prevSlot?.Object = prevItem;
             newItem.Slot = this;
             newItem.Transform.Anchor = this.Owner;

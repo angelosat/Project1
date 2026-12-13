@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Entities;
@@ -37,7 +38,8 @@ internal class EntityLifecycleSystem : SimulationSystem
         {
             var entity = this.KilledEntities.Dequeue();
             entity.Kill();
-            this.Map.Despawn(entity);
+            //this.Map.Despawn(entity);
+            EntitySystem.Despawn(entity);
             this.Map.World.DisposeEntity(entity);
         }
     }

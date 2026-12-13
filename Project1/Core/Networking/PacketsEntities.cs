@@ -15,7 +15,7 @@ internal class PacketsEntities
         _pDispose = Registry.PacketHandlers.Register(OnDispose);
         _pStackDecrease = Registry.PacketHandlers.Register(ReceiveEntityStackChanged);
         //_pSpawn = Registry.PacketHandlers.Register(OnSpawn);
-        _pDespawn = Registry.PacketHandlers.Register(OnDespawn);
+        //_pDespawn = Registry.PacketHandlers.Register(OnDespawn);
         _pCompUpdated = Registry.PacketHandlers.Register(OnCompUpdated);
 
         Registry.WorldEventHooksServer.Register<EntityRegisteredEvent>(SendEntityRegistered);
@@ -48,6 +48,7 @@ internal class PacketsEntities
 
     private static void SendEntityDespawned(EntityDespawnedEvent e)
     {
+        throw new UnreachableException();
         Server.Instance.BeginPacket(_pDespawn)
             .Write(e.Entity.RefId);
     }

@@ -40,7 +40,8 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
 
     internal void DetachAndAddInternal(Entity item)
     {
-        item.DetachInternal();
+        //item.DetachInternal();
+        EntitySystem.Detach(item);
         this.Contents.Add(item);
         item.Container = this;
         item.Parent = this.Parent;
@@ -101,7 +102,8 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
             //this.Parent.World?.Register(item);
         EntitySystem.Register(item, this.Parent.World);
 
-        item.Detach();
+        //item.Detach();
+        EntitySystem.Detach(item);
 
         ((ICollection<Entity>)this.Contents).Add(item);
         item.Container = this;

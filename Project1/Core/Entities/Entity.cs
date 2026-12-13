@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Animations;
 using Project1.Core.Components;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Entities.Stats;
 using Project1.Core.Input;
 using Project1.Core.Networking;
 using Project1.Core.Screens;
@@ -241,28 +240,32 @@ public class Entity : GameObject
         set => this.SetPosition((Vector3)this.Cell + value);
     }
     public IntVec3? CellIfSpawned => this.IsSpawned ? this.Cell : null;
-    internal void Detach()
-    {
-        this.ContainerNew?.Remove(this);
-        this.ContainerNew = null;
-        this.Container?.Remove(this);
-        this.Container = null;
-        this.Slot?.Assign(null, out var _);
-        this.Slot = null;
-        this.Transform.Detach();
-        this.Parent = null;
-    }
-    internal void DetachInternal()
-    {
-        this.ContainerNew?.Remove(this);
-        this.ContainerNew = null;
-        this.Container?.RemoveInternal(this);
-        this.Container = null;
-        this.Slot?.Assign(null, out var _);
-        this.Slot = null;
-        this.Transform.DetachInternal();
-        this.Parent = null;
-    }
+    //internal void Detach()
+    //{
+    //    this.ContainerNew?.Remove(this);
+    //    this.ContainerNew = null;
+    //    this.Container?.Remove(this);
+    //    this.Container = null;
+    //    this.Slot?.Assign(null, out var _);
+    //    this.Slot = null;
+    //    //this.Transform.Detach();
+    //    this.Transform.Anchor = null;
+    //    EntitySystem.Despawn(this);
+    //    this.Parent = null;
+    //}
+    //internal void DetachInternal()
+    //{
+    //    this.ContainerNew?.Remove(this);
+    //    this.ContainerNew = null;
+    //    this.Container?.RemoveInternal(this);
+    //    this.Container = null;
+    //    this.Slot?.Assign(null, out var _);
+    //    this.Slot = null;
+    //    //this.Transform.DetachInternal();
+    //    this.Transform.Anchor = null;
+    //    EntitySystem.Despawn(this);
+    //    this.Parent = null;
+    //}
     public IEnumerable<Entity> GetSelfAndChildren()
     {
         // moving this to the end because this is usually called when registering entities to the entity registry

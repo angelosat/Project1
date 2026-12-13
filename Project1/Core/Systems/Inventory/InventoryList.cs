@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Blocks;
 using Project1.Core.Entities;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Towns.Storage;
 using Project1.Core.UI;
 using Project1.Framework.Events;
@@ -71,7 +72,8 @@ public sealed class InventoryList
     
     public void InsertInt(Entity item)
     {
-        item.Detach();
+        //item.Detach();
+        EntitySystem.Detach(item);
         this.items.Add(item);
         this.Notifier.Notify();
         item.ContainerNew = this;
@@ -101,7 +103,8 @@ public sealed class InventoryList
             if (item.StackSize == 0)
                 return new(merged, false, total);
         }
-        item.Detach();
+        //item.Detach();
+        EntitySystem.Detach(item);
         this.items.Add(item);
         this.Notifier.Notify();
         item.ContainerNew = this;

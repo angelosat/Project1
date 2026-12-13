@@ -151,7 +151,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     public WorldBase World { get; set; }
 
     public MapBase LastMap { get; private set; }
-    public MapBase Map
+    public MapBase? Map
     {
         get => this.Transform.Map;
         set

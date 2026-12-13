@@ -171,7 +171,8 @@ public abstract class WorldBase : Inspectable, IEntityProvider
             //$"{this.Net} disposing {obj.DebugName} on tick {this.Net.CurrentTick}".ToConsole();
             obj.OnDispose();
             this.EntityRegistry.Remove(obj.RefId);
-            obj.Detach();
+            //obj.Detach();
+            EntitySystem.Detach(obj);
             obj.World = null;
         }
         this.Events.Post(new EntityDisposedEvent(o));

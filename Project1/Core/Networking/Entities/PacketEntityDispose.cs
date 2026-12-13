@@ -1,5 +1,6 @@
 ﻿using Project1.Framework;
 using Project1.Core.Networking;
+using Project1.Core.Systems.Entities;
 
 namespace Project1.Core.Networking.Entities
 {
@@ -24,9 +25,11 @@ namespace Project1.Core.Networking.Entities
             var r = pck.PacketReader;
             var player = net.GetPlayer(r.ReadInt32());
             var id = r.ReadInt32();
-            net.World.DisposeEntity(id);
-            if (net is Server server)
-                Send(server, id, player);
+            //net.World.DisposeEntity(id);
+            var entity = net.World.Resolve(id);
+            EntitySystem.DespawnDebug(entity);
+            //if (net is Server server)
+            //    Send(server, id, player);
         }
     }
 }

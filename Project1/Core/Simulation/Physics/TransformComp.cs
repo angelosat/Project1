@@ -2,6 +2,7 @@
 using Project1.Core.Animations;
 using Project1.Core.Entities;
 using Project1.Core.Screens;
+using Project1.Core.Systems.Entities;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 
@@ -24,19 +25,20 @@ public sealed class TransformComp : EntityComp
         get => this.Anchor?.Global ?? this._global;
         set => this._global = value;
     }
-    public MapBase Map
+    public MapBase? Map
     {
         get => this.Anchor?.Map ?? field;
-        set => field = value;
+        set;
     }
     public bool IsSpawned => this.Map is not null && this.Anchor is null;
     public bool IsSpawnedIn(MapBase map) => this.Map == map && this.Anchor is null;
-    public void Detach()
-    {
-        this.Anchor = null;
-        this.Map?.Despawn(this.Owner);
-        this.Map = null;
-    }
+
+    //public void Detach()
+    //{
+    //    this.Anchor = null;
+    //    this.Map?.Despawn(this.Owner);
+    //    this.Map = null;
+    //}
     public void DetachInternal()
     {
         this.Anchor = null;

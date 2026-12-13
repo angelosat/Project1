@@ -5,6 +5,7 @@ using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Framework;
 using Project1.Framework.Serialization;
+using System;
 
 namespace Project1.Core.Systems.Entities;
 
@@ -13,11 +14,33 @@ internal static class EntitySystem
 {
     static EntitySystem()
     {
-        //Registry.WorldRegister<EntityDespawnEvent>(OnEntityDespawnEvent);
         Registry.WorldRegister<EntitySpawningEvent>(OnEntitySpawn);
         Registry.WorldRegister<EntitySpawningDebugEvent>(OnEntitySpawnDebug);
+        Registry.WorldRegister<EntityDespawnNewEvent>(OnEntityDespawn);
+        Registry.WorldRegister<EntityDespawnNewDebugEvent>(OnEntityDespawnDebug);
         Registry.WorldRegister<EntityRegisteringEvent>(OnEntityRegister);
         Registry.WorldRegister<EntityRegisteringDebugEvent>(OnEntityRegisterDebug);
+    }
+
+    private static void OnEntityDespawn(EntityDespawnNewEvent e)
+    {
+        var entity = e.World.Resolve(e.EntityId);
+        var map = entity.Map;
+        entity.OnDespawn(map);
+        if (!map.Remove(entity))
+            throw new Exception();
+        entity.Map = null;
+    }
+
+    private static void OnEntityDespawnDebug(EntityDespawnNewDebugEvent e)
+    {
+        var entity = e.World.Resolve(e.EntityId);
+        //var map = entity.Map
+        var map = entity.LastMap;
+        entity.OnDespawn(map);
+        if (!map.Remove(entity))
+            throw new Exception();
+        entity.Map = null;
     }
 
     private static void OnEntityRegister(EntityRegisteringEvent e)
@@ -25,29 +48,54 @@ internal static class EntitySystem
         e.World.RegisterInt(e.Entity);
         e.World.Events.Post(new EntityRegisteredNewEvent(e.World, e.Entity.RefId));
     }
+
     private static void OnEntityRegisterDebug(EntityRegisteringDebugEvent e)
     {
         e.World.RegisterInt(e.Entity);
         e.World.Events.Post(new EntityRegisteredNewEvent(e.World, e.Entity.RefId));
     }
+
     private static void OnEntitySpawn(EntitySpawningEvent e)
     {
         var map = e.World.Get(e.MapId);
         var entity = e.World.Resolve(e.EntityId);
+        Detach(entity);
         map.Spawn(entity, e.Position, e.Velocity);
     }
+
     private static void OnEntitySpawnDebug(EntitySpawningDebugEvent e)
     {
         var map = e.World.Get(e.MapId);
         var entity = e.World.Resolve(e.EntityId);
+        Detach(entity);
         map.Spawn(entity, e.Position, e.Velocity);
     }
 
-    //private static void OnEntityDespawnEvent(EntityDespawnEvent e)
-    //{
-    //    var entity = e.World.Resolve(e.EntityId);
-    //    entity.Map.DespawnInternal(entity);
-    //}
+    internal static void Despawn(Entity entity)
+        => entity.World.Events.Post(new EntityDespawnNewEvent((StaticWorld)entity.World, entity.RefId));
+
+    internal static void DespawnDebug(Entity entity)
+      => entity.World.Events.Post(new EntityDespawnNewDebugEvent((StaticWorld)entity.World, entity.RefId));
+
+    public static void Register(Entity entity, WorldBase world)//, bool immediate = false)
+    {
+        if (world is null)
+            return;
+        foreach (var e in entity.GetSelfAndChildren())
+        {
+            world.AllocateRefId(e);
+            world.Events.Post(new EntityRegisteringEvent((StaticWorld)world, e));
+        }
+    }
+
+    public static void RegisterDebug(Entity entity, WorldBase world)
+    {
+        foreach (var e in entity.GetSelfAndChildren())
+        {
+            world.AllocateRefId(e);
+            world.Events.Post(new EntityRegisteringDebugEvent((StaticWorld)world, e));
+        }
+    }
 
     public static void Spawn(Entity entity, MapBase map, Vector3 position, Vector3 velocity)
         => entity.World.Events.Post(new EntitySpawningEvent((StaticWorld)entity.World,
@@ -63,37 +111,27 @@ internal static class EntitySystem
                                                           position,
                                                           velocity));
 
-    public static void Register(Entity entity, WorldBase world)//, bool immediate = false)
-    //=> world.Events.Post(new EntityRegisteringEvent((StaticWorld)world, entity));
+    internal static void Detach(Entity entity)
     {
-        if (world is null)
-            return;
-        foreach (var e in entity.GetSelfAndChildren())
-        {
-            world.AllocateRefId(e);
-            //if (immediate)
-            //    world.Events.Post(new EntityRegisteringDebugEvent((StaticWorld)world, e));
-            //else
-                world.Events.Post(new EntityRegisteringEvent((StaticWorld)world, e));
-        }
-    }
-
-    public static void RegisterDebug(Entity entity, WorldBase world)
-    //=> world.Events.Post(new EntityRegisteringDebugEvent((StaticWorld)world, entity));
-    {
-        foreach (var e in entity.GetSelfAndChildren())
-        {
-            world.AllocateRefId(e);
-            world.Events.Post(new EntityRegisteringDebugEvent((StaticWorld)world, e));
-        }
+        entity.ContainerNew?.Remove(entity);
+        entity.ContainerNew = null;
+        entity.Container?.RemoveInternal(entity);
+        entity.Container = null;
+        entity.Slot?.Assign(null, out var _);
+        entity.Slot = null;
+        //this.Transform.DetachInternal();
+        entity.Transform.Anchor = null;
+        if(entity.Map is not null)
+            Despawn(entity);
+        entity.Parent = null;
     }
 }
-
 
 [NetworkReplicate]
 internal record struct EntityRegisteringEvent(StaticWorld World, Entity Entity)
     : IWorldEvent, ISerializableNewNew<EntityRegisteringEvent>
 {
+    #region ISerializableNewNew implementations
     public static EntityRegisteringEvent Create(IDataReader r)
         => new() { Entity = GameObject.Create(r) };
 
@@ -102,12 +140,14 @@ internal record struct EntityRegisteringEvent(StaticWorld World, Entity Entity)
         this.Entity.Write(w);
         return w;
     }
+    #endregion
 }
 
 [NetworkReplicate(NetworkReplicationMode.Immediate)]
 internal record struct EntityRegisteringDebugEvent(StaticWorld World, Entity Entity)
     : IWorldEvent, ISerializableNewNew<EntityRegisteringDebugEvent>
 {
+    #region ISerializableNewNew implementations
     public static EntityRegisteringDebugEvent Create(IDataReader r)
         => new() { Entity = GameObject.Create(r) };
 
@@ -116,17 +156,33 @@ internal record struct EntityRegisteringDebugEvent(StaticWorld World, Entity Ent
         this.Entity.Write(w);
         return w;
     }
+    #endregion
 }
 
 [NetworkReplicate]
 internal record struct EntityDespawnNewEvent(StaticWorld World, EntityRefId EntityId)
     : IWorldEvent, ISerializableNewNew<EntityDespawnNewEvent>
 {
+    #region ISerializableNewNew implementations
     public static EntityDespawnNewEvent Create(IDataReader r)
         => new() { EntityId = r.ReadEntityRefId() };
 
     public readonly IDataWriter Write(IDataWriter w)
         => w.Write(this.EntityId);
+    #endregion
+}
+
+[NetworkReplicate(NetworkReplicationMode.Immediate)]
+internal record struct EntityDespawnNewDebugEvent(StaticWorld World, EntityRefId EntityId)
+    : IWorldEvent, ISerializableNewNew<EntityDespawnNewDebugEvent>
+{
+    #region ISerializableNewNew implementations
+    public static EntityDespawnNewDebugEvent Create(IDataReader r)
+        => new() { EntityId = r.ReadEntityRefId() };
+
+    public readonly IDataWriter Write(IDataWriter w)
+        => w.Write(this.EntityId);
+    #endregion
 }
 
 internal record struct EntityRegisteredNewEvent(StaticWorld World, EntityRefId EntityId) : IWorldEvent;
@@ -139,8 +195,10 @@ internal record struct EntitySpawningEvent(StaticWorld World,
                                            Vector3 Velocity)
     : IWorldEvent, ISerializableNewNew<EntitySpawningEvent>
 {
+    #region ISerializableNewNew implementations
     public static EntitySpawningEvent Create(IDataReader r)
-        => new() { 
+        => new()
+        {
             EntityId = r.ReadEntityRefId(),
             MapId = r.ReadMapId(),
             Position = r.ReadVector3(),
@@ -152,6 +210,7 @@ internal record struct EntitySpawningEvent(StaticWorld World,
             .Write(this.MapId)
             .Write(this.Position)
             .Write(this.Velocity);
+    #endregion
 }
 
 [NetworkReplicate(NetworkReplicationMode.Immediate)]
@@ -162,6 +221,7 @@ internal record struct EntitySpawningDebugEvent(StaticWorld World,
                                                 Vector3 Velocity)
     : IWorldEvent, ISerializableNewNew<EntitySpawningDebugEvent>
 {
+    #region ISerializableNewNew implementations
     public static EntitySpawningDebugEvent Create(IDataReader r)
         => new()
         {
@@ -176,6 +236,7 @@ internal record struct EntitySpawningDebugEvent(StaticWorld World,
             .Write(this.MapId)
             .Write(this.Position)
             .Write(this.Velocity);
+    #endregion
 }
 
 internal record struct EntitySpawnedNewEvent(StaticWorld World, EntityRefId EntityId) : IWorldEvent;

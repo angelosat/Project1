@@ -15,8 +15,8 @@ namespace Project1.Framework
             var box = new BoundingBox((Vector3)center - r, (Vector3)center + r).ToListIntVec3();
             box.Sort((a, b) =>
             {
-                float aa = a.LengthSquared();
-                float bb = b.LengthSquared();
+                float aa = (a - center).LengthSquared();
+                float bb = (b - center).LengthSquared();
                 if (aa < bb)
                     return -1;
                 else if (aa == bb)

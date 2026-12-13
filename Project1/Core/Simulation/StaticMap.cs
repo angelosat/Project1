@@ -890,22 +890,50 @@ public sealed class StaticMap : MapBase, ITooltippable
     /// <summary>
     /// Called after terrain has been generated. Detects cells at the edges of 'caves' and enqueues them to receive light from their adjacent cells that are open to sunlight 
     /// </summary>
-    private void InitializeLight()
+    //private void InitializeLight()
+    //{
+    //    var queued = new HashSet<IntVec3>();
+    //    for (int i = 0; i < Size.Blocks; i++)
+    //    {
+    //        for (int j = 0; j < Size.Blocks; j++)
+    //        {
+    //            var h = this.GetHeightmapValue(i, j);
+    //            for (int k = 0; k < h; k++)
+    //            {
+    //                var pos = new IntVec3(i, j, k);
+    //                if (pos.GetAdjacentHorLazy().Any(n => this.GetCell(n) is Cell cell && this.GetHeightmapValue(n.X, n.Y) < k && !queued.Contains(n)))
+    //                    queued.Add(pos);
+    //            }
+    //        }
+    //    }
+    //    this.UpdateLight(queued);
+    //}
+    void InitializeLight()
     {
         var queued = new HashSet<IntVec3>();
+
         for (int i = 0; i < Size.Blocks; i++)
         {
             for (int j = 0; j < Size.Blocks; j++)
             {
                 var h = this.GetHeightmapValue(i, j);
+                var pos = new IntVec3(i, j, h + 1);
+
+                queued.Add(pos);
+
                 for (int k = 0; k < h; k++)
                 {
-                    var pos = new IntVec3(i, j, k);
-                    if (pos.GetAdjacentHorLazy().Any(n => this.GetCell(n) is Cell cell && this.GetHeightmapValue(n.X, n.Y) < k && !queued.Contains(n)))
-                        queued.Add(pos);
+                    var pos2 = new IntVec3(i, j, k);
+
+                    if (pos2.GetAdjacentHorLazy().Any(n =>
+                        this.GetCell(n) is Cell cell &&
+                        this.GetHeightmapValue(n.X, n.Y) < k &&
+                        !queued.Contains(n)))
+                        queued.Add(pos2);
                 }
             }
         }
+
         this.UpdateLight(queued);
     }
     internal void InitUndiscoveredAreas(Action<string, float> callback = null)

@@ -182,6 +182,12 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         yield return new Label($"Face blocklight: {blocklight}") ;
         yield return new Label($"Heightmap: {chunk.GetHeightMapValue(global)}");
 
+        Chunk.TryGetFinalLight(map, global + new IntVec3(1, 0, 0), out byte suneast, out byte blockeast);
+        Chunk.TryGetFinalLight(map, global + new IntVec3(0, 1, 0), out byte sunsouth, out byte blocksouth);
+        //Chunk.TryGetFinalLight(map, global, out byte sunCenter, out byte blockCenter);
+        yield return new Label($"East sunlight: {suneast}");
+        yield return new Label($"South sunlight: {sunsouth}");
+
         //map.GetBlockEntity(global)?.GetTooltip(tooltip);
         foreach (var ctrl in map.GetBlockEntity(global)?.GetTooltipControls() ?? [])
             yield return ctrl;
@@ -214,6 +220,8 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         tooltip.Controls.Add(new Label($"Face sunlight: {skylight}") { Location = tooltip.Controls.BottomLeft });
         tooltip.Controls.Add(new Label($"Face blocklight: {blocklight}") { Location = tooltip.Controls.BottomLeft });
         tooltip.Controls.Add(new Label($"Heightmap: {chunk.GetHeightMapValue(global)}") { Location = tooltip.Controls.BottomLeft });
+
+      
 
         map.GetBlockEntity(global)?.GetTooltip(tooltip);
     }

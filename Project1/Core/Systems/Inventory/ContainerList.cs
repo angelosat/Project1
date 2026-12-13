@@ -91,8 +91,6 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
             if (item.StackSize > existing.StackAvailableSpace)
                 throw new NotImplementedException();
             var amount = item.StackSize;
-            //existing.Add(amount);
-            //item.Consume(amount);
             EntitySystem.TransferStack(item, existing, amount);
             item.World?.Events.Post(new InventoryItemMergedEvent(this.Parent as Actor, existing, amount));
             destinationStack = existing;
@@ -100,10 +98,8 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
         }
 
         if (item.World is null)
-            //this.Parent.World?.Register(item);
-        EntitySystem.Register(item, this.Parent.World);
+            EntitySystem.Register(item, this.Parent.World);
 
-        //item.Detach();
         EntitySystem.Detach(item);
 
         ((ICollection<Entity>)this.Contents).Add(item);

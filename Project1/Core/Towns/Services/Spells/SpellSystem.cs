@@ -169,8 +169,10 @@ internal static class SpellSystem
     static public int Score(Actor actor, EffectDef effect, Def target)
         => throw new Exception();
 
-    extension(Actor caster)
+    extension(Actor actor)
     {
+        public SpellsComp Spellbook => actor.GetComponent<SpellsComp>();
+
         public void Cast(SpellDef spell, InteractionTarget target)
         {
             switch (spell.TargetType)
@@ -178,7 +180,7 @@ internal static class SpellSystem
                 case TargetType.Null:
                     break;
                 case TargetType.Entity:
-                    caster.World.Events.Post(new ActorCastSpellEvent((StaticWorld)caster.World, caster.RefId, target.Entity.RefId, spell));
+                    actor.World.Events.Post(new ActorCastSpellEvent((StaticWorld)actor.World, actor.RefId, target.Entity.RefId, spell));
                     break;
                 case TargetType.Slot:
                     break;

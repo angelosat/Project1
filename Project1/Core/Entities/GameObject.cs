@@ -45,46 +45,614 @@ namespace Project1.Core.Entities;
 
 public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable, IContextable, INameplateable, ISlottable, ISelectable//, ILabeled, IInspectable
 {
-    public ItemDef Def;
-    public Def Profile;
 
-    public T GetProfile<T>() where T : Def
-        => this.Profile as T;
+    static readonly Vector3[] HitboxCorners = [
+                new Vector3(.25f, .25f, 0),
+                new Vector3(-.25f, .25f, 0),
+                new Vector3(.25f, -.25f, 0),
+                new Vector3(-.25f, -.25f, 0)
+            ];
 
     public static readonly Dictionary<int, GameObject> Templates = [];
-    public string DebugName { get { return $"[{this.RefId}]{this.Name}"; } }
-    public bool IsRegistered => this.RefId > 0;
+
+    GameObjectSlot[] _cachedSlots;
+
+    Sprite CachedSprite;
+
+    public EntityCompCollection Components;
+
+    public ContainerList Container;
+
+    public InventoryList ContainerNew;
+
+    public ItemDef Def;
+
+    public Def Profile;
+
     static int GetNextTemplateID() => Templates.Count + 1;
 
-    public static void AddTemplates(IEnumerable<GameObject> templates)
+    protected virtual IEnumerable<Control> GetTooltipExtra()
     {
-        foreach (var o in templates)
-            AddTemplate(o);
+        yield break;
     }
+
+    internal void AddResourceModifier(ResourceRateModifier resourceModifier)
+        => this.GetComponent<ResourcesComp>().AddModifier(resourceModifier);
+
+    internal void AddStatModifier(StatNewModifier statNewModifier)
+        => this.GetComponent<StatsComp>().AddModifier(statNewModifier);
+
+    internal GameObject ClearCarried()
+    {
+        var carried = this.Inventory.HaulSlot;
+        var obj = carried.Object;
+        carried.Clear();
+        return obj;
+    }
+
+    internal static GameObject CloneTemplate(int templateID) => Templates[templateID].Clone();
+
+    internal void DrawAfter(MySpriteBatch sb, RenderContext ctx)
+    {
+        foreach (var comp in this.Components.Values)
+            comp.DrawAfter(sb, ctx);
+    }
+
+    internal void DrawBorder(SpriteBatch sb, MapView viewport)
+    {
+        var camera = viewport.Camera;
+        this.GetScreenBounds(viewport).DrawHighlightBorder(sb, .5f, camera.Zoom);
+    }
+
+    internal void DrawHighlight(SpriteBatch sb, MapView viewport)
+    {
+        SpriteComp.DrawHighlight(this, sb, viewport);
+    }
+
+    internal void DrawInterface(SpriteBatch sb, MapView viewport)
+    {
+        foreach (var comp in this.Components.Values)
+            comp.DrawUI(sb, viewport);
+    }
+
+    internal void DrawMouseover(MySpriteBatch sb, RenderContext ctx)
+    {
+        foreach (var comp in this.Components.Values)
+            comp.DrawMouseover(sb, ctx);
+    }
+
+    internal BoundingBox GetBoundingBox(Vector3 global)
+        => this.Physics.GetBoundingBox(global);
+
+    internal BoundingBox GetBoundingBox(Vector3 global, float height)
+        => PhysicsComp.GetBoundingBox(global, height);
+
+    internal IEnumerable<Vector3> GetBoundingBoxCorners()
+        => this.Physics.GetBoundingBoxCorners(this.Global);
+
+    internal IEnumerable<Vector3> GetBoundingBoxCorners(Vector3 global)
+        => this.Physics.GetBoundingBoxCorners(global);
+
+    internal Vector3 GetCellStandingOn()
+    {
+        var global = this.Global;
+        var below = global.CeilingZ().Below().ToCell();
+        var belownode = this.Map.GetNodeAt(below);
+        if (belownode is not null)
+        {
+            return below;
+        }
+        //else check corners because it's standing on the edge of a block
+        foreach (var corner in HitboxCorners)
+        {
+            var pos = (global + corner).CeilingZ().Below().ToCell();
+            belownode = this.Map.GetNodeAt(pos);
+            if (belownode is not null)
+            {
+                return pos;
+            }
+        }
+        throw new Exception(); //thrown when actor was stuck inside a block
+    }
+
+    internal T GetComponent<T>(string name) where T : EntityComp
+        => this.GetComponent<T>();
+
+    internal ContextAction GetContextActivate(GameObject player)
+    {
+        var list = new List<ContextAction>();
+        foreach (var c in this.Components.Values)
+        {
+            var a = c.GetContextActivate(this, player);
+            if (a is null)
+            {
+                list.Add(a);
+            }
+        }
+        return list.FirstOrDefault();
+    }
+
+    internal ContextAction GetContextRB(GameObject player)
+    {
+        var list = new List<ContextAction>();
+        foreach (var c in this.Components.Values)
+        {
+            var a = c.GetContextRB(this, player);
+            if (a is null)
+                list.Add(a);
+        }
+        return list.FirstOrDefault();
+    }
+
+    internal BoundingBox GetFootprint() => this.GetBoundingBox(this.Global, 0);
+
+    internal NeedRuntime GetNeed(NeedDef def)
+        => this.GetComponent<NeedsComp>().NeedsNew[def];//.First(n => n.NeedDef == def);
+
+    internal IEnumerable<NeedRuntime> GetNeeds(NeedCategoryDef cat)
+        => this.GetComponent<NeedsComp>().NeedsNew.Values.Where(n => n.NeedDef.CategoryDef == cat);
+
+    internal Vector3 GetNextStep() => this.Global + PhysicsComp.Decelerate(this.Velocity);
+
+    internal List<GameObject> GetPossesions()
+        => NpcComponent.GetPossessions(this).Select(id => this.World.Resolve(id) as GameObject).ToList();
+
+    internal SkillRuntime GetSkill(SkillDef skill) => this.GetComponent<SkillsComp>().GetSkill(skill);
+
+    internal List<StatNewModifier> GetStatModifiers(StatDef statNewDef)
+    {
+        this.TryGetComponent<StatsComp>(out var stats);
+        return stats?.GetModifiers(statNewDef);
+    }
+
+    internal bool HasFocus() => Ingame.Instance.ToolManager.ActiveTool?.Target?.Object == this;
+
+    /// <summary>
+    /// checks if the entity's bounding box intersects the specified cell at its current position
+    /// </summary>
+    /// <param name="cell"></param>
+    /// <returns></returns>
+    internal bool Intersects(IntVec3 cell)
+        => this.GetBoundingBox(this.Global).Intersects(new BoundingBox(new Vector3(cell.X - .5f, cell.Y - .5f, cell.Z), new Vector3(cell.X + .5f, cell.Y + .5f, cell.Z + 1)));
+
+    internal bool Intersects(BoundingBox boundingBox) => this.GetBoundingBox(this.Global).Intersects(boundingBox);
+
+
+    /// <summary>
+    /// checks if the entity's bounding box will intersect the specified cell at the specified global position
+    /// </summary>
+    /// <param name="global"></param>
+    /// <param name="cell"></param>
+    /// <returns></returns>
+    internal bool Intersects(Vector3 global, IntVec3 cell) => this.GetBoundingBox(global).Intersects(new BoundingBox(new Vector3(cell.X - .5f, cell.Y - .5f, cell.Z), new Vector3(cell.X + .5f, cell.Y + .5f, cell.Z + 1)));
+
+    internal bool Intersects(Vector3 global, BoundingBox boundingBox) => this.GetBoundingBox(global).Intersects(boundingBox);
+
+    internal bool IntersectsCorners(IntVec3 cell)
+        => this.GetBoundingBoxCorners().Any(c => c.ToCell() == cell);
+
+    internal bool IsAt(Vector3 global)
+    {
+        var cylindermax = new BoundingCylinder(global, .1f, 1);
+        return cylindermax.Contains(this.Global);
+    }
+
+    internal bool IsFootprintWithinCell(Vector3 target) => target.ContainsEntityFootprint(this);
+
+    internal bool IsForbiddable() => !this.HasComponent<NpcComponent>();
+
+    internal bool IsIndoors()
+    {
+        var region = this.Map.GetRegionAt(this.Global.Below().ToCell()); // TODO: find first solid block below object
+        return region != null && !region.Room.IsOutdoors;
+    }
+
+    internal bool IsPlant() => this.HasComponent<PlantComponent>();
+
+    /// <summary>
+    /// Creates an object from a savetag node.
+    /// </summary>
+    /// <param name="tag">A tag with a list of tags as its value.</param>
+    /// <returns></returns>
+    internal static GameObject Load(SaveTag tag)
+    {
+        tag.TryGetTagValueOrDefault("Def", out string defName);
+        var def = Core.Def.Get<ItemDef>(defName);
+        Def profile = null;
+        if (tag.TryGetTagValueOrDefault("ProfileID", out string profileName)) profile = Core.Def.GetDef(profileName);
+
+        if (def is null)
+            return null;
+        var obj = def.Create(profile);
+        tag.TryGetTagValueOrDefault("InstanceID", out obj.RefId);
+        tag.TryGetTagValue<int>("Stack", v => obj._stackSize = v);
+        obj.Components.Load(tag["Components"]);
+        obj.ResetName();
+        return obj;
+    }
+
+    /// <summary>
+    /// Creates an object from a savetag node.
+    /// </summary>
+    /// <param name="tag">A tag with a list of tags as its value.</param>
+    /// <returns></returns>
+    internal static GameObject Load(SaveTag tag, WorldBase entityResolver)
+    {
+        tag.TryGetTagValueOrDefault("Def", out string defName);
+        var def = Core.Def.Get<ItemDef>(defName);
+        Def profile = null;
+        if (tag.TryGetTagValueOrDefault("ProfileID", out string profileName)) profile = Core.Def.GetDef(profileName);
+
+        if (def is null)
+            return null;
+        var obj = def.Create(profile);
+        obj.World = entityResolver; // to resolve child entities (like inventory items saved as entityrefids)
+        if (tag.TryGetTagValueOrDefault("InstanceID", out int refid))
+            obj.RefId = refid;
+        tag.TryGetTagValue<int>("Stack", v => obj._stackSize = v);
+        obj.Components.Load(tag["Components"]);
+        //obj.ResetName();
+        return obj;
+    }
+
+    internal void MoveOrder(InteractionTarget target, bool enqueue)
+        => this.GetComponent<AIComp>().MoveOrder(target, enqueue);
+
+    internal void OnDispose()
+    {
+        this.IsDisposed = true;
+        foreach (var c in this.Components.Values)
+            c.OnDispose();
+    }
+
+    internal void OnMapLoaded(MapBase map)
+    {
+        //this.Map = map; // DONT set map here because this is called for every networkobject which includes inventory items, and unspawned items must NOT have their map field set
+        foreach (var comp in this.Components.Values)
+            comp.OnMapLoaded(this);
+    }
+
+    internal virtual void OnSpawn(MapBase newMap)
+    {
+        this.Parent = null;
+        this.Map = newMap;
+        if (!newMap.TryGetChunk(this.Global, out var chunk))
+            throw new Exception("Chunk not loaded");
+
+        foreach (var comp in this.Components.Values)
+        {
+            comp.OnSpawn(newMap);
+            comp.OnAttachedToMap();
+        }
+    }
+
+    internal List<SaveTag> SaveInternal()
+    {
+        var data = new List<SaveTag>
+        {
+            this.Def.Name.Save("Def"),
+            this._stackSize.Save("Stack"),
+            this.Components.Save("Components")
+        };
+        if (this.Profile is not null)
+            data.Add(this.Profile.Save("ProfileID"));
+        data.Add(((int)this.RefId).Save("InstanceID"));
+        return data;
+    }
+
+    internal void SetOwner(GameObject actor) => this.SetOwner(actor != null ? actor.RefId : -1);
+
+    internal void SetOwner(int actorID) => this.TryGetComponent<OwnershipComponent>(c => c.SetOwner(this, actorID));
+
+    internal void Sync(NetEndpoint net)
+    {
+        PacketEntitySync.Send(net, this);
+    }
+
+
+    [Obsolete("use world.disposeandsync")]
+    internal void SyncDispose()
+    {
+        throw new Exception();
+    }
+
+    internal void SyncRead(IDataReader r)
+    {
+        foreach (var comp in this.Components.Values)
+            comp.SyncRead(this, r);
+    }
+
+    internal void SyncWrite(IDataWriter w)
+    {
+        foreach (var comp in this.Components.Values)
+            comp.SyncWrite(w);
+    }
+
+    [InspectorHidden]
+    internal StatsComp StatsOld => field ??= this.GetComponent<StatsComp>();
+
+    internal float TotalWeight => this.Physics.Weight * this.StackSize;
+
     public static int AddTemplate(GameObject obj)
     {
         var id = GetNextTemplateID();
         Templates.Add(id, obj);
         return id;
     }
-    
-    internal static GameObject CloneTemplate(int templateID) => Templates[templateID].Clone();
 
-    public Color GetSlotColor() => this.GetNameplateColor();
-
-    public string GetCornerText() => this.StackSize.ToString();
-
-    public void DrawUI(SpriteBatch sb, Vector2 pos)
+    public static void AddTemplates(IEnumerable<GameObject> templates)
     {
-        var sprite = this.GetSpriteOrDefault();
-        var source = sprite.GetSourceRect();
-        sprite.Draw(sb, pos - new Vector2(source.Width, source.Height) * 0.5f, Color.White, 0, Vector2.Zero, 1, SpriteEffects.None, 0);
+        foreach (var o in templates)
+            AddTemplate(o);
     }
 
-    public GameObjectSlot ToSlotLink(int amount = 1) => new() { Link = this };
-    
-    public Memory ToMemory(GameObject actor) => new(this, 100, 100, 1, actor);
-    
+    public bool CanAbsorb(GameObject otherItem, int amount = -1)
+    {
+        ArgumentNullException.ThrowIfNull(otherItem);
+
+        if (this.Def.IsSingleUnit)
+            return false;
+
+        if (this == otherItem)
+            return false;
+
+        if (this.IsStackFull)
+            return false;
+
+        if (otherItem.Def != null && this.Def != otherItem.Def)
+            return false;
+
+        if (otherItem.Profile is not null && this.Profile != otherItem.Profile)
+            return false;
+
+        if (!this.HasMatchingBody(otherItem))
+            return false;
+
+        if (amount == -1)
+            return true;
+
+        if (this.StackSize + amount > this.StackMax)
+            throw new Exception();
+
+        return true;
+    }
+    public GameObject Clone(int amount = -1)
+    {
+        var obj = this.Def.Create(this.Profile);
+        foreach (var comp in this.Components.Values)
+            obj.GetComponent(comp.GetType()).CopyFrom(comp);
+        obj._stackSize = amount < 0 ? this.StackSize : amount;
+        return obj;
+    }
+
+    public static GameObject CloneTemplate(int templateID, IDataReader reader)
+    {
+        GameObject obj = CloneTemplate(templateID);
+        _ = reader.ReadString(); // def name not necessary because we copy it from the existing cloned object
+        obj.RefId = reader.ReadInt32();
+        obj.StackSize = reader.ReadInt32();
+        obj.Components.Read(reader);
+        obj.ObjectSynced();
+        return obj;
+    }
+
+    public static Entity Create(IDataReader r)
+    {
+        string defName = r.ReadString();
+        var def = Core.Def.Get<ItemDef>(defName);
+        var profile = Core.Def.GetDef(r.ReadString());
+        var obj = def.Create(profile);
+        obj.RefId = r.ReadInt32();
+        var amount = r.ReadInt32();
+        obj._stackSize = amount < 0 ? def.StackCapacity : amount;
+        obj.OwnerId = r.ReadEntityRefId();
+        obj.Components.Read(r);
+        return obj;
+    }
+
+    public static Entity Create(IDataReader r, WorldBase entityResolver)
+    {
+        string defName = r.ReadString();
+        var def = Core.Def.Get<ItemDef>(defName);
+        var profile = Core.Def.GetDef(r.ReadString());
+        var obj = def.Create(profile);
+        obj.World = entityResolver;
+        obj.RefId = r.ReadInt32();
+        var amount = r.ReadInt32();
+        obj._stackSize = amount < 0 ? def.StackCapacity : amount;
+        obj.OwnerId = r.ReadEntityRefId();
+        obj.Components.Read(r);
+        return obj;
+    }
+
+    public static Entity CreateOld(IDataReader r)
+    {
+        string defName = r.ReadString();
+        var def = Core.Def.Get<ItemDef>(defName);
+        var profile = Core.Def.GetDef(r.ReadString());
+        var obj = def.Create(profile);
+        obj.RefId = r.ReadInt32();
+        var amount = r.ReadInt32();
+        obj._stackSize = amount < 0 ? def.StackCapacity : amount;
+        obj.Components.Read(r);
+        return obj;
+    }
+
+    public virtual void Draw(MySpriteBatch sb, DrawObjectArgs e)
+    {
+        foreach (var comp in this.Components.Values)
+            comp.Draw(sb, e);
+    }
+
+    public static void DrawIcon(Bone body, int w, int h, float scale = 1)
+    {
+        // same as Body.RenderNewererest
+        GraphicsDevice gd = Game1.Instance.GraphicsDevice;
+        var sprite = body.Sprite;
+        var loc = new Vector2(0, 0);
+        Effect fx = Renderer.Effect;// Game1.Instance.Content.Load<Effect>("blur");
+        MySpriteBatch mysb = new MySpriteBatch(gd);
+        fx.CurrentTechnique = fx.Techniques["EntitiesFog"];
+        fx.Parameters["Viewport"].SetValue(new Vector2(w, h));
+        Sprite.Atlas.Begin(fx);
+        fx.CurrentTechnique.Passes["Pass1"].Apply();
+        loc += sprite.OriginGround;
+        body.DrawGhost(mysb, loc * scale, Vector4.One, Vector4.One, Color.White, Color.Transparent, 0, scale, 0, SpriteEffects.None, 1f, 0.5f);
+        mysb.Flush();
+    }
+
+    public void DrawPreview(MySpriteBatch sb, MapView view, Vector3 global)
+    {
+        var body = this.Body;
+        var pos = view.GetScreenPositionFloat(global);
+        pos += body.OriginGroundOffset * view.Zoom;
+        // TODO: fix difference between tint and material in this drawtree method
+        var tint = Color.White * .5f;
+        //body.DrawGhost(this, sb, pos, Color.White, Color.White, tint, Color.Transparent, 0, cam.Zoom, 0, SpriteEffects.None, 0.5f, global.GetDrawDepth(Engine.Map, cam));
+        //var depth = global.GetDrawDepth(view.Camera);
+        var depth = view.GetDrawDepth(global);
+
+        body.DrawGhost(this, sb, pos, Vector4.One, Vector4.One, tint, Color.Transparent, 0, view.Zoom, 0, SpriteEffects.None, 0.5f, depth);
+    }
+
+    public void DrawPreview(MySpriteBatch sb, RenderContext ctx, InteractionTarget target, bool precise)
+    {
+        if (target.Type != TargetType.Cell)
+            return;
+
+        var blockHeight = Block.GetBlockHeight(target.Map, target.Global);
+        var global = target.Global + target.Face * new Vector3(1, 1, blockHeight) + (precise ? target.Precise : Vector3.Zero);
+        this.DrawPreview(sb, ctx.View, global);
+    }
+    public GameObject EnumerateChildren()
+    {
+        this.ChildrenSequence = 0;
+        var list = new List<GameObjectSlot>();
+        foreach (var comp in this.Components.Values)
+        {
+            comp.GetChildren(list);
+        }
+
+        foreach (var child in list)
+        {
+            child.ID = this.ChildrenSequence;
+        }
+        this.ChildrenSequence = 0;
+        return this;
+    }
+
+    public GameObject EnumerateSlots()
+    {
+        this._cachedSlots = [.. Components.Values
+            .SelectMany(c => c.GetSlots())
+            .Select((slot, index) => { slot.ID = index; return slot; })];
+        return this;
+    }
+
+    public bool ExistsOn(MapBase map) => this.Transform.IsSpawnedIn(map);
+
+    public T GetComponent<T>() where T : EntityComp
+        => this.Components.GetComponent<T>();
+
+    public EntityComp GetComponent(Type type)
+        => this.Components.GetComponent(type);
+
+    public IEnumerable<IntVec3> GetOccupyingCells()
+        => this.Def.OccupyingCellsStanding(this.Global.ToCell());
+
+    public T GetProfile<T>() where T : Def
+        => this.Profile as T;
+
+    public GameObjectSlot GetSlot(int slotId)
+        => this._cachedSlots[slotId];
+
+    public byte[] GetSnapshotData()
+    {
+        var mem = new MemoryStream();
+        var w = new DataWriter(mem);
+        this.Write(w);
+        return mem.ToArray();
+    }
+
+    public Sprite GetSprite() => this.CachedSprite ??= this.SpriteComp?.Sprite;
+
+    public Sprite GetSpriteOrDefault() => this.GetSprite() ?? Sprite.Default;
+
+    public IEnumerable<Control> GetTooltipFooter()
+    {
+        yield return new LabelNew($"{nameof(this.RefId)}: {this.RefId}");
+    }
+
+    public void GetTooltipHeader(Control tooltip)//Message msg)
+    {
+        var qualityColor = this.QualityColor;// this.GetNameplateColor();
+        tooltip.Color = qualityColor;
+        var namelabel = new LabelNew(Vector2.Zero, this.Name, qualityColor, Color.Black, UIManager.FontBold)
+        {
+            TintFunc = () => this.QualityColor,
+            TextFunc = () => this.Name
+        };
+        tooltip.AddControlsBottomLeft(namelabel);
+
+        foreach (var comp in Components.Values)
+            comp.OnTooltipCreated(tooltip);
+
+        var value = this.GetValueScore();
+        if (value > 0)
+            tooltip.AddControlsBottomLeft(new Label($"Value: {value * this.StackSize} ({value})"));
+    }
+
+    public int GetValueScore()
+    {
+        if (this.Def.BaseValue == 0)
+            return 0;
+        var qualityMultiplier = this.GetComponent<QualityComp>()?.Tier.Multiplier ?? 1;
+        var bones = this.Body.GetAllBones();
+        var value = 0;
+        foreach (var b in bones)
+            value += b.Material?.ValueBase ?? 0;
+        return (int)(value * this.Def.BaseValue * qualityMultiplier);
+    }
+
+    public int GetValueTotal()
+        => this.GetValueScore() * this.StackSize;
+
+    public bool HasComponent<T>() where T : EntityComp
+        => this.Components.TryGetComponent<T>(out var _);
+
+    public bool HasMatchingBody(GameObject otherItem)
+    {
+        return this.SpriteComp.HasMatchingBody(otherItem);
+    }
+
+    public bool IsInInteractionRange(InteractionTarget target)
+    {
+        if (target.Type == TargetType.Cell)
+        {
+            var actorCoords = this.Global;
+            var actorBox = new BoundingBox(actorCoords - new Vector3(1, 1, 1), actorCoords + new Vector3(1, 1, this.Physics.Height + 2));
+            var targetBox = new BoundingBox(target.Global - new Vector3(.5f, .5f, .5f), target.Global + new Vector3(1.5f, 1.5f, 1.5f));
+            var result = actorBox.Intersects(targetBox);
+            if (!result)
+            {
+                throw new Exception();
+            }
+            return result;
+        }
+        else if (target.Type == TargetType.Entity)
+        {
+            var cylinderTarget = new BoundingCylinder(target.Global, .5f, target.Object.Physics.Height);
+            var cylinderActor = new BoundingCylinder(this.Global - Vector3.UnitZ, Interaction.DefaultRange, this.Physics.Height + 2);
+            var result = cylinderActor.Intersects(cylinderTarget);
+            if (!result)
+            {
+                throw new Exception();
+            }
+            return result;
+        }
+        throw new Exception();
+    }
+
     public static void LoadTemplates()
     {
         AddTemplate(EntityFactory.Request(ActorDnaDefOf.Npc, RoleMetaDefOf.Adventurer).Create());
@@ -99,13 +667,216 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         AddTemplate(ItemDefOf.Coins.Create());
     }
 
+    public bool Matches(GameObject other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        if (this == other)
+            return true;
+
+        if (other.Def != null && this.Def != other.Def)
+            return false;
+
+        if (other.Profile is not null && this.Profile != other.Profile)
+            return false;
+
+        if (!this.HasMatchingBody(other))
+            return false;
+
+        return true;
+    }
+
+    public GameObject ObjectSynced()
+    {
+        foreach (var comp in Components.Values)
+        {
+            comp.OnObjectSynced(this);
+        }
+
+        this.EnumerateChildren();
+        return this;
+    }
+
+    public void OnAttachedToMap()
+    {
+        this.Components.PostMapLoad();
+    }
+
+    [Obsolete("use ondespawn(mapbase oldmap) instead")]
+    public void OnDespawn()
+    {
+        throw new Exception();
+        if (!this.IsSpawned)
+            return;
+        var oldmap = this.Map;
+        this.OnDespawn(oldmap);
+    }
+    public void OnDespawn(MapBase oldMap)
+    {
+        foreach (var comp in this.Components.Values.ToList())
+            comp.OnDespawn(oldMap);
+        oldMap.Events.Unsubscribe(this);
+    }
+
+    public SaveTag Save(string name = "")
+        => new(SaveTag.Types.Compound, name, this.SaveInternal());
+
+    public Entity SetStackSize(int value)
+    {
+        this.StackSize = value;
+        return this as Entity;
+    }
+
+    public virtual void Tick()
+    {
+        this.Components.Tick();
+    }
+
+    public Memory ToMemory(GameObject actor) => new(this, 100, 100, 1, actor);
+
+    public GameObjectSlot ToSlotLink(int amount = 1) => new() { Link = this };
+
+    public override string ToString()
+        => $"{this.Net?.ToString()} [{this.RefId}] {this.Name}";
+
+    public bool TryGetComponent<T>(out T component) where T : EntityComp
+    {
+        var result = this.Components.TryGetComponent<T>(out var c);
+        component = (T)c;
+        return result;
+    }
+
+    public bool TryGetComponent<T>(Action<T> action) where T : EntityComp
+    {
+        T component = this.GetComponent<T>();
+        if (component is null)
+        {
+            return false;
+        }
+
+        action(component);
+        return true;
+    }
+
+    public bool TryGetComponent<T>(string name, out T component) where T : EntityComp
+        => this.TryGetComponent(out component);
+
+    public void Write(IDataWriter w)
+    {
+        w.Write(this.Def);
+        w.Write(this.Profile?.Name ?? "");
+        if (Core.Def.GetDef(this.Def.Name) is null)
+            throw new Exception();
+        w.Write(this.RefId);
+        w.Write(this.StackSize);
+        w.Write(this.OwnerId);
+        this.Components.Write(w);
+    }
+
+    public string DebugName { get { return $"[{this.RefId}]{this.Name}"; } }
+
+    [InspectorHidden]
+    public DefComponent DefComponent => field ??= this.GetComponent<DefComponent>();
+
+    public InventoryComp Inventory => this.GetComponent<InventoryComp>();
+
+    public bool IsDisposed { get; private set; }
+
+    public bool IsDisposedOld => this.RefId > 0 && this.Net is null;
+
+    public bool IsRegistered => this.RefId > 0;
+    /// <summary>
+    /// Returns the cell the entity moved from, determined by its velocity
+    /// </summary>
+    public IntVec3 LastCell => this.Global - this.Velocity.Normalized();
+
+    public MaterialDef Material => this.SpriteComp.GetMaterial(this.Body);
+
+    public NeedsComp Needs => this.GetComponent<NeedsComp>();
+
+    /// <summary>
+    /// Returns the next cell the entity will enter determined by its velocity vector
+    /// </summary>
+    public IntVec3 NextCell => this.Global + this.Velocity.Normalized();
+
+    [InspectorHidden]
+    public PhysicsComp Physics => field ??= this.GetComponent<PhysicsComp>();
+
+    public QualityDef? Quality => this.QualityComp?.Tier;
+
+    public Color QualityColor => this.QualityComp?.Tier.Color ?? Color.White;
+
+    [InspectorHidden]
+    public ResourcesComp Resources => field ??= this.GetComponent<ResourcesComp>();
+
+    //[InspectorHidden]
+    //public SpellsComp Spellbook => field ??= this.GetComponent<SpellsComp>();
+
+    [InspectorHidden]
+    public SpriteComp SpriteComp => field ??= this.GetComponent<SpriteComp>();
+
+    public int StackAvailableSpace => this.StackMax - this.StackSize;
+
+    [InspectorHidden]
+    public TransformComp Transform => field ??= this.GetComponent<TransformComp>();
+
+    #region IContextable implementations
+    public void GetContextActions(GameObject playerEntity, ContextArgs a)
+    {
+        if (playerEntity is null)
+            return;
+
+        foreach (var c in this.Components.Values)
+            c.GetClientActions(this, a.Actions);
+    }
+    #endregion
+    #region ISelectable implementations
+    public bool Exists => this.IsSpawned;
+
+    public virtual IEnumerable<Control> GetSelectionDetails()
+    {
+        yield break;
+    }
+    #endregion
+    #region ISlottable implementations
+    public Color GetSlotColor() => this.GetNameplateColor();
+
+    public string GetCornerText() => this.StackSize.ToString();
+
+    public void DrawUI(SpriteBatch sb, Vector2 pos)
+    {
+        var sprite = this.GetSpriteOrDefault();
+        var source = sprite.GetSourceRect();
+        sprite.Draw(sb, pos - new Vector2(source.Width, source.Height) * 0.5f, Color.White, 0, Vector2.Zero, 1, SpriteEffects.None, 0);
+    }
+
+    public Icon GetIcon() => new(GetSpriteOrDefault());
+    #endregion
+    #region ITooltippable implementations
+    public Color? TooltipColor => this.QualityComp?.Tier.Color;
+
+    public IEnumerable<Control> GetTooltipControls()
+    {
+        var box = new GroupBox();
+        this.GetTooltipHeader(box);
+        foreach (var ctrl in this.GetTooltipExtra())
+            box.AddControlsBottomLeft(ctrl);
+        foreach (var comp in this.Components.Values)
+            foreach (Control ctrl in comp.GetTooltipControls())
+                box.AddControlsBottomLeft(ctrl);
+        foreach (var ctrl in this.GetTooltipFooter())
+            box.AddControlsBottomLeft(ctrl);
+        yield return box;
+    }
+    #endregion
+
     #region Common Properties
     public virtual string Name
     {
-        get => $"{this.GetInfo().ParentName}{(this.StackSize > 1 ? $" ({this.StackSize})" : "")}";
+        get => $"{this.DefComponent.ParentName}{(this.StackSize > 1 ? $" ({this.StackSize})" : "")}";
         set
         {
-            var info = GetInfo();
+            var info = DefComponent;
             info.ParentName = value;
         }
     }
@@ -113,7 +884,9 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
 
     public EntityRefId OwnerId { get; private set; } = EntityRefId.Null;
+
     public bool HasOwner => this.OwnerId != EntityRefId.Null;
+
     public void SetOwnerNew(Entity actor)
         => this.SetOwnerNew(actor.RefId);
 
@@ -152,7 +925,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         }
     }
     public Town Town;
-   
+
     public virtual IEnumerable<Control> GetInspectorControls()
     {
         yield return new LabelNew(() => $"Owner: {this.World.Resolve(this.OwnerId)?.Name ?? "<unassigned>"}");
@@ -164,14 +937,14 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
             yield return groupbox;
         }
     }
-    
+
     public virtual IEnumerable<(string label, Type type)> GetInspectorTabs() { yield break; }
-    
+
     internal void AttackTelegraph(GameObject parent)
     {
         throw new NotImplementedException();
     }
-    
+
     public void ToggleForbidden()
     {
         this.IsForbidden = !this.IsForbidden;
@@ -222,7 +995,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         get => this.Transform.Global;
         set => this.Transform.Global = value;
     }
-    
+
     public Vector3 Velocity
     {
         get => this.Transform.Velocity;
@@ -261,7 +1034,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     //    else
     //        this.World?.Events.Post(new EntityStackChangedEvent(this as Entity, -amount));
     //}
-    
+
     //public void Add(int amount)
     //{
     //    if (amount <= 0)
@@ -292,131 +1065,39 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
             if (value == 0)
             {
-                
+
             }
             else if (value < 0)
                 throw new Exception();
             this.World?.Events.Post(new EntityStackChangedEvent(this as Entity));
         }
     }
-    public bool IsStackFull => this.StackSize == this.StackMax; 
+    public bool IsStackFull => this.StackSize == this.StackMax;
     public Bone Body => this.SpriteComp.Body;
     internal MaterialDef PrimaryMaterial => this.Body.Material;
-    
+
     public bool IsForbidden;
-    //public bool IsSpawned => this._map is not null;
     public bool IsSpawned => this.Transform.IsSpawned;
     public bool IsReserved => this.Map?.Town.ReservationManager.IsReserved(this) ?? false;
-    public bool IsPlayerControlled => this.Net.GetPlayers().Any(p => p.ControllingEntity == this); 
+    public bool IsPlayerControlled => this.Net.GetPlayers().Any(p => p.ControllingEntity == this);
     public virtual bool IsHaulable => this.Def.IsHaulable;
     public Entity Hauled => this.Inventory?.HaulSlot.Object as Entity;
     public bool IsHauling => this.Hauled is not null;
     public GameObjectSlot Slot;
     #endregion
-    public GameObject Clone(int amount = -1)
-    {
-        var obj = this.Def.Create(this.Profile);
-        foreach (var comp in this.Components.Values)
-            obj.GetComponent(comp.GetType()).CopyFrom(comp);
-        obj._stackSize = amount < 0 ? this.StackSize : amount;
-        //obj.Name = this.Name;
-        return obj;
-    }
-    
-    public Entity SetStackSize(int value)
-    {
-        this.StackSize = value;
-        return this as Entity;
-    }
-   
-    public QualityDef? Quality => this.QualityComp?.Tier;
-    public Color QualityColor => this.QualityComp?.Tier.Color ?? Color.White;
-
-    DefComponent _info;
-    public DefComponent GetInfo()
-    {
-        return this._info ??= GetComponent<DefComponent>("Info");
-    }
-    [InspectorHidden]
-    public DefComponent DefComponent => field ??= this.GetComponent<DefComponent>();
-
-    [InspectorHidden]
-    public TransformComp Transform => field ??= this.GetComponent<TransformComp>();
-
-    [InspectorHidden]
-    public PhysicsComp Physics => field ??= this.GetComponent<PhysicsComp>();
-
-    [InspectorHidden]
-    public SpriteComp SpriteComp => field ??= this.GetComponent<SpriteComp>();
-
-    public InventoryComp Inventory => this.GetComponent<InventoryComp>();
-    public NeedsComp Needs => this.GetComponent<NeedsComp>();
-
-    [InspectorHidden]
-    public ResourcesComp Resources => field ??= this.GetComponent<ResourcesComp>();
-
-    [InspectorHidden]
-    public SpellsComp Spellbook => field ??= this.GetComponent<SpellsComp>();
-
-    [InspectorHidden]
-    internal StatsComp StatsOld => field ??= this.GetComponent<StatsComp>();
-
-    public EntityCompCollection Components;
-
-    internal T GetComponent<T>(string name) where T : EntityComp
-        => this.GetComponent<T>();
-    
-    public EntityComp GetComponent(Type type)
-        => this.Components.GetComponent(type);
-    
-    public T GetComponent<T>() where T : EntityComp 
-        => this.Components.GetComponent<T>();
-    
-    public bool HasComponent<T>() where T : EntityComp 
-        => this.Components.TryGetComponent<T>(out var _);
-    
-    public bool TryGetComponent<T>(string name, out T component) where T : EntityComp 
-        => this.TryGetComponent(out component);
-    
-    public bool TryGetComponent<T>(out T component) where T : EntityComp
-    {
-        var result = this.Components.TryGetComponent<T>(out var c);
-        component = (T)c;
-        return result;
-    }
-
-    public bool TryGetComponent<T>(Action<T> action) where T : EntityComp
-    {
-        T component = this.GetComponent<T>();
-        if (component is null)
-        {
-            return false;
-        }
-
-        action(component);
-        return true;
-    }
-
-    public virtual void Tick()
-    {
-        this.Components.Tick();
-    }
-
-    public override string ToString()
-        => $"{this.Net?.ToString()} [{this.RefId}] {this.Name}";
 
     #region Children
     byte _ChildrenSequence = 0;
     public byte ChildrenSequence
     {
         get => _ChildrenSequence++;
-        private set => _ChildrenSequence = value; 
+        private set => _ChildrenSequence = value;
     }
     byte _ContainerSequence = 0;
     byte ContainerSequence
     {
         get => _ContainerSequence++;
-        set => _ContainerSequence = value; 
+        set => _ContainerSequence = value;
     }
     public List<GameObjectSlot> GetChildren()
     {
@@ -454,649 +1135,6 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     }
     #endregion
 
-    public GameObject EnumerateChildren()
-    {
-        this.ChildrenSequence = 0;
-        var list = new List<GameObjectSlot>();
-        foreach (var comp in this.Components.Values)
-        {
-            comp.GetChildren(list);
-        }
-
-        foreach (var child in list)
-        {
-            child.ID = this.ChildrenSequence;
-        }
-        this.ChildrenSequence = 0;
-        return this;
-    }
-
-    GameObjectSlot[] _cachedSlots;
-
-    public GameObject EnumerateSlots()
-    {
-        this._cachedSlots = [.. Components.Values
-            .SelectMany(c => c.GetSlots())
-            .Select((slot, index) => { slot.ID = index; return slot; })];
-        return this;
-    }
-
-    public GameObjectSlot GetSlot(int slotId)
-        => this._cachedSlots[slotId];
-    
-    public void GetTooltipHeader(Control tooltip)//Message msg)
-    {
-        var qualityColor = this.QualityColor;// this.GetNameplateColor();
-        tooltip.Color = qualityColor;
-        var namelabel = new LabelNew(Vector2.Zero, this.Name, qualityColor, Color.Black, UIManager.FontBold)
-        {
-            TintFunc = () => this.QualityColor,
-            TextFunc = () => this.Name
-        };
-        tooltip.AddControlsBottomLeft(namelabel);
-
-        foreach (var comp in Components.Values)
-            comp.OnTooltipCreated(tooltip);
-
-        var value = this.GetValueScore();
-        if (value > 0)
-            tooltip.AddControlsBottomLeft(new Label($"Value: {value * this.StackSize} ({value})"));
-    }
-
-    public IEnumerable<Control> GetTooltipFooter()
-    {
-        yield return new LabelNew($"{nameof(this.RefId)}: {this.RefId}");
-    }
-
-    [Obsolete("use ondespawn(mapbase oldmap) instead")]
-    public void OnDespawn()
-    {
-        throw new Exception();
-        if (!this.IsSpawned)
-            return;
-        var oldmap = this.Map;
-        this.OnDespawn(oldmap);
-    }
-    public void OnDespawn(MapBase oldMap)
-    {
-        foreach (var comp in this.Components.Values.ToList())
-            comp.OnDespawn(oldMap);
-        oldMap.Events.Unsubscribe(this);
-    }
-    
-    internal virtual void OnSpawn(MapBase newMap)
-    {
-        this.Parent = null;
-        this.Map = newMap;
-        if (!newMap.TryGetChunk(this.Global, out var chunk))
-            throw new Exception("Chunk not loaded");
-
-        foreach (var comp in this.Components.Values)
-        {
-            comp.OnSpawn(newMap);
-            comp.OnAttachedToMap();
-        }
-    }
-  
-    public virtual void Draw(MySpriteBatch sb, DrawObjectArgs e)
-    {
-        foreach (var comp in this.Components.Values)
-            comp.Draw(sb, e);
-    }
-
-    internal void DrawMouseover(MySpriteBatch sb, RenderContext ctx)
-    {
-        foreach (var comp in this.Components.Values)
-            comp.DrawMouseover(sb, ctx);
-    }
-    internal void DrawInterface(SpriteBatch sb, MapView viewport)
-    {
-        foreach (var comp in this.Components.Values)
-            comp.DrawUI(sb, viewport);
-    }
-
-    public void DrawPreview(MySpriteBatch sb, RenderContext ctx, InteractionTarget target, bool precise)
-    {
-        if (target.Type != TargetType.Cell)
-            return;
-
-        var blockHeight = Block.GetBlockHeight(target.Map, target.Global);
-        var global = target.Global + target.Face * new Vector3(1, 1, blockHeight) + (precise ? target.Precise : Vector3.Zero);
-        this.DrawPreview(sb, ctx.View, global);
-    }
-
-    public void DrawPreview(MySpriteBatch sb, MapView view, Vector3 global)
-    {
-        var body = this.Body;
-        var pos = view.GetScreenPositionFloat(global);
-        pos += body.OriginGroundOffset * view.Zoom;
-        // TODO: fix difference between tint and material in this drawtree method
-        var tint = Color.White * .5f;
-        //body.DrawGhost(this, sb, pos, Color.White, Color.White, tint, Color.Transparent, 0, cam.Zoom, 0, SpriteEffects.None, 0.5f, global.GetDrawDepth(Engine.Map, cam));
-        //var depth = global.GetDrawDepth(view.Camera);
-        var depth = view.GetDrawDepth(global);
-
-        body.DrawGhost(this, sb, pos, Vector4.One, Vector4.One, tint, Color.Transparent, 0, view.Zoom, 0, SpriteEffects.None, 0.5f, depth);
-    }
-
-    Sprite CachedSprite;
-    public ContainerList Container;
-    public InventoryList ContainerNew;
-
-    public Sprite GetSprite() => this.CachedSprite ??= this.SpriteComp?.Sprite;
-    
-    public Sprite GetSpriteOrDefault() => this.GetSprite() ?? Sprite.Default;
-    
-    public Icon GetIcon() => new(GetSpriteOrDefault());
-
-    public byte[] GetSnapshotData()
-    {
-        var mem = new MemoryStream();
-        var w = new DataWriter(mem);
-        this.Write(w);
-        return mem.ToArray();
-    }
-   
-    public void Write(IDataWriter w)
-    {
-        w.Write(this.Def);
-        w.Write(this.Profile?.Name ?? "");
-        if (Core.Def.GetDef(this.Def.Name) is null)
-            throw new Exception();
-        w.Write(this.RefId);
-        w.Write(this.StackSize);
-        w.Write(this.OwnerId);
-        this.Components.Write(w);
-    }
-
-    public static Entity Create(IDataReader r, WorldBase entityResolver)
-    {
-        string defName = r.ReadString();
-        var def = Core.Def.Get<ItemDef>(defName);
-        var profile = Core.Def.GetDef(r.ReadString());
-        var obj = def.Create(profile);
-        obj.World = entityResolver;
-        obj.RefId = r.ReadInt32();
-        var amount = r.ReadInt32();
-        obj._stackSize = amount < 0 ? def.StackCapacity : amount;
-        obj.OwnerId = r.ReadEntityRefId();
-        obj.Components.Read(r);
-        return obj;
-    }
-
-    public static Entity Create(IDataReader r)
-    {
-        string defName = r.ReadString();
-        var def = Core.Def.Get<ItemDef>(defName);
-        var profile = Core.Def.GetDef(r.ReadString());
-        var obj = def.Create(profile);
-        obj.RefId = r.ReadInt32();
-        var amount = r.ReadInt32();
-        obj._stackSize = amount < 0 ? def.StackCapacity : amount;
-        obj.OwnerId = r.ReadEntityRefId();
-        obj.Components.Read(r);
-        return obj;
-    }
-
-    public static Entity CreateOld(IDataReader r)
-    {
-        string defName = r.ReadString();
-        var def = Core.Def.Get<ItemDef>(defName);
-        var profile = Core.Def.GetDef(r.ReadString());
-        var obj = def.Create(profile);
-        obj.RefId = r.ReadInt32();
-        var amount = r.ReadInt32();
-        obj._stackSize = amount < 0 ? def.StackCapacity : amount;
-        obj.Components.Read(r);
-        return obj;
-    }
-
-    public static GameObject CloneTemplate(int templateID, IDataReader reader)
-    {
-        GameObject obj = CloneTemplate(templateID);
-        _ = reader.ReadString(); // def name not necessary because we copy it from the existing cloned object
-        obj.RefId = reader.ReadInt32();
-        obj.StackSize = reader.ReadInt32();
-        obj.Components.Read(reader);
-        obj.ObjectSynced();
-        return obj;
-    }
-   
-    public GameObject ObjectSynced()
-    {
-        foreach (var comp in Components.Values)
-        {
-            comp.OnObjectSynced(this);
-        }
-
-        this.EnumerateChildren();
-        return this;
-    }
-   
-    public SaveTag Save(string name = "")
-        => new(SaveTag.Types.Compound, name, this.SaveInternal());
-
-    internal List<SaveTag> SaveInternal()
-    {
-        var data = new List<SaveTag>
-        {
-            this.Def.Name.Save("Def"),
-            this._stackSize.Save("Stack"),
-            this.Components.Save("Components")
-        };
-        if (this.Profile is not null)
-            data.Add(this.Profile.Save("ProfileID"));
-        data.Add(((int)this.RefId).Save("InstanceID"));
-        return data;
-    }
-
-    /// <summary>
-    /// Creates an object from a savetag node.
-    /// </summary>
-    /// <param name="tag">A tag with a list of tags as its value.</param>
-    /// <returns></returns>
-    internal static GameObject Load(SaveTag tag, WorldBase entityResolver)
-    {
-        tag.TryGetTagValueOrDefault("Def", out string defName);
-        var def = Core.Def.Get<ItemDef>(defName);
-        Def profile = null;
-        if (tag.TryGetTagValueOrDefault("ProfileID", out string profileName)) profile = Core.Def.GetDef(profileName);
-
-        if (def is null)
-            return null;
-        var obj = def.Create(profile);
-        obj.World = entityResolver; // to resolve child entities (like inventory items saved as entityrefids)
-        if (tag.TryGetTagValueOrDefault("InstanceID", out int refid))
-            obj.RefId = refid;
-        tag.TryGetTagValue<int>("Stack", v => obj._stackSize = v);
-        obj.Components.Load(tag["Components"]);
-        //obj.ResetName();
-        return obj;
-    }
-
-    /// <summary>
-    /// Creates an object from a savetag node.
-    /// </summary>
-    /// <param name="tag">A tag with a list of tags as its value.</param>
-    /// <returns></returns>
-    internal static GameObject Load(SaveTag tag)
-    {
-        tag.TryGetTagValueOrDefault("Def", out string defName);
-        var def = Core.Def.Get<ItemDef>(defName);
-        Def profile = null;
-        if (tag.TryGetTagValueOrDefault("ProfileID", out string profileName)) profile = Core.Def.GetDef(profileName);
-
-        if (def is null)
-            return null;
-        var obj = def.Create(profile);
-        tag.TryGetTagValueOrDefault("InstanceID", out obj.RefId);
-        tag.TryGetTagValue<int>("Stack", v=> obj._stackSize = v);
-        obj.Components.Load(tag["Components"]);
-        obj.ResetName();
-        return obj;
-    }
-
-    internal ContextAction GetContextRB(GameObject player)
-    {
-        var list = new List<ContextAction>();
-        foreach (var c in this.Components.Values)
-        {
-            var a = c.GetContextRB(this, player);
-            if (a is null)
-                list.Add(a);
-        }
-        return list.FirstOrDefault();
-    }
-
-    internal ContextAction GetContextActivate(GameObject player)
-    {
-        var list = new List<ContextAction>();
-        foreach (var c in this.Components.Values)
-        {
-            var a = c.GetContextActivate(this, player);
-            if (a is null)
-            {
-                list.Add(a);
-            }
-        }
-        return list.FirstOrDefault();
-    }
-
-    public void GetContextActions(GameObject playerEntity, ContextArgs a)
-    {
-        if (playerEntity is null)
-            return;
-
-        foreach (var c in this.Components.Values)
-            c.GetClientActions(this, a.Actions);
-    }
-
-    public bool IsDisposedOld => this.RefId > 0 && this.Net is null;
-
-    public bool IsDisposed { get; private set; }
-
-
-    [Obsolete("use world.disposeandsync")]
-    internal void SyncDispose()
-    {
-        throw new Exception();
-    }
-
-    internal void OnDispose()
-    {
-        this.IsDisposed = true;
-        foreach (var c in this.Components.Values)
-            c.OnDispose();
-    }
-    
-    public bool IsInInteractionRange(InteractionTarget target)
-    {
-        if (target.Type == TargetType.Cell)
-        {
-            var actorCoords = this.Global;
-            var actorBox = new BoundingBox(actorCoords - new Vector3(1, 1, 1), actorCoords + new Vector3(1, 1, this.Physics.Height + 2));
-            var targetBox = new BoundingBox(target.Global - new Vector3(.5f, .5f, .5f), target.Global + new Vector3(1.5f, 1.5f, 1.5f));
-            var result = actorBox.Intersects(targetBox);
-            if (!result)
-            {
-                throw new Exception();
-            }
-            return result;
-        }
-        else if (target.Type == TargetType.Entity)
-        {
-            var cylinderTarget = new BoundingCylinder(target.Global, .5f, target.Object.Physics.Height);
-            var cylinderActor = new BoundingCylinder(this.Global - Vector3.UnitZ, Interaction.DefaultRange, this.Physics.Height + 2);
-            var result = cylinderActor.Intersects(cylinderTarget);
-            if (!result)
-            {
-                throw new Exception();
-            }
-            return result;
-        }
-        throw new Exception();
-    }
-
-    internal void OnMapLoaded(MapBase map)
-    {
-        //this.Map = map; // DONT set map here because this is called for every networkobject which includes inventory items, and unspawned items must NOT have their map field set
-        foreach (var comp in this.Components.Values)
-            comp.OnMapLoaded(this);
-    }
-
-    public bool HasMatchingBody(GameObject otherItem)
-    {
-        return this.SpriteComp.HasMatchingBody(otherItem);
-    }
-
-    public int StackAvailableSpace => this.StackMax - this.StackSize;
-
-    public bool CanAbsorb(GameObject otherItem, int amount = -1)
-    {
-        ArgumentNullException.ThrowIfNull(otherItem);
-
-        if (this.Def.IsSingleUnit)
-            return false;
-
-        if (this == otherItem)
-            return false;
-
-        if (this.IsStackFull)
-            return false;
-
-        if (otherItem.Def != null && this.Def != otherItem.Def)
-            return false;
-
-        if (otherItem.Profile is not null && this.Profile != otherItem.Profile)
-            return false;
-
-        if (!this.HasMatchingBody(otherItem))
-            return false;
-
-        if (amount == -1)
-            return true;
-
-        if (this.StackSize + amount > this.StackMax)
-            throw new Exception();
-
-        return true;
-    }
-    
-    public bool Matches(GameObject other)
-    {
-        ArgumentNullException.ThrowIfNull(other);
-
-        if (this == other)
-            return true;
-
-        if (other.Def != null && this.Def != other.Def)
-            return false;
-
-        if (other.Profile is not null && this.Profile != other.Profile)
-            return false;
-
-        if (!this.HasMatchingBody(other))
-            return false;
-
-        return true;
-    }
-    
-    internal GameObject ClearCarried()
-    {
-        var carried = this.Inventory.HaulSlot;
-        var obj = carried.Object;
-        carried.Clear();
-        return obj;
-    }
-  
-    internal List<GameObject> GetPossesions()
-        => NpcComponent.GetPossessions(this).Select(id => this.World.Resolve(id) as GameObject).ToList();
-    
-    internal NeedRuntime GetNeed(NeedDef def)
-        => this.GetComponent<NeedsComp>().NeedsNew[def];//.First(n => n.NeedDef == def);
-    
-    internal IEnumerable<NeedRuntime> GetNeeds(NeedCategoryDef cat)
-        => this.GetComponent<NeedsComp>().NeedsNew.Values.Where(n => n.NeedDef.CategoryDef == cat);
-    
-    internal BoundingBox GetBoundingBox(Vector3 global)
-        =>  this.Physics.GetBoundingBox(global);
-
-    internal BoundingBox GetBoundingBox(Vector3 global, float height)
-        => PhysicsComp.GetBoundingBox(global, height);
-    
-    internal bool IntersectsCorners(IntVec3 cell)
-        => this.GetBoundingBoxCorners().Any(c => c.ToCell() == cell);
-
-    internal IEnumerable<Vector3> GetBoundingBoxCorners()
-        => this.Physics.GetBoundingBoxCorners(this.Global);
-
-    internal IEnumerable<Vector3> GetBoundingBoxCorners(Vector3 global)
-        => this.Physics.GetBoundingBoxCorners(global);
-
-    /// <summary>
-    /// checks if the entity's bounding box intersects the specified cell at its current position
-    /// </summary>
-    /// <param name="cell"></param>
-    /// <returns></returns>
-    internal bool Intersects(IntVec3 cell)
-        => this.GetBoundingBox(this.Global).Intersects(new BoundingBox(new Vector3(cell.X - .5f, cell.Y - .5f, cell.Z), new Vector3(cell.X + .5f, cell.Y + .5f, cell.Z + 1)));
-    
-
-    /// <summary>
-    /// checks if the entity's bounding box will intersect the specified cell at the specified global position
-    /// </summary>
-    /// <param name="global"></param>
-    /// <param name="cell"></param>
-    /// <returns></returns>
-    internal bool Intersects(Vector3 global, IntVec3 cell) => this.GetBoundingBox(global).Intersects(new BoundingBox(new Vector3(cell.X - .5f, cell.Y - .5f, cell.Z), new Vector3(cell.X + .5f, cell.Y + .5f, cell.Z + 1)));
-    
-    internal bool Intersects(BoundingBox boundingBox) => this.GetBoundingBox(this.Global).Intersects(boundingBox);
-    
-    internal bool Intersects(Vector3 global, BoundingBox boundingBox) => this.GetBoundingBox(global).Intersects(boundingBox);
-    
-    /// <summary>
-    /// Returns the next cell the entity will enter determined by its velocity vector
-    /// </summary>
-    public IntVec3 NextCell => this.Global + this.Velocity.Normalized();
-    /// <summary>
-    /// Returns the cell the entity moved from, determined by its velocity
-    /// </summary>
-    public IntVec3 LastCell => this.Global - this.Velocity.Normalized();
-
-    internal Vector3 GetNextStep() => this.Global + PhysicsComp.Decelerate(this.Velocity);
-    
-    public static void DrawIcon(Bone body, int w, int h, float scale = 1)
-    {
-        // same as Body.RenderNewererest
-        GraphicsDevice gd = Game1.Instance.GraphicsDevice;
-        var sprite = body.Sprite;
-        var loc = new Vector2(0, 0);
-        Effect fx = Renderer.Effect;// Game1.Instance.Content.Load<Effect>("blur");
-        MySpriteBatch mysb = new MySpriteBatch(gd);
-        fx.CurrentTechnique = fx.Techniques["EntitiesFog"];
-        fx.Parameters["Viewport"].SetValue(new Vector2(w, h));
-        Sprite.Atlas.Begin(fx);
-        fx.CurrentTechnique.Passes["Pass1"].Apply();
-        loc += sprite.OriginGround;
-        body.DrawGhost(mysb, loc * scale, Vector4.One, Vector4.One, Color.White, Color.Transparent, 0, scale, 0, SpriteEffects.None, 1f, 0.5f);
-        mysb.Flush();
-    }
-
-    public bool Exists => this.IsSpawned;
-
-    public bool ExistsOn(MapBase map) => this.Transform.IsSpawnedIn(map);
-
-    internal void MoveOrder(InteractionTarget target, bool enqueue) 
-        => this.GetComponent<AIComp>().MoveOrder(target, enqueue);
-    
-    internal bool IsAt(Vector3 global)
-    {
-        var cylindermax = new BoundingCylinder(global, .1f, 1);
-        return cylindermax.Contains(this.Global);
-    }
-
-    internal void DrawAfter(MySpriteBatch sb, RenderContext ctx)
-    {
-        foreach (var comp in this.Components.Values)
-            comp.DrawAfter(sb, ctx);
-    }
-   
-    internal bool IsIndoors()
-    {
-        var region = this.Map.GetRegionAt(this.Global.Below().ToCell()); // TODO: find first solid block below object
-        return region != null && !region.Room.IsOutdoors;
-    }
-
-    internal bool IsForbiddable() => !this.HasComponent<NpcComponent>();
-    
-    internal void DrawHighlight(SpriteBatch sb, MapView viewport)
-    {
-        SpriteComp.DrawHighlight(this, sb, viewport);
-    }
-
-    internal void DrawBorder(SpriteBatch sb, MapView viewport)
-    {
-        var camera = viewport.Camera;
-        this.GetScreenBounds(viewport).DrawHighlightBorder(sb, .5f, camera.Zoom);
-    }
-   
-    static readonly Vector3[] HitboxCorners = [
-                new Vector3(.25f, .25f, 0),
-                new Vector3(-.25f, .25f, 0),
-                new Vector3(.25f, -.25f, 0),
-                new Vector3(-.25f, -.25f, 0)
-            ];
-
-    internal Vector3 GetCellStandingOn()
-    {
-        var global = this.Global;
-        var below = global.CeilingZ().Below().ToCell();
-        var belownode = this.Map.GetNodeAt(below);
-        if (belownode is not null)
-        {
-            return below;
-        }
-        //else check corners because it's standing on the edge of a block
-        foreach (var corner in HitboxCorners)
-        {
-            var pos = (global + corner).CeilingZ().Below().ToCell();
-            belownode = this.Map.GetNodeAt(pos);
-            if (belownode is not null)
-            {
-                return pos;
-            }
-        }
-        throw new Exception(); //thrown when actor was stuck inside a block
-    }
-
-    internal bool IsFootprintWithinCell(Vector3 target) => target.ContainsEntityFootprint(this);
-    
-    internal BoundingBox GetFootprint() => this.GetBoundingBox(this.Global, 0);
-    
-    public MaterialDef Material => this.SpriteComp.GetMaterial(this.Body);
-
-    internal bool HasFocus() => Ingame.Instance.ToolManager.ActiveTool?.Target?.Object == this;
-
-    internal void Sync(NetEndpoint net)
-    {
-        PacketEntitySync.Send(net, this);
-    }
-
-    internal void SyncWrite(IDataWriter w)
-    {
-        foreach (var comp in this.Components.Values)
-            comp.SyncWrite(w);
-    }
-
-    internal void SyncRead(IDataReader r)
-    {
-        foreach (var comp in this.Components.Values)
-            comp.SyncRead(this, r);
-    }
-
-    internal void SetOwner(GameObject actor) => this.SetOwner(actor != null ? actor.RefId : -1);
-    
-    internal void SetOwner(int actorID) => this.TryGetComponent<OwnershipComponent>(c => c.SetOwner(this, actorID));
-
-    internal bool IsPlant() => this.HasComponent<PlantComponent>();
-
-    internal SkillRuntime GetSkill(SkillDef skill) => this.GetComponent<SkillsComp>().GetSkill(skill);
-    
-    internal float TotalWeight => this.Physics.Weight * this.StackSize;
-
-    public Color? TooltipColor => this.QualityComp?.Tier.Color;
-
-    internal List<StatNewModifier> GetStatModifiers(StatDef statNewDef)
-    {
-        this.TryGetComponent<StatsComp>(out var stats);
-        return stats?.GetModifiers(statNewDef);
-    }
-
-    internal void AddResourceModifier(ResourceRateModifier resourceModifier)
-        => this.GetComponent<ResourcesComp>().AddModifier(resourceModifier);
-    
-    internal void AddStatModifier(StatNewModifier statNewModifier)
-        => this.GetComponent<StatsComp>().AddModifier(statNewModifier);
-    
-    public int GetValueScore()
-    {
-        if (this.Def.BaseValue == 0)
-            return 0;
-        var qualityMultiplier = this.GetComponent<QualityComp>()?.Tier.Multiplier ?? 1;
-        var bones = this.Body.GetAllBones();
-        var value = 0;
-        foreach (var b in bones)
-            value += b.Material?.ValueBase ?? 0;
-        return (int)(value * this.Def.BaseValue * qualityMultiplier);
-    }
-
-    public int GetValueTotal()
-        => this.GetValueScore() * this.StackSize;
-    
-    public virtual IEnumerable<Control> GetSelectionDetails()
-    {
-        yield break;
-    }
     #region packets
     static readonly int PacketSyncSetStacksize, PacketSyncAbsorb;
     static GameObject()
@@ -1113,7 +1151,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         this.Def = def;
         this._stackSize = amount < 0 ? this.Def.StackCapacity : amount;
     }
-    
+
     public void SyncSetStackSize(int v)
     {
         var net = this.Net;
@@ -1168,31 +1206,4 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         master.Absorb(slave);
     }
     #endregion
-   
-    public IEnumerable<IntVec3> GetOccupyingCells()
-        => this.Def.OccupyingCellsStanding(this.Global.ToCell());
-    
-    public void OnAttachedToMap()
-    {
-        this.Components.PostMapLoad();
-    }
-
-    public IEnumerable<Control> GetTooltipControls()
-    {
-        var box = new GroupBox();
-        this.GetTooltipHeader(box);
-        foreach (var ctrl in this.GetTooltipExtra())
-            box.AddControlsBottomLeft(ctrl);
-        foreach (var comp in this.Components.Values)
-            foreach (Control ctrl in comp.GetTooltipControls())
-                box.AddControlsBottomLeft(ctrl);
-        foreach (var ctrl in this.GetTooltipFooter())
-            box.AddControlsBottomLeft(ctrl);
-        yield return box;
-    }
-
-    protected virtual IEnumerable<Control> GetTooltipExtra()
-    {
-        yield break;
-    }
 }

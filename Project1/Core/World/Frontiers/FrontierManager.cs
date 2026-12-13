@@ -261,18 +261,13 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
     public override void Tick()
     {
         var world = this.World;
-        //float step = 1f / Ticks.PerGameHour;
-        //float step = 1f / Ticks.PerGameMinute
         float step = 1f / Ticks.FromMinutes(5);
         var snapshot = ActorPositions.ToList();
         var server = this.World.Net as Server;
         var isServer = server?.IsServer ?? false;
         foreach (var (actor, distance) in snapshot)
         {
-            //if (!this.IsEngaged(actor))
-            if (/*!this.World.Actions.HasActiveAction(actor) &&*/
-                //!this.World.Combat.IsEngaged(actor))
-                !WorldActionSystem.HasActiveAction(actor) &&
+            if (!WorldActionSystem.HasActiveAction(actor) &&
                 !EncounterSystem.IsEngaged(actor))
             {
                 var prevFrontier = this.GetFrontier(actor);
@@ -324,26 +319,14 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
     public FrontierRuntime? FrontierAt(WorldSpacePosition pos)
     {
         var distance = (int)Math.Ceiling(pos);
-        //if (distance == 0)
-        //    return null;
         for (byte i = 0; i < FrontiersByTier.Count; i++)
         {
-            //if (i < distance && distance <= i + 1)
             if (i <= distance && distance < i + 1)
             {
-                //var index = FrontiersByTier[(Tier)(byte)(i + 1)];
                 var index = FrontiersByTier[(Tier)i];
                 return this.Frontiers[index];
             }
         }
-        //var distance = (int)Math.Ceiling(pos);
-        //if (distance == 0)
-        //    return null;
-        //for (byte i = 0; i < FrontiersByTier.Count; i++)
-        //{
-        //    if (i < distance && distance <= i + 1)
-        //        return this.Frontiers[FrontiersByTier[(Tier)(byte)(i + 1)]].Def;
-        //}
         throw new ArgumentOutOfRangeException(nameof(pos), "World-space position out of bounds");
     }
 
@@ -354,20 +337,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         if (!this.ActorPositions.TryGetValue(actor, out WorldSpacePosition value))
             return null;
         return this.FrontierAt(value);
-        var distance = (int)Math.Ceiling(value);
-        //if (distance == 0)
-        //    return null;
-        for (byte i = 0; i < FrontiersByTier.Count; i++)
-        {
-            //if (i < distance && distance <= i + 1)
-            if (i <= distance && distance < i + 1)
-            {
-                //var index = FrontiersByTier[(Tier)(byte)(i + 1)];
-                var index = FrontiersByTier[(Tier)i];
-                return this.Frontiers[index];
-            }
-        }
-        throw new Exception("Actor distance out of bounds");
     }
 
 
@@ -399,9 +368,7 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         this.GetFrontier(actor)
             .AddActor(actor);
         this.BeginSchedule(actor);
-
-        //actor.Map?.Despawn(actor);
-            EntitySystem.Despawn(actor);
+        EntitySystem.Despawn(actor);
         this.World.Events.Post(new InhabitantPlacedInWorldEvent(actor, pos));
     }
 

@@ -77,7 +77,6 @@ public class StaticWorld : WorldBase
             this.Factions,
             this.Actions,
             this.LifeCycle
-            //new RecipeMasterySystem(this)
             );
 
         this.Events.Post(new WorldInitializingEvent(this));
@@ -104,15 +103,13 @@ public class StaticWorld : WorldBase
             this.DefaultBlock = BlockDefOf.Soil.Block;
         this.Name = (string)save["Name"].Value;
 
-        //this.Terraformers.LoadAbstract(save, "Mutators");
-        this.Terraformers = Terraformer.Defaults.Select(d => d.Create()).ToList(); // HACK
+        this.Terraformers = [.. Terraformer.Defaults.Select(d => d.Create())]; // HACK
 
         this.Population.TryLoad(save, "Population");
         var mapsList = save["Maps"].Value as List<SaveTag>;
         foreach (var tag in mapsList)
         {
             var map = StaticMap.Load(this, Vector2.Zero, tag);
-            //this.Maps.Add(map.Coordinates, map);
             this.AddMap(map);
         }
 
@@ -159,24 +156,20 @@ public class StaticWorld : WorldBase
         return box;
     }
 
-    //public override MapBase GetMap(int mapId) => this.Map;
-
-    internal FrontierDef /*void*/ PlaceAtRandom(Actor actor)
+    internal FrontierDef PlaceAtRandom(Actor actor)
     {
         return this.Space.PlaceAtRandom(actor);
     }
 
     internal SaveTag SaveToTag()
     {
-        var tag = base.Save();// new SaveTag(SaveTag.Types.Compound, "World");
+        var tag = base.Save();
         tag.Add(new SaveTag(SaveTag.Types.Int, "Seed", this.Seed));
         var currentRandomState = this.Random.Next();
         this.Random = new Random(currentRandomState);
         tag.Add(new SaveTag(SaveTag.Types.Int, "RandomState", currentRandomState));
         tag.Add(new SaveTag(SaveTag.Types.Double, "Time", this.Clock.TotalSeconds));
-        //this.CurrentTick.Save(tag, "CurrentTick");
         tag.Save("CurrentTick", this.currentTick);
-        //this.DefaultBlock.BaseID.Save(tag, "DefaultBlock");
         tag.SaveDef("DefaultBlock", this.DefaultBlock.BlockDef);
         this.Name.Save(tag, "Name");
         this.Population.Save(tag, "Population");
@@ -186,6 +179,14 @@ public class StaticWorld : WorldBase
             mapsTag.Add(map.Save());
         tag.Add(mapsTag);
         return tag;
+    }
+
+    public override bool DisposeEntity(EntityRefId netId)
+    {
+        if (!base.DisposeEntity(netId))
+            return false;
+        this.Events.Post(new EntityDisposedNewEvent(this, netId));
+        return true;
     }
 
     public override void Draw(SpriteBatch sb, Camera cam)
@@ -283,9 +284,8 @@ public class StaticWorld : WorldBase
     {
         this.PopulationManager.OnTargetSelected(info, selected);
     }
-    public override /*FrontierDef*/ void PlaceAt(Entity entity, WorldSpacePosition pos)
+    public override void PlaceAt(Entity entity, WorldSpacePosition pos)
     {
-        /*return*/
         this.Space.PlaceAt(entity, pos);
     }
 
@@ -303,7 +303,6 @@ public class StaticWorld : WorldBase
         this.PopulationManager.Tick();
         foreach (var comp in this.Comps)
             comp.Tick();
-        //this.Space.Tick();
         this.CurrentTick++;
     }
     public override void WriteData(IDataWriter w)
@@ -324,12 +323,4 @@ public class StaticWorld : WorldBase
 
     public StaticMap Map => this.Maps.First() as StaticMap;
     public override PopulationManager Population => this.PopulationManager;
-
-    public override bool DisposeEntity(EntityRefId netId)
-    {
-        if (!base.DisposeEntity(netId))
-            return false;
-        this.Events.Post(new EntityDisposedNewEvent(this, netId));
-        return true;
-    }
 }

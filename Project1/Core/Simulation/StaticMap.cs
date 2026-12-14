@@ -16,9 +16,7 @@ using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Towns;
-using Project1.Core.UI;
 using Project1.Core.UI.Hud;
-using Project1.Core.WorldGen;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
@@ -398,17 +396,17 @@ public sealed class StaticMap : MapBase, ITooltippable
         callback?.Invoke("Cacheing objects", 0);
         return true;
     }
-    public IEnumerable<(string, Action)> InitChunksNew()
-    {
-        yield return ("Post processing chunks", () =>
-        {
-            var sw = Stopwatch.StartNew();
-            this.ResetChunkEdges();
-            $"chunk edges reset in {sw.ElapsedMilliseconds} ms".ToConsole();
-        });
-        yield return ("Initializing Regions", this.Regions.Init);
-    }
-    void ResetChunkEdges()
+    //public IEnumerable<(string, Action)> InitChunksNew()
+    //{
+    //    yield return ("Post processing chunks", () =>
+    //    {
+    //        var sw = Stopwatch.StartNew();
+    //        this.ResetChunkEdges();
+    //        $"chunk edges reset in {sw.ElapsedMilliseconds} ms".ToConsole();
+    //    });
+    //    yield return ("Initializing Regions", this.Regions.Init);
+    //}
+    internal void ResetChunkEdges()
     {
         foreach (var ch in this.ActiveChunks.Values)
         {
@@ -511,176 +509,84 @@ public sealed class StaticMap : MapBase, ITooltippable
             return;
         chunk.InvalidateCell(global);
     }
-    public IEnumerable<(string, Action)> GetGenerationTasks()
-    {
-        var size = this.Size.Chunks;
-        var max = size * size;
-        var mutatorlist = this.World.Terraformers.ToList();
-        mutatorlist.ForEach(m => m.SetWorld(this.World));
-        var watch = new Stopwatch();
-        //var gradCache = new Dictionary<Chunk, Dictionary<IntVec3Local, double>>();
-        var gradCache = new Dictionary<Chunk, double[]>();
-        yield return ("Initializing Chunks", () =>
-        {
-            watch.Start();
-            for (int i = 0; i < size; i++)
-            {
-                for (int j = 0; j < size; j++)
-                {
-                    var pos = new Vector2(i, j);
-                    var chunk = Chunk.Create(this, pos);
-                    gradCache[chunk] = chunk.InitCells2();// WARNING!
-                    this.ActiveChunks.Add(GetChunkKey(pos), chunk);
-                }
-            }
-            watch.Stop();
-            $"chunks initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
-        }
-        );
-        //var gradients = gradCache.SelectMany(c => c.Value.Select(cc => (cc.Key.ToGlobal(c.Key), cc.Value))).ToDictionary(c => c.Item1, c => c.Value);
+    //public IEnumerable<(string, Action)> GetGenerationTasks()
+    //{
+    //    var size = this.Size.Chunks;
+    //    var max = size * size;
+    //    var mutatorlist = this.World.Terraformers.ToList();
+    //    mutatorlist.ForEach(m => m.SetWorld(this.World));
+    //    var watch = new Stopwatch();
+    //    //var gradCache = new Dictionary<Chunk, Dictionary<IntVec3Local, double>>();
+    //    var gradCache = new Dictionary<Chunk, double[]>();
+    //    yield return ("Initializing Chunks", () =>
+    //    {
+    //        watch.Start();
+    //        for (int i = 0; i < size; i++)
+    //        {
+    //            for (int j = 0; j < size; j++)
+    //            {
+    //                var pos = new Vector2(i, j);
+    //                var chunk = Chunk.Create(this, pos);
+    //                gradCache[chunk] = chunk.InitCells2();// WARNING!
+    //                this.ActiveChunks.Add(GetChunkKey(pos), chunk);
+    //            }
+    //        }
+    //        watch.Stop();
+    //        $"chunks initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
+    //    }
+    //    );
+    //    //var gradients = gradCache.SelectMany(c => c.Value.Select(cc => (cc.Key.ToGlobal(c.Key), cc.Value))).ToDictionary(c => c.Item1, c => c.Value);
 
-        foreach (var m in mutatorlist)
-        {
-            yield return ("Applying " + m.Def.LabelReadable, () =>
-            {
-                watch.Restart();
-                foreach (var chunk in this.ActiveChunks.Values)
-                {
-                    var cached = gradCache[chunk];
-                    chunk.InitCells3(m, cached);
-                    m.Finally(chunk, cached);
-                }
-                m.Generate(this);
-                watch.Stop();
+    //    foreach (var m in mutatorlist)
+    //    {
+    //        yield return ("Applying " + m.Def.LabelReadable, () =>
+    //        {
+    //            watch.Restart();
+    //            foreach (var chunk in this.ActiveChunks.Values)
+    //            {
+    //                var cached = gradCache[chunk];
+    //                chunk.InitCells3(m, cached);
+    //                m.Finally(chunk, cached);
+    //            }
+    //            m.Generate(this);
+    //            watch.Stop();
 
-                $"{m} finished in {watch.ElapsedMilliseconds} ms".ToConsole();
-            }
-            );
-        }
+    //            $"{m} finished in {watch.ElapsedMilliseconds} ms".ToConsole();
+    //        }
+    //        );
+    //    }
 
-        foreach (var a in this.InitChunksNew())
-            yield return a;
+    //    foreach (var a in this.InitChunksNew())
+    //        yield return a;
 
-        foreach (var a in finishCreatingNew())
-            yield return a;
+    //    foreach (var a in finishCreatingNew())
+    //        yield return a;
 
-        yield return  ("Detecting undiscovered areas", () => this.InitUndiscoveredAreas(null));
+    //    yield return  ("Detecting undiscovered areas", () => this.InitUndiscoveredAreas(null));
 
-        IEnumerable<(string, Action)> finishCreatingNew()
-        {
-            Stopwatch watch;
+    //    IEnumerable<(string, Action)> finishCreatingNew()
+    //    {
+    //        Stopwatch watch;
 
-            yield return ("Calculating light", () =>
-            {
-                watch = Stopwatch.StartNew();
-                this.InitializeLight();
-                watch.Stop();
-                $"light updated in {watch.ElapsedMilliseconds} ms".ToConsole();
-            }
-            );
-            yield return ("Generating plants", () =>
-            {
-                watch = Stopwatch.StartNew();
-                TerraformerDefOf.Trees.Create().Generate(this); // wtf
-                watch.Stop();
-                $"plants generated in {watch.ElapsedMilliseconds} ms".ToConsole();
-            }
-            );
-        }
-    }
-    [Obsolete]
-    public override Task Generate(bool showDialog)
-    {
-        var loadingDialog = new DialogLoading();
-        if (showDialog)
-            loadingDialog.ShowDialog();
-        return Task.Factory.StartNew(() =>
-        {
-            var tasks = new List<(string label, Action action)>();
-            var size = this.Size.Chunks;
-            var max = size * size;
-            var mutatorlist = this.World.Terraformers.ToList();
-            mutatorlist.ForEach(m => m.SetWorld(this.World));
-            var watch = new Stopwatch();
-            var gradCache = new Dictionary<Chunk, double[]>();// Dictionary<IntVec3Local, double>>();
-            tasks.Add(("Initializing Chunks", () =>
-            {
-                watch.Start();
-                for (int i = 0; i < size; i++)
-                {
-                    for (int j = 0; j < size; j++)
-                    {
-                        var pos = new IntVec2(i, j);
-                        var chunk = Chunk.Create(this, pos);
-                        gradCache[chunk] = chunk.InitCells2();// WARNING!
-                        this.ActiveChunks.Add(GetChunkKey(pos), chunk);
-                    }
-                }
-                watch.Stop();
-                $"chunks initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
-            }
-            ));
-            //var gradients = gradCache.SelectMany(c => c.Value.Select(cc => (cc.Key.ToGlobal(c.Key), cc.Value))).ToDictionary(c => c.Item1, c => c.Value);
-
-            foreach (var m in mutatorlist)
-            {
-                tasks.Add(("Applying " + m.Def.LabelReadable, () =>
-                {
-                    watch.Restart();
-                    foreach (var chunk in this.ActiveChunks.Values)
-                    {
-                        var cached = gradCache[chunk];
-                        chunk.InitCells3(m, cached);
-                        m.Finally(chunk, cached);
-                    }
-                    m.Generate(this);
-                    watch.Stop();
-
-                    $"{m} finished in {watch.ElapsedMilliseconds} ms".ToConsole();
-                }
-                ));
-            }
-
-            foreach (var a in this.InitChunksNew())
-                tasks.Add(a);
-
-            foreach (var a in finishCreatingNew())
-                tasks.Add(a);
-
-            tasks.Add(("Detecting undiscovered areas", () => this.InitUndiscoveredAreas(null)));
-
-            for (int i = 0; i < tasks.Count; i++)
-            {
-                var (label, action) = tasks[i];
-                loadingDialog.Refresh(string.Format(label, i, tasks.Count), i / (float)tasks.Count);
-                action();
-            }
-            if (showDialog) 
-                loadingDialog.Close();
-        });
-
-        IEnumerable<(string, Action)> finishCreatingNew()
-        {
-            Stopwatch watch;
-
-            yield return ("Calculating light", () =>
-            {
-                watch = Stopwatch.StartNew();
-                this.InitializeLight();
-                watch.Stop();
-                $"light updated in {watch.ElapsedMilliseconds} ms".ToConsole();
-            }
-            );
-            yield return ("Generating plants", () =>
-            {
-                watch = Stopwatch.StartNew();
-                TerraformerDefOf.Trees.Create().Generate(this); // wtf
-                watch.Stop();
-                $"plants generated in {watch.ElapsedMilliseconds} ms".ToConsole();
-            }
-            );
-        }
-    }
+    //        yield return ("Calculating light", () =>
+    //        {
+    //            watch = Stopwatch.StartNew();
+    //            this.InitializeLight();
+    //            watch.Stop();
+    //            $"light updated in {watch.ElapsedMilliseconds} ms".ToConsole();
+    //        }
+    //        );
+    //        yield return ("Generating plants", () =>
+    //        {
+    //            watch = Stopwatch.StartNew();
+    //            //TerraformerDefOf.Trees.Create().Generate(this); // wtf
+    //            watch.Stop();
+    //            $"plants generated in {watch.ElapsedMilliseconds} ms".ToConsole();
+    //        }
+    //        );
+    //    }
+    //}
+    
 
     public override void DrawWorld(MySpriteBatch mySB, MapView viewport)
     {
@@ -909,7 +815,7 @@ public sealed class StaticMap : MapBase, ITooltippable
     //    }
     //    this.UpdateLight(queued);
     //}
-    void InitializeLight()
+    internal void InitializeLight()
     {
         var queued = new HashSet<IntVec3>();
 

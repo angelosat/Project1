@@ -4,7 +4,7 @@ using Project1.Core.Blocks;
 using Project1.Framework.Helpers;
 using Project1.Core.Systems.Materials;
 
-namespace Project1.Core.WorldGen
+namespace Project1.Core.Systems.WorldGen
 {
     class TerraformerGrass : Terraformer
     {

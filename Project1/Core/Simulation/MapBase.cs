@@ -16,10 +16,10 @@ using Project1.Core.Simulation.Lighting;
 using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.WorldGen;
 using Project1.Core.Towns;
 using Project1.Core.Towns.Stockpiles;
 using Project1.Core.UI.Hud;
-using Project1.Core.WorldGen;
 using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Helpers;
@@ -312,11 +312,11 @@ public abstract class MapBase : Inspectable
                 this.GetBlock(above)?.BlockBelowChanged(this, above);
             }
     }
-    /// <summary>
-    /// starts and returns an async task handling map generation
-    /// </summary>
-    /// <returns></returns>
-    public abstract Task Generate(bool showDialog);
+    ///// <summary>
+    ///// starts and returns an async task handling map generation
+    ///// </summary>
+    ///// <returns></returns>
+    //public abstract Task Generate(bool showDialog);
 
     internal void RemoveBlocks(IEnumerable<IntVec3> positions, bool notify = true)
     {

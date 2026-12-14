@@ -2,7 +2,7 @@
 using Project1.Framework.Helpers;
 using System;
 
-namespace Project1.Core.WorldGen;
+namespace Project1.Core.Systems.WorldGen;
 
 class GradientLowRes
 {

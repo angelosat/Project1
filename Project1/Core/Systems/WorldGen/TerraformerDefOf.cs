@@ -1,4 +1,4 @@
-﻿namespace Project1.Core.WorldGen
+﻿namespace Project1.Core.Systems.WorldGen
 {
     public static class TerraformerDefOf
     {

@@ -4,7 +4,7 @@ using Project1.Core.Networking;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Entities;
-using Project1.Core.WorldGen;
+using Project1.Core.Systems.WorldGen;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using System;
@@ -125,8 +125,11 @@ class GuiNewGame : GroupBox
         var world = new StaticWorld(name, terraformers);
 
         var map = new StaticMap(world, "test", Vector2.Zero, size);
-        var loadingTasks = world.GetGenerationTasks()
-            .Concat(map.GetGenerationTasks())
+        //var loadingTasks = world.GetGenerationTasks()
+        //    .Concat(map.GetGenerationTasks())
+        //    .ToList();
+        var loadingTasks = WorldGenerationSystem.GetGenerationTasks(world).Concat(MapGenerationSystem
+            .GetGenerationTasks(map))
             .ToList();
 
         var taskCount = loadingTasks.Count;

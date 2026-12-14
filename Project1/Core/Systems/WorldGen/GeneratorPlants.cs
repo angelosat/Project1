@@ -6,7 +6,7 @@ using Project1.Core.Systems.Plants;
 using Project1.Framework.Helpers;
 using System.Linq;
 
-namespace Project1.Core.WorldGen;
+namespace Project1.Core.Systems.WorldGen;
 
 class GeneratorPlants : Terraformer
 {

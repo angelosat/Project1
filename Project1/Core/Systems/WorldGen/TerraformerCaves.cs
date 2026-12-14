@@ -3,7 +3,7 @@ using System.Diagnostics;
 using Project1.Core.Blocks;
 using Project1.Core.Simulation;
 
-namespace Project1.Core.WorldGen
+namespace Project1.Core.Systems.WorldGen
 {
     /// <summary>
     /// TODO: add a height factor to create bigger caves towards bottom of map

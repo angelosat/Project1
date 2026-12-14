@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Project1.Core.WorldGen
+namespace Project1.Core.Systems.WorldGen
 {
     public class TerraformerDef : Def
     {

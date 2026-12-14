@@ -6,12 +6,12 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Lifecycle;
+using Project1.Core.Systems.WorldGen;
 using Project1.Core.UI;
 using Project1.Core.UI.Hud;
 using Project1.Core.World;
 using Project1.Core.World.Actions;
 using Project1.Core.World.Frontiers;
-using Project1.Core.WorldGen;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
@@ -39,7 +39,7 @@ public class StaticWorld : WorldBase
 
     ulong currentTick;
 
-    readonly PopulationManager PopulationManager;
+    internal readonly PopulationManager PopulationManager;
 
     internal readonly WorldComp_Actions Actions;
 

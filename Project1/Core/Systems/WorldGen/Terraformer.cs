@@ -1,34 +1,33 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Helpers;
+using Project1.Core.Simulation;
+using Project1.Framework;
+using Project1.Framework.Serialization;
+using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
-using Project1.Core.Simulation;
-using Project1.Framework.UI;
-using Project1.Framework.Serialization;
-using Project1.Framework;
-using Project1.Framework.Helpers;
 
 namespace Project1.Core.Systems.WorldGen;
 
 public abstract class Terraformer : ISaveable, ISerializable
 {
     public TerraformerDef Def;
-   
+
     //public Action<RandomThreaded, WorldBase, Cell, int, int, int>
     //    Finalize = (r, w, c, x, y, z) => { };
-
-    public virtual void Initialize(WorldBase w, Cell c, int x, int y, int z, double g) { }
-    protected virtual void Finally(Chunk chunk) { }
-    internal virtual void Finally(Chunk newChunk, double[] gradients)
+    public virtual void PrepareContext(MapGenerationContext context) { }
+    public virtual void Initialize(MapGenerationContext context, WorldBase w, Cell c, int x, int y, int z, double g) { }
+    protected virtual void Finally(MapGenerationContext context, Chunk chunk) { }
+    internal virtual void Finally(MapGenerationContext context, Chunk newChunk, double[] gradients)
     {
-        this.Finally(newChunk);
+        this.Finally(context, newChunk);
     }
 
     public override string ToString()
     {
         return this.Def.LabelReadable;
     }
-    public virtual void Generate(MapBase map) { }
+    public virtual void Generate(MapGenerationContext context, MapBase map) { }
 
     static Terraformer() { }
     public static List<TerraformerDef> Defaults = [ 

@@ -23,7 +23,7 @@ namespace Project1.Core.Simulation;
 
 public abstract class WorldBase : Inspectable, IEntityProvider
 {
-    internal float GroundAirThreshold;
+    //internal float GroundAirThreshold;
 
     public string Name { get; set; }
     public override string LabelReadable => this.Name;

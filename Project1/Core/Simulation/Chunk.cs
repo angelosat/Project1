@@ -92,24 +92,24 @@ public sealed class Chunk : Inspectable
         throw new NotImplementedException();
     }
     
-    public void InitCells3(Terraformer m, double[] gradient)
-    {
-        for (int i = 0; i < this.Cells.Length; i++)
-        {
-            var cell = this.Cells[i];
-            var coords = Chunk.GetLocalFromIndex(i);
+    //public void InitCells3(Terraformer m, double[] gradient)
+    //{
+    //    for (int i = 0; i < this.Cells.Length; i++)
+    //    {
+    //        var cell = this.Cells[i];
+    //        var coords = Chunk.GetLocalFromIndex(i);
 
-            m.Initialize(
-                this.Map.World,
-                cell,
-                this.Start.X + coords.X,
-                this.Start.Y + coords.Y,
-                coords.Z,
-                gradient[i]);
-        }
+    //        m.Initialize(
+    //            this.Map.World,
+    //            cell,
+    //            this.Start.X + coords.X,
+    //            this.Start.Y + coords.Y,
+    //            coords.Z,
+    //            gradient[i]);
+    //    }
 
-        this.UpdateHeightMap();
-    }
+    //    this.UpdateHeightMap();
+    //}
     public Chunk InitCells()
     {
         int n = 0;

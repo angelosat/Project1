@@ -54,7 +54,7 @@ namespace Project1.Core.Systems.WorldGen
             return this;
         }
      
-        public override void Generate(MapBase map)
+        public override void Generate(MapGenerationContext context, MapBase map)
         {
             var mapSize = map.GetSizeInChunks() * Chunk.Size;
             foreach (var ore in this.Templates)

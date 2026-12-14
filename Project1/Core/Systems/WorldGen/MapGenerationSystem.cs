@@ -5,9 +5,15 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Text;
 
 namespace Project1.Core.Systems.WorldGen;
+
+public class MapGenerationContext
+{
+    public float GroundAirThreshold { get; set; }
+    internal Dictionary<Chunk, double[]> GradientCache { get; } = [];
+    public Random BlockVariationRandomizer { get; } = new();
+}
 
 internal static class WorldGenerationSystem
 {
@@ -33,14 +39,45 @@ internal static class MapGenerationSystem
 
         return gradientCache;
     }
+    private static void InitializeChunk(
+        MapGenerationContext context,
+    Chunk chunk,
+    Terraformer terraformer,
+    double[] gradient)
+    {
+        for (int i = 0; i < chunk.Cells.Length; i++)
+        {
+            var cell = chunk.Cells[i];
+            var coords = Chunk.GetLocalFromIndex(i);
 
+            terraformer.Initialize(
+                context,
+                chunk.Map.World,
+                cell,
+                chunk.Start.X + coords.X,
+                chunk.Start.Y + coords.Y,
+                coords.Z,
+                gradient[i]);
+        }
+
+        chunk.UpdateHeightMap();
+    }
     public static IEnumerable<(string Label, Action Action)> GetGenerationTasks(StaticMap map)
     {
         var size = map.Size.Chunks;
+
         var mutatorlist = map.World.Terraformers.ToList();
-        mutatorlist.ForEach(m => m.SetWorld(map.World));
+        //mutatorlist.ForEach(m => m.SetWorld(map.World));
+
+        var context = new MapGenerationContext();
+        foreach (var terraformer in mutatorlist)
+        {
+            terraformer.SetWorld(map.World);
+            terraformer.PrepareContext(context);
+        }
         var watch = new Stopwatch();
-        var gradCache = new Dictionary<Chunk, double[]>();
+        //var gradCache = new Dictionary<Chunk, double[]>();
+
         yield return ("Initializing Chunks", () =>
         {
             watch.Start();
@@ -51,7 +88,8 @@ internal static class MapGenerationSystem
                     var pos = new Vector2(i, j);
                     var chunk = Chunk.Create(map, pos);
                     //gradCache[chunk] = chunk.InitCells2();// WARNING!
-                    gradCache[chunk] = GenerateGradientCache(map.World, chunk);
+                    //gradCache[chunk] = GenerateGradientCache(map.World, chunk);
+                    context.GradientCache[chunk] = GenerateGradientCache(map.World, chunk);
                     map.ActiveChunks.Add(MapBase.GetChunkKey(pos), chunk);
                 }
             }
@@ -67,11 +105,13 @@ internal static class MapGenerationSystem
                 watch.Restart();
                 foreach (var chunk in map.ActiveChunks.Values)
                 {
-                    var cached = gradCache[chunk];
-                    chunk.InitCells3(m, cached);
-                    m.Finally(chunk, cached);
+                    //var cached = gradCache[chunk];
+                    var cached = context.GradientCache[chunk];
+                    //chunk.InitCells3(m, cached);
+                    InitializeChunk(context, chunk, m, cached);
+                    m.Finally(context, chunk, cached);
                 }
-                m.Generate(map);
+                m.Generate(context, map);
                 watch.Stop();
 
                 $"{m} finished in {watch.ElapsedMilliseconds} ms".ToConsole();

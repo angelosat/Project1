@@ -14,7 +14,7 @@ class GeneratorPlants : Terraformer
     public GeneratorPlants()
     {
     }
-    public override void Generate(MapBase map)//, Dictionary<IntVec3, double> gradients)
+    public override void Generate(MapGenerationContext context, MapBase map)//, Dictionary<IntVec3, double> gradients)
     {
         var size = Chunk.Size;
         var rand = map.Random;

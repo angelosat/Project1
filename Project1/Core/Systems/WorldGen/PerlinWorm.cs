@@ -18,7 +18,7 @@ namespace Project1.Core.Systems.WorldGen
             yield return this.CaveCount;
             yield return this.CaveSteps;
         }
-        public override void Generate(MapBase map)
+        public override void Generate(MapGenerationContext context, MapBase map)
         {
             var r = map.World.Random;
             int seed = map.World.Seed;

@@ -8,7 +8,7 @@ namespace Project1.Core.Systems.WorldGen
 {
     class TerraformerGrass : Terraformer
     {
-        Random Randomizer;
+        //Random Randomizer;
 
         public TerraformerGrass()
         {
@@ -20,11 +20,11 @@ namespace Project1.Core.Systems.WorldGen
 
         public override Terraformer SetWorld(WorldBase w)
         {
-            this.Randomizer = new Random(w.Seed + "Grass".GetHashCode());
+            //this.Randomizer = new Random(w.Seed + "Grass".GetHashCode());
             return this;
         }
 
-        protected override void Finally(Chunk chunk)
+        protected override void Finally(MapGenerationContext context, Chunk chunk)
         {
             int varCount = BlockDefOf.Grass.Block.Variations.Count;
             var count = Chunk.Size;
@@ -36,7 +36,8 @@ namespace Project1.Core.Systems.WorldGen
                     var c = chunk.GetLocalCell(lx, ly, z);
                     if (c.Block != BlockDefOf.Soil.Block)
                         continue;
-                    var variation = (byte)this.Randomizer.Next(varCount);
+                    //var variation = (byte)this.Randomizer.Next(varCount);
+                    var variation = (byte)context.BlockVariationRandomizer.Next(varCount);
                     c.Block = BlockDefOf.Grass.Block;
                     c.Material = MaterialDefOf.Soil;
                     c.Variation = variation;

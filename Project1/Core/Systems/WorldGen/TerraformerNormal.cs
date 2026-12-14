@@ -12,7 +12,7 @@ namespace Project1.Core.Systems.WorldGen
         static readonly int HashRock = "rock".GetHashCode();
         static readonly int HashSoil = "soil".GetHashCode();
         
-        readonly Random SoilRandomizer = new(HashSoil);
+        //readonly Random SoilRandomizer = new(HashSoil);
 
         readonly TerraformerProperty GroundAirThresholdProp = new("Land/air threshold", 0f, -.3f, .3f, .01f, "0.00");// "##0%");
         readonly TerraformerProperty SoilDepthProp = new("Soil layer depth", .02f, 0, 1, .01f, "##0%"); // .5f;
@@ -33,10 +33,13 @@ namespace Project1.Core.Systems.WorldGen
             float zNormal = z / (float)MapBase.MaxHeight - 0.5f;
             return zNormal + gradient;
         }
-
-        public override void Initialize(WorldBase w, Cell c, int x, int y, int z, double gradient)
+        public override void PrepareContext(MapGenerationContext context)
         {
-            w.GroundAirThreshold = this.GroundAirThreshold;
+            context.GroundAirThreshold = this.GroundAirThreshold;
+        }
+        public override void Initialize(MapGenerationContext context, WorldBase w, Cell c, int x, int y, int z, double gradient)
+        {
+            //w.GroundAirThreshold = this.GroundAirThreshold;
             if (z == 0)
             {
                 c.Block = BlockDefOf.Stone.Block;
@@ -48,16 +51,17 @@ namespace Project1.Core.Systems.WorldGen
             var rockTurbulence = 2;//5
             double gradientRock = zNormal + gradient * rockTurbulence + this.SoilDepth;
 
-            if (gradientRock < this.GroundAirThreshold)
+            if (gradientRock < context.GroundAirThreshold)
             {
                 c.Block = BlockDefOf.Cobblestone.Block;
                 c.Material = MaterialDefOf.Stone;
                 return;
             }
 
-            if (gradientSoil <= this.GroundAirThreshold)
+            if (gradientSoil <= context.GroundAirThreshold)
             {
-                c.Variation = (byte)this.SoilRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
+                //c.Variation = (byte)this.SoilRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
+                c.Variation = (byte)context.BlockVariationRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
                 c.Block = BlockDefOf.Soil.Block;
                 c.Material = MaterialDefOf.Soil;
                 return;

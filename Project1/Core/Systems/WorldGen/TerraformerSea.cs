@@ -15,11 +15,11 @@ namespace Project1.Core.Systems.WorldGen
             get => (int)this.SeaLevelProp.Value;
             set => this.SeaLevelProp.Value = value;
         }
-        internal override void Finally(Chunk chunk, double[] gradients)
+        internal override void Finally(MapGenerationContext context, Chunk chunk, double[] gradients)
         {
             var sandThickness = .01f;
-            var landTerraformer = chunk.Map.World.GetTerraformer<TerraformerNormal>();
-            var landThreshold = landTerraformer.GroundAirThreshold;
+            //var landTerraformer = chunk.Map.World.GetTerraformer<TerraformerNormal>();
+            var landThreshold = context.GroundAirThreshold;// landTerraformer.GroundAirThreshold;
             var sandThreshold = landThreshold - sandThickness;
             for (int i = 0; i < chunk.Cells.Length; i++)
             {

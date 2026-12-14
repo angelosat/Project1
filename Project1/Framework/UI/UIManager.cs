@@ -38,6 +38,9 @@ public sealed class UIManager : IDisposable, IInputEventHandler
 
     internal static Color DefaultListItemBackgroundColor = Color.SlateGray * .2f;
 
+    public static readonly Atlas Atlas = new("UI");
+
+
     public static readonly Atlas.Node.Token ArrowDown = Atlas.Load("Graphics/Gui/gui-down1");
 
     public static readonly Atlas.Node.Token ArrowLeft = Atlas.Load("Graphics/Gui/gui-left1");
@@ -46,7 +49,6 @@ public sealed class UIManager : IDisposable, IInputEventHandler
 
     public static readonly Atlas.Node.Token ArrowUp = Atlas.Load("Graphics/Gui/gui-up1");
 
-    public static readonly Atlas Atlas = new("UI");
 
     public static int BorderPx = 5, TitlePx = 26;
 
@@ -57,11 +59,12 @@ public sealed class UIManager : IDisposable, IInputEventHandler
 
     public static int DefaultButtonHeight = 23, LineHeight;
 
+    public static SpriteFont Font = Game1.Instance.Content.Load<SpriteFont>("DefaultFont");
+
     public static int DefaultLabelHeight = UIManager.Font.LineSpacing + 4;//2;
 
     public static Color DefaultTextColor = Color.LightGray;
 
-    public static SpriteFont Font = Game1.Instance.Content.Load<SpriteFont>("DefaultFont");
 
     public static SpriteFont FontBold = Game1.Instance.Content.Load<SpriteFont>("BoldFont");
 

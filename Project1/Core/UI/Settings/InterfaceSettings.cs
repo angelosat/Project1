@@ -9,6 +9,8 @@ namespace Project1.Core.UI.Settings;
 class InterfaceSettings : GameSettings
 {
 
+    Color _prevPrimary, _prevSecondary;
+
     internal const float DefaultGuiScale = 2f;
 
     internal const bool DefaultMouseTooltip = true;
@@ -61,7 +63,8 @@ class InterfaceSettings : GameSettings
     GroupBox CreateGui()
     {
         this.ResetTemporaryValues();
-
+        this._prevPrimary = TintPrimary;
+        this._prevSecondary = TintSecondary;
         return new GroupBox() { Name = "Interface" }.AddControlsVertically(
                 //SliderNew.CreateWithLabel("UI Scale", () => this._tmpGuiScale, v => { this._tmpGuiScale = v; this.MarkDirty(); }, 100, 1, 3, 1f, "0%"),
                 SliderNew.CreateWithLabel("UI Scale", () => this._tmpGuiScale, v => { this._tmpGuiScale = v; this.MarkDirty(); }, 100, 1, 3, 1f, "0x"),
@@ -98,6 +101,8 @@ class InterfaceSettings : GameSettings
         this._tmpGuiScale = DefaultGuiScale;
         this._tmpTooltipDelay = DefaultTooltipDelay;
         this._tmpMouseTooltip = DefaultMouseTooltip;
+        TintPrimary = DefaultTintPrimary;
+        TintSecondary = DefaultTintSecondary;
     }
 
     internal override void Apply()
@@ -112,10 +117,16 @@ class InterfaceSettings : GameSettings
 
         XTintPrimary.Value = TintPrimary.PackedValue.ToString("x");
         XTintSecondary.Value = TintSecondary.PackedValue.ToString("x");
+
+        this._prevPrimary = TintPrimary;
+        this._prevSecondary = TintSecondary;
     }
 
     internal override void Cancel()
     {
+        TintPrimary = this._prevPrimary;
+        TintSecondary = this._prevSecondary;
+
         this.ResetTemporaryValues();
         this.MarkClean();
     }

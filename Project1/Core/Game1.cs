@@ -97,15 +97,21 @@ public class Game1 : Game
     //}
     internal void ApplyVideoSettings()
     {
-        var video = Engine.Config.Descendants("Video").FirstOrDefault();
+        //var video = Engine.Config.Descendants("Video").FirstOrDefault();
 
-        var mode = Engine.GetWindowMode();
+        //var mode = Engine.GetWindowMode();
 
-        int width = (int?)video?.Element("Resolution")?.Element("Width")
-            ?? this.graphics.PreferredBackBufferWidth;
+        //int width = (int?)video?.Element("Resolution")?.Element("Width")
+        //    ?? this.graphics.PreferredBackBufferWidth;
 
-        int height = (int?)video?.Element("Resolution")?.Element("Height")
-            ?? this.graphics.PreferredBackBufferHeight;
+        //int height = (int?)video?.Element("Resolution")?.Element("Height")
+        //    ?? this.graphics.PreferredBackBufferHeight;
+
+        var mode = VideoSettings.CurrentWindowMode;
+
+        int width = VideoSettings.CurrentResolution.X;
+        int height = VideoSettings.CurrentResolution.Y;
+
 
         var form = (System.Windows.Forms.Form)
             System.Windows.Forms.Control.FromHandle(this.Window.Handle);

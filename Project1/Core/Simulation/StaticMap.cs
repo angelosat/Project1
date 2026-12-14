@@ -76,6 +76,7 @@ public sealed class StaticMap : MapBase, ITooltippable
     {
         this.World = world;
         this.LightingEngine = new(this);
+        this.LightingEngineBucket = new(this);
         //this.Camera = new Renderer(Game1.Bounds.Width, Game1.Bounds.Height);
         this.Name = name;
         this.Thumbnails = new Texture2D[3];
@@ -724,6 +725,32 @@ public sealed class StaticMap : MapBase, ITooltippable
     //    this.UpdateLight(queued);
     //}
     internal void InitializeLight()
+    {
+        var sw = Stopwatch.StartNew();
+
+        var seeds = new List<IntVec3>(Size.Blocks * Size.Blocks);
+
+        for (int i = 0; i < Size.Blocks; i++)
+        {
+            for (int j = 0; j < Size.Blocks; j++)
+            {
+                var h = this.GetHeightmapValue(i, j);
+                seeds.Add(new IntVec3(i, j, h + 1));
+            }
+        }
+
+        sw.Stop();
+        $"light seeds: {seeds.Count} collected in {sw.ElapsedMilliseconds}ms".ToConsole();
+
+        sw.Restart();
+
+        this.LightingEngineBucket.InitializeSkylight(seeds);
+
+        sw.Stop();
+        $"bucket light updated in {sw.ElapsedMilliseconds}ms".ToConsole();
+    }
+    [Obsolete]
+    internal void InitializeLightOldSlow()
     {
         var sw = Stopwatch.StartNew();
         var queued = new HashSet<IntVec3>();

@@ -110,6 +110,7 @@ public abstract class MapBase : Inspectable
     public Biome Biome = new();
     protected Queue<IntVec3> RandomBlockUpdateQueue = new();
     public LightingEngine LightingEngine;
+    protected LightingEngineBucket LightingEngineBucket;
     public WorldBase World;
     //public Dictionary<IntVec2, Chunk> ActiveChunks = [];
     public Dictionary<int, Chunk> ActiveChunks = [];

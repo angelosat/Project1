@@ -43,22 +43,34 @@ public class TooltipManager
     ITooltippable Object;
 
 
+    //public void Update()
+    //{
+    //    if (this.Object is null)
+    //        return;
+
+    //    this.DelayValue -= 1;
+
+    //    if (this.DelayValue <= 0)
+    //    {
+    //        this.DelayValue = DelayInterval;
+    //        if (this.Tooltip is null)
+    //            this.Build();
+    //    }
+    //    this.Tooltip?.Update();
+    //}
     public void Update()
     {
         if (this.Object is null)
             return;
 
-        this.DelayValue -= 1;
-
-        if (this.DelayValue <= 0)
+        if (this.Tooltip is null &&
+            (DateTime.Now - this._mouseoverTimestamp).TotalSeconds >= InterfaceSettings.TooltipDelay)
         {
-            this.DelayValue = DelayInterval;
-            if (this.Tooltip is null)
-                this.Build();
+            this.Build();
         }
+
         this.Tooltip?.Update();
     }
-
     void Build()
     {
         var tooltip = Build(this.Object);
@@ -117,13 +129,17 @@ public class TooltipManager
 
         //DelayInterval = tooltipDelay * Ticks.PerSecond;
     }
-
-    void Controller_MouseoverObjectChanged(object sender, MouseoverEventArgs e)
+    private DateTime _mouseoverTimestamp;
+    //void Controller_MouseoverObjectChanged(object sender, MouseoverEventArgs e)
+    //{
+    //    this.Reset();
+    //    this.Object = e.ObjectNext as ITooltippable;
+    //}
+    private void Controller_MouseoverObjectChanged(object sender, MouseoverEventArgs e)
     {
-        this.Reset();
-        this.Object = e.ObjectNext as ITooltippable;
+        this._mouseoverTimestamp = DateTime.Now;
+        this.SetTooltip(null);
     }
-
     private void Reset()
     {
         this.SetTooltip(null);

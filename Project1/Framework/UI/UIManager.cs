@@ -20,29 +20,29 @@ namespace Project1.Framework.UI;
 public sealed class UIManager : IDisposable, IInputEventHandler
 {
 
-
-    static float _scale = 2;//1;
-    public static float Scale
-    {
-        get => _scale;
-        set
-        {
-            //_scale = 2; // HACK
-            //return;
-            if (_scale == value)
-                return;
-            foreach (var manager in WindowManagers)
-                //    foreach (var layer in manager.Layers)
-                //        foreach (var ctrl in layer.Value)
-                foreach (var ctrl in manager.ControlsInMemory)
-                    ctrl.OnUIScaleChanged(_scale, value);
-            _scale = value;
-            foreach (var manager in WindowManagers)
-                foreach (var ctrl in manager.ControlsInMemory)
-                    ctrl.OnUIScaleChanged();
-            UITexture = new RenderTarget2D(Game1.Instance.GraphicsDevice, Width, Height);
-        }
-    }
+    public static float Scale => InterfaceSettings.GuiScale;
+    //static float _scale = 2;//1;
+    //public static float Scale
+    //{
+    //    get => _scale;
+    //    set
+    //    {
+    //        //_scale = 2; // HACK
+    //        //return;
+    //        if (_scale == value)
+    //            return;
+    //        foreach (var manager in WindowManagers)
+    //            //    foreach (var layer in manager.Layers)
+    //            //        foreach (var ctrl in layer.Value)
+    //            foreach (var ctrl in manager.ControlsInMemory)
+    //                ctrl.OnUIScaleChanged(_scale, value);
+    //        _scale = value;
+    //        foreach (var manager in WindowManagers)
+    //            foreach (var ctrl in manager.ControlsInMemory)
+    //                ctrl.OnUIScaleChanged();
+    //        UITexture = new RenderTarget2D(Game1.Instance.GraphicsDevice, Width, Height);
+    //    }
+    //}
 
 
     public static int FlashingTimer { get; private set; }
@@ -95,12 +95,23 @@ public sealed class UIManager : IDisposable, IInputEventHandler
     {
         TintPrimary = InterfaceSettings.LoadTintPrimary();
         TintSecondary = InterfaceSettings.LoadTintSecondary();
-        Scale = InterfaceSettings.LoadGuiScale();
+        InterfaceSettings.GuiScaleChanged += OnGuiScaleChanged;
         /// hack to quickly test another color
         //TintPrimary = new Color(20, 20, 20, 255);
         //TintSecondary = TintPrimary;
     }
+    static void OnGuiScaleChanged(float previous, float current)
+    {
+        foreach (var manager in WindowManagers)
+            foreach (var ctrl in manager.ControlsInMemory)
+                ctrl.OnUIScaleChanged(previous, current);
 
+        foreach (var manager in WindowManagers)
+            foreach (var ctrl in manager.ControlsInMemory)
+                ctrl.OnUIScaleChanged();
+
+        UITexture = new RenderTarget2D(Game1.Instance.GraphicsDevice, Width, Height);
+    }
     public static Texture2D FrameSprite, SlotSprite, DefaultButtonSprite, DefaultIconButtonSprite, ItemSheet, DefaultProgressBar, DefaultProgressBarStrip, ProgressBarBorder, DefaultDropdownSprite, DefaultLoadingSprite,
         DefaultVScrollbarSprite, DefaultHScrollbarSprite,
         DefaultTrackBarSprite, DefaultTrackBarThumbSprite, SampleButton, Icons16x16, LargeButton, Icons32, Icon16Background, TextureTickBox;
@@ -217,6 +228,7 @@ public sealed class UIManager : IDisposable, IInputEventHandler
         LargeButton = Game1.Instance.Content.Load<Texture2D>("Graphics/Gui/LargeButton");
         TextureTickBox = Game1.Instance.Content.Load<Texture2D>("Graphics/Gui/CheckBox");
         DefaultLoadingSprite = Game1.Instance.Content.Load<Texture2D>("Graphics/Gui/spinning3");
+        //Scale = InterfaceSettings.LoadGuiScale();
         //var scaleNode = Engine.Config.Descendants("Scale").FirstOrDefault();
         //if (float.TryParse(scaleNode.Value, out float scale)) // do i need to check for scalenode == null?
         //    Scale = scale;
@@ -224,7 +236,7 @@ public sealed class UIManager : IDisposable, IInputEventHandler
         //    Scale = 1;
     }
 
-    
+
 
     static RenderTarget2D UITexture;
     public UIManager()

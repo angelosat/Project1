@@ -1,12 +1,30 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
+using System;
 using System.Xml.Linq;
 
 namespace Project1.Core.UI.Settings;
 
 class InterfaceSettings : GameSettings
 {
+    internal static event Action<float, float> GuiScaleChanged;
+
+    private static float _guiScale;
+    internal static float GuiScale
+    {
+        get => _guiScale;
+        set
+        {
+            if (_guiScale == value)
+                return;
+
+            float previous = _guiScale;
+            _guiScale = value;
+
+            GuiScaleChanged?.Invoke(previous, value);
+        }
+    }
     internal const float DefaultGuiScale = 2f;
     internal const bool DefaultMouseTooltip = true;
 
@@ -15,6 +33,15 @@ class InterfaceSettings : GameSettings
 
     internal static readonly Color DefaultTintPrimary = Color.SteelBlue;
     internal static readonly Color DefaultTintSecondary = Color.DarkSlateGray;
+    //internal static bool MouseTooltip { get; private set; } = LoadMouseTooltip();
+    //internal static float TooltipDelay { get; private set; } =
+    //    LoadTooltipDelay() * Ticks.PerSecond;
+
+    //internal static float GuiScale { get; set; }
+    internal static Color TintPrimary { get; set; }
+    internal static Color TintSecondary { get; set; }
+    internal static bool MouseTooltip { get; set; }
+    internal static float TooltipDelay { get; set; }
     public static readonly XElement XMouseTooltip;// => XRoot.GetOrCreateElement("MouseTooltip");
 
     //public static XElement XRoot => Engine.Config.GetOrCreateElement("Settings").GetOrCreateElement("Interface");
@@ -32,26 +59,23 @@ class InterfaceSettings : GameSettings
     float _tmpGuiScale, _tmpTooltipDelay;
     bool _tmpMouseTooltip;
 
-
-    internal static bool LoadMouseTooltip()
-    {
-        return !bool.TryParse(XMouseTooltip.Value, out bool value) || value;
-    }
-
-    internal static float LoadTooltipDelay()
-    {
-        return float.TryParse(XTooltipDelay.Value, out float value)
-            ? value
-            : DefaultTooltipDelay;
-    }
     static InterfaceSettings()
     {
         XRoot = Engine.Config.GetOrCreateElement("Settings").GetOrCreateElement("Interface");
+
         XTintPrimary = XRoot.GetOrCreateElement("Colors").GetOrCreateElement("Primary");
         XTintSecondary = XRoot.GetOrCreateElement("Colors").GetOrCreateElement("Secondary");
         XScale = XRoot.GetOrCreateElement("Scale");
         XMouseTooltip = XRoot.GetOrCreateElement("MouseTooltip");
         XTooltipDelay = XRoot.GetOrCreateElement("TooltipDelay");
+
+        GuiScale = LoadGuiScale();
+        TintPrimary = LoadTintPrimary();
+        TintSecondary = LoadTintSecondary();
+        MouseTooltip = LoadMouseTooltip();
+        TooltipDelay = LoadTooltipDelay();
+
+
     }
 
     GroupBox CreateGui()
@@ -87,33 +111,52 @@ class InterfaceSettings : GameSettings
     }
     void ResetTemporaryValues()
     {
-        this._tmpGuiScale = UIManager.Scale;
-        this._tmpTooltipDelay = TooltipManager.DelayInterval / Ticks.PerSecond;
-        this._tmpMouseTooltip = TooltipManager.MouseTooltips;
+        this._tmpGuiScale = GuiScale;
+        this._tmpTooltipDelay = TooltipDelay;
+        this._tmpMouseTooltip = MouseTooltip;
 
-        this._prevPrimary = UIManager.TintPrimary;
-        this._prevSecondary = UIManager.TintSecondary;
+        this._prevPrimary = TintPrimary;
+        this._prevSecondary = TintSecondary;
     }
 
     protected override void SetDefaults()
     {
-        //UIManager.TintPrimary = UIManager.TintPrimaryDefault;
-        //UIManager.TintSecondary = UIManager.TintSecondaryDefault;
-    }
+        this._tmpGuiScale = DefaultGuiScale;
+        this._tmpTooltipDelay = DefaultTooltipDelay;
+        this._tmpMouseTooltip = DefaultMouseTooltip;
 
+        UIManager.TintPrimary = DefaultTintPrimary;
+        UIManager.TintSecondary = DefaultTintSecondary;
+    }
     internal override void Apply()
     {
-        UIManager.Scale = this._tmpGuiScale;
-        TooltipManager.MouseTooltips = this._tmpMouseTooltip;
-        TooltipManager.DelayInterval = this._tmpTooltipDelay * Ticks.PerSecond;
+        GuiScale = this._tmpGuiScale;
+        TooltipDelay = this._tmpTooltipDelay;
+        MouseTooltip = this._tmpMouseTooltip;
 
-        XScale.Value = this._tmpGuiScale.ToString();
-        XMouseTooltip.Value = this._tmpMouseTooltip.ToString();
-        XTooltipDelay.Value = this._tmpTooltipDelay.ToString();
+        TooltipManager.MouseTooltips = MouseTooltip;
+        TooltipManager.DelayInterval = TooltipDelay;
 
-        XTintPrimary.Value = UIManager.TintPrimary.PackedValue.ToString("x");
-        XTintSecondary.Value = UIManager.TintSecondary.PackedValue.ToString("x");
+        XScale.Value = GuiScale.ToString();
+        XMouseTooltip.Value = MouseTooltip.ToString();
+        XTooltipDelay.Value = TooltipDelay.ToString();
+
+        XTintPrimary.Value = TintPrimary.PackedValue.ToString("x");
+        XTintSecondary.Value = TintSecondary.PackedValue.ToString("x");
     }
+    //internal override void Apply()
+    //{
+    //    UIManager.Scale = this._tmpGuiScale;
+    //    TooltipManager.MouseTooltips = this._tmpMouseTooltip;
+    //    TooltipManager.DelayInterval = this._tmpTooltipDelay * Ticks.PerSecond;
+
+    //    XScale.Value = this._tmpGuiScale.ToString();
+    //    XMouseTooltip.Value = this._tmpMouseTooltip.ToString();
+    //    XTooltipDelay.Value = this._tmpTooltipDelay.ToString();
+
+    //    XTintPrimary.Value = UIManager.TintPrimary.PackedValue.ToString("x");
+    //    XTintSecondary.Value = UIManager.TintSecondary.PackedValue.ToString("x");
+    //}
     internal override void Cancel()
     {
         UIManager.TintPrimary = this._prevPrimary;
@@ -127,6 +170,12 @@ class InterfaceSettings : GameSettings
         return float.TryParse(XScale.Value, out float scale)
             ? scale
             : DefaultGuiScale;
+    }
+
+
+    internal static bool LoadMouseTooltip()
+    {
+        return !bool.TryParse(XMouseTooltip.Value, out bool value) || value;
     }
 
     internal static Color LoadTintPrimary()
@@ -145,6 +194,13 @@ class InterfaceSettings : GameSettings
             color.PackedValue = packed;
 
         return color;
+    }
+
+    internal static float LoadTooltipDelay()
+    {
+        return float.TryParse(XTooltipDelay.Value, out float value)
+            ? value
+            : DefaultTooltipDelay;
     }
 
     internal override GroupBox Gui => this._Gui ??= this.CreateGui();

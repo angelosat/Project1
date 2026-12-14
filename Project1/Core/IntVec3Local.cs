@@ -4,7 +4,7 @@ using Project1.Framework;
 
 namespace Project1.Core;
 
-public readonly record struct IntVec3Local//IntVec3 Value) //int X, int Y, int Z)// 
+public readonly record struct IntVec3Local
 {
     public readonly int X, Y, Z;
     public IntVec3Local(IntVec3 value)

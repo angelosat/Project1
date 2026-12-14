@@ -157,10 +157,12 @@ public class PersonalityComp : EntityComp, IGui
 
     public Control GetCreationGui()
     {
-        var box = new GroupBox();
-        foreach (var t in this.Traits.Values)
-            box.AddControlsBottomLeft(t.GetListControlGui());
-        return box;
+        //var box = new GroupBox();
+        //foreach (var t in this.Traits.Values)
+        //    box.AddControlsBottomLeft(t.GetListControlGui());
+        var table = new ListBoxNoScroll<TraitRuntime>(t => t.GetListControlGui());
+        table.AddItems(this.Traits.Values);
+        return table;
     }
 
     public IEnumerable<MaterialDef> GetFavorites()

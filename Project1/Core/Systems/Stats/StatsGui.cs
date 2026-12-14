@@ -30,16 +30,17 @@ sealed class StatsGuiNew : SelectionBoundControl
         PanelAttributes.Client.AddControls(actor.Attributes.CreateControl());
         this.AddControlsTopRight(this.PanelAttributes);
 
-        this.PanelStats.Client.ClearControls();
-        var comp = actor.GetComponent<StatsComp>();
-        this.PanelStats.Client.AddControls(comp.CreateControl());
+        //this.PanelStats.Client.ClearControls();
+        //var comp = actor.GetComponent<StatsComp>();
+        //this.PanelStats.Client.AddControls(comp.CreateControl());
 
-        //var gui = new Table<StatDef>()
-        //    .AddColumn("name", 120, a => new LabelNew(a.LabelReadable), 1)
-        //    .AddColumn("divider", 8, s => new LabelNew(string.Empty))
-        //    .AddColumn("value", 64, a => new LabelNew(() => $"{actor.Stats.ResolveAndFormat(a)}")
-        //    { HoverFunc = () => actor.Stats.Breakdown(a)}.InvalidateOn(actor.Stats.GetNotifier(a)));
-        //var statsCache = actor.Stats.GetAllStatDefs();
+        ////var gui = new Table<StatDef>()
+        ////    .AddColumn("name", 120, a => new LabelNew(a.LabelReadable), 1)
+        ////    .AddColumn("divider", 8, s => new LabelNew(string.Empty))
+        ////    .AddColumn("value", 64, a => new LabelNew(() => $"{actor.Stats.ResolveAndFormat(a)}")
+        ////    { HoverFunc = () => actor.Stats.Breakdown(a)}.InvalidateOn(actor.Stats.GetNotifier(a)));
+        ////var statsCache = actor.Stats.GetAllStatDefs();
+        ///
         var gui = new Table<StatKey>()
            .AddColumn("name", 120, a => new LabelNew(a), 1)
            .AddColumn("divider", 8, s => new LabelNew(string.Empty))

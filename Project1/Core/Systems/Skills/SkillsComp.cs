@@ -51,7 +51,9 @@ public class SkillsComp : EntityComp, IGui
             .AddColumn(null, "value", 16, s => new Label() { TextFunc = () => s.Level.ToString() }, 0);
 
         table.AddItems(this.SkillsNew.Values);
-        return table;
+
+        var box = ScrollableBoxNewNewNew.FromWidth(table, table.Width, 200);
+        return box;
     }
     public void NewGui(GroupBox box)
     {

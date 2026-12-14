@@ -35,10 +35,10 @@ namespace Project1.Framework.UI
             UIManager.DrawStringOutlined(sb, Name + txt, Dimensions * 0.5f, new Vector2(0.5f));
         }
 
-        public BarSigned()
+        public BarSigned(int width = 200)
         {
             this.Height = UIManager.DefaultProgressBarStrip.Bounds.Height;
-            this.Width = 200;// 100;// 200;
+            this.Width = width;// 200;// 100;// 200;
             this.BackgroundColor = Color.Black * 0.5f;
         }
         public BarSigned(IProgressBar progress)

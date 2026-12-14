@@ -725,6 +725,7 @@ public sealed class StaticMap : MapBase, ITooltippable
     //}
     internal void InitializeLight()
     {
+        var sw = Stopwatch.StartNew();
         var queued = new HashSet<IntVec3>();
 
         for (int i = 0; i < Size.Blocks; i++)
@@ -748,7 +749,8 @@ public sealed class StaticMap : MapBase, ITooltippable
                 }
             }
         }
-
+        sw.Stop();
+        $"light seeds: {queued.Count} collected in {sw.ElapsedMilliseconds}ms".ToConsole();
         this.UpdateLight(queued);
     }
     internal void InitUndiscoveredAreas(Action<string, float> callback = null)

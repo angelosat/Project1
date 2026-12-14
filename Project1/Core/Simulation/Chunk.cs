@@ -118,8 +118,40 @@ public sealed class Chunk : Inspectable
         this.InvalidateSlice(local.Z);
         this.Map.Events.Post(new CellsInvalidatedEvent(this.Map, [local.ToGlobal(this)]));
     }
+
+    public static long LightCacheInvalidationTicks;
+    public static long LightCacheInvalidationCount;
+    public static long LightCacheSuccessfulRemovals;
+
+    public static void ResetLightCacheStats()
+    {
+        LightCacheInvalidationTicks = 0;
+        LightCacheInvalidationCount = 0;
+        LightCacheSuccessfulRemovals = 0;
+    }
+    public static void PrintLightCacheStats()
+    {
+        double ms = LightCacheInvalidationTicks * 1000.0 / Stopwatch.Frequency;
+
+        /*Console.WriteLine*/(
+            $"Light cache invalidations: {LightCacheInvalidationCount:N0}, " +
+            $"successful: {LightCacheSuccessfulRemovals:N0}, " +
+            $"time: {ms:N1} ms").ToConsole();
+    }
     void InvalidateLightCache(IntVec3Local local)
-        => this.LightCache.Remove(local);
+    {
+        long start = Stopwatch.GetTimestamp();
+
+        bool removed = this.LightCache.Remove(local);
+
+        LightCacheInvalidationTicks += Stopwatch.GetTimestamp() - start;
+        LightCacheInvalidationCount++;
+
+        if (removed)
+            LightCacheSuccessfulRemovals++;
+    }
+    //void InvalidateLightCache(IntVec3Local local)
+    //    => this.LightCache.Remove(local);
 
     PositionQuery QueryPosition(IntVec3Local local)
     {
@@ -189,6 +221,13 @@ public sealed class Chunk : Inspectable
     }
     internal bool Contains(Vector3 global)
         => global.GetChunkCoords() == this.MapCoords;
+
+    internal bool Contains(IntVec3 global)
+        => global.X >= this.Start.X
+        && global.X < this.Start.X + Size
+        && global.Y >= this.Start.Y
+        && global.Y < this.Start.Y + Size;
+
     internal Block GetBlock(IntVec3Local local) => this.Cells[GetCellIndex(local)].Block;
     internal Block GetBlock(CellId cellIndex) => this.Cells[cellIndex].Block;
 

@@ -4,7 +4,6 @@ using Project1.Framework;
 using Project1.Framework.Interfaces;
 using Project1.Framework.Serialization;
 using Project1.Framework.UI;
-using System.Runtime.CompilerServices;
 
 namespace Project1.Core.Systems.Personality;
 
@@ -40,8 +39,6 @@ public sealed class TraitRuntime : Inspectable, ISaveableNewNew<TraitRuntime>, I
         return $"{this.TraitDef.Name}: {this.Value}";
     }
 
-    //public float Normalized => this.Value / ValueRange;  //unsigned. do i want this?
-
     public TraitDef Def => this.TraitDef;
 
     public override string LabelReadable => this.Value >= 0 ? this.TraitDef.NamePositive : this.TraitDef.NameNegative;
@@ -49,7 +46,7 @@ public sealed class TraitRuntime : Inspectable, ISaveableNewNew<TraitRuntime>, I
     public Control GetListControlGui()
     {
         var box = new Panel() { AutoSize = true, BackgroundStyle = BackgroundStyle.TickBox };
-        var bar = new BarSigned()
+        var bar = new BarSigned(100)
         {
             Object = this,
             TextFunc = () => this.LabelReadable,
@@ -60,7 +57,7 @@ public sealed class TraitRuntime : Inspectable, ISaveableNewNew<TraitRuntime>, I
         return bar;
     }
 
-    public string Name => this.TraitDef.Name;
+    public string Name => this.TraitDef.LabelReadable;
 
     public float Percentage
     {

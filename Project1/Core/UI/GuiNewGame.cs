@@ -19,7 +19,7 @@ class GuiNewGame : GroupBox
     public GuiNewGame(Action cancelAction)
     {
         var tab_World = new GroupBox();
-        var label_mapsize = new Label("Map size");
+        //var label_mapsize = new Label("Map size");
 
         var guiname = TextBox.CreateWithLabel("Name", StaticWorld.GetRandomName(), 150, out _, out var txtboxname);
         txtboxname.InputFilter = char.IsLetterOrDigit;
@@ -33,9 +33,9 @@ class GuiNewGame : GroupBox
             LeftClickAction = () => txtboxname.Text = StaticWorld.GetRandomName()
         };
         guiname.AddControlsTopRight(btn_randomName);
-        var defaultSizes = StaticMap.MapSize.AllSizes;
+        var defaultSizes = MapBase.MapSize.AllSizes;
         var selectedSize = defaultSizes.First();
-        var comboSize = new ComboBoxNewNew<StaticMap.MapSize>(defaultSizes, guiname.Width, "Size", s => s.Name, () => selectedSize, s => selectedSize = s);
+        var comboSize = new ComboBoxNewNew<MapBase.MapSize>(defaultSizes, guiname.Width, "Size", s => s.Name, () => selectedSize, s => selectedSize = s);
 
         Window winTerraformers = null;
         var terraformers = Terraformer.Defaults.Select(d => d.Create()).ToList();

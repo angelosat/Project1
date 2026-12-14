@@ -2,190 +2,189 @@
 using System;
 using System.Collections.Generic;
 
-namespace Project1.Framework
+namespace Project1.Framework;
+
+public struct IntVec3(int x, int y, int z) : IEquatable<IntVec3>
 {
-    public struct IntVec3(int x, int y, int z) : IEquatable<IntVec3>
+    public int X = x, Y = y, Z = z;
+
+    public IntVec3(IntVec2 xy, int z) : this(xy.X, xy.Y, z)
     {
-        public int X = x, Y = y, Z = z;
 
-        public IntVec3(IntVec2 xy, int z) : this(xy.X, xy.Y, z)
-        {
+    }
+    public IntVec3(int xyz) : this(xyz, xyz, xyz)
+    {
 
-        }
-        public IntVec3(int xyz) : this(xyz, xyz, xyz)
-        {
+    }
+    public IntVec3(Vector3 vector3) : this((int)System.Math.Round(vector3.X), (int)System.Math.Round(vector3.Y), (int)System.Math.Floor(vector3.Z))
+    {
 
-        }
-        public IntVec3(Vector3 vector3) : this((int)System.Math.Round(vector3.X), (int)System.Math.Round(vector3.Y), (int)System.Math.Floor(vector3.Z))
-        {
+    }
+    public IntVec3(float x, float y, float z) : this((int)System.Math.Round(x), (int)System.Math.Round(y), (int)System.Math.Floor(z))
+    {
 
-        }
-        public IntVec3(float x, float y, float z) : this((int)System.Math.Round(x), (int)System.Math.Round(y), (int)System.Math.Floor(z))
-        {
+    }
+    public readonly bool Equals(IntVec3 other)
+    {
+        return
+            this.X == other.X &&
+            this.Y == other.Y &&
+            this.Z == other.Z;
+    }
+    public readonly override bool Equals(object obj)
+    {
+        return obj is IntVec3 vec && this.Equals(vec);
+    }
+    public readonly override int GetHashCode()
+    {
+        return new Vector3(this.X, this.Y, this.Z).GetHashCode();
+    }
+    public readonly static IntVec3 Zero = new(0);
+    public readonly static IntVec3 One = new(1);
+    public readonly static IntVec3 UnitX = new(1, 0, 0);
+    public readonly static IntVec3 UnitY = new(0, 1, 0);
+    public readonly static IntVec3 UnitZ = new(0, 0, 1);
+    public readonly IntVec2 XY => new(this.X, this.Y);
+    public static IntVec3 operator +(IntVec3 a, IntVec3 b)
+    {
+        return new IntVec3(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+    }
+    public static IntVec3 operator -(IntVec3 a, IntVec3 b)
+    {
+        return new IntVec3(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+    }
+    public static IntVec3 operator -(IntVec3 a)
+    {
+        return new IntVec3(-a.X, -a.Y, -a.Z);
+    }
+    public static IntVec3 operator -(IntVec3 a, int b)
+    {
+        return new IntVec3(a.X * b, a.Y * b, a.Z * b);
+    }
+    public static IntVec3 operator *(IntVec3 a, int k)
+    {
+        return new IntVec3(a.X * k, a.Y * k, a.Z * k);
+    }
+    public static IntVec3 operator *(IntVec3 a, IntVec3 b)
+    {
+        return new IntVec3(a.X * b.X, a.Y * b.Y, a.Z * b.Z);
+    }
+    public static bool operator ==(IntVec3 a, IntVec3 b)
+    {
+        return a.X == b.X && a.Y == b.Y && a.Z == b.Z;
+    }
+    public static bool operator !=(IntVec3 a, IntVec3 b)
+    {
+        return a.X != b.X || a.Y != b.Y || a.Z != b.Z;
+    }
+    
+    public static implicit operator Vector3(IntVec3 a)
+    {
+        return new Vector3(a.X, a.Y, a.Z);
+    }
+    public static implicit operator IntVec3(Vector3 a)
+    {
+        return new IntVec3(a);
+    }
 
-        }
-        public readonly bool Equals(IntVec3 other)
-        {
-            return
-                this.X == other.X &&
-                this.Y == other.Y &&
-                this.Z == other.Z;
-        }
-        public readonly override bool Equals(object obj)
-        {
-            return obj is IntVec3 vec && this.Equals(vec);
-        }
-        public readonly override int GetHashCode()
-        {
-            return new Vector3(this.X, this.Y, this.Z).GetHashCode();
-        }
-        public readonly static IntVec3 Zero = new(0);
-        public readonly static IntVec3 One = new(1);
-        public readonly static IntVec3 UnitX = new(1, 0, 0);
-        public readonly static IntVec3 UnitY = new(0, 1, 0);
-        public readonly static IntVec3 UnitZ = new(0, 0, 1);
-        public readonly IntVec2 XY => new(this.X, this.Y);
-        public static IntVec3 operator +(IntVec3 a, IntVec3 b)
-        {
-            return new IntVec3(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
-        }
-        public static IntVec3 operator -(IntVec3 a, IntVec3 b)
-        {
-            return new IntVec3(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
-        }
-        public static IntVec3 operator -(IntVec3 a)
-        {
-            return new IntVec3(-a.X, -a.Y, -a.Z);
-        }
-        public static IntVec3 operator -(IntVec3 a, int b)
-        {
-            return new IntVec3(a.X * b, a.Y * b, a.Z * b);
-        }
-        public static IntVec3 operator *(IntVec3 a, int k)
-        {
-            return new IntVec3(a.X * k, a.Y * k, a.Z * k);
-        }
-        public static IntVec3 operator *(IntVec3 a, IntVec3 b)
-        {
-            return new IntVec3(a.X * b.X, a.Y * b.Y, a.Z * b.Z);
-        }
-        public static bool operator ==(IntVec3 a, IntVec3 b)
-        {
-            return a.X == b.X && a.Y == b.Y && a.Z == b.Z;
-        }
-        public static bool operator !=(IntVec3 a, IntVec3 b)
-        {
-            return a.X != b.X || a.Y != b.Y || a.Z != b.Z;
-        }
-        
-        public static implicit operator Vector3(IntVec3 a)
-        {
-            return new Vector3(a.X, a.Y, a.Z);
-        }
-        public static implicit operator IntVec3(Vector3 a)
-        {
-            return new IntVec3(a);
-        }
+    public override readonly string ToString()
+    {
+        return $"{{X:{this.X} Y:{this.Y} Z:{this.Z}}}";
+    }
 
-        public override readonly string ToString()
-        {
-            return $"{{X:{this.X} Y:{this.Y} Z:{this.Z}}}";
-        }
+    public readonly IntVec3 Above => this + UnitZ;
+    public readonly IntVec3 Below => this - UnitZ;
+    public readonly IntVec3 North => this + UnitY;
+    public readonly IntVec3 South => this - UnitY;
+    public readonly IntVec3 East => this + UnitX;
+    public readonly IntVec3 West => this - UnitX;
 
-        public readonly IntVec3 Above => this + UnitZ;
-        public readonly IntVec3 Below => this - UnitZ;
-        public readonly IntVec3 North => this + UnitY;
-        public readonly IntVec3 South => this - UnitY;
-        public readonly IntVec3 East => this + UnitX;
-        public readonly IntVec3 West => this - UnitX;
+    public readonly int Volume => this.X * this.Y * this.Z;
 
-        public readonly int Volume => this.X * this.Y * this.Z;
+    public static bool operator ==(IntVec3 a, Vector3 b)
+    {
+        return a.X == b.X && a.Y == b.Y && a.Z == b.Z;
+    }
+    public static bool operator !=(IntVec3 a, Vector3 b)
+    {
+        return a.X != b.X || a.Y != b.Y || a.Z != b.Z;
+    }
+    public readonly IEnumerable<IntVec3> GetNeighbors()
+    {
+        yield return this + UnitX;
+        yield return this - UnitX;
+        yield return this + UnitY;
+        yield return this - UnitY;
+        yield return this + UnitZ;
+        yield return this - UnitZ;
+    }
+    public readonly IEnumerable<IntVec3> GetAdjacentLazy()
+    {
+        for (int i = 0; i < 6; i++)
+            yield return this + AdjacentIntVec3[i];
+    }
+    public readonly IEnumerable<IntVec3> GetAdjacentCubeLazy()
+    {
+        for (int i = 0; i < AdjacentCubeIntVec3.Length; i++)
+            yield return this + AdjacentCubeIntVec3[i];
+    }
+    public readonly IEnumerable<IntVec3> GetAdjacentHorLazy()
+    {
+        for (int i = 0; i < 4; i++)
+            yield return this + AdjacentXYIntVec3[i];
+    }
+    static public readonly IntVec3[] AdjacentCubeIntVec3 = [
+        new(-1, -1, -1),
+        new( 0, -1, -1),
+        new( 1, -1, -1),
+        new(-1,  0, -1),
+        new( 0,  0, -1),
+        new( 1,  0, -1),
+        new(-1,  1, -1),
+        new( 0,  1, -1),
+        new( 1,  1, -1),
 
-        public static bool operator ==(IntVec3 a, Vector3 b)
-        {
-            return a.X == b.X && a.Y == b.Y && a.Z == b.Z;
-        }
-        public static bool operator !=(IntVec3 a, Vector3 b)
-        {
-            return a.X != b.X || a.Y != b.Y || a.Z != b.Z;
-        }
-        public readonly IEnumerable<IntVec3> GetNeighbors()
-        {
-            yield return this + UnitX;
-            yield return this - UnitX;
-            yield return this + UnitY;
-            yield return this - UnitY;
-            yield return this + UnitZ;
-            yield return this - UnitZ;
-        }
-        public readonly IEnumerable<IntVec3> GetAdjacentLazy()
-        {
-            for (int i = 0; i < 6; i++)
-                yield return this + AdjacentIntVec3[i];
-        }
-        public readonly IEnumerable<IntVec3> GetAdjacentCubeLazy()
-        {
-            for (int i = 0; i < AdjacentCubeIntVec3.Length; i++)
-                yield return this + AdjacentCubeIntVec3[i];
-        }
-        public readonly IEnumerable<IntVec3> GetAdjacentHorLazy()
-        {
-            for (int i = 0; i < 4; i++)
-                yield return this + AdjacentXYIntVec3[i];
-        }
-        static public readonly IntVec3[] AdjacentCubeIntVec3 = [
-            new(-1, -1, -1),
-            new( 0, -1, -1),
-            new( 1, -1, -1),
-            new(-1,  0, -1),
-            new( 0,  0, -1),
-            new( 1,  0, -1),
-            new(-1,  1, -1),
-            new( 0,  1, -1),
-            new( 1,  1, -1),
+        new(-1, -1, 0),
+        new( 0, -1, 0),
+        new( 1, -1, 0),
+        new(-1,  0, 0),
 
-            new(-1, -1, 0),
-            new( 0, -1, 0),
-            new( 1, -1, 0),
-            new(-1,  0, 0),
+        new( 1,  0, 0),
+        new(-1,  1, 0),
+        new( 0,  1, 0),
+        new( 1,  1, 0),
 
-            new( 1,  0, 0),
-            new(-1,  1, 0),
-            new( 0,  1, 0),
-            new( 1,  1, 0),
+        new(-1, -1, 1),
+        new( 0, -1, 1),
+        new( 1, -1, 1),
+        new(-1,  0, 1),
+        new( 0,  0, 1),
+        new( 1,  0, 1),
+        new(-1,  1, 1),
+        new( 0,  1, 1),
+        new( 1,  1, 1)
+    ];
+    static public readonly IntVec3[] AdjacentIntVec3 = [
+        new(1, 0, 0),
+        new(-1, 0, 0),
+        new(0, 1, 0),
+        new(0, -1, 0),
+        new(0, 0, 1),
+        new(0, 0, -1)
+    ];
+    static public readonly IntVec3[] AdjacentXYIntVec3 = [
+        new(1, 0, 0),
+        new(-1, 0, 0),
+        new(0, 1, 0),
+        new(0, -1, 0)
+    ];
+    public readonly float LengthSquared()
+    {
+        return this.X * this.X + this.Y * this.Y + this.Z * this.Z;
+    }
 
-            new(-1, -1, 1),
-            new( 0, -1, 1),
-            new( 1, -1, 1),
-            new(-1,  0, 1),
-            new( 0,  0, 1),
-            new( 1,  0, 1),
-            new(-1,  1, 1),
-            new( 0,  1, 1),
-            new( 1,  1, 1)
-        ];
-        static public readonly IntVec3[] AdjacentIntVec3 = [
-            new(1, 0, 0),
-            new(-1, 0, 0),
-            new(0, 1, 0),
-            new(0, -1, 0),
-            new(0, 0, 1),
-            new(0, 0, -1)
-        ];
-        static public readonly IntVec3[] AdjacentXYIntVec3 = [
-            new(1, 0, 0),
-            new(-1, 0, 0),
-            new(0, 1, 0),
-            new(0, -1, 0)
-        ];
-        public readonly float LengthSquared()
-        {
-            return this.X * this.X + this.Y * this.Y + this.Z * this.Z;
-        }
-
-        public static IntVec3 Transform(IntVec3 vec3, Matrix matrix)
-        {
-            return Vector3.Transform(vec3, matrix);
-        }
+    public static IntVec3 Transform(IntVec3 vec3, Matrix matrix)
+    {
+        return Vector3.Transform(vec3, matrix);
     }
 }

@@ -97,16 +97,6 @@ public class Game1 : Game
     //}
     internal void ApplyVideoSettings()
     {
-        //var video = Engine.Config.Descendants("Video").FirstOrDefault();
-
-        //var mode = Engine.GetWindowMode();
-
-        //int width = (int?)video?.Element("Resolution")?.Element("Width")
-        //    ?? this.graphics.PreferredBackBufferWidth;
-
-        //int height = (int?)video?.Element("Resolution")?.Element("Height")
-        //    ?? this.graphics.PreferredBackBufferHeight;
-
         var mode = VideoSettings.CurrentWindowMode;
 
         int width = VideoSettings.CurrentResolution.X;
@@ -122,25 +112,18 @@ public class Game1 : Game
 
         this.graphics.IsFullScreen = mode == WindowMode.Fullscreen;
 
-        switch (mode)
+        if (mode == WindowMode.Windowed)
         {
-            case WindowMode.Windowed:
-                form.FormBorderStyle =
-                    System.Windows.Forms.FormBorderStyle.FixedSingle;
-                break;
+            form.FormBorderStyle =
+                System.Windows.Forms.FormBorderStyle.FixedSingle;
+        }
+        else
+        {
+            form.FormBorderStyle =
+                System.Windows.Forms.FormBorderStyle.None;
 
-            case WindowMode.Fullscreen:
-                form.FormBorderStyle =
-                    System.Windows.Forms.FormBorderStyle.None;
-                break;
-
-            case WindowMode.BorderlessFullscreen:
-                form.FormBorderStyle =
-                    System.Windows.Forms.FormBorderStyle.None;
-
-                width = screen.Bounds.Width;
-                height = screen.Bounds.Height;
-                break;
+            width = screen.Bounds.Width;
+            height = screen.Bounds.Height;
         }
 
         this.graphics.PreferredBackBufferWidth = width;

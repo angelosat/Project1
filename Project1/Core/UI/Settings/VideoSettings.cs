@@ -34,14 +34,12 @@ class VideoSettings : GameSettings
 
     GroupBox CreateGui()
     {
-        //this._tempWindowMode = Engine.GetWindowMode();
         this._tempWindowMode = CurrentWindowMode;
         var box = new GroupBox("Video");
         var modes = Game1.Instance.graphics.GraphicsDevice.Adapter.SupportedDisplayModes;
 
         var colormodes = modes.TakeWhile(mode => mode.Format.ToString() == "Color");
 
-        //this._tempResolution = Game1.Instance.Window.ClientBounds;
         this._tempResolution = new Rectangle(
             0,
             0,
@@ -75,11 +73,7 @@ class VideoSettings : GameSettings
             resolutions,
             currentResolution,
             150,
-            res => $"{res.X} x {res.Y}")
-        {
-            Active =
-                this._tempWindowMode != WindowMode.BorderlessFullscreen
-        };
+            res => $"{res.X} x {res.Y}");
 
         this._comboResolutions.SelectionChanged += (sender, e) =>
         {
@@ -105,27 +99,25 @@ class VideoSettings : GameSettings
         this._comboWindowModes.SelectionChanged += (sender, e) =>
         {
             this._tempWindowMode = e.SelectedItem;
-            UpdateControls();
+
+            this.UpdateControls(box);
+
             this.MarkDirty();
         };
 
-        //box.AddControlsVertically(this._comboWindowModes);//, this._comboResolutions);//, chkFullscreen); // fullscreen tickbox not required because i enable borderless fullscreen when the desktop resolution is selected
-        //if (this._tempWindowMode != WindowMode.BorderlessFullscreen)
-        //    box.AddControlsBottomLeft(this._comboResolutions);
-        UpdateControls();
+        this.UpdateControls(box);
         return box;
+    }
+    void UpdateControls(GroupBox box)
+    {
+        box.Controls.Clear();
 
-        void UpdateControls()
-        {
-            box.Controls.Clear();
-
-            if (this._tempWindowMode == WindowMode.BorderlessFullscreen)
-                box.AddControlsVertically(this._comboWindowModes);
-            else
-                box.AddControlsVertically(
-                    this._comboWindowModes,
-                    this._comboResolutions);
-        }
+        if (this._tempWindowMode == WindowMode.Windowed)
+            box.AddControlsVertically(
+                this._comboWindowModes,
+                this._comboResolutions);
+        else
+            box.AddControlsVertically(this._comboWindowModes);
     }
     internal override void Apply()
     {
@@ -170,9 +162,7 @@ class VideoSettings : GameSettings
         this._comboResolutions.SetSelectedItem(
             new Point(CurrentResolution.X, CurrentResolution.Y));
 
-        this._comboResolutions.Active =
-            this._tempWindowMode != WindowMode.BorderlessFullscreen;
-
+        this.UpdateControls(this._Gui);
         this.MarkClean();
     }
 
@@ -192,6 +182,6 @@ class VideoSettings : GameSettings
         this._comboResolutions.SetSelectedItem(
             new Point(desktop.Width, desktop.Height));
 
-        this._comboResolutions.Active = false;
+        this.UpdateControls(this._Gui);
     }
 }

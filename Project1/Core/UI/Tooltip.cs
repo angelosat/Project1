@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Input;
+using Project1.Core.UI.Settings;
 using Project1.Framework.UI;
 
 namespace Project1.Core.UI;
@@ -45,7 +46,7 @@ public class Tooltip : Control
     {
         get
         {
-            if (TooltipManager.MouseTooltips)
+            if (InterfaceSettings.MouseTooltip)
                 return new Vector2(System.Math.Max(System.Math.Min(Controller.Instance.msCurrent.X / UIManager.Scale + Offset.X, UIManager.Width - Width), 0), System.Math.Max(System.Math.Min(Controller.Instance.msCurrent.Y / UIManager.Scale + Offset.Y, UIManager.Height - Height), 0));
             else
                 return new Vector2(UIManager.Width - Width - UIManager.BorderPx, UIManager.Height - Height - UIManager.BorderPx);

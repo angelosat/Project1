@@ -87,10 +87,37 @@ public class Engine
         return settings;
     }
 
+    public static WindowMode GetWindowMode()
+    {
+        var video = Config.Descendants("Video").FirstOrDefault();
+
+        if (Enum.TryParse(
+            video?.Element("WindowMode")?.Value,
+            true,
+            out WindowMode mode))
+            return mode;
+
+        // Migrate legacy configuration.
+        bool fullscreen = (bool?)video?.Element("Fullscreen") ?? false;
+
+        if (fullscreen)
+            return WindowMode.Fullscreen;
+
+        int width = (int?)video?.Element("Resolution")?.Element("Width") ?? 0;
+        int height = (int?)video?.Element("Resolution")?.Element("Height") ?? 0;
+
+        var desktop = Game1.Instance.GraphicsDevice.Adapter.CurrentDisplayMode;
+
+        if (width == desktop.Width && height == desktop.Height)
+            return WindowMode.BorderlessFullscreen;
+
+        return WindowMode.Windowed;
+    }
+
     static void GenerateDefaultConfigFile(GraphicsDevice gfx)
     {
-        var displayMode = gfx.Adapter.SupportedDisplayModes[SurfaceFormat.Color].First();
-
+        //var displayMode = gfx.Adapter.SupportedDisplayModes[SurfaceFormat.Color].First();
+        var displayMode = gfx.Adapter.CurrentDisplayMode;
         new XDocument(
             new XElement("Settings",
                 new XElement("Video",
@@ -98,7 +125,8 @@ public class Engine
                         new XElement("Width", displayMode.Width.ToString()),
                         new XElement("Height", displayMode.Height.ToString())
                     ),
-                    new XElement("Fullscreen", false)
+                    //new XElement("Fullscreen", false)
+                    new XElement("WindowMode", WindowMode.BorderlessFullscreen.ToString())
                 ),
                 new XElement("Engine",
                     new XElement("AsyncLoading", true),

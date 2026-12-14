@@ -52,7 +52,7 @@ namespace Project1.Framework.UI
                 return;
             //if (!this.MouseHover)
             //    return;
-            Vector2 pos = UIManager.Mouse - this.ScreenLocation;
+            Vector2 pos = UIManager.MouseScaled - this.ScreenLocation;
             var x = (int)System.Math.Max(0, System.Math.Min(GradientTexture.Width - 1, pos.X));
             var y = (int)System.Math.Max(0, System.Math.Min(GradientTexture.Height - 1, pos.Y));
 

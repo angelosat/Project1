@@ -73,7 +73,7 @@ class SettingsWindow : Window
         }
         void defaults()
         {
-            selectedSettings.Defaults();
+            selectedSettings.ResetToDefaults();
         }
         void selectTab(GameSettings settings)
         {

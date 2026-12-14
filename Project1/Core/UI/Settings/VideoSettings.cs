@@ -153,4 +153,9 @@ class VideoSettings : GameSettings
     internal override void Cancel()
     {
     }
+
+    protected override void SetDefaults()
+    {
+        throw new NotImplementedException();
+    }
 }

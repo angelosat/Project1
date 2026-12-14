@@ -21,7 +21,7 @@ namespace Project1.Framework.UI
             for (int v = 0; v < 256; v++)
                 for (int h = 0; h < 360; h++)
                 {
-                    Color color = HSVtoRGB(h, 1 - v / 256f, 1f);
+                    Color color = HSVtoRGB(h, 1 - v / 255f, 1f);
                     Colors[v * 360 + h] = color;
                 }
             var texture = new Texture2D(Game1.Instance.GraphicsDevice, 360, 256);
@@ -52,7 +52,7 @@ namespace Project1.Framework.UI
             base.Update();
             if (!this.PressedNew)
                 return;
-            var pos = UIManager.Mouse - this.ScreenLocation;
+            var pos = UIManager.MouseScaled - this.ScreenLocation;
             var x = (int)System.Math.Max(0, System.Math.Min(ColorWheel.Width - 1, pos.X));
             var y = (int)System.Math.Max(0, System.Math.Min(ColorWheel.Height - 1, pos.Y));
 

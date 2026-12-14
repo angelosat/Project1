@@ -85,17 +85,20 @@ public sealed class UIManager : IDisposable, IInputEventHandler
     public static int DefaultLabelHeight = UIManager.Font.LineSpacing + 4;//2;
 
 
-    public static readonly Color TintPrimaryDefault = Color.SteelBlue;
-    public static readonly Color TintSecondaryDefault = Color.DarkSlateGray;
-    public static Color TintPrimary = TintPrimaryDefault;
-    public static Color TintSecondary = TintSecondaryDefault;
+    //public static readonly Color TintPrimaryDefault = Color.SteelBlue;
+    //public static readonly Color TintSecondaryDefault = Color.DarkSlateGray;
+    //public static Color TintPrimary = TintPrimaryDefault;
+    //public static Color TintSecondary = TintSecondaryDefault;
+    public static Color TintPrimary = InterfaceSettings.LoadTintPrimary();
+    public static Color TintSecondary = InterfaceSettings.LoadTintSecondary();
     static UIManager()
     {
-        TintPrimary.PackedValue = uint.TryParse(InterfaceSettings.XTintPrimary.Value, System.Globalization.NumberStyles.HexNumber, null, out uint packed) ? packed : TintPrimaryDefault.PackedValue;
-        TintSecondary.PackedValue = uint.TryParse(InterfaceSettings.XTintSecondary.Value, System.Globalization.NumberStyles.HexNumber, null, out packed) ? packed : TintSecondaryDefault.PackedValue;
+        TintPrimary = InterfaceSettings.LoadTintPrimary();
+        TintSecondary = InterfaceSettings.LoadTintSecondary();
+        Scale = InterfaceSettings.LoadGuiScale();
         /// hack to quickly test another color
-        TintPrimary = new Color(20, 20, 20, 255);
-        TintSecondary = TintPrimary;
+        //TintPrimary = new Color(20, 20, 20, 255);
+        //TintSecondary = TintPrimary;
     }
 
     public static Texture2D FrameSprite, SlotSprite, DefaultButtonSprite, DefaultIconButtonSprite, ItemSheet, DefaultProgressBar, DefaultProgressBarStrip, ProgressBarBorder, DefaultDropdownSprite, DefaultLoadingSprite,
@@ -214,12 +217,11 @@ public sealed class UIManager : IDisposable, IInputEventHandler
         LargeButton = Game1.Instance.Content.Load<Texture2D>("Graphics/Gui/LargeButton");
         TextureTickBox = Game1.Instance.Content.Load<Texture2D>("Graphics/Gui/CheckBox");
         DefaultLoadingSprite = Game1.Instance.Content.Load<Texture2D>("Graphics/Gui/spinning3");
-
-        var scaleNode = Engine.Config.Descendants("Scale").FirstOrDefault();
-        if (float.TryParse(scaleNode.Value, out float scale)) // do i need to check for scalenode == null?
-            Scale = scale;
-        else
-            Scale = 1;
+        //var scaleNode = Engine.Config.Descendants("Scale").FirstOrDefault();
+        //if (float.TryParse(scaleNode.Value, out float scale)) // do i need to check for scalenode == null?
+        //    Scale = scale;
+        //else
+        //    Scale = 1;
     }
 
     

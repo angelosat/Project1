@@ -32,8 +32,8 @@ namespace Project1.Framework.UI
             {
                 Callback = c =>
                 {
-                    this.ColorSetter(this.CurrentColor);
                     this.LightnessPick.Tint = c;
+                    this.ColorSetter(this.CurrentColor);
                 }
             };
             this.PanelHS.Controls.Add(this.ColorPick);
@@ -55,7 +55,8 @@ namespace Project1.Framework.UI
             this.DefaultColor = colorGetter();
             this.SelectColor(this.DefaultColor);
             this.ColorSetter = colorSetter;
-            this.LightnessPick.Callback = colorSetter;
+            //this.LightnessPick.Callback = colorSetter;
+            this.LightnessPick.Callback = c => this.ColorSetter(this.CurrentColor);
         }
        
         void Reset()

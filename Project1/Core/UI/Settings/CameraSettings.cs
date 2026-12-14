@@ -44,4 +44,9 @@ class CameraSettings : GameSettings
     internal override void Cancel()
     {
     }
+
+    protected override void SetDefaults()
+    {
+        throw new System.NotImplementedException();
+    }
 }

@@ -7,11 +7,15 @@ namespace Project1.Core.UI.Settings;
 
 class InterfaceSettings : GameSettings
 {
-    GroupBox _Gui;
-    internal override GroupBox Gui => this._Gui ??= this.CreateGui();
-    float _tmpGuiScale, _tmpTooltipDelay;
-    bool _tmpMouseTooltip;
-    Color _prevPrimary, _prevSecondary;
+    internal const float DefaultGuiScale = 2f;
+    internal const bool DefaultMouseTooltip = true;
+
+    //internal const float DefaultGuiScale = 2f;
+    internal const float DefaultTooltipDelay = 0.2f;
+
+    internal static readonly Color DefaultTintPrimary = Color.SteelBlue;
+    internal static readonly Color DefaultTintSecondary = Color.DarkSlateGray;
+    public static readonly XElement XMouseTooltip;// => XRoot.GetOrCreateElement("MouseTooltip");
 
     //public static XElement XRoot => Engine.Config.GetOrCreateElement("Settings").GetOrCreateElement("Interface");
     //public static XElement XTintPrimary => XRoot.GetOrCreateElement("TintPrimary");
@@ -19,11 +23,27 @@ class InterfaceSettings : GameSettings
     //public static XElement XScale => XRoot.GetOrCreateElement("Scale");
     //public static XElement XMouseTooltip => XRoot.GetOrCreateElement("MouseTooltip"); 
     public static readonly XElement XRoot;// => Engine.Config.GetOrCreateElement("Settings").GetOrCreateElement("Interface");
+    public static readonly XElement XScale;// => XRoot.GetOrCreateElement("Scale");
     public static readonly XElement XTintPrimary;// => XRoot.GetOrCreateElement("TintPrimary");
     public static readonly XElement XTintSecondary;//=> XRoot.GetOrCreateElement("TintSecondary");
-    public static readonly XElement XScale;// => XRoot.GetOrCreateElement("Scale");
-    public static readonly XElement XMouseTooltip;// => XRoot.GetOrCreateElement("MouseTooltip");
+    public static readonly XElement XTooltipDelay;
+    GroupBox _Gui;
+    Color _prevPrimary, _prevSecondary;
+    float _tmpGuiScale, _tmpTooltipDelay;
+    bool _tmpMouseTooltip;
 
+
+    internal static bool LoadMouseTooltip()
+    {
+        return !bool.TryParse(XMouseTooltip.Value, out bool value) || value;
+    }
+
+    internal static float LoadTooltipDelay()
+    {
+        return float.TryParse(XTooltipDelay.Value, out float value)
+            ? value
+            : DefaultTooltipDelay;
+    }
     static InterfaceSettings()
     {
         XRoot = Engine.Config.GetOrCreateElement("Settings").GetOrCreateElement("Interface");
@@ -31,9 +51,8 @@ class InterfaceSettings : GameSettings
         XTintSecondary = XRoot.GetOrCreateElement("Colors").GetOrCreateElement("Secondary");
         XScale = XRoot.GetOrCreateElement("Scale");
         XMouseTooltip = XRoot.GetOrCreateElement("MouseTooltip");
+        XTooltipDelay = XRoot.GetOrCreateElement("TooltipDelay");
     }
-
-    internal override string Name => "Interface";
 
     GroupBox CreateGui()
     {
@@ -75,6 +94,13 @@ class InterfaceSettings : GameSettings
         this._prevPrimary = UIManager.TintPrimary;
         this._prevSecondary = UIManager.TintSecondary;
     }
+
+    protected override void SetDefaults()
+    {
+        //UIManager.TintPrimary = UIManager.TintPrimaryDefault;
+        //UIManager.TintSecondary = UIManager.TintSecondaryDefault;
+    }
+
     internal override void Apply()
     {
         UIManager.Scale = this._tmpGuiScale;
@@ -83,6 +109,7 @@ class InterfaceSettings : GameSettings
 
         XScale.Value = this._tmpGuiScale.ToString();
         XMouseTooltip.Value = this._tmpMouseTooltip.ToString();
+        XTooltipDelay.Value = this._tmpTooltipDelay.ToString();
 
         XTintPrimary.Value = UIManager.TintPrimary.PackedValue.ToString("x");
         XTintSecondary.Value = UIManager.TintSecondary.PackedValue.ToString("x");
@@ -94,9 +121,33 @@ class InterfaceSettings : GameSettings
         this.ResetTemporaryValues();
         this.MarkClean();
     }
-    internal override void Defaults()
+
+    internal static float LoadGuiScale()
     {
-        UIManager.TintPrimary = UIManager.TintPrimaryDefault;
-        UIManager.TintSecondary = UIManager.TintSecondaryDefault;
+        return float.TryParse(XScale.Value, out float scale)
+            ? scale
+            : DefaultGuiScale;
     }
+
+    internal static Color LoadTintPrimary()
+    {
+        Color color = DefaultTintPrimary;
+        if (uint.TryParse(XTintPrimary.Value, System.Globalization.NumberStyles.HexNumber, null, out uint packed))
+            color.PackedValue = packed;
+
+        return color;
+    }
+
+    internal static Color LoadTintSecondary()
+    {
+        Color color = DefaultTintSecondary;
+        if (uint.TryParse(XTintSecondary.Value, System.Globalization.NumberStyles.HexNumber, null, out uint packed))
+            color.PackedValue = packed;
+
+        return color;
+    }
+
+    internal override GroupBox Gui => this._Gui ??= this.CreateGui();
+
+    internal override string Name => "Interface";
 }

@@ -10,7 +10,13 @@ namespace Project1.Core.UI.Settings
         internal abstract GroupBox Gui { get; }
         internal abstract void Apply();
         internal abstract void Cancel();
-        internal virtual void Defaults() { }
+        internal void ResetToDefaults()
+        {
+            this.SetDefaults();
+            this.MarkDirty();
+        }
+
+        protected abstract void SetDefaults();
         internal abstract string Name { get; }
         internal bool IsDirty { get; private set; }
 

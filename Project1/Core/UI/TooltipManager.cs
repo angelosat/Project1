@@ -17,8 +17,10 @@ namespace Project1.Core.UI;
 
 public class TooltipManager
 {
-    public static bool MouseTooltips = true;
-    public static float DelayInterval = Ticks.PerSecond / 5;
+    //public static bool MouseTooltips = true;
+    //public static float DelayInterval = Ticks.PerSecond / 5;
+    public static bool MouseTooltips;
+    public static float DelayInterval;
     float DelayValue;
     public static int Width = 300;
     protected static TooltipManager _Instance;
@@ -103,10 +105,17 @@ public class TooltipManager
 
     TooltipManager()
     {
+        MouseTooltips = InterfaceSettings.LoadMouseTooltip();
+        DelayInterval = InterfaceSettings.LoadTooltipDelay() * Ticks.PerSecond;
         Controller.MouseoverObjectChanged += new EventHandler<MouseoverEventArgs>(this.Controller_MouseoverObjectChanged);
 
-        if (!bool.TryParse(InterfaceSettings.XMouseTooltip.Value, out MouseTooltips))
-            MouseTooltips = true;
+        //if (!bool.TryParse(InterfaceSettings.XMouseTooltip.Value, out MouseTooltips))
+        //    MouseTooltips = true;
+
+        //if (!float.TryParse(InterfaceSettings.XTooltipDelay.Value, out var tooltipDelay))
+        //    tooltipDelay = 0.2f;
+
+        //DelayInterval = tooltipDelay * Ticks.PerSecond;
     }
 
     void Controller_MouseoverObjectChanged(object sender, MouseoverEventArgs e)

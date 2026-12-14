@@ -17,9 +17,19 @@ class CameraSettings : GameSettings
         box.Name = "Camera";
         _tmpFog = true;// Renderer.Fog;
         _tmpSmooth = Camera.SmoothCentering;
-        var fog = new CheckBoxNew("Fog", () => _tmpFog = !_tmpFog, () => _tmpFog);
-        var smooth = new CheckBoxNew("Smooth Centering", () => _tmpSmooth = !_tmpSmooth, () => _tmpSmooth);
+        //var fog = new CheckBoxNew("Fog", () => _tmpFog = !_tmpFog, () => _tmpFog);
+        //var smooth = new CheckBoxNew("Smooth Centering", () => _tmpSmooth = !_tmpSmooth, () => _tmpSmooth);
+        var fog = new CheckBoxNew("Fog", () =>
+        {
+            this._tmpFog = !this._tmpFog;
+            this.MarkDirty();
+        }, () => this._tmpFog);
 
+        var smooth = new CheckBoxNew("Smooth Centering", () =>
+        {
+            this._tmpSmooth = !this._tmpSmooth;
+            this.MarkDirty();
+        }, () => this._tmpSmooth);
         box.AddControlsVertically(fog, smooth);
         return box;
     }

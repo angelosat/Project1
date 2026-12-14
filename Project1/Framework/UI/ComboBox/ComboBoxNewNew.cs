@@ -91,6 +91,9 @@ class ComboBoxFinalFinal<T> : GroupBox
 
     private void BtnPress()
     {
+        if (!this.Active)
+            return;
+
         if (this.ItemsGetter is not null)
             this.Initialize(this.ItemsGetter());
 

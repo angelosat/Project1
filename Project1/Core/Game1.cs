@@ -69,7 +69,7 @@ public class Game1 : Game
         graphics.PreparingDeviceSettings += new EventHandler<PreparingDeviceSettingsEventArgs>(graphics_PreparingDeviceSettings);
         graphics.DeviceReset += new EventHandler<EventArgs>(graphics_DeviceReset);
         graphics.DeviceResetting += new EventHandler<EventArgs>(graphics_DeviceResetting);
-        graphics.DeviceCreated += new EventHandler<EventArgs>(graphics_DeviceCreated);
+        //graphics.DeviceCreated += new EventHandler<EventArgs>(graphics_DeviceCreated);
         Window.AllowUserResizing = false;// true;
         Window.ClientSizeChanged += new EventHandler<EventArgs>(Window_ClientSizeChanged);
         this.IsMouseVisible = true;
@@ -91,30 +91,96 @@ public class Game1 : Game
         //Engine.Config.Save("config.xml");
     }
 
-    void graphics_DeviceCreated(object sender, EventArgs e)
-    {
-        this.ApplyVideoSettings();
-    }
-
+    //void graphics_DeviceCreated(object sender, EventArgs e)
+    //{
+    //    this.ApplyVideoSettings();
+    //}
     internal void ApplyVideoSettings()
     {
-        var resolution = Engine.Config.Descendants("Video").FirstOrDefault();
-        graphics.PreferredBackBufferWidth = (int?)resolution.Element("Resolution").Element("Width") ?? graphics.PreferredBackBufferWidth;
-        graphics.PreferredBackBufferHeight = (int?)resolution.Element("Resolution").Element("Height") ?? graphics.PreferredBackBufferHeight;
-        graphics.IsFullScreen = (bool?)resolution.Element("Fullscreen") ?? true;
-        ToggleBorderlessFullscreen();
-        graphics.ApplyChanges();
-    }
+        var video = Engine.Config.Descendants("Video").FirstOrDefault();
 
-    public static void ToggleBorderlessFullscreen()
-    {
-        System.Windows.Forms.Application.EnableVisualStyles();
-        System.Windows.Forms.Form gameForm = (System.Windows.Forms.Form)System.Windows.Forms.Control.FromHandle(Game1.Instance.Window.Handle);
-        if (Instance.GraphicsDevice.Adapter.CurrentDisplayMode is var mode && mode.Width == Instance.graphics.PreferredBackBufferWidth && mode.Height == Instance.graphics.PreferredBackBufferHeight)
-            gameForm.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
-        else
-            gameForm.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+        var mode = Engine.GetWindowMode();
+
+        int width = (int?)video?.Element("Resolution")?.Element("Width")
+            ?? this.graphics.PreferredBackBufferWidth;
+
+        int height = (int?)video?.Element("Resolution")?.Element("Height")
+            ?? this.graphics.PreferredBackBufferHeight;
+
+        var form = (System.Windows.Forms.Form)
+            System.Windows.Forms.Control.FromHandle(this.Window.Handle);
+
+        var screen = System.Windows.Forms.Screen.FromControl(form);
+
+        form.WindowState = System.Windows.Forms.FormWindowState.Normal;
+
+        this.graphics.IsFullScreen = mode == WindowMode.Fullscreen;
+
+        switch (mode)
+        {
+            case WindowMode.Windowed:
+                form.FormBorderStyle =
+                    System.Windows.Forms.FormBorderStyle.FixedSingle;
+                break;
+
+            case WindowMode.Fullscreen:
+                form.FormBorderStyle =
+                    System.Windows.Forms.FormBorderStyle.None;
+                break;
+
+            case WindowMode.BorderlessFullscreen:
+                form.FormBorderStyle =
+                    System.Windows.Forms.FormBorderStyle.None;
+
+                width = screen.Bounds.Width;
+                height = screen.Bounds.Height;
+                break;
+        }
+
+        this.graphics.PreferredBackBufferWidth = width;
+        this.graphics.PreferredBackBufferHeight = height;
+
+        this.graphics.ApplyChanges();
+
+        switch (mode)
+        {
+            case WindowMode.Windowed:
+                {
+                    form.ClientSize = new System.Drawing.Size(width, height);
+
+                    var workingArea = screen.WorkingArea;
+
+                    form.Location = new System.Drawing.Point(
+                        workingArea.Left + (workingArea.Width - form.Width) / 2,
+                        workingArea.Top + (workingArea.Height - form.Height) / 2);
+
+                    break;
+                }
+
+            case WindowMode.BorderlessFullscreen:
+                form.Bounds = screen.Bounds;
+                break;
+        }
     }
+    //internal void ApplyVideoSettings()
+    //{
+    //    var resolution = Engine.Config.Descendants("Video").FirstOrDefault();
+    //    graphics.PreferredBackBufferWidth = (int?)resolution.Element("Resolution").Element("Width") ?? graphics.PreferredBackBufferWidth;
+    //    graphics.PreferredBackBufferHeight = (int?)resolution.Element("Resolution").Element("Height") ?? graphics.PreferredBackBufferHeight;
+    //    graphics.IsFullScreen = (bool?)resolution.Element("Fullscreen") ?? true;
+    //    ToggleBorderlessFullscreen();
+    //    graphics.ApplyChanges();
+    //}
+
+    //public static void ToggleBorderlessFullscreen()
+    //{
+    //    System.Windows.Forms.Application.EnableVisualStyles();
+    //    System.Windows.Forms.Form gameForm = (System.Windows.Forms.Form)System.Windows.Forms.Control.FromHandle(Game1.Instance.Window.Handle);
+    //    if (Instance.GraphicsDevice.Adapter.CurrentDisplayMode is var mode && mode.Width == Instance.graphics.PreferredBackBufferWidth && mode.Height == Instance.graphics.PreferredBackBufferHeight)
+    //        gameForm.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
+    //    else
+    //        gameForm.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+    //}
 
     void graphics_DeviceResetting(object sender, EventArgs e)
     {

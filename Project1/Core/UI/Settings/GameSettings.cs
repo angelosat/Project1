@@ -12,7 +12,17 @@ namespace Project1.Core.UI.Settings
         internal abstract void Cancel();
         internal virtual void Defaults() { }
         internal abstract string Name { get; }
+        internal bool IsDirty { get; private set; }
 
+        protected void MarkDirty()
+        {
+            this.IsDirty = true;
+        }
+
+        internal void MarkClean()
+        {
+            this.IsDirty = false;
+        }
         static XElement _xmlNodeSettings;
         public static XElement XmlNodeSettings => _xmlNodeSettings ??= Engine.XmlNodeSettings.GetOrCreateElement("Settings");
 

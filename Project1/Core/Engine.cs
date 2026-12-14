@@ -147,10 +147,15 @@ public class Engine
 
     public static XElement XmlNodeSettings => Config.GetOrCreateElement("Settings");
 
+    //static public void Init(Game1 game)
+    //{
+    //    game.ApplyVideoSettings();
+    //    game.graphics.ApplyChanges();
+    //}
+
     static public void Init(Game1 game)
     {
         game.ApplyVideoSettings();
-        game.graphics.ApplyChanges();
     }
 
     static public void PlayGame()

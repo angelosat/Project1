@@ -27,8 +27,8 @@ public sealed class UIManager : IDisposable, IInputEventHandler
         get => _scale;
         set
         {
-            _scale = 2; // HACK
-            return;
+            //_scale = 2; // HACK
+            //return;
             if (_scale == value)
                 return;
             foreach (var manager in WindowManagers)

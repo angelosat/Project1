@@ -45,7 +45,8 @@ class InterfaceSettings : GameSettings
         this.ResetTemporaryValues();
 
         return new GroupBox() { Name = "Interface" }.AddControlsVertically(
-                SliderNew.CreateWithLabel("UI Scale", () => this._tmpGuiScale, v => { this._tmpGuiScale = v; this.MarkDirty(); }, 100, 1, 2, 0.1f, "0%"),
+                //SliderNew.CreateWithLabel("UI Scale", () => this._tmpGuiScale, v => { this._tmpGuiScale = v; this.MarkDirty(); }, 100, 1, 3, 1f, "0%"),
+                SliderNew.CreateWithLabel("UI Scale", () => this._tmpGuiScale, v => { this._tmpGuiScale = v; this.MarkDirty(); }, 100, 1, 3, 1f, "0x"),
                 SliderNew.CreateWithLabel("Tooltip Delay", () => this._tmpTooltipDelay, v =>
                 {
                     this._tmpTooltipDelay = v; this.MarkDirty();

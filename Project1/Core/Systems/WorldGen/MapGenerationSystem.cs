@@ -18,14 +18,28 @@ internal static class WorldGenerationSystem
 }
 internal static class MapGenerationSystem
 {
+    private static double[] GenerateGradientCache(WorldBase world, Chunk chunk)
+    {
+        var gradientCache = new double[Chunk.Volume];
+        var grad = new GradientLowRes(world, chunk.Start.X, chunk.Start.Y);
+
+        for (int z = 0; z < MapBase.MaxHeight; z++)
+            for (int j = 0; j < Chunk.Size; j++)
+                for (int i = 0; i < Chunk.Size; i++)
+                {
+                    int index = Chunk.GetCellIndex(i, j, z);
+                    gradientCache[index] = grad.GetGradient(i, j, z);
+                }
+
+        return gradientCache;
+    }
+
     public static IEnumerable<(string Label, Action Action)> GetGenerationTasks(StaticMap map)
     {
         var size = map.Size.Chunks;
-        var max = size * size;
         var mutatorlist = map.World.Terraformers.ToList();
         mutatorlist.ForEach(m => m.SetWorld(map.World));
         var watch = new Stopwatch();
-        //var gradCache = new Dictionary<Chunk, Dictionary<IntVec3Local, double>>();
         var gradCache = new Dictionary<Chunk, double[]>();
         yield return ("Initializing Chunks", () =>
         {
@@ -36,15 +50,15 @@ internal static class MapGenerationSystem
                 {
                     var pos = new Vector2(i, j);
                     var chunk = Chunk.Create(map, pos);
-                    gradCache[chunk] = chunk.InitCells2();// WARNING!
-                    map.ActiveChunks.Add(StaticMap.GetChunkKey(pos), chunk);
+                    //gradCache[chunk] = chunk.InitCells2();// WARNING!
+                    gradCache[chunk] = GenerateGradientCache(map.World, chunk);
+                    map.ActiveChunks.Add(MapBase.GetChunkKey(pos), chunk);
                 }
             }
             watch.Stop();
             $"chunks initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
         }
         );
-        //var gradients = gradCache.SelectMany(c => c.Value.Select(cc => (cc.Key.ToGlobal(c.Key), cc.Value))).ToDictionary(c => c.Item1, c => c.Value);
 
         foreach (var m in mutatorlist)
         {
@@ -65,8 +79,6 @@ internal static class MapGenerationSystem
             );
         }
 
-        //foreach (var a in map.InitChunksNew())
-        //    yield return a;
         yield return ("Post processing chunks", () =>
         {
             var sw = Stopwatch.StartNew();
@@ -92,13 +104,6 @@ internal static class MapGenerationSystem
                 map.InitializeLight();
                 watch.Stop();
                 $"light updated in {watch.ElapsedMilliseconds} ms".ToConsole();
-            }
-            );
-            yield return ("Generating plants", () =>
-            {
-                watch = Stopwatch.StartNew();
-                watch.Stop();
-                $"plants generated in {watch.ElapsedMilliseconds} ms".ToConsole();
             }
             );
         }

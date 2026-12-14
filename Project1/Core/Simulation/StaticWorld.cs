@@ -215,10 +215,6 @@ public class StaticWorld : WorldBase
         return this.Space.GetFrontier(entity)?.Def;
     }
 
-    public IEnumerable<(string, Action)> GetGenerationTasks()
-    {
-        yield return ("Generating population", this.PopulationManager.Initialize);
-    }
     public static byte[] GetHash(string inputString)
     {
         using HashAlgorithm algorithm = SHA256.Create();

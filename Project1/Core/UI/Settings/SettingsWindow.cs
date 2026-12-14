@@ -63,8 +63,12 @@ class SettingsWindow : Window
         }
         void cancel()
         {
-            foreach (var m in allSettings)
-                m.Cancel();
+            foreach (var settings in allSettings)
+            {
+                settings.Cancel();
+                settings.MarkClean();
+            }
+
             this.Hide();
         }
         void defaults()

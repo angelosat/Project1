@@ -18,6 +18,7 @@ class VideoSettings : GameSettings
 
     GroupBox CreateGui()
     {
+        this._tempWindowMode = Engine.GetWindowMode();
         var box = new GroupBox("Video");
         var modes = Game1.Instance.graphics.GraphicsDevice.Adapter.SupportedDisplayModes;
 
@@ -72,7 +73,6 @@ class VideoSettings : GameSettings
         this._tempFullscreen = Game1.Instance.graphics.IsFullScreen;
         var chkFullscreen = new CheckBoxNew("Fullscreen", () => this._tempFullscreen = !this._tempFullscreen, () => this._tempFullscreen);
 
-        this._tempWindowMode = Engine.GetWindowMode();
 
         var comboWindowMode = new ComboBoxFinalFinal<WindowMode>(
             Enum.GetValues<WindowMode>(),

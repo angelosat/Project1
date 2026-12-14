@@ -11,34 +11,33 @@ namespace Project1.Core.Systems.WorldGen;
 
 public abstract class Terraformer : ISaveable, ISerializable
 {
-    public TerraformerDef Def;
-
-    //public Action<RandomThreaded, WorldBase, Cell, int, int, int>
-    //    Finalize = (r, w, c, x, y, z) => { };
-    public virtual void PrepareContext(MapGenerationContext context) { }
-    public virtual void Initialize(MapGenerationContext context, WorldBase w, Cell c, int x, int y, int z, double g) { }
-    protected virtual void Finally(MapGenerationContext context, Chunk chunk) { }
-    internal virtual void Finally(MapGenerationContext context, Chunk newChunk, double[] gradients)
-    {
-        this.Finally(context, newChunk);
-    }
-
-    public override string ToString()
-    {
-        return this.Def.LabelReadable;
-    }
-    public virtual void Generate(MapGenerationContext context, MapBase map) { }
-
-    static Terraformer() { }
-    public static List<TerraformerDef> Defaults = [ 
+    public static List<TerraformerDef> Defaults = [
         TerraformerDefOf.Normal,
         TerraformerDefOf.Sea,
         TerraformerDefOf.PerlinWorms, // caves after sea because we dont want underwater caves filled with water
-        TerraformerDefOf.Minerals, 
-        TerraformerDefOf.Grass, 
-        TerraformerDefOf.Flowers, 
-        TerraformerDefOf.Trees 
+        TerraformerDefOf.Minerals,
+        TerraformerDefOf.Grass,
+        TerraformerDefOf.Flowers,
+        TerraformerDefOf.Trees
     ];
+
+    public static readonly Table<TerraformerProperty> GuiTable = new Table<TerraformerProperty>() { RowColor = Color.Black * .5f }// { Spacing = 0 }
+        .AddColumn("name", 128, m => new Label(m.Name + ": "), 1)
+        .AddColumn("slider", 196, m => new SliderNew(() => m.Value, v => m.Value = v, 200, m.Min, m.Max, m.Step, m.Format))
+        .AddColumn("value", 32, m => new Label(() => m.Value.ToString(m.Format)) { Anchor = new(.5f, 0) }, .5f)
+        .AddColumn("reset", 16, m => IconButton.CreateSmall(Icon.Replace, m.ResetValue).ShowOnParentFocus(true).SetHoverText("Reset to default"));
+
+    public TerraformerDef Def;
+
+    static Terraformer() { }
+
+    protected static int GetRandom(int seed, int min, int max)
+    {
+        var random = new Random(seed);
+        var r = random.NextDouble();
+        var val = min + (int)Math.Floor((max - min) * r);
+        return val;
+    }
 
     protected static int GetRandom(byte[] seedArray, int x, int y, int z, int min, int max)
     {
@@ -48,21 +47,20 @@ public abstract class Terraformer : ISaveable, ISerializable
         var val = min + (int)Math.Floor((max - min) * r);
         return val;
     }
-    protected static int GetRandom(int seed, int min, int max)
-    {
-        var random = new Random(seed);
-        var r = random.NextDouble();
-        var val = min + (int)Math.Floor((max - min) * r);
-        return val;
-    }
+
+    protected virtual void LoadExtra(SaveTag tag) { }
+
+    protected virtual void ReadExtra(IDataReader r) { }
+
+    protected virtual void SaveExtra(SaveTag tag) { }
+
+    protected virtual void WriteExtra(IDataWriter w) { }
+
+    internal virtual void Finally(MapGenerationContext context, Chunk chunk) { }
+
+    public virtual void Generate(MapGenerationContext context, MapBase map) { }
 
     public virtual IEnumerable<TerraformerProperty> GetAdjustableParameters() { yield break; }
-
-    public static readonly Table<TerraformerProperty> GuiTable = new Table<TerraformerProperty>() { RowColor = Color.Black * .5f }// { Spacing = 0 }
-        .AddColumn("name", 128, m => new Label(m.Name + ": "), 1)
-        .AddColumn("slider", 196, m => new SliderNew(() => m.Value, v => m.Value = v, 200, m.Min, m.Max, m.Step, m.Format))
-        .AddColumn("value", 32, m => new Label(() => m.Value.ToString(m.Format)) { Anchor = new(.5f, 0) }, .5f)
-        .AddColumn("reset", 16, m => IconButton.CreateSmall(Icon.Replace, m.ResetValue).ShowOnParentFocus(true).SetHoverText("Reset to default"));
 
     public GroupBox GetUI()
     {
@@ -70,13 +68,22 @@ public abstract class Terraformer : ISaveable, ISerializable
         var props = this.GetAdjustableParameters();
         GuiTable.ClearControls();
         GuiTable.AddItems(props);
-       
+
         box.AddControlsVertically(GuiTable);
         return box;
     }
+    public virtual void Initialize(MapGenerationContext context, WorldBase w, Cell c, int x, int y, int z, double g) { }
+
+    public virtual void PrepareContext(MapGenerationContext context) { }
 
     public virtual Terraformer SetWorld(WorldBase w) { return this; }
 
+    public override string ToString()
+    {
+        return this.Def.LabelReadable;
+    }
+
+    #region ISaveable implementations
     public SaveTag Save(string name = "")
     {
         var tag = new SaveTag(SaveTag.Types.Compound, name);
@@ -84,7 +91,6 @@ public abstract class Terraformer : ISaveable, ISerializable
         this.SaveExtra(tag);
         return tag;
     }
-    protected virtual void SaveExtra(SaveTag tag) { }
 
     public ISaveable Load(SaveTag tag)
     {
@@ -94,14 +100,13 @@ public abstract class Terraformer : ISaveable, ISerializable
         this.LoadExtra(tag);
         return this;
     }
-    protected virtual void LoadExtra(SaveTag tag) { }
-
+    #endregion
+    #region ISerializable implementations
     public void Write(IDataWriter w)
     {
         this.Def.Write(w);
         this.WriteExtra(w);
     }
-    protected virtual void WriteExtra(IDataWriter w) { }
 
     public ISerializable Read(IDataReader r)
     {
@@ -109,6 +114,5 @@ public abstract class Terraformer : ISaveable, ISerializable
         this.ReadExtra(r);
         return this;
     }
-    protected virtual void ReadExtra(IDataReader r) { }
-
+    #endregion
 }

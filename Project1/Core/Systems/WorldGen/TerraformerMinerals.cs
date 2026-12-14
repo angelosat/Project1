@@ -28,14 +28,7 @@ namespace Project1.Core.Systems.WorldGen
                 this.MaxZ = maxZ;
             }
 
-            public Template Clone()
-            {
-                return new Template(this.Name, this.Material, this.Frequency, this.MaxVeinSize, this.MinZ, this.MaxZ);
-            }
-            public Template SetWorld(WorldBase w)
-            {
-                return this;
-            }
+            
         }
 
         static readonly Template Coal = new("Coal", MaterialDefOf.Coal, 64, 40, 1, 128);
@@ -46,18 +39,13 @@ namespace Project1.Core.Systems.WorldGen
             {Iron.Name, Iron},
             {Gold.Name, Gold}
         };
-        readonly List<Template> Templates = new();
-        public override Terraformer SetWorld(WorldBase w)
-        {
-            foreach (var item in Dictionary)
-                this.Templates.Add(item.Value.Clone().SetWorld(w));
-            return this;
-        }
+     
      
         public override void Generate(MapGenerationContext context, MapBase map)
         {
             var mapSize = map.GetSizeInChunks() * Chunk.Size;
-            foreach (var ore in this.Templates)
+            //foreach (var ore in this.Templates)
+            foreach (var ore in Dictionary.Values)
             {
                 var seed = ore.Name.GetHashCode() + map.World.Seed;
                 Random r = new Random(seed);

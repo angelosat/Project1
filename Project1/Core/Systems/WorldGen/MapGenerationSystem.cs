@@ -109,7 +109,7 @@ internal static class MapGenerationSystem
                     var cached = context.GradientCache[chunk];
                     //chunk.InitCells3(m, cached);
                     InitializeChunk(context, chunk, m, cached);
-                    m.Finally(context, chunk, cached);
+                    m.Finally(context, chunk);
                 }
                 m.Generate(context, map);
                 watch.Stop();

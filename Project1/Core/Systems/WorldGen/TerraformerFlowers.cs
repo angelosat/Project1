@@ -7,7 +7,7 @@ namespace Project1.Core.Systems.WorldGen
     class TerraformerFlowers : Terraformer
     {
         float Density = 0.3f;
-        protected override void Finally(MapGenerationContext context, Chunk chunk)
+        internal override void Finally(MapGenerationContext context, Chunk chunk)
         {
             int zSlice = MapBase.MaxHeight / 2;
             int varCount = BlockGrass.FlowerOverlays.Count;

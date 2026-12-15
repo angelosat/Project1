@@ -27,7 +27,7 @@ namespace Project1.Framework.UI
             this.BackgroundColor = Color.Black * 0.5f;
             this.SmallStep = step;
             this.LargeStep = largeStep;
-            areaheight = System.Math.Max(areaheight, maxValue + UIManager.Icon16Background.Height);
+            areaheight = Math.Max(areaheight, maxValue + UIManager.Icon16Background.Height);
             var height = areaheight + 2 * UIManager.Icon16Background.Height;
             this.AutoSize = true;
             this.Width = DefaultWidth;

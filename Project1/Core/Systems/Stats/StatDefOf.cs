@@ -6,6 +6,7 @@ using Project1.Core.Stats;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats.Resolvers;
 using Project1.Core.Systems.Tools;
 
@@ -183,27 +184,42 @@ public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(Sta
         Type = StatDef.Types.Percentile,
     };
 
+    /// <summary>
+    /// Expects a <see cref="SkillDef"/> target def.
+    /// </summary>
     public static readonly StatDef SkillBonus = new("Skill Bonus", typeof(StatResolver_ActorSkillBonus))
     {
         Type = StatDef.Types.Scalar
     };
 
+    /// <summary>
+    /// Expects a <see cref="SkillDef"/> target def.
+    /// </summary>
     public static readonly StatDef HarvestSpeed = new("Harvest Speed", typeof(StatResolver_HarvestSpeed))
     {
         Type = StatDef.Types.Percentile
     };
 
+    /// <summary>
+    /// Expects a <see cref="DamageDef"/> target def.
+    /// </summary>
     public static readonly StatDef ResistanceBonus = new("Resistance Bonus", typeof(StatResolver_ActorResistanceBonus))
     {
         Type = StatDef.Types.Percentile
     };
 
+    /// <summary>
+    /// Expects a <see cref="ToolUseDef"/> target def.
+    /// </summary>
     public static readonly StatDef ToollessWork = new("Toolless", typeof(StatResolver_ActorUnarmedWorkAmount))
     {
         Type = StatDef.Types.Scalar,
         BaseValue = 1f
     };
 
+    /// <summary>
+    /// Expects a <see cref="ToolUseDef"/> target def.
+    /// </summary>
     public static readonly StatDef WorkEffectiveness = new("Work Effectiveness", typeof(StatResolver_ActorWorkEffectiveness))
     {
         Type = StatDef.Types.Percentile

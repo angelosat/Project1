@@ -191,7 +191,6 @@ public static class StatSystem
 
     extension(Actor actor)
     {
-        //public float this[StatDef stat] => actor.Stats.GetResolved(stat);
         public float this[StatDef statDef] => actor[statDef, null];
         public float this[StatDef statDef, Def? target] => actor.Stats.GetResolved(new StatKey(statDef, target));
     }

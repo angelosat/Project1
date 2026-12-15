@@ -1,5 +1,4 @@
 ﻿using Microsoft.Xna.Framework;
-using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
@@ -18,7 +17,7 @@ class VideoSettings : GameSettings
 
     float _tempMaxFps;
     bool _tempUseDisplayRefreshRate;
-
+    readonly ChangeNotifier _changeNotifier = new();
     Control _maxFpsSlider;
     Control _chkDisplayRefreshRate;
     static VideoSettings()
@@ -38,7 +37,6 @@ class VideoSettings : GameSettings
     internal override string Name => "Video";
     ComboBoxFinalFinal<Point> _comboResolutions;
     ComboBoxFinalFinal<WindowMode> _comboWindowModes;
-    bool _tempFullscreen;
     Rectangle _tempResolution;
     WindowMode _tempWindowMode;
 
@@ -58,11 +56,6 @@ class VideoSettings : GameSettings
         Rectangle getCurrentClientBounds()
         {
             return this._tempResolution;
-        }
-
-        string getClientBoundsString(Rectangle dm)
-        {
-            return $"{dm.Width} x {dm.Height}";
         }
 
         var currentBounds = getCurrentClientBounds();
@@ -96,8 +89,6 @@ class VideoSettings : GameSettings
             this.MarkDirty();
         };
 
-        this._tempFullscreen = Game1.Instance.graphics.IsFullScreen;
-        var chkFullscreen = new CheckBoxNew("Fullscreen", () => this._tempFullscreen = !this._tempFullscreen, () => this._tempFullscreen);
 
         this._comboWindowModes = new ComboBoxFinalFinal<WindowMode>(
             Enum.GetValues<WindowMode>(),
@@ -133,16 +124,15 @@ class VideoSettings : GameSettings
             1,
             "0 FPS");
 
-        this._chkDisplayRefreshRate = new CheckBoxNew(
+        this._chkDisplayRefreshRate = new CheckBoxFinalNew(
             "Display refresh rate",
             () =>
             {
-                this._tempUseDisplayRefreshRate = !this._tempUseDisplayRefreshRate;
-
+                this.SetUseDisplayRefreshRate(!this._tempUseDisplayRefreshRate);
                 this.UpdateControls(this._Gui);
                 this.MarkDirty();
             },
-            () => this._tempUseDisplayRefreshRate);
+            () => this._tempUseDisplayRefreshRate).InvalidateOn(this._changeNotifier);
 
         this.UpdateControls(box);
         return box;
@@ -164,7 +154,14 @@ class VideoSettings : GameSettings
         if (!this._tempUseDisplayRefreshRate)
             box.AddControlsBottomLeft(this._maxFpsSlider);
     }
+    void SetUseDisplayRefreshRate(bool value)
+    {
+        if (this._tempUseDisplayRefreshRate == value)
+            return;
 
+        this._tempUseDisplayRefreshRate = value;
+        this._changeNotifier.Notify();
+    }
     internal override void Apply()
     {
         this.Apply(() => { });

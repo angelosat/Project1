@@ -208,6 +208,9 @@ public class Game1 : Game
         this.graphics.PreferredBackBufferWidth = width;
         this.graphics.PreferredBackBufferHeight = height;
 
+        Client.Instance.MainView?.Resize(width, height);
+        Server.Instance.MainView?.Resize(width, height);
+
         this.graphics.ApplyChanges();
 
         switch (mode)

@@ -419,7 +419,12 @@ public sealed class MapView(int width, int height, MapBase map, Camera camera)//
         this.Picker.CreateMouseover(this, result.Value);
         this.LastZTarget = (int)result.Value.Global.Z;
     }
-
+    internal void Resize(int width, int height)
+    {
+        this.Width = width;
+        this.Height = height;
+        this.Viewport = new Rectangle(0, 0, width, height);
+    }
     //internal void CreateMouseover(MapView viewport, PickerResult result)
     //{
     //    this.Picker.CreateMouseover(viewport, result);

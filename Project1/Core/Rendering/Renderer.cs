@@ -106,7 +106,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         this.FogTexture = Game1.Instance.Content.Load<Texture2D>("Graphics/Fog04");
         this.SetInvariants();
     }
-  
+
     //void OnRotationChanged()
     //{
     //    Ingame.MainViewportMap.OnCameraRotated(this);
@@ -114,12 +114,12 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     //}
     void gfx_DeviceReset(object sender, EventArgs e)
     {
-        //this.Width = Game1.Bounds.Width;
-        //this.Height = Game1.Bounds.Height;
-        //this.ViewPort = new Rectangle(0, 0, this.Width, this.Height);
+        this._lastWidth = Game1.Bounds.Width;
+        this._lastHeight = Game1.Bounds.Height;
+
         this.RecreateRenderTargets();
     }
-    
+
     internal bool HideWalls;
  
     public void DrawBlock(Canvas canvas, MapView view, Block block, Chunk chunk, IntVec3Local local)

@@ -198,48 +198,7 @@ public sealed class Client : NetEndpoint
             this.ReceiveMessage(a);
         }, state);
     }
-
-    public void Connect(IPAddress ipAddress, PlayerData playerData, AsyncCallback callBack)
-    {
-        this.PacketsBuffer = new Queue<Packet>();
-        this.Timeout = this.TimeoutLength;
-        this.LastReceivedTime = int.MinValue;
-        this.IsRunning = true;
-        this.ChunkCallBackEvents = new ConcurrentDictionary<Vector2, ConcurrentQueue<Action<Chunk>>>();
-        this.RecentPackets = new Queue<long>();
-        this.RemoteSequence = 0;
-        this.PlayerData = playerData;
-        this._packetID = 1;
-        this.IncomingOrderedReliable.Clear();
-        this.IncomingOrdered.Clear();
-        this.IncomingSynced.Clear();
-        this.IncomingAll = new ConcurrentQueue<Packet>();
-        //this.ClientClock = new TimeSpan();
-        this.Players = new PlayerList(this);
-        if (this.Host != null)
-            this.Host.Close();
-        this.Host = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-        this.Host.ReceiveBufferSize = this.Host.SendBufferSize = Packet.Size;
-
-        this.RemoteIP = new IPEndPoint(ipAddress, 5541);
-        var state = new UdpConnection("Server", this.Host) { Buffer = new byte[Packet.Size] };
-        this.Host.Bind(new IPEndPoint(IPAddress.Any, 0));
-
-        byte[] data = Packet.Create(this.NextPacketID, PacketType.RequestConnection, Network.Serialize(w =>
-        {
-            w.Write(playerData.Name);
-        })).ToArray();
-
-        this.Host.SendTo(data, this.RemoteIP);
-        this.Host.BeginReceive(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, a =>
-        {
-            // connection established
-            // enter main receive loop
-            callBack(a);
-            this.ReceiveMessage(a);
-        }, state);
-    }
-
+    
     public override IEnumerable<PlayerData> GetPlayers()
     {
         return this.Players.GetList();
@@ -395,14 +354,14 @@ public sealed class Client : NetEndpoint
             s.Reset();
     }
     
-    [Obsolete]
-    private static readonly Dictionary<PacketType, Action<INetEndpoint, IDataReader>> PacketHandlersNew = new();
+    //[Obsolete]
+    //private static readonly Dictionary<PacketType, Action<INetEndpoint, IDataReader>> PacketHandlersNew = new();
 
-    [Obsolete]
-    public static void RegisterPacketHandler(PacketType channel, Action<INetEndpoint, IDataReader> handler)
-    {
-        PacketHandlersNew.Add(channel, handler);
-    }
+    //[Obsolete]
+    //public static void RegisterPacketHandler(PacketType channel, Action<INetEndpoint, IDataReader> handler)
+    //{
+    //    PacketHandlersNew.Add(channel, handler);
+    //}
 
     [Obsolete]
     protected override void Post(GameEvent e)
@@ -514,9 +473,9 @@ public sealed class Client : NetEndpoint
             var type = (PacketType)id;
             lastPos = r.Position;
 
-            if (PacketHandlersNew.TryGetValue(type, out Action<INetEndpoint, IDataReader> handlerAction))
-                handlerAction(Instance, r);
-            else
+            //if (PacketHandlersNew.TryGetValue(type, out Action<INetEndpoint, IDataReader> handlerAction))
+            //    handlerAction(Instance, r);
+            //else
                 base.HandlePacket(id, packet);
 
             if (r.Position == lastPos)
@@ -574,8 +533,8 @@ public sealed class Client : NetEndpoint
                 break;
 
             default:
-                if (PacketHandlersNew.TryGetValue(msg.PacketType, out Action<INetEndpoint, IDataReader> handlerNew))
-                    handlerNew(this, msg.PacketReader);
+                //if (PacketHandlersNew.TryGetValue(msg.PacketType, out Action<INetEndpoint, IDataReader> handlerNew))
+                //    handlerNew(this, msg.PacketReader);
                 break;
         }
     }

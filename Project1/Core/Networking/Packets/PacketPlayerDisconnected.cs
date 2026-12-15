@@ -21,7 +21,7 @@ namespace Project1.Core.Networking.Packets
         }
         internal static void Init()
         {
-            Client.RegisterPacketHandler(PacketType.PlayerDisconnected, Receive);
+            //Client.RegisterPacketHandler(PacketType.PlayerDisconnected, Receive);
         }
     }
 }

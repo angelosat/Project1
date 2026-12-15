@@ -18,7 +18,6 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using System.Threading;
 
 namespace Project1.Core.Networking;
 
@@ -68,7 +67,6 @@ public class Server : NetEndpoint
             item.OnGameEvent(e);
     }
 
-    public static CancellationTokenSource ChunkLoaderToken = new();
     static Server _Instance;
     public static Server Instance => _Instance ??= new Server();
     public Server()
@@ -100,7 +98,6 @@ public class Server : NetEndpoint
 
     public static void Stop()
     {
-        ChunkLoaderToken.Cancel();
         Listener?.Close();
 
         Instance.ConsoleBox?.Write("SERVER", "Stopped");

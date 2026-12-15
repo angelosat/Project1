@@ -114,17 +114,30 @@ public sealed class Client : NetEndpoint
     /// </summary>
     public override int Speed { get => this._Speed; protected set => this._Speed = value; }
 
+    //public void Disconnect()
+    //{
+    //    this.IsRunning = false;
+    //    Instance.World = null;
+    //    //Engine.Map = null;
+    //    this.Timeout = -1;
+    //    Packet.Create(this.NextPacketID, PacketType.PlayerDisconnected).BeginSendTo(this.Host, this.RemoteIP, a => { });
+    //    this.IncomingAll = new ConcurrentQueue<Packet>();
+    //    this.PacketsBuffer = new Queue<Packet>();
+    //}
     public void Disconnect()
     {
         this.IsRunning = false;
-        Instance.World = null;
-        //Engine.Map = null;
+        this.World = null;
         this.Timeout = -1;
-        Packet.Create(this.NextPacketID, PacketType.PlayerDisconnected).BeginSendTo(this.Host, this.RemoteIP, a => { });
+
+        Packet.Create(this.NextPacketID, PacketType.PlayerDisconnected)
+            .BeginSendTo(this.Host, this.RemoteIP, a => { });
+
         this.IncomingAll = new ConcurrentQueue<Packet>();
         this.PacketsBuffer = new Queue<Packet>();
-    }
 
+        this.Events.Post(new ServerDisconnectedEvent());
+    }
     /// <summary>
     /// Called when communication with server times out
     /// </summary>
@@ -140,7 +153,8 @@ public sealed class Client : NetEndpoint
 
         ScreenManager.GameScreens.Clear();
         ScreenManager.Add(MainScreen.Instance);
-        this.EventOccured((int)Message.Types.ServerNoResponse);
+        //this.EventOccured((int)Message.Types.ServerNoResponse);
+        this.Events.Post(new ServerConnectionFailedEvent());
         //this.ClientClock = new TimeSpan();
     }
 
@@ -163,6 +177,15 @@ public sealed class Client : NetEndpoint
         this.IncomingOrderedReliable.Clear();
         this.IncomingOrdered.Clear();
         this.IncomingSynced.Clear();
+        this._tick = 0;
+        this.TickTarget = 0;
+
+        this.BufferTimestamped.Clear();
+        this.BufferTimestampedNew.Clear();
+        this.PendingMaps.Clear();
+
+        this.MainView = null;
+        this.World = null;
         this.IncomingAll = new ConcurrentQueue<Packet>();
         //this.ClientClock = new TimeSpan();
         this.Players = new PlayerList(this);
@@ -288,33 +311,33 @@ public sealed class Client : NetEndpoint
     private readonly SortedDictionary<ulong, (ulong worldtick, /*double servertick, */Packet packet, int payloadPos, int frameLength)> BufferTimestampedNew = [];
 
 
-    public void HandleTimestamped(Packet packet)
-    {
-        var r = packet.Reader;
-        var thisWorldTick = this.World.CurrentTick;
-        throw new Exception();
-        for (int i = 0; i < this.Speed; i++)
-        {
-            var remoteWorldTick = r.ReadUInt64();
-            var length = r.ReadInt64();
-            if (length == 0)
-                continue;
-            int frameStart = (int)r.BaseStream.Position;
+    //public void HandleTimestamped(Packet packet)
+    //{
+    //    var r = packet.Reader;
+    //    var thisWorldTick = this.World.CurrentTick;
+    //    throw new Exception();
+    //    for (int i = 0; i < this.Speed; i++)
+    //    {
+    //        var remoteWorldTick = r.ReadUInt64();
+    //        var length = r.ReadInt64();
+    //        if (length == 0)
+    //            continue;
+    //        int frameStart = (int)r.BaseStream.Position;
             
-            if (remoteWorldTick == thisWorldTick)
-            {
-                this.UnmergePackets(packet, (int)length);
-            }
-            else
-            {
-                r.BaseStream.Position += length; // skip data, dont read them. because i read them when handling them
-                this.BufferTimestampedNew[remoteWorldTick] = (remoteWorldTick, packet, frameStart, (int)length);
-            }
-            if (remoteWorldTick < this.lasttickreceived)
-                throw new Exception();
-            this.lasttickreceived = remoteWorldTick;
-        }
-    }
+    //        if (remoteWorldTick == thisWorldTick)
+    //        {
+    //            this.UnmergePackets(packet, (int)length);
+    //        }
+    //        else
+    //        {
+    //            r.BaseStream.Position += length; // skip data, dont read them. because i read them when handling them
+    //            this.BufferTimestampedNew[remoteWorldTick] = (remoteWorldTick, packet, frameStart, (int)length);
+    //        }
+    //        if (remoteWorldTick < this.lasttickreceived)
+    //            throw new Exception();
+    //        this.lasttickreceived = remoteWorldTick;
+    //    }
+    //}
 
     private void HandleBufferedTimestampedNew()
     {

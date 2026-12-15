@@ -44,9 +44,9 @@ namespace Project1.Core.Screens
                 new ContextAction(() => "Yes",
                     () =>
                     {
-                        Networking.Client.Instance.Disconnect();
                         Server.Stop();
                         ScreenManager.Remove();
+                        Networking.Client.Instance.Disconnect();
                     }),
             new ContextAction(() => "No", () => { })).ShowDialog();
         }

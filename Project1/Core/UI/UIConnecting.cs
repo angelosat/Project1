@@ -1,7 +1,9 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Components;
+using Project1.Core.Networking;
 using Project1.Framework.Events;
 using Project1.Framework.UI;
+using System;
 
 namespace Project1.Core.UI
 {
@@ -10,6 +12,7 @@ namespace Project1.Core.UI
         readonly Label LabelText;
         readonly string Address;
         readonly Button BtnBack;
+        Action Unsubscribe;
         public static UIConnecting Create(string address)
         {
             var ui = new UIConnecting(address);
@@ -26,28 +29,38 @@ namespace Project1.Core.UI
             this.AddControls(this.LabelText);
             this.BtnBack = new Button("Back") { Location = new Vector2(this.ClientDimensions.X / 2, this.ClientDimensions.Y), Anchor = new Vector2(.5f, 1), LeftClickAction = () => this.Hide() };
             this.AnchorToScreenCenter();
-        }
-        internal override void OnGameEvent(GameEvent e)
-        {
-            switch ((Message.Types)e.Type)
+            this.Unsubscribe = Client.Instance.Events.ListenTo<ServerDisconnectedEvent>(_ =>
             {
-                //case Message.Types.ServerResponseReceived:
-                //    this.SetText("Connected!\nReceiving session...");
-                //    break;
-
-                //case Message.Types.ChunksLoaded:
-                //    this.Hide();
-                //    break;
-
-                case Message.Types.ServerNoResponse:
-                    this.SetText($"No response from {this.Address}");
-                    this.AddControls(this.BtnBack);
-                    break;
-
-                default:
-                    break;
-            }
+                this.Hide();
+            });
         }
+        protected override void OnHidden()
+        {
+            this.Unsubscribe();
+
+            base.OnHidden();
+        }
+        //internal override void OnGameEvent(GameEvent e)
+        //{
+        //    switch ((Message.Types)e.Type)
+        //    {
+        //        //case Message.Types.ServerResponseReceived:
+        //        //    this.SetText("Connected!\nReceiving session...");
+        //        //    break;
+
+        //        //case Message.Types.ChunksLoaded:
+        //        //    this.Hide();
+        //        //    break;
+
+        //        case Message.Types.ServerNoResponse:
+        //            this.SetText($"No response from {this.Address}");
+        //            this.AddControls(this.BtnBack);
+        //            break;
+
+        //        default:
+        //            break;
+        //    }
+        //}
 
         private void SetText(string text)
         {

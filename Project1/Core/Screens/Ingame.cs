@@ -16,9 +16,11 @@ namespace Project1.Core.Screens;
 
 internal class Ingame : GameScreen
 {
-    static Ingame _instance;
-    static public Ingame Instance => _instance ??= new();
-        
+    static public Ingame Instance => field ??= new();
+    Ingame()
+    {
+        Registry.PlayerInputEventHooks.HookTo(this.Events);
+    }
     public NotificationArea NotificationArea;
     public NameplateManager NameplateManager;// = new();
     public static readonly HotkeyCategory HotkeyContextInterface = new("Ingame");
@@ -56,7 +58,7 @@ internal class Ingame : GameScreen
         SelectionManager.Instance.Bind(net);
         SelectionManager.Instance.Init(this);
         TooltipManager.Bind(net);
-        Registry.PlayerInputEventHooks.HookTo(this.Events);
+        //Registry.PlayerInputEventHooks.HookTo(this.Events);
         return this;
     }
     static public NetEndpoint Net => DrawServer ? Server.Instance : Client.Instance;

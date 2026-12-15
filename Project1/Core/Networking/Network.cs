@@ -12,18 +12,18 @@ namespace Project1.Core.Networking
         [EnsureStaticCtorCall]
         public class Packets
         {
-            static public int PacketSyncReport, PacketTimestamped;
+            static public int PacketSyncReport;//, PacketTimestamped;
             static Packets()
             {
                 PacketSyncReport = Registry.PacketHandlers.Register(HandleSyncReport);
-                PacketTimestamped = Registry.PacketHandlers.Register(ReceiveTimestamped);
+                //PacketTimestamped = Registry.PacketHandlers.Register(ReceiveTimestamped);
             }
            
-            private static void ReceiveTimestamped(NetEndpoint net, Packet packet)
-            {
-                if (net is Client client)
-                    client.HandleTimestamped(packet);
-            }
+            //private static void ReceiveTimestamped(NetEndpoint net, Packet packet)
+            //{
+            //    if (net is Client client)
+            //        client.HandleTimestamped(packet);
+            //}
             public static void SendSyncReport(Server server, string text)
             {
                 server.BeginPacket(PacketSyncReport).Write(text);

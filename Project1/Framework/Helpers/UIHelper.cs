@@ -158,11 +158,35 @@ public static class UIHelper
     {
         return Wrap(controls as IEnumerable<ButtonBase>);
     }
+    static public GroupBox WrapNew(params Control[] controls)
+    {
+        return WrapNew(controls as IEnumerable<Control>);
+    }
     static public GroupBox Wrap(int width, params ButtonBase[] controls)
     {
         return Wrap(controls, width);
     }
     static public GroupBox Wrap(IEnumerable<ButtonBase> labels, int width = int.MaxValue)
+    {
+        var box = new GroupBox();
+        var currentX = 0;
+        var currentY = 0;
+        foreach (var l in labels)
+        {
+            if (currentX + l.Width > width)
+            {
+                currentX = 0;
+                currentY += l.Height;
+            }
+            l.Location = new IntVec2(currentX, currentY);
+            currentX += l.Width;
+            box.AddControls(l);
+        }
+        if (width != int.MaxValue)
+            box.Width = width;
+        return box;
+    }
+    static public GroupBox WrapNew(IEnumerable<Control> labels, int width = int.MaxValue)
     {
         var box = new GroupBox();
         var currentX = 0;

@@ -118,6 +118,7 @@ namespace Project1.Framework.UI
         }
         public ButtonFinal(string text, Action action, int width = 0) : this(text, width)
         {
+            this.TextFunc = () => text;
             this.LeftClickAction = action;
         }
         public ButtonFinal(Func<string> text, Action action, int width = 0) : this(width)

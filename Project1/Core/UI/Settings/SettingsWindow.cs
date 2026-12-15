@@ -28,15 +28,15 @@ class SettingsWindow : Window
 
         selectTab(allSettings.First());
 
-        var btnok = new Button("Ok", ok, 50);
-        var btnapply = new Button("Apply", apply, 50);
-        var btncancel = new Button("Cancel", cancel, 50);
-        var btndefaults = new Button("Defaults", defaults, 50);
+        var btnapply = new ButtonFinal("Apply", apply, 50);
+        var btncancel = new ButtonFinal("Back", back, 50);
+        var btndefaults = new ButtonFinal("Restore Defaults", defaults, 100);//, 50);
 
         this.Client.AddControlsVertically(0, Alignment.Horizontal.Right,
             tabs.ToPanel(),
             panel,
-            UIHelper.Wrap(btnok, btnapply, btncancel, btndefaults));
+            UIHelper.WrapNew(btnapply, btncancel, btndefaults)
+            );
 
         this.AnchorToScreenCenter();
         void ok()
@@ -60,6 +60,31 @@ class SettingsWindow : Window
             }
 
             Engine.SaveConfig();
+        }
+        void back()
+        {
+            if (!allSettings.Any(settings => settings.IsDirty))
+            {
+                this.Hide();
+                return;
+            }
+
+            new MessageBox(
+                "Discard Changes?",
+                "You have unapplied changes. Are you sure you want to discard them?",
+                new ContextAction(() => "Discard", discard),
+                new ContextAction(() => "Keep Editing", () => { }))
+                .ShowDialog();
+        }
+        void discard()
+        {
+            foreach (var settings in allSettings)
+            {
+                settings.Cancel();
+                settings.MarkClean();
+            }
+
+            this.Hide();
         }
         void cancel()
         {

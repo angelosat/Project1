@@ -22,6 +22,7 @@ using Project1.Framework.UI;
 using Project1.Framework;
 using Project1.Core.Systems.Presentation;
 using Project1.Core.Rendering;
+using System.Runtime.InteropServices;
 
 namespace Project1.Core;
 
@@ -30,6 +31,66 @@ namespace Project1.Core;
 /// </summary>
 public class Game1 : Game
 {
+    [DllImport("user32.dll", EntryPoint = "EnumDisplaySettingsW", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    static extern bool EnumDisplaySettings(string deviceName, int modeNum, ref DevMode devMode);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct DevMode
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string dmDeviceName;
+        public short dmSpecVersion;
+        public short dmDriverVersion;
+        public short dmSize;
+        public short dmDriverExtra;
+        public int dmFields;
+        public int dmPositionX;
+        public int dmPositionY;
+        public int dmDisplayOrientation;
+        public int dmDisplayFixedOutput;
+        public short dmColor;
+        public short dmDuplex;
+        public short dmYResolution;
+        public short dmTTOption;
+        public short dmCollate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string dmFormName;
+        public short dmLogPixels;
+        public int dmBitsPerPel;
+        public int dmPelsWidth;
+        public int dmPelsHeight;
+        public int dmDisplayFlags;
+        public int dmDisplayFrequency;
+        public int dmICMMethod;
+        public int dmICMIntent;
+        public int dmMediaType;
+        public int dmDitherType;
+        public int dmReserved1;
+        public int dmReserved2;
+        public int dmPanningWidth;
+        public int dmPanningHeight;
+    }
+    const int FpsDisplayRefreshRate = 0;
+    internal int GetDisplayRefreshRate()
+    {
+        var form = (System.Windows.Forms.Form)
+            System.Windows.Forms.Control.FromHandle(this.Window.Handle);
+
+        var screen = System.Windows.Forms.Screen.FromControl(form);
+
+        var mode = new DevMode
+        {
+            dmDeviceName = string.Empty,
+            dmFormName = string.Empty,
+            dmSize = (short)Marshal.SizeOf<DevMode>()
+        };
+
+        if (EnumDisplaySettings(screen.DeviceName, -1, ref mode) &&
+            mode.dmDisplayFrequency > 1)
+            return mode.dmDisplayFrequency;
+
+        return 60;
+    }
     public GraphicsDeviceManager graphics;
     public SpriteBatch spriteBatch;
     public SpriteBatch UIspriteBatch;
@@ -76,10 +137,20 @@ public class Game1 : Game
       
         // put these here to prevent thousands of framerate in the menus resulting in gpu whine noise
         this.IsFixedTimeStep = true;
-        this.TargetElapsedTime = TimeSpan.FromSeconds(1d / 120d);
+        //this.TargetElapsedTime = TimeSpan.FromSeconds(1d / 120d);
 
     }
+    internal void ApplyMaxFps(int maxFps)
+    {
+        int displayRefreshRate = this.GetDisplayRefreshRate();
 
+        int targetFps = maxFps == FpsDisplayRefreshRate
+            ? displayRefreshRate
+            : Math.Min(maxFps, displayRefreshRate);
+
+        this.IsFixedTimeStep = true;
+        this.TargetElapsedTime = TimeSpan.FromSeconds(1d / targetFps);
+    }
     void Window_ClientSizeChanged(object sender, EventArgs e)
     {
         //var displayMode = Instance.graphics.GraphicsDevice.Adapter.SupportedDisplayModes[SurfaceFormat.Color].First();
@@ -204,6 +275,7 @@ public class Game1 : Game
     protected override void Initialize()
     {
         Engine.Init(this);
+        this.ApplyMaxFps(VideoSettings.CurrentMaxFps);
         Input = new TextInputHandler(Window.Handle);
         ScreenManager.Initialize();
         Random = new Random();

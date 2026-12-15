@@ -29,13 +29,35 @@ class SettingsWindow : Window
         var btncancel = new ButtonFinal("Back", back, 50);
         var btndefaults = new ButtonFinal("Restore Defaults", defaults, 100);//, 50);
 
+        var footer = new GroupBox();
+
         this.Client.AddControlsVertically(0, Alignment.Horizontal.Right,
             tabs.ToPanel(),
             panel,
-            UIHelper.WrapNew(btnapply, btncancel, btndefaults)
-            );
+            footer
+        );
+
+        //this.Client.AddControlsVertically(0, Alignment.Horizontal.Right,
+        //    tabs.ToPanel(),
+        //    panel,
+        //    UIHelper.WrapNew(btnapply, btncancel, btndefaults)
+        //    );
 
         this.AnchorToScreenCenter();
+        void updateApplyButton()
+        {
+            footer.ClearControls();
+
+            var buttons = allSettings.Any(settings => settings.IsDirty)
+                ? new Control[] { btnapply, btncancel, btndefaults }
+                : new Control[] { btncancel, btndefaults };
+
+            footer.AddControls(UIHelper.WrapNew(buttons));
+        }
+        foreach (var settings in allSettings)
+            settings.DirtyStateChanged += updateApplyButton;
+
+        updateApplyButton();
         void ok()
         {
             apply();
@@ -52,17 +74,29 @@ class SettingsWindow : Window
 
             int pendingSettings = dirtySettings.Count;
 
-            void OnSettingsApplied()
+            //void OnSettingsApplied()
+            //{
+            //    pendingSettings--;
+
+            //    if (pendingSettings == 0)
+            //        Engine.SaveConfig();
+            //}
+            void OnSettingsApplied(GameSettings settings)
             {
+                settings.MarkClean();
+
                 pendingSettings--;
 
                 if (pendingSettings == 0)
                     Engine.SaveConfig();
             }
-
+            //foreach (var settings in dirtySettings)
+            //{
+            //    settings.Apply(OnSettingsApplied);
+            //}
             foreach (var settings in dirtySettings)
             {
-                settings.Apply(OnSettingsApplied);
+                settings.Apply(() => OnSettingsApplied(settings));
             }
         }
         void back()

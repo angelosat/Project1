@@ -12,11 +12,19 @@ class VideoSettings : GameSettings
 {
     internal static WindowMode CurrentWindowMode { get; set; }
     internal static Point CurrentResolution { get; set; }
+    const int FpsDisplayRefreshRate = 0;
 
+    internal static int CurrentMaxFps { get; set; }
+
+    float _tempMaxFps;
+    bool _tempUseDisplayRefreshRate;
+
+    Control _maxFpsSlider;
+    Control _chkDisplayRefreshRate;
     static VideoSettings()
     {
         var video = Engine.Config.Descendants("Video").FirstOrDefault();
-
+        CurrentMaxFps = (int?)video?.Element("MaxFps") ?? FpsDisplayRefreshRate;
         CurrentWindowMode = Engine.GetWindowMode();
 
         CurrentResolution = new Point(
@@ -91,7 +99,6 @@ class VideoSettings : GameSettings
         this._tempFullscreen = Game1.Instance.graphics.IsFullScreen;
         var chkFullscreen = new CheckBoxNew("Fullscreen", () => this._tempFullscreen = !this._tempFullscreen, () => this._tempFullscreen);
 
-
         this._comboWindowModes = new ComboBoxFinalFinal<WindowMode>(
             Enum.GetValues<WindowMode>(),
             this._tempWindowMode,
@@ -106,6 +113,36 @@ class VideoSettings : GameSettings
 
             this.MarkDirty();
         };
+        this._tempUseDisplayRefreshRate = CurrentMaxFps == FpsDisplayRefreshRate;
+
+        this._tempMaxFps = this._tempUseDisplayRefreshRate
+            ? Math.Clamp(Game1.Instance.GetDisplayRefreshRate(), 30, 240)
+            : CurrentMaxFps;
+
+        this._maxFpsSlider = SliderNew.CreateWithLabel(
+            "Maximum FPS",
+            () => this._tempMaxFps,
+            value =>
+            {
+                this._tempMaxFps = value;
+                this.MarkDirty();
+            },
+            150,
+            30,
+            240,
+            1,
+            "0 FPS");
+
+        this._chkDisplayRefreshRate = new CheckBoxNew(
+            "Display refresh rate",
+            () =>
+            {
+                this._tempUseDisplayRefreshRate = !this._tempUseDisplayRefreshRate;
+
+                this.UpdateControls(this._Gui);
+                this.MarkDirty();
+            },
+            () => this._tempUseDisplayRefreshRate);
 
         this.UpdateControls(box);
         return box;
@@ -117,9 +154,15 @@ class VideoSettings : GameSettings
         if (this._tempWindowMode == WindowMode.Windowed)
             box.AddControlsVertically(
                 this._comboWindowModes,
-                this._comboResolutions);
+                this._comboResolutions,
+                this._chkDisplayRefreshRate);
         else
-            box.AddControlsVertically(this._comboWindowModes);
+            box.AddControlsVertically(
+                this._comboWindowModes,
+                this._chkDisplayRefreshRate);
+
+        if (!this._tempUseDisplayRefreshRate)
+            box.AddControlsBottomLeft(this._maxFpsSlider);
     }
 
     internal override void Apply()
@@ -140,6 +183,7 @@ class VideoSettings : GameSettings
             newResolution == previousResolution)
         {
             this.CommitSettings();
+            this.MarkClean();
             onApplied();
             return;
         }
@@ -152,6 +196,7 @@ class VideoSettings : GameSettings
             () =>
             {
                 this.CommitSettings();
+                this.MarkClean();
                 onApplied();
             },
             () =>
@@ -159,6 +204,8 @@ class VideoSettings : GameSettings
                 Game1.Instance.ApplyVideoSettings(
                     previousWindowMode,
                     previousResolution);
+
+                onApplied();
             })
             .ShowDialog();
     }
@@ -188,6 +235,15 @@ class VideoSettings : GameSettings
             resolution.GetOrCreateElement("Height").Value =
                 this._tempResolution.Height.ToString();
         }
+
+        CurrentMaxFps = this._tempUseDisplayRefreshRate
+            ? FpsDisplayRefreshRate
+            : (int)Math.Round(this._tempMaxFps);
+
+        video.GetOrCreateElement("MaxFps").Value =
+            CurrentMaxFps.ToString();
+
+        Game1.Instance.ApplyMaxFps(CurrentMaxFps);
     }
     internal override void Cancel()
     {
@@ -202,6 +258,14 @@ class VideoSettings : GameSettings
         this._comboWindowModes.SetSelectedItem(this._tempWindowMode);
         this._comboResolutions.SetSelectedItem(
             new Point(CurrentResolution.X, CurrentResolution.Y));
+
+        this._tempUseDisplayRefreshRate = CurrentMaxFps == FpsDisplayRefreshRate;
+
+        this._tempMaxFps = this._tempUseDisplayRefreshRate
+            ? Math.Clamp(Game1.Instance.GetDisplayRefreshRate(), 30, 240)
+            : CurrentMaxFps;
+
+        //this._chkDisplayRefreshRate.SetChecked(this._tempUseDisplayRefreshRate);
 
         this.UpdateControls(this._Gui);
         this.MarkClean();
@@ -222,7 +286,8 @@ class VideoSettings : GameSettings
         this._comboWindowModes.SetSelectedItem(this._tempWindowMode);
         this._comboResolutions.SetSelectedItem(
             new Point(desktop.Width, desktop.Height));
-
+        this._tempUseDisplayRefreshRate = true;
+        this._tempMaxFps = Math.Clamp(Game1.Instance.GetDisplayRefreshRate(), 30, 240);
         this.UpdateControls(this._Gui);
     }
 }

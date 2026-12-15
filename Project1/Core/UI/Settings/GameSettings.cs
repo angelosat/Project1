@@ -10,9 +10,24 @@ abstract class GameSettings
 {
     static XElement _xmlNodeSettings;
 
+    internal event Action DirtyStateChanged;
+
     protected void MarkDirty()
     {
+        if (this.IsDirty)
+            return;
+
         this.IsDirty = true;
+        this.DirtyStateChanged?.Invoke();
+    }
+
+    internal void MarkClean()
+    {
+        if (!this.IsDirty)
+            return;
+
+        this.IsDirty = false;
+        this.DirtyStateChanged?.Invoke();
     }
 
     protected abstract void SetDefaults();
@@ -30,11 +45,6 @@ abstract class GameSettings
     internal static void Init()
     {
         HotkeyManager.Import();
-    }
-
-    internal void MarkClean()
-    {
-        this.IsDirty = false;
     }
 
     internal void ResetToDefaults()

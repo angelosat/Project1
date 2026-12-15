@@ -8,9 +8,6 @@ namespace Project1.Core.UI.Settings;
 
 class SettingsWindow : Window
 {
-    static SettingsWindow _Instance;
-    static public SettingsWindow Instance => _Instance ??= new SettingsWindow();
-
     SettingsWindow()
     {
         this.Title = "Settings";
@@ -53,13 +50,20 @@ class SettingsWindow : Window
             if (dirtySettings.Count == 0)
                 return;
 
-            foreach (var settings in dirtySettings)
+            int pendingSettings = dirtySettings.Count;
+
+            void OnSettingsApplied()
             {
-                settings.Apply();
-                settings.MarkClean();
+                pendingSettings--;
+
+                if (pendingSettings == 0)
+                    Engine.SaveConfig();
             }
 
-            Engine.SaveConfig();
+            foreach (var settings in dirtySettings)
+            {
+                settings.Apply(OnSettingsApplied);
+            }
         }
         void back()
         {
@@ -108,4 +112,6 @@ class SettingsWindow : Window
             panel.Client.AddControls(tab);
         }
     }
+
+    static public SettingsWindow Instance => field ??= new SettingsWindow();
 }

@@ -1,4 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
+using Project1.Framework;
+using Project1.Framework.Events;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using System;
@@ -119,7 +121,49 @@ class VideoSettings : GameSettings
         else
             box.AddControlsVertically(this._comboWindowModes);
     }
+
     internal override void Apply()
+    {
+        this.Apply(() => { });
+    }
+
+    internal override void Apply(Action onApplied)
+    {
+        var previousWindowMode = CurrentWindowMode;
+        var previousResolution = CurrentResolution;
+
+        var newResolution = new Point(
+            this._tempResolution.Width,
+            this._tempResolution.Height);
+
+        if (this._tempWindowMode == previousWindowMode &&
+            newResolution == previousResolution)
+        {
+            this.CommitSettings();
+            onApplied();
+            return;
+        }
+
+        Game1.Instance.ApplyVideoSettings(
+            this._tempWindowMode,
+            newResolution);
+
+        new VideoSettingsConfirmation(
+            () =>
+            {
+                this.CommitSettings();
+                onApplied();
+            },
+            () =>
+            {
+                Game1.Instance.ApplyVideoSettings(
+                    previousWindowMode,
+                    previousResolution);
+            })
+            .ShowDialog();
+    }
+
+    void CommitSettings()
     {
         CurrentWindowMode = this._tempWindowMode;
 
@@ -144,10 +188,7 @@ class VideoSettings : GameSettings
             resolution.GetOrCreateElement("Height").Value =
                 this._tempResolution.Height.ToString();
         }
-
-        Game1.Instance.ApplyVideoSettings();
     }
-    
     internal override void Cancel()
     {
         this._tempWindowMode = CurrentWindowMode;
@@ -183,5 +224,78 @@ class VideoSettings : GameSettings
             new Point(desktop.Width, desktop.Height));
 
         this.UpdateControls(this._Gui);
+    }
+}
+
+class VideoSettingsConfirmation : Window
+{
+    const int DurationSeconds = 15;
+
+    readonly long _deadline =
+        Environment.TickCount64 + DurationSeconds * 1000;
+
+    readonly Action _keepAction;
+    readonly Action _revertAction;
+
+    readonly ChangeNotifier _countdownNotifier = new();
+
+    int _remainingSeconds = DurationSeconds;
+
+    bool _completed;
+
+    public VideoSettingsConfirmation(Action keepAction, Action revertAction)
+    {
+        this.Title = "Keep These Display Settings?";
+        this.Closable = false;
+        this.AutoSize = true;
+
+        this._keepAction = keepAction;
+        this._revertAction = revertAction;
+
+        var countdown = new LabelNew(() =>
+            $"Reverting to previous settings in {this._remainingSeconds} seconds...")
+            .InvalidateOn(this._countdownNotifier);
+
+        var buttons = new GroupBox();
+
+        buttons.AddControlsHorizontally(
+            new Button("Keep Changes", () => this.Complete(this._keepAction), 100),
+            new Button("Revert", () => this.Complete(this._revertAction), 100));
+
+        this.Client.AddControlsVertically(countdown, buttons);
+    }
+
+    public override void Update()
+    {
+        base.Update();
+
+        if (this._completed)
+            return;
+
+        var remaining = Math.Max(
+            0,
+            this._deadline - Environment.TickCount64);
+
+        int seconds = (int)Math.Ceiling(remaining / 1000d);
+
+        if (seconds != this._remainingSeconds)
+        {
+            this._remainingSeconds = seconds;
+            this._countdownNotifier.Notify();
+        }
+
+        if (remaining == 0)
+            this.Complete(this._revertAction);
+    }
+
+    void Complete(Action action)
+    {
+        if (this._completed)
+            return;
+
+        this._completed = true;
+        this.Hide();
+
+        action();
     }
 }

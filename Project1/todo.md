@@ -1,9 +1,8 @@
 # todo 2026
 ## urgent
-- network handshaking
 - keybinds
 - camera widget
-- 
+- fps / vrr
 ## item preferences
 - fix commiting only one role from TryGetPotentialNew(); for the item chosen to be picked up in PlannerInventory
 ## encounters

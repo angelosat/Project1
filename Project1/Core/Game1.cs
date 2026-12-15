@@ -97,10 +97,18 @@ public class Game1 : Game
     //}
     internal void ApplyVideoSettings()
     {
-        var mode = VideoSettings.CurrentWindowMode;
+        this.ApplyVideoSettings(
+            VideoSettings.CurrentWindowMode,
+            VideoSettings.CurrentResolution);
+    }
+    internal void ApplyVideoSettings(WindowMode mode, Point resolution)
+    {
+        int width = resolution.X;
+        int height = resolution.Y;
+        //var mode = VideoSettings.CurrentWindowMode;
 
-        int width = VideoSettings.CurrentResolution.X;
-        int height = VideoSettings.CurrentResolution.Y;
+        //int width = VideoSettings.CurrentResolution.X;
+        //int height = VideoSettings.CurrentResolution.Y;
 
 
         var form = (System.Windows.Forms.Form)

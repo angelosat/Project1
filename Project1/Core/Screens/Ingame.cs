@@ -48,7 +48,7 @@ internal class Ingame : GameScreen
         this.NameplateManager.Show(WindowManager);
         this.ToolManager = ToolManager.Instance;
         this.ToolManager.Bind(net.World.MainMap);
-
+        this.InputRouter.Clear();
         this.InputRouter.Add(this.ToolManager);
         this.InputRouter.Add(this.WindowManager);
         this.InputRouter.Add(ContextMenuManager.Instance);

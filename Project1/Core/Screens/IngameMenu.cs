@@ -25,7 +25,7 @@ namespace Project1.Core.Screens
             Button saveexit = new("Save & exit", Saveexit_Click, w);
             Button exit = new("Exit to desktop", Exit_Click, w);
 
-            this.PanelButtons.AddControlsVertically(settings, debug, help, quit);
+            this.PanelButtons.AddControlsVertically(settings, debug, help, quit, exit);
             this.Client.Controls.Add(this.PanelButtons);
             SizeToControl(this.PanelButtons);
             this.AnchorToScreenCenter();

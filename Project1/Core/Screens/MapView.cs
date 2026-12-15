@@ -1,8 +1,6 @@
-﻿using Microsoft.VisualBasic.Logging;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Project1.Core.Blocks;
 using Project1.Core.Entities;
-using Project1.Core.Helpers;
 using Project1.Core.Input;
 using Project1.Core.Simulation;
 using Project1.Core.UI.Settings;
@@ -13,8 +11,6 @@ using Project1.Framework.UI;
 using System;
 using System.Windows.Forms;
 using System.Xml.Linq;
-
-#nullable enable
 
 namespace Project1.Core.Screens;
 

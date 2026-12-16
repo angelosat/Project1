@@ -40,7 +40,7 @@ static public class FloodFill
     public sealed class FloodFillResult
     {
         public readonly HashSet<IntVec3> Interior = new();
-        public readonly HashSet<IntVec3> Edges = new();
+        //public readonly HashSet<IntVec3> Edges = new();
         public readonly HashSet<IntVec3> Handled = new();
 
         public bool TouchedMapEdge;
@@ -97,10 +97,10 @@ static public class FloodFill
                     result.Interior.Add(n);
                     q.Enqueue(n);
                 }
-                else
-                {
-                    result.Edges.Add(n);
-                }
+                //else
+                //{
+                //    result.Edges.Add(n);
+                //}
             }
         }
 

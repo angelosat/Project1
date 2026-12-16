@@ -142,17 +142,167 @@ public sealed class RoomManager : TownComp
                 if (!result.IsEnclosed)
                     continue;
 
-                var newRoom = new Room(map, result.Interior, result.Edges);
+                //var newRoom = new Room(map, result.Interior, result.Edges);
+                //this.AddRoom(newRoom);
+                //$"Room found (interior: {result.Interior.Count} edges: {result.Edges.Count} enclosed: {result.IsEnclosed})".ToConsole();
+                var newRoom = new Room(map, result.Interior);
                 this.AddRoom(newRoom);
-                $"Room found (interior: {result.Interior.Count} edges: {result.Edges.Count} enclosed: {result.IsEnclosed})".ToConsole();
-
+                $"Room found (interior: {result.Interior.Count} enclosed: {result.IsEnclosed})".ToConsole();
                 this.ToValidate.Enqueue(newRoom);
             }
         }
         sw.Stop();
         $"[{this.Map.Net}] {this.Rooms.Count} rooms found in {sw.ElapsedMilliseconds} ms".ToConsole();
     }
+    private void ScanMapDense()
+    {
+        var map = this.Map as StaticMap;
+        if (map.Net?.IsClient ?? false)
+            return;
 
+        this.Rooms.Clear();
+
+        var sw = Stopwatch.StartNew();
+
+        const int chunkSize = Chunk.Size;
+        int chunkVolume = chunkSize * chunkSize * MapBase.MaxHeight;
+        int maxHeight = MapBase.MaxHeight;
+
+        // Snapshot active chunks and assign each one an index.
+        var chunks = map.ActiveChunks.ToArray();
+
+        Dictionary<int, int> chunkIndices = new(chunks.Length);
+        byte[][] visited = new byte[chunks.Length][];
+
+        for (int i = 0; i < chunks.Length; i++)
+        {
+            chunkIndices.Add(chunks[i].Key, i);
+            visited[i] = new byte[chunkVolume];
+        }
+
+        // Reused for every connected component.
+        // Also serves as the BFS queue.
+        List<int> component = [];
+
+        for (int chunkIndex = 0; chunkIndex < chunks.Length; chunkIndex++)
+        {
+            var chunk = chunks[chunkIndex].Value;
+
+            for (int i = 0; i < chunk.Cells.Length; i++)
+            {
+                if (visited[chunkIndex][i] != 0)
+                    continue;
+
+                var cell = chunk.Cells[i];
+
+                if (cell.IsRoomBorder)
+                    continue;
+
+                component.Clear();
+                component.Add(chunkIndex * chunkVolume + i);
+                visited[chunkIndex][i] = 1;
+
+                bool touchedMapEdge = false;
+                bool touchedAboveHeight = false;
+
+                // Process the component using the list as a queue.
+                for (int cursor = 0; cursor < component.Count; cursor++)
+                {
+                    int current = component[cursor];
+
+                    int currentChunkIndex = current / chunkVolume;
+                    int currentCellIndex = current % chunkVolume;
+
+                    var currentChunk = chunks[currentChunkIndex].Value;
+
+                    int x = currentChunk.Start.X + (currentCellIndex & 15);
+                    int y = currentChunk.Start.Y + ((currentCellIndex >> 4) & 15);
+                    int z = currentCellIndex >> 8;
+
+                    for (int direction = 0; direction < IntVec3.AdjacentIntVec3.Length; direction++)
+                    {
+                        var offset = IntVec3.AdjacentIntVec3[direction];
+
+                        int nx = x + offset.X;
+                        int ny = y + offset.Y;
+                        int nz = z + offset.Z;
+
+                        // Outside the vertical map bounds.
+                        if (nz < 0 || nz >= maxHeight)
+                        {
+                            touchedMapEdge = true;
+                            continue;
+                        }
+
+                        // Find the neighboring chunk.
+                        int key = MapBase.GetChunkKey(nx >> 4, ny >> 4);
+
+                        if (!chunkIndices.TryGetValue(key, out int neighborChunkIndex))
+                        {
+                            touchedMapEdge = true;
+                            continue;
+                        }
+
+                        int localX = nx & 15;
+                        int localY = ny & 15;
+
+                        int neighborCellIndex =
+                            (nz << 8) | (localY << 4) | localX;
+
+                        if (visited[neighborChunkIndex][neighborCellIndex] != 0)
+                            continue;
+
+                        // Mark before checking heightmap or room borders,
+                        // matching the original Handled behavior.
+                        visited[neighborChunkIndex][neighborCellIndex] = 1;
+
+                        var neighborChunk = chunks[neighborChunkIndex].Value;
+                        var neighborCell = neighborChunk.Cells[neighborCellIndex];
+
+                        if (neighborChunk.IsAboveHeightMap(localX, localY, nz))
+                        {
+                            touchedAboveHeight = true;
+                            continue;
+                        }
+
+                        if (neighborCell.IsRoomBorder)
+                            continue;
+
+                        component.Add(
+                            neighborChunkIndex * chunkVolume + neighborCellIndex);
+                    }
+                }
+
+                if (touchedMapEdge || touchedAboveHeight)
+                    continue;
+
+                // Only enclosed components need a room collection.
+                HashSet<IntVec3> interior = new(component.Count);
+
+                foreach (int position in component)
+                {
+                    int positionChunkIndex = position / chunkVolume;
+                    int positionCellIndex = position % chunkVolume;
+
+                    var positionChunk = chunks[positionChunkIndex].Value;
+
+                    int px = positionChunk.Start.X + (positionCellIndex & 15);
+                    int py = positionChunk.Start.Y + ((positionCellIndex >> 4) & 15);
+                    int pz = positionCellIndex >> 8;
+
+                    interior.Add(new IntVec3(px, py, pz));
+                }
+
+                var newRoom = new Room(map, interior, new HashSet<IntVec3>());
+
+                this.AddRoom(newRoom);
+                this.ToValidate.Enqueue(newRoom);
+            }
+        }
+
+        sw.Stop();
+        $"[{this.Map.Net}] {this.Rooms.Count} rooms found in {sw.ElapsedMilliseconds} ms".ToConsole();
+    }
     internal void AddRoom(Room room)
     {
         room.ID = this.GetNextRoomID();
@@ -302,6 +452,7 @@ public sealed class RoomManager : TownComp
     internal override void ResolveReferences()
     {
         this.ScanMap();
+        //this.ScanMapDense();
         this.Validate();
     }
     protected override void SaveExtra(SaveTag tag)
@@ -318,20 +469,22 @@ public sealed class RoomManager : TownComp
     }
     public override void Write(IDataWriter w)
     {
-        w.Write(this.RoomIDSequence);
-        w.Write(this.Rooms.Values.ToList());
-        w.Write(this.Valid);
+        //w.Write(this.RoomIDSequence);
+        //w.Write(this.Rooms.Values.ToList());
+        //w.Write(this.Valid);
     }
     public override void Read(IDataReader r)
     {
-        this.RoomIDSequence = r.ReadInt32();
-        this.Rooms.Read(r, room => room.ID, this.Map);
-        foreach (var room in this.Rooms.Values)
-        {
-            room.Map = this.Map;
-            this.ToValidate.Enqueue(room);
-        }
-        //this.Validate();
-        this.Valid = r.ReadBoolean();
+        //this.RoomIDSequence = r.ReadInt32();
+        //this.Rooms.Read(r, room => room.ID, this.Map);
+        //foreach (var room in this.Rooms.Values)
+        //{
+        //    room.Map = this.Map;
+        //    this.ToValidate.Enqueue(room);
+        //}
+        ////this.Validate();
+        //this.Valid = r.ReadBoolean();
     }
+
+
 }

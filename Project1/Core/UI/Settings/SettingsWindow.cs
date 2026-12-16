@@ -134,9 +134,22 @@ class SettingsWindow : Window
 
             this.Hide();
         }
+        //void defaults()
+        //{
+        //    selectedSettings.ResetToDefaults();
+        //}
         void defaults()
         {
-            selectedSettings.ResetToDefaults();
+            new MessageBox(
+                "Restore Defaults?",
+                $"Are you sure you want to restore the default settings for {selectedSettings.Name}?",
+                new ContextAction(
+                    () => "Restore Defaults",
+                    () => selectedSettings.ResetToDefaults()),
+                new ContextAction(
+                    () => "Cancel",
+                    () => { }))
+                .ShowDialog();
         }
         void selectTab(GameSettings settings)
         {

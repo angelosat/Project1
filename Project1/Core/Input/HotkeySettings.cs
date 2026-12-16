@@ -8,6 +8,7 @@ using System.Linq;
 using System.Windows.Forms;
 using GroupBox = Project1.Framework.UI.GroupBox;
 using Label = Project1.Framework.UI.Label;
+using MessageBox = Project1.Framework.UI.MessageBox;
 using Panel = Project1.Framework.UI.Panel;
 
 namespace Project1.Core.Input;
@@ -174,10 +175,64 @@ class HotkeySettings : GameSettings
                 key => setHotkey(h, index, key));
         }
     }
+    //static void setHotkey(Hotkey hotkey, int keyIndex, Keys key)
+    //{
+    //    hotkey.Binding.SetKey(keyIndex, key);
+    //    HandleConflicts(hotkey, true);
+    //    Export();
+    //    Engine.SaveConfig();
+    //}
     static void setHotkey(Hotkey hotkey, int keyIndex, Keys key)
     {
+        var conflicts = key == Keys.None
+            ? []
+            : Hotkeys
+                .Where(h => h != hotkey &&
+                            h.Context == hotkey.Context &&
+                            (h.Binding.Key1 == key || h.Binding.Key2 == key))
+                .ToArray();
+
+        if (conflicts.Length == 0)
+        {
+            ApplyHotkey(hotkey, keyIndex, key, conflicts);
+            return;
+        }
+
+        var conflictList = string.Join(
+            Environment.NewLine,
+            conflicts.Select(h => $"- {h.Label}"));
+
+        new MessageBox(
+            "Hotkey Conflict",
+            $"'{key.Label}' is already assigned to:{Environment.NewLine}" +
+            $"{conflictList}{Environment.NewLine}{Environment.NewLine}" +
+            "Reassigning this key will remove it from those hotkeys. Continue?",
+            new ContextAction(
+                () => "Reassign",
+                () => ApplyHotkey(hotkey, keyIndex, key, conflicts)),
+            new ContextAction(
+                () => "Cancel",
+                () => { }))
+            .ShowDialog();
+    }
+
+    static void ApplyHotkey(
+        Hotkey hotkey,
+        int keyIndex,
+        Keys key,
+        IEnumerable<Hotkey> conflicts)
+    {
+        foreach (var conflict in conflicts)
+        {
+            if (conflict.Binding.Key1 == key)
+                conflict.Binding.Key1 = Keys.None;
+
+            if (conflict.Binding.Key2 == key)
+                conflict.Binding.Key2 = Keys.None;
+        }
+
         hotkey.Binding.SetKey(keyIndex, key);
-        HandleConflicts(hotkey, true);
+
         Export();
         Engine.SaveConfig();
     }

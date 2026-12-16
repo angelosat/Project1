@@ -81,7 +81,7 @@ class ToolControlActor : ControlTool
     {
         if (e.Handled)
             return;
-        if (HotkeySettings.Release(e.KeyCode, HotkeyCategoryMovement))
+        if (HotkeySettings.Release(e.KeyCode))
             e.Handled = true;
         base.HandleKeyUp(e);
     }

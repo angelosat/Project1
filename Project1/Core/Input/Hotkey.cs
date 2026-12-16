@@ -1,6 +1,7 @@
 ﻿using Project1.Framework.Events;
 using Project1.Framework.Input;
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 using System.Xml.Linq;
 
@@ -8,9 +9,10 @@ namespace Project1.Core.Input;
 
 public sealed class HotkeyBinding : ChangeNotifier
 {
+    //readonly Keys[] _keysPrevious = new Keys[2];
     readonly Keys[] _keys = new Keys[2];
-    readonly Keys[] _keysPrevious = new Keys[2];
-
+    readonly Keys[] _keysApplied = new Keys[2];
+    //public Keys[] ShortcutKeys => this._keysApplied;
     public Keys[] ShortcutKeys => this._keys;
 
     public Keys Key1
@@ -45,19 +47,33 @@ public sealed class HotkeyBinding : ChangeNotifier
 
     internal void Apply()
     {
-        this._keysPrevious[0] = this._keys[0];
-        this._keysPrevious[1] = this._keys[1];
+        this._keysApplied[0] = this._keys[0];
+        this._keysApplied[1] = this._keys[1];
     }
 
     internal void Undo()
     {
-        this.Key1 = this._keysPrevious[0];
-        this.Key2 = this._keysPrevious[1];
+        this.Key1 = this._keysApplied[0];
+        this.Key2 = this._keysApplied[1];
     }
 }
 public sealed class Hotkey : ChangeNotifier, IHotkey
 {
-    public bool Pressed;
+    readonly HashSet<Keys> _pressedKeys = [];
+
+    public bool Pressed => this._pressedKeys.Count > 0;
+
+    internal void Press(Keys key)
+    {
+        if (this._pressedKeys.Add(key) && this._pressedKeys.Count == 1)
+            this.ActionPress();
+    }
+
+    internal void Release(Keys key)
+    {
+        if (this._pressedKeys.Remove(key) && this._pressedKeys.Count == 0)
+            this.ActionRelease?.Invoke();
+    }
 
     public readonly Action ActionPress, ActionRelease;
 
@@ -79,20 +95,20 @@ public sealed class Hotkey : ChangeNotifier, IHotkey
         this.Binding.Key2 = key2;
         this.Binding.Apply();
     }
-
     public string GetLabel()
     {
-        if (this.Binding.Key2 != 0)
-        {
-            if (this.Binding.Key1 != 0)
-                return $"{this.Binding.Key1}, {this.Binding.Key2}";
-            else
-                return this.Binding.Key2.ToString();
-        }
-        else if (this.Binding.Key1 != 0)
-            return this.Binding.Key1.ToString();
+        Keys key1 = this.ShortcutKeys[0];
+        Keys key2 = this.ShortcutKeys[1];
 
-        return "";
+        if (key2 != Keys.None)
+        {
+            if (key1 != Keys.None)
+                return $"{key1}, {key2}";
+
+            return key2.ToString();
+        }
+
+        return key1 != Keys.None ? key1.ToString() : "";
     }
     internal void Apply()
     {

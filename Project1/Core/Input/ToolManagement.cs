@@ -224,12 +224,12 @@ public class ToolManagement : DefaultTool
         Ingame.Instance.Events.Post(new PlayerChangedSpeedEvent(value));
     }
 
-    public override void HandleKeyUp(KeyEventArgs e)
-    {
-        if (e.Handled)
-            return;
-        e.Handled = HotkeySettings.Release(e.KeyCode, this.HotkeyContext);
-    }
+    //public override void HandleKeyUp(KeyEventArgs e)
+    //{
+    //    if (e.Handled)
+    //        return;
+    //    e.Handled = HotkeySettings.Release(e.KeyCode);
+    //}
     public override void HandleMouseWheel(HandledMouseEventArgs e)
     {
         base.HandleMouseWheel(e);

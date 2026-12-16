@@ -178,8 +178,7 @@ public sealed class ToolManager : IInputEventHandler
     {
         if (e.Handled)
             return;
-        if (HotkeySettings.Release(e.KeyCode, HotkeyContextTargeting) ||
-           HotkeySettings.Release(e.KeyCode, HotkeyContextDebug))
+        if (HotkeySettings.Release(e.KeyCode))
         {
             e.Handled = true;
             return;

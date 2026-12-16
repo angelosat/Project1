@@ -1,82 +1,75 @@
 ﻿using Project1.Core.UI.Settings;
-using Project1.Framework.Events;
 using Project1.Framework.Helpers;
 using Project1.Framework.Input;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Xml.Linq;
+using System.Windows.Forms;
+using GroupBox = Project1.Framework.UI.GroupBox;
+using Label = Project1.Framework.UI.Label;
+using Panel = Project1.Framework.UI.Panel;
 
 namespace Project1.Core.Input;
 
 class HotkeySettings : GameSettings
 {
+    static readonly Dictionary<Keys, Hotkey> PressedHotkeys = [];
     static readonly HashSet<Hotkey> Hotkeys = [];
     internal override GroupBox Gui => field ??= this.CreateGui();
     readonly Lazy<WindowInputKey> EnterKeyGui = new();
     internal override string Name => "Hotkeys";
 
-    public static IHotkey RegisterHotkey(HotkeyCategory context, string label, Action action, System.Windows.Forms.Keys key1 = System.Windows.Forms.Keys.None, System.Windows.Forms.Keys key2 = System.Windows.Forms.Keys.None)
+    public static IHotkey RegisterHotkey(HotkeyCategory context, string label, Action action, Keys key1 = Keys.None, Keys key2 = Keys.None)
     {
         return RegisterHotkey(context, label, action, null, key1, key2);
     }
-    public static IHotkey RegisterHotkey(HotkeyCategory context, string label, Action actionPress, Action? actionRelease, System.Windows.Forms.Keys key1 = System.Windows.Forms.Keys.None, System.Windows.Forms.Keys key2 = System.Windows.Forms.Keys.None)
+    public static IHotkey RegisterHotkey(HotkeyCategory context, string label, Action actionPress, Action? actionRelease, Keys key1 = Keys.None, Keys key2 = Keys.None)
     {
+        //var hotkey = new Hotkey(context, label, actionPress, actionRelease, key1, key2);
+        //HandleConflicts(hotkey, false);
+        //Hotkeys.Add(hotkey);
         var hotkey = new Hotkey(context, label, actionPress, actionRelease, key1, key2);
         HandleConflicts(hotkey, false);
+        hotkey.Apply();
         Hotkeys.Add(hotkey);
         return hotkey;
     }
-    
     static void HandleConflicts(Hotkey newHotkey, bool overwrite)
     {
         foreach (var hotkey in Hotkeys)
         {
-            if (hotkey == newHotkey ||
-                hotkey.Context != newHotkey.Context)
+            if (hotkey == newHotkey || hotkey.Context != newHotkey.Context)
                 continue;
 
-            if (newHotkey.Binding.Key1 != System.Windows.Forms.Keys.None)
-            {
-                if (hotkey.Binding.Key1 == newHotkey.Binding.Key1)
-                {
-                    if (overwrite)
-                        hotkey.Binding.Key1 = System.Windows.Forms.Keys.None;
-                    else
-                        newHotkey.Binding.Key1 = System.Windows.Forms.Keys.None;
-                }
+            Keys newKey1 = newHotkey.Binding.Key1;
+            Keys newKey2 = newHotkey.Binding.Key2;
 
-                if (hotkey.Binding.Key2 == newHotkey.Binding.Key1)
-                {
-                    if (overwrite)
-                        hotkey.Binding.Key2 = System.Windows.Forms.Keys.None;
-                    else
-                        newHotkey.Binding.Key1 = System.Windows.Forms.Keys.None;
-                }
+            if (overwrite)
+            {
+                if (Conflicts(hotkey.Binding.Key1, newKey1, newKey2))
+                    hotkey.Binding.Key1 = Keys.None;
+
+                if (Conflicts(hotkey.Binding.Key2, newKey1, newKey2))
+                    hotkey.Binding.Key2 = Keys.None;
             }
-
-            if (newHotkey.Binding.Key2 != System.Windows.Forms.Keys.None)
+            else
             {
-                if (hotkey.Binding.Key1 == newHotkey.Binding.Key2)
-                {
-                    if (overwrite)
-                        hotkey.Binding.Key1 = System.Windows.Forms.Keys.None;
-                    else
-                        newHotkey.Binding.Key2 = System.Windows.Forms.Keys.None;
-                }
+                if (Conflicts(newKey1, hotkey.Binding.Key1, hotkey.Binding.Key2))
+                    newHotkey.Binding.Key1 = Keys.None;
 
-                if (hotkey.Binding.Key2 == newHotkey.Binding.Key2)
-                {
-                    if (overwrite)
-                        hotkey.Binding.Key2 = System.Windows.Forms.Keys.None;
-                    else
-                        newHotkey.Binding.Key2 = System.Windows.Forms.Keys.None;
-                }
+                if (Conflicts(newKey2, hotkey.Binding.Key1, hotkey.Binding.Key2))
+                    newHotkey.Binding.Key2 = Keys.None;
             }
         }
+
+        static bool Conflicts(Keys key, Keys otherKey1, Keys otherKey2)
+        {
+            return key != Keys.None &&
+                (key == otherKey1 || key == otherKey2);
+        }
     }
-    public static bool PerformHotkey(System.Windows.Forms.Keys key, HotkeyCategory context)
+    public static bool PerformHotkey(Keys key, HotkeyCategory context)
     {
         if (Hotkeys.FirstOrDefault(h => h.Context == context && h.Binding.ShortcutKeys.Contains(key)) is not Hotkey hotkey)
             return false;
@@ -88,33 +81,56 @@ class HotkeySettings : GameSettings
     /// </summary>
     /// <param name="e"></param>
     /// <param name="context"></param>
-    public static void PerformHotkey(System.Windows.Forms.KeyEventArgs e, HotkeyCategory context)
+    public static void PerformHotkey(KeyEventArgs e, HotkeyCategory context)
     {
         if (Hotkeys.FirstOrDefault(h => h.Context == context && h.Binding.ShortcutKeys.Contains(e.KeyCode)) is not Hotkey hotkey)
             return;
         hotkey.ActionPress();
         e.Handled = true;
     }
-    public static bool Press(System.Windows.Forms.Keys key, HotkeyCategory context)
-    {
-        if (Hotkeys.FirstOrDefault(h => h.Context == context && h.Binding.ShortcutKeys.Contains(key)) is Hotkey hotkey && !hotkey.Pressed)
-        {
-            hotkey.Pressed = true;
-            hotkey.ActionPress();
-            return true;
-        }
-        return false;
-    }
-    public static bool Release(System.Windows.Forms.Keys key, HotkeyCategory context)
-    {
-        if (Hotkeys.FirstOrDefault(h => h.Context == context && h.Binding.ShortcutKeys.Contains(key)) is Hotkey hotkey && hotkey.Pressed)
-        {
-            hotkey.Pressed = false;
-            hotkey.ActionRelease?.Invoke();
+    //public static bool Press(Keys key, HotkeyCategory context)
+    //{
+    //    if (Hotkeys.FirstOrDefault(h => h.Context == context && h.Binding.ShortcutKeys.Contains(key)) is Hotkey hotkey && !hotkey.Pressed)
+    //    {
+    //        hotkey.Pressed = true;
+    //        hotkey.ActionPress();
+    //        return true;
+    //    }
+    //    return false;
+    //}
+    //public static bool Release(Keys key, HotkeyCategory context)
+    //{
+    //    if (Hotkeys.FirstOrDefault(h => h.Context == context && h.Binding.ShortcutKeys.Contains(key)) is Hotkey hotkey && hotkey.Pressed)
+    //    {
+    //        hotkey.Pressed = false;
+    //        hotkey.ActionRelease?.Invoke();
 
+    //        return true;
+    //    }
+    //    return false;
+    //}
+    public static bool Press(Keys key, HotkeyCategory context)
+    {
+        if (PressedHotkeys.ContainsKey(key))
             return true;
-        }
-        return false;
+
+        if (Hotkeys.FirstOrDefault(h =>
+            h.Context == context && h.Binding.ShortcutKeys.Contains(key)) is not Hotkey hotkey)
+            return false;
+
+        PressedHotkeys.Add(key, hotkey);
+        hotkey.Press(key);
+        return true;
+    }
+
+    public static bool Release(Keys key)
+    {
+        if (!PressedHotkeys.TryGetValue(key, out var hotkey))
+            return false;
+
+        PressedHotkeys.Remove(key);
+        hotkey.Release(key);
+        return true;
     }
     internal override void Apply()
     {
@@ -127,6 +143,7 @@ class HotkeySettings : GameSettings
         foreach (var hk in Hotkeys)
             hk.Undo();
     }
+
     GroupBox CreateGui()
     {
         var box = new GroupBox() { Name = "Hotkeys" };
@@ -156,10 +173,12 @@ class HotkeySettings : GameSettings
                 key => setHotkey(h, index, key));
         }
     }
-    static void setHotkey(Hotkey hotkey, int keyIndex, System.Windows.Forms.Keys key)
+    static void setHotkey(Hotkey hotkey, int keyIndex, Keys key)
     {
         hotkey.Binding.SetKey(keyIndex, key);
         HandleConflicts(hotkey, true);
+        Export();
+        Engine.SaveConfig();
     }
     static void Export()
     {
@@ -182,20 +201,43 @@ class HotkeySettings : GameSettings
             }
         }
     }
+    //public static void Import()
+    //{
+    //    var config = Engine.Config;
+    //    var rootNode = XmlNodeSettings.GetOrCreateElement("Hotkeys");
+    //    var hotkeyNodes = rootNode.Descendants("Hotkey");
+    //    var byLabel = Hotkeys.ToDictionary(h => h.Label, h => h);
+    //    foreach(var hkn in hotkeyNodes)
+    //    {
+    //        var label = hkn.Attribute("Label")!.Value;
+    //        if (byLabel.TryGetValue(label, out var hotkey))
+    //            hotkey.XRead(hkn);
+    //    }
+    //}
     public static void Import()
     {
-        var config = Engine.Config;
         var rootNode = XmlNodeSettings.GetOrCreateElement("Hotkeys");
-        var hotkeyNodes = rootNode.Descendants("Hotkey");
-        var byLabel = Hotkeys.ToDictionary(h => h.Label, h => h);
-        foreach(var hkn in hotkeyNodes)
+
+        var byContext = Hotkeys
+            .GroupBy(h => h.Context.Name)
+            .ToDictionary(
+                group => group.Key,
+                group => group.ToDictionary(h => h.Label));
+
+        foreach (var contextNode in rootNode.Elements())
         {
-            var label = hkn.Attribute("Label")!.Value;
-            if (byLabel.TryGetValue(label, out var hotkey))
-                hotkey.XRead(hkn);
+            if (!byContext.TryGetValue(contextNode.Name.LocalName, out var contextHotkeys))
+                continue;
+
+            foreach (var hkn in contextNode.Elements("Hotkey"))
+            {
+                var label = (string?)hkn.Attribute("Label");
+
+                if (label != null && contextHotkeys.TryGetValue(label, out var hotkey))
+                    hotkey.XRead(hkn);
+            }
         }
     }
-
     protected override void SetDefaults()
     {
         throw new NotImplementedException();
@@ -205,7 +247,7 @@ class HotkeySettings : GameSettings
     class WindowInputKey : Panel
     {
         string ActionLabel;
-        Action<System.Windows.Forms.Keys> CallBack;
+        Action<Keys> CallBack;
 
         public WindowInputKey()
         {
@@ -222,13 +264,13 @@ class HotkeySettings : GameSettings
             boxLabels.AnchorToParentCenter();
         }
 
-        public override void HandleKeyDown(System.Windows.Forms.KeyEventArgs e)
+        public override void HandleKeyDown(KeyEventArgs e)
         {
             var key = e.KeyCode;
-            this.CallBack(key == System.Windows.Forms.Keys.Escape ? 0 : key);
+            this.CallBack(key == Keys.Escape ? 0 : key);
             this.Hide();
         }
-        public void EditHotkey(string actionLabel, Action<System.Windows.Forms.Keys> callBack)
+        public void EditHotkey(string actionLabel, Action<Keys> callBack)
         {
             this.ActionLabel = actionLabel;
             this.CallBack = callBack;

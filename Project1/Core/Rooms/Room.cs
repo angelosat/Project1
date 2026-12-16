@@ -19,7 +19,7 @@ using System.Linq;
 
 namespace Project1.Core.Rooms;
 
-public sealed class Room : Inspectable, ISelectable, ISaveable, ISerializableNew<Room>
+public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableNew<Room>
 {
     private RoomRoleDef roomRole;
     DrawableCellCollection Cells = [];
@@ -32,6 +32,7 @@ public sealed class Room : Inspectable, ISelectable, ISaveable, ISerializableNew
     private int workplaceID = -1;
     public HashSet<FurnitureDef> Furnitures = [];
     public Vector3 Global => this.Cells.First();
+    public required IntVec3 Origin;
     public bool Exists => true;
     public string Name => $"Room {this.ID}";
     public int Size => this.Interior.Count;
@@ -207,22 +208,22 @@ public sealed class Room : Inspectable, ISelectable, ISaveable, ISerializableNew
         this.Valid = false;
     }
 
-    static public Room TryCreate(MapBase map, IntVec3 begin)
+    static public Room TryCreate(MapBase map, IntVec3 origin)
     {
-        if (map.GetCell(begin) is not Cell cell)
+        if (map.GetCell(origin) is not Cell cell)
             return null;
         if (cell.IsRoomBorder)
             return null;
-        if (map.IsAboveHeightMap(begin))
+        if (map.IsAboveHeightMap(origin))
             return null;
         HashSet<IntVec3> interior = [];
         HashSet<IntVec3> edges = [];
 
-        interior.Add(begin);
+        interior.Add(origin);
 
         Queue<IntVec3> toHandle = new();
-        HashSet<IntVec3> handled = [begin];
-        toHandle.Enqueue(begin);
+        HashSet<IntVec3> handled = [origin];
+        toHandle.Enqueue(origin);
         while (toHandle.Count != 0)
         {
             var current = toHandle.Dequeue();
@@ -244,7 +245,7 @@ public sealed class Room : Inspectable, ISelectable, ISaveable, ISerializableNew
                 }
             }
         }
-        var room = new Room(map);
+        var room = new Room(map) { Origin = origin };
         foreach (var p in interior)
             room.AddPosition(p);
         foreach (var p in edges)
@@ -286,13 +287,13 @@ public sealed class Room : Inspectable, ISelectable, ISaveable, ISerializableNew
                         var oldPositions = this.Interior;
                         this.Interior = area;
 
-                        oldPositions.RemoveWhere(p => area.Contains(p));
-                        newRooms.Add(new Room(map, oldPositions));
+                        oldPositions.RemoveWhere(area.Contains);
+                        newRooms.Add(new Room(map, oldPositions) { Origin = oldPositions.First() });
                     }
                     else
                     {
-                        newRooms.Add(new Room(map, area));
-                            this.RemovePositions(this.Interior.Where(area.Contains).ToList());
+                        newRooms.Add(new Room(map, area) { Origin = area.First() });
+                            this.RemovePositions([.. this.Interior.Where(area.Contains)]);
                     }
                 }
         }
@@ -391,6 +392,7 @@ public sealed class Room : Inspectable, ISelectable, ISaveable, ISerializableNew
     {
         w.Write(this.ID);
         w.Write(this.Interior);
+        //w.Write(this.Interior.First());
         w.Write(this.OwnerRef);
         w.Write(this.workplaceID);
         w.Write(this.roomRole?.Name ?? "");
@@ -399,6 +401,7 @@ public sealed class Room : Inspectable, ISelectable, ISaveable, ISerializableNew
     {
         this.ID = r.ReadInt32();
         this.Interior = new HashSet<IntVec3>().ReadIntVec3(r);
+        //this.Interior.Add(r.ReadIntVec3());
         this.Cells = new(this.Interior);
         this.OwnerRef = r.ReadInt32();
         this.workplaceID = r.ReadInt32();
@@ -433,7 +436,7 @@ public sealed class Room : Inspectable, ISelectable, ISaveable, ISerializableNew
         yield break;
     }
 
-    public static Room Create(IDataReader r) => new Room().Read(r);
+    //public static Room Create(IDataReader r) => new Room().Read(r);
 
     public IEnumerable<IconButton> GetMiniButtons()
     {

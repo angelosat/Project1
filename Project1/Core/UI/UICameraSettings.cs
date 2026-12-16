@@ -21,7 +21,7 @@ sealed class UICameraSettings : Panel
             //new CheckBoxNew("Block Outlines", () => Engine.BlockOutlines = !Engine.BlockOutlines, () => Engine.BlockOutlines),
             //new CheckBoxNew("Fog", () => Renderer.Fog = !Renderer.Fog, () => Renderer.Fog) { HoverText = "Toggles drawing fog at lower elevation levels than the one under the mouse cursor" },
             new CheckBoxNew("Hide blocks", () => camera.MysteriousBlocks = !camera.MysteriousBlocks, () => camera.MysteriousBlocks) { HoverText = "Toggles blocks not exposed to air being drawn as unknown blocks" },
-            new CheckBoxNew("Map boundaries", () => camera.DrawTopSlice = !camera.DrawTopSlice, () => camera.DrawTopSlice) { HoverText = "Draws blocks at the boundaries of the map" },
+            new CheckBoxNew("Map boundaries", () => camera.DrawOcclusionCovers = !camera.DrawOcclusionCovers, () => camera.DrawOcclusionCovers) { HoverText = "Draws blocks at the boundaries of the map" },
             new CheckBoxNew("Designations", () => camera.DrawZones = !camera.DrawZones, () => camera.DrawZones) { HoverText = "Toggles drawing of designated zones" },
             new CheckBoxNew("Nameplates", NameplateManager.ToggleNameplates, () => Ingame.Instance.NameplateManager.NameplatesEnabled) { HoverText = "Toggles entity nameplates" },
             new CheckBoxNew("Rooms", () => Engine.DrawRooms = !Engine.DrawRooms, () => Engine.DrawRooms),

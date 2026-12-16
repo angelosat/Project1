@@ -19,7 +19,7 @@ sealed class ViewSettings
     internal int DrawLevel = MapBase.MaxHeight - 1;
     internal bool HideTerrainAbovePlayer;
     internal int HideTerrainAbovePlayerOffset;
-    internal bool MysteriousBlocks;
+    internal bool MysteriousBlocks => Game1.Renderer.MysteriousBlocks;
     internal int FogLevel;
     internal bool DrawZones = true;
     internal bool DrawTopSlice = true;
@@ -64,7 +64,7 @@ public sealed class MapView(int width, int height, MapBase map, Camera camera)//
 
     public Vector2 Position => this.Camera.Position;
 
-    public bool DrawTopSlice => this.Settings.DrawTopSlice;
+    public bool DrawOcclusionCovers => Game1.Renderer.DrawOcclusionCovers;// this.Settings.DrawTopSlice;
 
     internal void SnapToMapCenter()
     {

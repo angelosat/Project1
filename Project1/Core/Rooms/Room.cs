@@ -25,13 +25,13 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
     public HashSet<IntVec3> Interior = [];
     public HashSet<IntVec3> Border = [];
     public Color Color;
-    private bool Valid;
+    private bool PropertiesDirty = true;
     public int ID;
     public EntityRefId OwnerRef = -1;
     private int workplaceID = -1;
     public HashSet<FurnitureDef> Furnitures = [];
     public Vector3 Global => this.Cells.First();
-    public required IntVec3 Origin;
+    public required IntVec3 Anchor;
     public bool Exists => true;
     public string Name => $"Room {this.ID}";
     public int Size => this.Interior.Count;
@@ -58,15 +58,16 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
             this.Workplace?.RoomChanged(this);
         }
     }
+    private int _value;
 
-    private int value;
     public int Value
     {
         get
         {
-            if (!this.Valid)
-                this.Validate();
-            return value;
+            if (this.PropertiesDirty)
+                this.RecalculateProperties();
+
+            return this._value;
         }
     }
 
@@ -125,7 +126,7 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
         if (wplace is not null)
             wplace.AddRoom(this);
         this.Owner = null;
-        this.Valid = false;
+        //this.Valid = false;
     }
     
     internal void AddOwner(Actor actor)
@@ -183,11 +184,11 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
         foreach (var p in positions)
             this.AddPosition(p);
     }
-    private void RemovePosition(IntVec3 global)
+    internal void RemovePosition(IntVec3 global)
     {
         this.Interior.Remove(global);
     }
-    private void RemovePositions(IEnumerable<IntVec3> globals)
+    internal void RemovePositions(IEnumerable<IntVec3> globals)
     {
         foreach (var g in globals)
             this.RemovePosition(g);
@@ -202,10 +203,10 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
         this.AddPositions(smallerRoom.Interior);
         this.AddEdges(smallerRoom.Border);
     }
-    internal void Invalidate()
-    {
-        this.Valid = false;
-    }
+    //internal void Invalidate()
+    //{
+    //    this.Valid = false;
+    //}
 
     //static public Room TryCreate(MapBase map, IntVec3 origin)
     //{
@@ -260,80 +261,12 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
     {
         return this.Border.Contains(global);
     }
-    internal bool TryRemovePosition(IntVec3 global, out List<Room> newRooms)
-    {
-        var map = this.Map;
-        if (!this.Contains(global))
-            throw new Exception();
-        newRooms = [];
-        if (!map.GetCell(global).IsRoomBorder)
-            return false;
-        this.RemovePosition(global);
-        foreach(var n in global.GetAdjacentLazy())
-        { 
-            if (!map.TryGetCell(n, out var cell))
-                continue;
-            if (cell.IsRoomBorder)
-                continue;
-            //check if still connected
-            var area = FloodFill.BeginExclusiveAsList(map, n);
-            if(area is not null)
-                if (this.Interior.Any(p => !area.Contains(p)))
-                {
-                    // determine which is the dominant room
-                    if (area.Count > (float)this.Interior.Count / 2) // if current room is larger 
-                    {
-                        var oldPositions = this.Interior;
-                        this.Interior = area;
-
-                        oldPositions.RemoveWhere(area.Contains);
-                        newRooms.Add(new Room(map, oldPositions) { Origin = oldPositions.First() });
-                    }
-                    else
-                    {
-                        newRooms.Add(new Room(map, area) { Origin = area.First() });
-                            this.RemovePositions([.. this.Interior.Where(area.Contains)]);
-                    }
-                }
-        }
-        if (this.Interior.Count > 0 && !this.Interior.Contains(this.Origin))
-            this.Origin = this.Interior.First();
-        return newRooms.Count != 0;
-    }
 
     internal void Draw(RenderContext ctx)
     {
         this.Cells.DrawBlocks(ctx);
     }
     
-    //public void RecalculateProperties()
-    //{
-    //    this.Valid = true;
-    //    this.value = 0;
-    //    this.Furnitures.Clear();
-    //    this.Border.Clear();
-    //    var furnitureMultiplier = 10;
-    //    foreach (var pos in this.Interior)
-    //    {
-    //        var cell = this.Map.GetCell(pos);
-    //        var material = cell.Material;
-    //        var value = material.Value;
-    //        if (cell.Block.Furniture is FurnitureDef furn)
-    //        {
-    //            this.Furnitures.Add(furn);
-    //            value *= furnitureMultiplier;
-    //        }
-    //        this.value += value;
-    //        this.DetectBorders(pos);
-    //    }
-    //    this.value /= 20;
-    //    if (this.roomRole is not null)
-    //        if (!this.roomRole.Furniture.IsSubsetOf(this.Furnitures))
-    //            this.RoomRole = null;
-
-    //    this.Cells = [.. this.Interior];
-    //    this.InvalidateBorderCells(); /// added for wall hiding, so that wall hidable blocks are drawn in a separate hidable mesh
-    //}
     public void Validate()
     {
         this.RecalculateProperties();
@@ -342,10 +275,9 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
 
     internal void RecalculateProperties()
     {
-        this.Valid = true;
-        this.value = 0;
+        this.PropertiesDirty = false;
+        this._value = 0;
         this.Furnitures.Clear();
-        this.Border.Clear();
 
         var furnitureMultiplier = 10;
 
@@ -361,11 +293,10 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
                 value *= furnitureMultiplier;
             }
 
-            this.value += value;
-            this.DetectBorders(pos);
+            this._value += value;
         }
 
-        this.value /= 20;
+        this._value /= 20;
 
         if (this.roomRole is not null)
             if (!this.roomRole.Furniture.IsSubsetOf(this.Furnitures))
@@ -374,8 +305,17 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
 
     internal void RefreshRendering()
     {
+        var previousBorder = this.Border.ToArray();
+
+        this.Border.Clear();
+
+        foreach (var pos in this.Interior)
+            this.DetectBorders(pos);
+
         this.Cells = [.. this.Interior];
-        this.InvalidateBorderCells();
+
+        foreach (var pos in previousBorder.Concat(this.Border).Distinct())
+            this.Map.InvalidateCell(pos);
     }
     void InvalidateBorderCells()
     {
@@ -399,17 +339,21 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
         return this.Map.World.Resolve(this.OwnerRef) as Actor;
     }
     public override string ToString()
-    {
-        return $"Room [id:{this.ID}][size:{this.Interior.Count}][owner:{this.GetOwner()?.Name ?? "<none>"}]";
-    }
+        => $"[id:{this.ID}]\n" +
+           $"[size:{this.Interior.Count}]\n" +
+           $"[owner:{this.GetOwner()?.Name ?? "<none>"}]\n" +
+           $"[anchor:{this.Anchor}]";
+    
     public Control GetControl()
     {
         return new Label(this);
     }
-    public void Refresh(IntVec3 center)
-    {
-        this.Valid = false;
-    }
+    //public void Refresh(IntVec3 center)
+    //{
+    //    this.Valid = false;
+    //}
+    internal void InvalidateProperties()
+        => this.PropertiesDirty = true;
 
     public SaveTag Save(string name = "")
     {

@@ -30,7 +30,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     int _lastWidth, _lastHeight;
     public const int FogZOffset = 2, FogFadeLength = 8;
     Vector4 FogColor = Color.SteelBlue.ToVector4();
-    bool _hideUnknownBlocks = false;//true;
+    bool _hideUnknownBlocks = true;
     public bool MysteriousBlocks // TODO: make it static
     {
         get => this._hideUnknownBlocks;
@@ -47,7 +47,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             return new Vector4(v, v, v, 1f);
         })];
     bool _drawTopSlice = true;
-    public bool DrawTopSlice
+    public bool DrawOcclusionCovers
     {
         get => this._drawTopSlice;
         set

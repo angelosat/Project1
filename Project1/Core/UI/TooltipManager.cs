@@ -59,8 +59,8 @@ public class TooltipManager
         {
             AutoSize = true
         };
-        if (!string.IsNullOrEmpty(item.LabelReadable))
-            tooltip.Controls.Add(new Label(item.LabelReadable));
+        //if (!string.IsNullOrEmpty(item.LabelReadable))
+        //    tooltip.Controls.Add(new Label(item.LabelReadable));
         foreach (var ctrl in item.GetTooltipControls())
             tooltip.AddControlsBottomLeft(ctrl);
         foreach (var provider in TooltipProviders)

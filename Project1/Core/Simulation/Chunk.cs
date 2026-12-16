@@ -399,9 +399,13 @@ public sealed class Chunk : Inspectable
 
                 if (global.X == frontCells.x || global.Y == frontCells.y)
                 {
+                    //if (ismysterious)
+                    //    frontmostMysterious.Add(local);
+                    //if (!isair)
+                    //    frontmost.Add(local);
                     if (ismysterious)
                         frontmostMysterious.Add(local);
-                    if (!isair)
+                    else if (!isair)
                         frontmost.Add(local);
                 }
                 else
@@ -422,6 +426,7 @@ public sealed class Chunk : Inspectable
             }
 
         var topCover = new Canvas(Game1.Instance.GraphicsDevice, obstructed.Count + mysterious.Count);
+        var frontCover = new Canvas(Game1.Instance.GraphicsDevice, frontmost.Count + frontmostMysterious.Count);
 
         foreach (var cell in obstructed)
             renderer.DrawCell(topCover, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
@@ -432,15 +437,23 @@ public sealed class Chunk : Inspectable
         foreach (var cell in visible)
             renderer.DrawCell(canvas, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
 
+        //foreach (var cell in frontmost)
+        //    renderer.DrawCell(canvas, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
+
+        //foreach (var cell in frontmostMysterious)
+        //    renderer.DrawUnknown(canvas, view, this, cell);
+
         foreach (var cell in frontmost)
-            renderer.DrawCell(canvas, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
+            renderer.DrawCell(frontCover, view, this, cell);
 
         foreach (var cell in frontmostMysterious)
-            renderer.DrawUnknown(canvas, view, this, cell);
+            renderer.DrawUnknown(frontCover, view, this, cell);
 
         slice.Canvas = canvas;
         slice.Cover = topCover;
+        slice.FrontCover = frontCover;
     }
+
     public void CacheLight(IntVec3Local local, LightToken token)
     {
         this.LightCache[local] = token;
@@ -492,19 +505,34 @@ public sealed class Chunk : Inspectable
     {
         int foglvel = view.FogLevel;
         var drawlevel = view.GetMaxDrawLevel();
-        var topslice = view.DrawTopSlice;
+        var covers = view.DrawOcclusionCovers;
+        covers = Game1.Renderer.DrawOcclusionCovers;
         var hideWalls = view.HideWalls;
         for (int i = foglvel; i <= drawlevel; i++)
         {
             var slice = this.Slices[i];
             slice.Canvas.Opaque.Draw();
-            if (i == drawlevel && topslice)
-                slice.Cover.Opaque.Draw();
+            //if (i == drawlevel && covers)
+            //    slice.Cover.Opaque.Draw();
+            if (view.DrawOcclusionCovers)
+            {
+                slice.FrontCover.Opaque.Draw();
+
+                if (i == drawlevel)
+                    slice.Cover.Opaque.Draw();
+            }
             if (!hideWalls)
                 slice.Canvas.WallHidable.Draw();
             slice.Canvas.NonOpaque.Draw();
-            if (i == drawlevel && topslice)
-                slice.Cover.NonOpaque.Draw();
+            //if (i == drawlevel && covers)
+            //    slice.Cover.NonOpaque.Draw();
+            if (view.DrawOcclusionCovers)
+            {
+                slice.FrontCover.NonOpaque.Draw();
+
+                if (i == drawlevel)
+                    slice.Cover.NonOpaque.Draw();
+            }
         }
 
         //foreach (var blockentity in this.BlockEntitiesByPosition)
@@ -521,14 +549,39 @@ public sealed class Chunk : Inspectable
         effect.CurrentTechnique.Passes["Pass1"].Apply();
         // no need to apply pass?
         int foglvel = (int)Math.Max(0, view.LastZTarget - Renderer.FogZOffset - Renderer.FogFadeLength);
+        //for (int i = foglvel; i <= renderer.MaxDrawZ; i++)
+        //{
+        //    var slice = this.Slices[i];
+        //    slice.Canvas.Transparent.Draw();
+        //    if (renderer.DrawZones)
+        //        slice.Canvas.Designations.Draw();
+        //}
         for (int i = foglvel; i <= renderer.MaxDrawZ; i++)
         {
             var slice = this.Slices[i];
+
             slice.Canvas.Transparent.Draw();
+
             if (renderer.DrawZones)
                 slice.Canvas.Designations.Draw();
+
+            if (view.DrawOcclusionCovers)
+            {
+                slice.FrontCover.Transparent.Draw();
+
+                if (renderer.DrawZones)
+                    slice.FrontCover.Designations.Draw();
+
+                if (i == renderer.MaxDrawZ && !renderer.MysteriousBlocks)
+                {
+                    slice.Cover.Transparent.Draw();
+
+                    if (renderer.DrawZones)
+                        slice.Cover.Designations.Draw();
+                }
+            }
         }
-        if (renderer.DrawTopSlice && !renderer.MysteriousBlocks)
+        if (renderer.DrawOcclusionCovers && !renderer.MysteriousBlocks)
         {
             var slice = this.Slices[renderer.MaxDrawZ];
             slice.Cover.Transparent.Draw();
@@ -1040,6 +1093,7 @@ public sealed class Chunk : Inspectable
     {
         public Canvas Canvas;
         public Canvas Cover;
+        public Canvas FrontCover;
         public MySpriteBatch Unknown;
         public bool Valid;
     }

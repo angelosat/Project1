@@ -11,7 +11,7 @@ class CameraWidget : GroupBox
     readonly GroupBox BoxRotation = new();
     readonly GroupBox BoxZoom = new();
     readonly IconButton BtnSettings;
-    readonly UICameraSettings Widget;
+    readonly UICameraSettings SettingsWidget;
     public CameraWidget(ICamera camera)
     {
         this.BackgroundColorFunc = () => Color.Black * .5f;
@@ -47,7 +47,7 @@ class CameraWidget : GroupBox
         this.BoxZoom.AddControlsHorizontally(1, btn_zoomin, btn_zoomreset, btn_zoomout);
         this.AddControlsVertically(1, this.BoxRotation, this.BoxZoom);
 
-        //this.Widget = new UICameraSettings(camera);
+        this.SettingsWidget = new UICameraSettings(Game1.Renderer);
         this.BtnSettings = new IconButton(Icon.ArrowDown)
         {
             LocationFunc = () => this.BoxZoom.BottomRight,
@@ -60,8 +60,8 @@ class CameraWidget : GroupBox
 
     public void OpenCameraSettings()
     {
-        this.Widget.Location = this.BtnSettings.ScreenLocation + this.BtnSettings.Dimensions;
-        this.Widget.Toggle();
+        this.SettingsWidget.Location = this.BtnSettings.ScreenLocation + this.BtnSettings.Dimensions;
+        this.SettingsWidget.Toggle();
     }
     public override void Draw(SpriteBatch sb, Rectangle viewport)
     {

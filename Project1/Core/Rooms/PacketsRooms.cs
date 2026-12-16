@@ -95,7 +95,7 @@ namespace Project1.Core.Rooms
         internal static void Refresh(NetEndpoint net, PlayerData playerData, Room room, IntVec3 center)
         {
             if (net is Server)
-                room.Refresh(center);
+                room.InvalidateProperties();
             var w = net.BeginPacketImmediate(PacketRefresh);
             w.Write(playerData.ID);
             w.Write(room.Map.ID);
@@ -111,7 +111,7 @@ namespace Project1.Core.Rooms
             var room = map.Town.RoomManager.GetRoom(r.ReadInt32());
             var center = r.ReadIntVec3();
             if (net is Client)
-                room.Refresh(center);
+                room.InvalidateProperties();
             else
                 Refresh(net, player, room, center);
         }

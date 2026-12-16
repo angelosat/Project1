@@ -158,10 +158,12 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         var map = viewport.Map;
         var cell = map.GetCell(global);
         var chunk = map.GetChunk(global);
+        var isMysterious = viewport.Settings.MysteriousBlocks && map.IsUndiscovered(global);
+        yield return new LabelNew(isMysterious ? "Mysterious!" : this.LabelReadable);
         yield return new LabelNew($"Global: {global}");
         yield return new Label($"Local: {global.ToLocal()}");
         yield return new Label("Chunk: " + map.GetChunk(global).MapCoords.ToString());
-        if (viewport.Settings.MysteriousBlocks && map.IsUndiscovered(global))
+        if (isMysterious)
         {
             yield return new Label("Undiscovered area") { Font = UIManager.FontBold, TextColor = Color.Goldenrod };
             yield break;
@@ -194,6 +196,7 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     }
     public virtual void GetTooltip(Control tooltip, MapView viewport, IntVec3 global, IntVec3 face)
     {
+        throw new Exception();
         var map = viewport.Map;
         var cell = map.GetCell(global);
         var chunk = map.GetChunk(global);

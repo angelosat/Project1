@@ -43,6 +43,67 @@ public sealed class RoomManager : TownComp
         town.Map.Events.ListenTo<BlocksChangedEvent>(HandleBlocksChangedEvent);
 
     }
+    private bool TryRemovePosition(Room room, IntVec3 global, out List<Room> newRooms)
+    {
+        var map = this.Map;
+
+        if (!room.Contains(global))
+            throw new Exception();
+
+        newRooms = [];
+
+        if (!map.GetCell(global).IsRoomBorder)
+            return false;
+
+        room.RemovePosition(global);
+
+        foreach (var n in global.GetAdjacentLazy())
+        {
+            if (!map.TryGetCell(n, out var cell))
+                continue;
+
+            if (cell.IsRoomBorder)
+                continue;
+
+            // Check if the remaining interior is still connected.
+            var area = FloodFill.BeginExclusiveAsList(map, n);
+
+            if (area is not null)
+            {
+                if (room.Interior.Any(p => !area.Contains(p)))
+                {
+                    // Determine which region is the dominant room.
+                    if (area.Count > (float)room.Interior.Count / 2)
+                    {
+                        var oldPositions = room.Interior;
+                        room.Interior = area;
+
+                        oldPositions.RemoveWhere(area.Contains);
+
+                        newRooms.Add(new Room(map, oldPositions)
+                        {
+                            Anchor = oldPositions.First()
+                        });
+                    }
+                    else
+                    {
+                        newRooms.Add(new Room(map, area)
+                        {
+                            Anchor = area.First()
+                        });
+
+                        room.RemovePositions(
+                            [.. room.Interior.Where(area.Contains)]);
+                    }
+                }
+            }
+        }
+
+        if (room.Interior.Count > 0 && !room.Interior.Contains(room.Anchor))
+            room.Anchor = room.Interior.First();
+
+        return newRooms.Count != 0;
+    }
     void HandleBlocksChangedEvent(BlocksChangedEvent e)
     {
         foreach (var cell in e.Changes.Select(c => c.Global))
@@ -164,7 +225,7 @@ public sealed class RoomManager : TownComp
                 if (!result.IsEnclosed)
                     continue;
 
-                var newRoom = new Room(map, result.Interior) { Origin = global };
+                var newRoom = new Room(map, result.Interior) { Anchor = global };
                 this.AddRoom(newRoom);
                 $"Room found (interior: {result.Interior.Count} enclosed: {result.IsEnclosed})".ToConsole();
                 //this.ToValidate.Enqueue(newRoom);
@@ -382,7 +443,7 @@ public sealed class RoomManager : TownComp
                     interior.Add(new IntVec3(px, py, pz));
                 }
 
-                var newRoom = new Room(map, interior, new HashSet<IntVec3>()) { Origin = origin };
+                var newRoom = new Room(map, interior, new HashSet<IntVec3>()) { Anchor = origin };
 
                 this.AddRoom(newRoom);
                 //this.ToValidate.Enqueue(newRoom);
@@ -447,9 +508,9 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
             //}
             if (this.TryGetRoomAt(global, out var existing))
             {
-                existing.Invalidate();
+                //existing.Invalidate();
 
-                if (existing.TryRemovePosition(global, out var newRooms))
+                if (this.TryRemovePosition(existing, global, out var newRooms))
                 {
                     //this.ToValidate.Enqueue(existing);
                     this.ScheduleValidation(existing);
@@ -521,7 +582,7 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
 
         return new Room(map, result.Interior)
         {
-            Origin = origin
+            Anchor = origin
         };
     }
     //private void TryConnectRoomsAtNew(IntVec3 global)
@@ -586,7 +647,7 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
 
         if (nrooms.Length == 0)
         {
-            var newRoom = new Room(this, [global]) { Origin = global };
+            var newRoom = new Room(this, [global]) { Anchor = global };
             this.AddRoom(newRoom);
             //this.ToValidate.Enqueue(newRoom);
             this.ScheduleValidation(newRoom);
@@ -596,7 +657,7 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
         {
             var room = nrooms[0];
             room.AddPosition(global);
-            room.Invalidate();
+            //room.Invalidate();
             //this.ToValidate.Enqueue(room);
             this.ScheduleValidation(room);
 
@@ -614,7 +675,7 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
                 this.RemoveRoom(other);
             }
 
-            largestRoom.Invalidate();
+            //largestRoom.Invalidate();
             //this.ToValidate.Enqueue(largestRoom);
             this.ScheduleValidation(largestRoom);
 
@@ -681,31 +742,32 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
     protected override void SaveExtra(SaveTag tag)
     {
         //this.Rooms.Values.TrySaveNewBEST(tag, "Rooms");
-        //tag.Add(this.RoomIDSequence.Save("RoomIDSequence"));
+        tag.Add(this.RoomIDSequence.Save("RoomIDSequence"));
         //this.Valid.Save(tag, "Valid");
     }
     public override void Load(SaveTag tag)
     {
         //this.Rooms.Load(tag, "Rooms", r => { r.Map = this.Map; return r.ID; });
-        //tag.TryGetTagValueOrDefault<int>("RoomIDSequence", out this.RoomIDSequence);
+        tag.TryGetTagValueOrDefault<int>("RoomIDSequence", out this.RoomIDSequence);
         //tag.TryGetTagValue("Valid", ref this.Valid);
     }
     public override void Write(IDataWriter w)
     {
-        //w.Write(this.RoomIDSequence);
+        w.Write(this.RoomIDSequence);
         //w.Write(this.Rooms.Values.ToList());
         //w.Write(this.Valid);
-        var rooms = this.Rooms.Values.Select(r => (id: r.ID, start: r.Origin)).ToArray();
+
+        var rooms = this.Rooms.Values.Select(r => (id: r.ID, anchor: r.Anchor)).ToArray();
         w.Write(rooms.Length);
-        foreach(var (id, origin) in rooms)
+        foreach(var (id, anchor) in rooms)
         {
             w.Write(id);
-            w.Write(origin);
+            w.Write(anchor);
         }
     }
     public override void Read(IDataReader r)
     {
-        //this.RoomIDSequence = r.ReadInt32();
+        this.RoomIDSequence = r.ReadInt32();
         //this.Rooms.Read(r, room => room.ID, this.Map);
         //foreach (var room in this.Rooms.Values)
         //{
@@ -718,8 +780,8 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
         for (int i = 0; i < count; i++)
         {
             var id = r.ReadInt32();
-            var origin = r.ReadIntVec3();
-            this.AddRoomInt(new Room(this.Map, []) { ID = id, Origin = origin });
+            var anchor = r.ReadIntVec3();
+            this.AddRoomInt(new Room(this.Map, []) { ID = id, Anchor = anchor });
             //var room = ReconstructRoom(id, start);
             //$"[CLIENT] {room} reconstructed".ToConsole();
         }
@@ -728,7 +790,7 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
     {
         foreach(var r in this.Rooms.Values)
         {
-            var start = r.Origin;
+            var start = r.Anchor;
             var result = FloodFill.FloodFillRegion(
             this.Map,
             start,
@@ -747,17 +809,17 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
             $"[CLIENT] {r} reconstructed".ToConsole();
         }
     }
-    public Room ReconstructRoom(int roomId, IntVec3 origin)
+    public Room ReconstructRoom(int roomId, IntVec3 anchor)
     {
         var result = FloodFill.FloodFillRegion(
             this.Map,
-            origin,
+            anchor,
             (cell, pos) => !cell.IsRoomBorder);
 
         if (!result.IsEnclosed)
         {
             throw new InvalidOperationException(
-                $"Failed to reconstruct room {roomId} at {origin}. " +
+                $"Failed to reconstruct room {roomId} at {anchor}. " +
                 $"Touched map edge: {result.TouchedMapEdge}, " +
                 $"Touched above height: {result.TouchedAboveHeight}.");
         }
@@ -765,7 +827,7 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
         var room = new Room(this.Map, result.Interior)
         {
             ID = roomId,
-            Origin = origin
+            Anchor = anchor
         };
 
         this.AddRoomInt(room);

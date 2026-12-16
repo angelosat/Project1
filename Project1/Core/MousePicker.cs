@@ -95,8 +95,9 @@ internal sealed class MousePicker
                     continue;
 
 
-                var arrays = slice.Canvas.GetMouseoverableMeshes();
-
+                //var arrays = slice.Canvas.GetMouseoverableMeshes();
+                var arrays = slice.Canvas.GetMouseoverableMeshes()
+                        .Concat(slice.FrontCover.GetMouseoverableMeshes());
 
                 //if (j == this.MaxDrawZ)
                 //    arrays.Add(slice.Unknown.vertices);

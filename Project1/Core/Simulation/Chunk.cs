@@ -747,7 +747,7 @@ public sealed class Chunk : Inspectable
         return new Chunk(map, key).LoadFromTag(tag);
     }
 
-    public void OnCameraRotated(Renderer camera)
+    public void OnCameraRotated()
     {
         this.LightCache.Clear();
     }

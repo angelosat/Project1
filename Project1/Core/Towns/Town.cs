@@ -254,10 +254,10 @@ public sealed class Town : Inspectable, IDutyProvider
             this.RemoveMember(entity);
     }
     
-    internal void OnCameraRotated(Renderer camera)
+    internal void OnCameraRotated()
     {
         foreach (var c in this.TownComponents)
-            c.OnCameraRotated(camera);
+            c.OnCameraRotated();
     }
 
     internal void Tick()

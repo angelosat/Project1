@@ -157,7 +157,7 @@ abstract public class Zone : Inspectable, ISelectable, ISaveable, ISaveableNewNe
     //    info.AddButtons(new IconButton(Icon.Cross) { LeftClickAction = this.RequestDelete, HoverText = "Delete" });
     //    info.AddButtons(new IconButton(Icon.Construction) { LeftClickAction = this.Edit, HoverText = "Edit" });
     //}
-    internal void OnCameraRotated(Renderer cam)
+    internal void OnCameraRotated()
     {
         this.Cells.Invalidate();
     }

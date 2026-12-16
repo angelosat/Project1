@@ -87,7 +87,7 @@ namespace Project1.Core.Towns
         internal virtual void ResolveReferences() { }
         internal virtual void OnBlocksChanged(IEnumerable<IntVec3> positions) { }
         internal virtual void OnHudCreated(Hud hud) { }
-        internal virtual void OnCameraRotated(Renderer camera) { }
+        internal virtual void OnCameraRotated() { }
         internal virtual bool IsClaimedBySystem(Entity item) => false;
 
         internal virtual void Scan(BlockEntity entity) { }

@@ -287,10 +287,10 @@ public sealed class ZoneManager : TownComp
         foreach (var s in this.ZonesById.Values)
             s.DrawBeforeWorld(sb, ctx);
     }
-    internal override void OnCameraRotated(Renderer camera)
+    internal override void OnCameraRotated()
     {
         foreach (var z in this.ZonesById.Values)
-            z.OnCameraRotated(camera);
+            z.OnCameraRotated();
     }
     protected override void SaveExtra(SaveTag tag)
     {

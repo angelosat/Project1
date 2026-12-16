@@ -183,14 +183,14 @@ public abstract class MapBase : Inspectable
     }
 
     int RandomChunkIndex, RandomCellIndex;
-    internal void OnCameraRotated(Renderer renderer)
+    internal void OnCameraRotated()
     {
         foreach (var chunk in this.GetActiveChunks())
         {
-            chunk.Value.OnCameraRotated(renderer);
+            chunk.Value.OnCameraRotated();
             chunk.Value.Invalidate();
         }
-        this.Town.OnCameraRotated(renderer);
+        this.Town.OnCameraRotated();
     }
 
     public IntVec3 GetNextRandomCell()

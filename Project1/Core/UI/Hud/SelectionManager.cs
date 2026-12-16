@@ -264,7 +264,7 @@ public sealed class SelectionManager
     {
         Instance.SelectInternal(targets);
     }
-    internal void OnCameraRotated(Renderer camera)
+    internal void OnCameraRotated()
     {
         this.Renderer.Invalidate();
     }

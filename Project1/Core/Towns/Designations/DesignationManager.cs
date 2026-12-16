@@ -39,10 +39,10 @@ public sealed class DesignationManager : TownComp
     GroupBox PendingDesignationLabel => this._pendingDesignationLabel ??= new GroupBox();
     static DesignationManager()
     {
-        Hotkey = HotkeyManager.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Designations", ToggleGui, System.Windows.Forms.Keys.U);
+        Hotkey = HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Designations", ToggleGui, System.Windows.Forms.Keys.U);
 
         foreach (var d in Def.Get<DesignationDef>())
-            HotkeyManager.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, $"Designate: {d.LabelReadable}", () => SetTool(d));
+            HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, $"Designate: {d.LabelReadable}", () => SetTool(d));
     }
     
     public DesignationManager(Town town) : base(town)

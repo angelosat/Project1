@@ -26,17 +26,17 @@ public sealed class ToolManager : IInputEventHandler
 
     static ToolManager()
     {
-        HotkeyManager.RegisterHotkey(HotkeyContextTargeting, "Ignore entity mouse hover", ToggleEntityTargeting, System.Windows.Forms.Keys.V);
-        HotkeyManager.RegisterHotkey(HotkeyContextTargeting, "Rotate camera left", () => Ingame.MainViewportCamera.RotateClockwise(), System.Windows.Forms.Keys.Oemcomma);
-        HotkeyManager.RegisterHotkey(HotkeyContextTargeting, "Rotate camera right", () => Ingame.MainViewportCamera.RotateCounterClockwise(), System.Windows.Forms.Keys.OemPeriod);
+        HotkeySettings.RegisterHotkey(HotkeyContextTargeting, "Ignore entity mouse hover", ToggleEntityTargeting, System.Windows.Forms.Keys.V);
+        HotkeySettings.RegisterHotkey(HotkeyContextTargeting, "Rotate camera left", () => Ingame.MainViewportCamera.RotateClockwise(), System.Windows.Forms.Keys.Oemcomma);
+        HotkeySettings.RegisterHotkey(HotkeyContextTargeting, "Rotate camera right", () => Ingame.MainViewportCamera.RotateCounterClockwise(), System.Windows.Forms.Keys.OemPeriod);
 
-        HotkeyManager.RegisterHotkey(HotkeyContextTargeting, "Rotate construction clockwise", () => CurrentTool.RotateClockwise(), System.Windows.Forms.Keys.E);
-        HotkeyManager.RegisterHotkey(HotkeyContextTargeting, "Rotate construction anticlockwise", () => CurrentTool.RotateAntiClockwise(), System.Windows.Forms.Keys.Q);
+        HotkeySettings.RegisterHotkey(HotkeyContextTargeting, "Rotate construction clockwise", () => CurrentTool.RotateClockwise(), System.Windows.Forms.Keys.E);
+        HotkeySettings.RegisterHotkey(HotkeyContextTargeting, "Rotate construction anticlockwise", () => CurrentTool.RotateAntiClockwise(), System.Windows.Forms.Keys.Q);
 
-        HotkeyManager.RegisterHotkey(HotkeyContextDebug, "Toggle draw regions", ToggleDrawRegions, System.Windows.Forms.Keys.F7);
-        HotkeyManager.RegisterHotkey(HotkeyContextDebug, "Open console", () => ServerConsole.Instance.Toggle(), System.Windows.Forms.Keys.Oemtilde);
-        HotkeyManager.RegisterHotkey(HotkeyContextDebug, "Open debug console", () => DebugConsole.Toggle(), System.Windows.Forms.Keys.Oem5);
-        HotkeyManager.RegisterHotkey(HotkeyContextDebug, "Spawn objects", () => ObjectTemplatesWindow.Instance.ToggleSmart(), System.Windows.Forms.Keys.O);
+        HotkeySettings.RegisterHotkey(HotkeyContextDebug, "Toggle draw regions", ToggleDrawRegions, System.Windows.Forms.Keys.F7);
+        HotkeySettings.RegisterHotkey(HotkeyContextDebug, "Open console", () => ServerConsole.Instance.Toggle(), System.Windows.Forms.Keys.Oemtilde);
+        HotkeySettings.RegisterHotkey(HotkeyContextDebug, "Open debug console", () => DebugConsole.Toggle(), System.Windows.Forms.Keys.Oem5);
+        HotkeySettings.RegisterHotkey(HotkeyContextDebug, "Spawn objects", () => ObjectTemplatesWindow.Instance.ToggleSmart(), System.Windows.Forms.Keys.O);
     }
     Action unsub;
     internal void Bind(MapBase map)
@@ -178,8 +178,8 @@ public sealed class ToolManager : IInputEventHandler
     {
         if (e.Handled)
             return;
-        if (HotkeyManager.Release(e.KeyCode, HotkeyContextTargeting) ||
-           HotkeyManager.Release(e.KeyCode, HotkeyContextDebug))
+        if (HotkeySettings.Release(e.KeyCode, HotkeyContextTargeting) ||
+           HotkeySettings.Release(e.KeyCode, HotkeyContextDebug))
         {
             e.Handled = true;
             return;
@@ -195,8 +195,8 @@ public sealed class ToolManager : IInputEventHandler
         if (this.ActiveTool is null)
             return;
 
-        if (HotkeyManager.Press(e.KeyCode, HotkeyContextTargeting) ||
-            HotkeyManager.Press(e.KeyCode, HotkeyContextDebug))
+        if (HotkeySettings.Press(e.KeyCode, HotkeyContextTargeting) ||
+            HotkeySettings.Press(e.KeyCode, HotkeyContextDebug))
         {
             e.Handled = true;
             return;

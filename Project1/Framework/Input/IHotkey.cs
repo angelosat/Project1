@@ -1,9 +1,8 @@
-﻿namespace Project1.Framework.Input
+﻿namespace Project1.Framework.Input;
+
+public interface IHotkey
 {
-    public interface IHotkey
-    {
-        System.Windows.Forms.Keys[] ShortcutKeys { get; }
-        string GetLabel();
-        bool Contains(System.Windows.Forms.Keys key);
-    }
+    System.Windows.Forms.Keys[] ShortcutKeys { get; }
+    string GetLabel();
+    bool Contains(System.Windows.Forms.Keys key);
 }

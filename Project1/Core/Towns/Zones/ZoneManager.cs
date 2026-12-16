@@ -30,7 +30,7 @@ public sealed class ZoneManager : TownComp
     public IReadOnlyDictionary<IntVec3, Zone> CellsToZones => this._cellsToZones;
     static ZoneManager()
     {
-        Hotkey = HotkeyManager.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Zones", ToggleGui, System.Windows.Forms.Keys.Y);
+        Hotkey = HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Zones", ToggleGui, System.Windows.Forms.Keys.Y);
         ZoneDefs = [.. Def.Get<ZoneDef>()];
     }
     public ZoneManager(Town town)

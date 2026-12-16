@@ -44,7 +44,7 @@ abstract class GameSettings
 
     internal static void Init()
     {
-        HotkeyManager.Import();
+        HotkeySettings.Import();
     }
 
     internal void ResetToDefaults()

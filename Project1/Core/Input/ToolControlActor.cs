@@ -16,14 +16,14 @@ class ToolControlActor : ControlTool
     static readonly HotkeyCategory HotkeyCategoryMovement = new("Movement");
     static ToolControlActor()
     {
-        HotkeyManager.RegisterHotkey(HotkeyCategoryMovement, "Move: Left", () => Left = true, () => Left = false, Keys.A, Keys.Left);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryMovement, "Move: Right", () => Right = true, () => Right = false, Keys.D, Keys.Right);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryMovement, "Move: Up", () => Up = true, () => Up = false, Keys.W, Keys.Up);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryMovement, "Move: Down", () => Down = true, () => Down = false, Keys.S, Keys.Down);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryMovement, "Jump", JumpNew, Keys.Space);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryMovement, "Toggle Mouse Move", ToggleMouseMove, Keys.M);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryMovement, "Walk", () => StartWalk(true), () => StartWalk(false), Keys.ControlKey);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryMovement, "Sprint", () => StartSprint(true), () => StartSprint(false), Keys.ShiftKey);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryMovement, "Move: Left", () => Left = true, () => Left = false, Keys.A, Keys.Left);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryMovement, "Move: Right", () => Right = true, () => Right = false, Keys.D, Keys.Right);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryMovement, "Move: Up", () => Up = true, () => Up = false, Keys.W, Keys.Up);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryMovement, "Move: Down", () => Down = true, () => Down = false, Keys.S, Keys.Down);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryMovement, "Jump", JumpNew, Keys.Space);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryMovement, "Toggle Mouse Move", ToggleMouseMove, Keys.M);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryMovement, "Walk", () => StartWalk(true), () => StartWalk(false), Keys.ControlKey);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryMovement, "Sprint", () => StartSprint(true), () => StartSprint(false), Keys.ShiftKey);
     }
 
     static bool Up, Down, Left, Right, Moving, WalkKeyDown, SprintKeyDown;
@@ -73,7 +73,7 @@ class ToolControlActor : ControlTool
     {
         if (e.Handled)
             return;
-        if (HotkeyManager.Press(e.KeyCode, HotkeyCategoryMovement))
+        if (HotkeySettings.Press(e.KeyCode, HotkeyCategoryMovement))
             e.Handled = true;
         base.HandleKeyDown(e);
     }
@@ -81,7 +81,7 @@ class ToolControlActor : ControlTool
     {
         if (e.Handled)
             return;
-        if (HotkeyManager.Release(e.KeyCode, HotkeyCategoryMovement))
+        if (HotkeySettings.Release(e.KeyCode, HotkeyCategoryMovement))
             e.Handled = true;
         base.HandleKeyUp(e);
     }

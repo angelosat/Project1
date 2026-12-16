@@ -13,7 +13,7 @@ class NameplateManager : Control
 {
     static NameplateManager()
     {
-        HotkeyManager.RegisterHotkey(Ingame.HotkeyContextInterface, "Toggle nameplates", ToggleNameplates, System.Windows.Forms.Keys.N);
+        HotkeySettings.RegisterHotkey(Ingame.HotkeyContextInterface, "Toggle nameplates", ToggleNameplates, System.Windows.Forms.Keys.N);
     }
     static NameplateManager Instance;
     public bool NameplatesEnabled => this.Controls.Contains(this.Container);

@@ -33,19 +33,19 @@ public class ToolManagement : DefaultTool
     protected HotkeyCategory HotkeyContext => HotkeyCategoryManagement;
     static ToolManagement()
     {
-        HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Pause/Resume", PauseResume, Keys.Space);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Speed: Normal", () => SetSpeed(1), Keys.D1);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Speed: Fast", () => SetSpeed(2), Keys.D2);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Speed: Faster", () => SetSpeed(3), Keys.D3);
-        HotkeyToggleForbidden = HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Toggle Forbidden", ToggleForbidden, Keys.F);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Set draw elevation to selection", Slice, Keys.Z);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Pause/Resume", PauseResume, Keys.Space);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Speed: Normal", () => SetSpeed(1), Keys.D1);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Speed: Fast", () => SetSpeed(2), Keys.D2);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Speed: Faster", () => SetSpeed(3), Keys.D3);
+        HotkeyToggleForbidden = HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Toggle Forbidden", ToggleForbidden, Keys.F);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Set draw elevation to selection", Slice, Keys.Z);
 
-        HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Camera: Up", () => Up = true, () => Up = false, Keys.W, Keys.Up);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Camera: Down", () => Down = true, () => Down = false, Keys.S, Keys.Down);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Camera: Left", () => Left = true, () => Left = false, Keys.A, Keys.Left);
-        HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Camera: Right", () => Right = true, () => Right = false, Keys.D, Keys.Right);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Camera: Up", () => Up = true, () => Up = false, Keys.W, Keys.Up);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Camera: Down", () => Down = true, () => Down = false, Keys.S, Keys.Down);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Camera: Left", () => Left = true, () => Left = false, Keys.A, Keys.Left);
+        HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Camera: Right", () => Right = true, () => Right = false, Keys.D, Keys.Right);
 
-        HotkeyCameraFaster = HotkeyManager.RegisterHotkey(HotkeyCategoryManagement, "Faster camera speed", () => { }, Keys.ShiftKey);
+        HotkeyCameraFaster = HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Faster camera speed", () => { }, Keys.ShiftKey);
     }
     internal static readonly IHotkey HotkeyToggleForbidden, HotkeyCameraFaster;
 
@@ -208,7 +208,7 @@ public class ToolManagement : DefaultTool
     {
         if (e.Handled)
             return;
-        e.Handled = HotkeyManager.Press(e.KeyCode, this.HotkeyContext);
+        e.Handled = HotkeySettings.Press(e.KeyCode, this.HotkeyContext);
     }
     private static void ToggleForbidden()
     {
@@ -228,7 +228,7 @@ public class ToolManagement : DefaultTool
     {
         if (e.Handled)
             return;
-        e.Handled = HotkeyManager.Release(e.KeyCode, this.HotkeyContext);
+        e.Handled = HotkeySettings.Release(e.KeyCode, this.HotkeyContext);
     }
     public override void HandleMouseWheel(HandledMouseEventArgs e)
     {

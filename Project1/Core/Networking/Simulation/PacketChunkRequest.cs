@@ -2,17 +2,14 @@
 
 namespace Project1.Core.Networking.Simulation;
 
+[EnsureStaticCtorCall]
 class PacketChunkRequest
 {
-    static int p;
-    internal static void Init()
+    static readonly int p = Registry.PacketHandlers.Register(Receive);
+
+    internal static void Send(Client client, int playerid)
     {
-        p = Registry.PacketHandlers.Register(Receive);
-    }
-    internal static void Send(INetEndpoint net, int playerid)
-    {
-        var w = (net as Client).OutgoingStreamUnreliable;
-        w.Write(p);
+        var w = client.BeginPacket(p);
         w.Write(playerid);
     }
     internal static void Receive(NetEndpoint net, Packet pck)

@@ -18,8 +18,13 @@ class PacketMap
     internal static void Send(NetEndpoint net, PlayerData player)
     {
         var server = net as Server;
+        var maps = server.World.Maps;
+
         var w = player.BeginReliable(_packetTypeId);
-        server.World.MainMap.WriteData(w);
+        w.Write(maps.Count);
+
+        foreach (var map in maps)
+            map.WriteData(w);
     }
     private static void Receive(NetEndpoint net, Packet packet)
     {
@@ -29,12 +34,26 @@ class PacketMap
         //    throw new Exception("map already received");
         if (client.World is null)
             throw new Exception("map received before world");
+        int count = r.ReadInt32();
 
-        StaticMap map = StaticMap.ReadData(client, r);
-        if(client.World.Maps.Any(m=>m.ID == map.ID))
-            throw new Exception("map already received");
-        map.World = client.World as StaticWorld;
-        client.PendingMaps.Add(map.ID, map);
-        GameMode.Current.MapReceived(map);
+        for (int i = 0; i < count; i++)
+        {
+            StaticMap map = StaticMap.ReadData(client, r);
+
+            if (client.PendingMaps.ContainsKey(map.ID))
+                throw new Exception("map already received");
+
+            map.World = client.World as StaticWorld;
+            client.PendingMaps.Add(map.ID, map);
+
+            GameMode.Current.MapReceived(map);
+        }
+        GameMode.Current.MapsReceived(client);
+        //StaticMap map = StaticMap.ReadData(client, r);
+        //if(client.World.Maps.Any(m=>m.ID == map.ID))
+        //    throw new Exception("map already received");
+        //map.World = client.World as StaticWorld;
+        //client.PendingMaps.Add(map.ID, map);
+        //GameMode.Current.MapReceived(map);
     }
 }

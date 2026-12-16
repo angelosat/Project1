@@ -12,7 +12,6 @@ using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -28,10 +27,6 @@ class GameModeStaticMaps : GameMode
 
         this.GameComponents.Add(new TownsManager());
         this.GameComponents.Add(new AIManager());
-
-        PacketChunkRequest.Init();
-        PacketPlayerSetSpeed.Init();
-        PacketChunkReceived.Init();
     }
 
     public override void OnIngameMenuCreated(IngameMenu menu)
@@ -119,10 +114,7 @@ class GameModeStaticMaps : GameMode
         PacketWorld.Send(server, player);
         PacketMap.Send(server, player);
     }
-    internal override void PlayerIDAssigned(Client client)
-    {
-        PacketChunkRequest.Send(client, Client.Instance.PlayerData.ID);
-    }
+    
     internal override void ChunkReceived(Server server, int playerid, MapId mapid, IntVec2 chunkCoords)
     {
         var player = server.GetPlayer(playerid);
@@ -135,8 +127,12 @@ class GameModeStaticMaps : GameMode
         //player.SentChunks.Remove(vec);
         //if (player.SentChunks.Count == 0 && player.PendingChunks.Count == 0)
         //    player.SendSnapshots = true;
-    }
 
+    }
+    internal override void MapsReceived(Client client)
+    {
+        PacketChunkRequest.Send(client, client.PlayerData.ID);
+    }
     internal override void Update(Server server)
     {
         this.SendPendingChunks(server);

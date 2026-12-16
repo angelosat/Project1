@@ -3,16 +3,11 @@ using Project1.Framework;
 
 namespace Project1.Core.Networking.Simulation;
 
+[EnsureStaticCtorCall]
 class PacketChunkReceived
 {
-    static readonly int _packetTypeId;
-    static PacketChunkReceived()
-    {
-        _packetTypeId = Registry.PacketHandlers.Register(Receive);
-    }
-    internal static void Init()
-    {
-    }
+    static readonly int _packetTypeId = Registry.PacketHandlers.Register(Receive);
+    
     internal static void Send(Client client, PlayerData player, MapId mapid, IntVec2 chunkCoords)
     {
         var w = client.BeginPacket(_packetTypeId);

@@ -58,6 +58,7 @@ abstract class GameMode
     internal virtual void PlayerConnected(Server server, PlayerData player) { }
     internal virtual void PlayerIDAssigned(Client client) { }
     internal virtual void MapReceived(MapBase map) { }
+    internal virtual void MapsReceived(Client client) { }
     internal virtual void Update(Client client) { }
     internal virtual void Update(Server server) { }
 

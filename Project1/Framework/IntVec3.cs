@@ -37,7 +37,8 @@ public struct IntVec3(int x, int y, int z) : IEquatable<IntVec3>
     }
     public readonly override int GetHashCode()
     {
-        return new Vector3(this.X, this.Y, this.Z).GetHashCode();
+        //return new Vector3(this.X, this.Y, this.Z).GetHashCode();
+        return HashCode.Combine(this.X, this.Y, this.Z);
     }
     public readonly static IntVec3 Zero = new(0);
     public readonly static IntVec3 One = new(1);

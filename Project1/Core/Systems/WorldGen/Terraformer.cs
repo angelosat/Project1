@@ -15,7 +15,7 @@ public abstract class Terraformer : ISaveable, ISerializable
         TerraformerDefOf.Normal,
         TerraformerDefOf.Sea,
         TerraformerDefOf.PerlinWorms, // caves after sea because we dont want underwater caves filled with water
-        //TerraformerDefOf.Minerals,
+        TerraformerDefOf.Minerals,
         TerraformerDefOf.Grass,
         TerraformerDefOf.Flowers,
         TerraformerDefOf.Trees

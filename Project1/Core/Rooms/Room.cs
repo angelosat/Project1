@@ -4,7 +4,6 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Input.CellRendering;
 using Project1.Core.Rendering;
-using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Core.Towns;
 using Project1.Core.UI;
@@ -208,51 +207,51 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
         this.Valid = false;
     }
 
-    static public Room TryCreate(MapBase map, IntVec3 origin)
-    {
-        if (map.GetCell(origin) is not Cell cell)
-            return null;
-        if (cell.IsRoomBorder)
-            return null;
-        if (map.IsAboveHeightMap(origin))
-            return null;
-        HashSet<IntVec3> interior = [];
-        HashSet<IntVec3> edges = [];
+    //static public Room TryCreate(MapBase map, IntVec3 origin)
+    //{
+    //    if (map.GetCell(origin) is not Cell cell)
+    //        return null;
+    //    if (cell.IsRoomBorder)
+    //        return null;
+    //    if (map.IsAboveHeightMap(origin))
+    //        return null;
+    //    HashSet<IntVec3> interior = [];
+    //    HashSet<IntVec3> edges = [];
 
-        interior.Add(origin);
+    //    interior.Add(origin);
 
-        Queue<IntVec3> toHandle = new();
-        HashSet<IntVec3> handled = [origin];
-        toHandle.Enqueue(origin);
-        while (toHandle.Count != 0)
-        {
-            var current = toHandle.Dequeue();
-            foreach (var n in current.GetAdjacentLazy())
-            {
-                if (handled.Contains(n))
-                    continue;
-                handled.Add(n);
-                if (!map.TryGetCell(n, out var ncell))
-                    continue;
-                if (map.IsAboveHeightMap(n))
-                    return null;
-                if (ncell.IsRoomBorder)
-                    edges.Add(n);
-                else
-                {
-                    interior.Add(n);
-                    toHandle.Enqueue(n);
-                }
-            }
-        }
-        var room = new Room(map) { Origin = origin };
-        foreach (var p in interior)
-            room.AddPosition(p);
-        foreach (var p in edges)
-            room.AddEdge(p);
-        room.Validate();
-        return room;
-    }
+    //    Queue<IntVec3> toHandle = new();
+    //    HashSet<IntVec3> handled = [origin];
+    //    toHandle.Enqueue(origin);
+    //    while (toHandle.Count != 0)
+    //    {
+    //        var current = toHandle.Dequeue();
+    //        foreach (var n in current.GetAdjacentLazy())
+    //        {
+    //            if (handled.Contains(n))
+    //                continue;
+    //            handled.Add(n);
+    //            if (!map.TryGetCell(n, out var ncell))
+    //                continue;
+    //            if (map.IsAboveHeightMap(n))
+    //                return null;
+    //            if (ncell.IsRoomBorder)
+    //                edges.Add(n);
+    //            else
+    //            {
+    //                interior.Add(n);
+    //                toHandle.Enqueue(n);
+    //            }
+    //        }
+    //    }
+    //    var room = new Room(map) { Origin = origin };
+    //    foreach (var p in interior)
+    //        room.AddPosition(p);
+    //    foreach (var p in edges)
+    //        room.AddEdge(p);
+    //    room.Validate();
+    //    return room;
+    //}
     public bool Contains(Vector3 global)
     {
         return this.Interior.Contains(global);
@@ -297,6 +296,8 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
                     }
                 }
         }
+        if (this.Interior.Count > 0 && !this.Interior.Contains(this.Origin))
+            this.Origin = this.Interior.First();
         return newRooms.Count != 0;
     }
 
@@ -304,34 +305,77 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
     {
         this.Cells.DrawBlocks(ctx);
     }
+    
+    //public void RecalculateProperties()
+    //{
+    //    this.Valid = true;
+    //    this.value = 0;
+    //    this.Furnitures.Clear();
+    //    this.Border.Clear();
+    //    var furnitureMultiplier = 10;
+    //    foreach (var pos in this.Interior)
+    //    {
+    //        var cell = this.Map.GetCell(pos);
+    //        var material = cell.Material;
+    //        var value = material.Value;
+    //        if (cell.Block.Furniture is FurnitureDef furn)
+    //        {
+    //            this.Furnitures.Add(furn);
+    //            value *= furnitureMultiplier;
+    //        }
+    //        this.value += value;
+    //        this.DetectBorders(pos);
+    //    }
+    //    this.value /= 20;
+    //    if (this.roomRole is not null)
+    //        if (!this.roomRole.Furniture.IsSubsetOf(this.Furnitures))
+    //            this.RoomRole = null;
 
+    //    this.Cells = [.. this.Interior];
+    //    this.InvalidateBorderCells(); /// added for wall hiding, so that wall hidable blocks are drawn in a separate hidable mesh
+    //}
     public void Validate()
+    {
+        this.RecalculateProperties();
+        this.RefreshRendering();
+    }
+
+    internal void RecalculateProperties()
     {
         this.Valid = true;
         this.value = 0;
         this.Furnitures.Clear();
         this.Border.Clear();
+
         var furnitureMultiplier = 10;
+
         foreach (var pos in this.Interior)
         {
             var cell = this.Map.GetCell(pos);
             var material = cell.Material;
             var value = material.Value;
+
             if (cell.Block.Furniture is FurnitureDef furn)
             {
                 this.Furnitures.Add(furn);
                 value *= furnitureMultiplier;
             }
+
             this.value += value;
             this.DetectBorders(pos);
         }
+
         this.value /= 20;
+
         if (this.roomRole is not null)
             if (!this.roomRole.Furniture.IsSubsetOf(this.Furnitures))
                 this.RoomRole = null;
+    }
 
+    internal void RefreshRendering()
+    {
         this.Cells = [.. this.Interior];
-        this.InvalidateBorderCells(); /// added for wall hiding, so that wall hidable blocks are drawn in a separate hidable mesh
+        this.InvalidateBorderCells();
     }
     void InvalidateBorderCells()
     {

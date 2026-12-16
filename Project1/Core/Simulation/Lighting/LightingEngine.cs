@@ -326,20 +326,21 @@ public sealed class LightingEngine(MapBase map)
     ticks * 1000.0 / Stopwatch.Frequency;
 
 
-        Debug.WriteLine($"Sky calculation: {ToMs(SkyCalculationTicks):N1} ms ({SkyCalculationCount:N0})");
-        Debug.WriteLine($"Sky SetSkylight: {ToMs(SkySetLightTicks):N1} ms ({SkySetLightCount:N0})");
-        Debug.WriteLine($"Sky propagation: {ToMs(SkyPropagationTicks):N1} ms ({SkyPropagationCount:N0})");
+        //Debug.WriteLine($"Sky calculation: {ToMs(SkyCalculationTicks):N1} ms ({SkyCalculationCount:N0})");
+        //Debug.WriteLine($"Sky SetSkylight: {ToMs(SkySetLightTicks):N1} ms ({SkySetLightCount:N0})");
+        //Debug.WriteLine($"Sky propagation: {ToMs(SkyPropagationTicks):N1} ms ({SkyPropagationCount:N0})");
 
-        Debug.WriteLine($"Propagation queries:  {ToMs(SkyPropagationQueryTicks):N1} ms");
-        Debug.WriteLine($"Propagation contains: {ToMs(SkyPropagationContainsTicks):N1} ms");
-        Debug.WriteLine($"Propagation enqueue:  {ToMs(SkyPropagationEnqueueTicks):N1} ms");
+        //Debug.WriteLine($"Propagation queries:  {ToMs(SkyPropagationQueryTicks):N1} ms");
+        //Debug.WriteLine($"Propagation contains: {ToMs(SkyPropagationContainsTicks):N1} ms");
+        //Debug.WriteLine($"Propagation enqueue:  {ToMs(SkyPropagationEnqueueTicks):N1} ms");
 
-        Debug.WriteLine($"Position cache lookup: {ToMs(CacheLookupTicks):N1} ms");
-        Debug.WriteLine($"Map position lookup:   {ToMs(MapLookupTicks):N1} ms");
+        //Debug.WriteLine($"Position cache lookup: {ToMs(CacheLookupTicks):N1} ms");
+        //Debug.WriteLine($"Map position lookup:   {ToMs(MapLookupTicks):N1} ms");
 
-        Debug.WriteLine($"Sky darkening: {ToMs(SkyDarkenTicks):N1} ms ({SkyDarkenCount:N0})");
+        //Debug.WriteLine($"Sky darkening: {ToMs(SkyDarkenTicks):N1} ms ({SkyDarkenCount:N0})");
 
-        $"sky: {skyCount} cells in {skyWatch.ElapsedMilliseconds}ms".ToConsole();
+        //$"sky: {skyCount} cells in {skyWatch.ElapsedMilliseconds}ms".ToConsole();
+
         this.Refresh(vectors);
         var count = 0;
         var s = Stopwatch.StartNew();
@@ -349,10 +350,10 @@ public sealed class LightingEngine(MapBase map)
             count++;
         }
         s.Stop();
-        $"block: {count} blocks in {s.ElapsedMilliseconds}ms".ToConsole();
-        $"Map query time: {TimeSpan.FromSeconds((double)MapQueryTicks / Stopwatch.Frequency).TotalMilliseconds:F1} ms".ToConsole();
-        $"Position cache: {CacheHits:N0} hits, {CacheMisses:N0} misses".ToConsole();
-        $"Map queries: {MapQueries:N0}, failures: {MapQueryFailures:N0}".ToConsole();
-        Chunk.PrintLightCacheStats();
+        //$"block: {count} blocks in {s.ElapsedMilliseconds}ms".ToConsole();
+        //$"Map query time: {TimeSpan.FromSeconds((double)MapQueryTicks / Stopwatch.Frequency).TotalMilliseconds:F1} ms".ToConsole();
+        //$"Position cache: {CacheHits:N0} hits, {CacheMisses:N0} misses".ToConsole();
+        //$"Map queries: {MapQueries:N0}, failures: {MapQueryFailures:N0}".ToConsole();
+        //Chunk.PrintLightCacheStats();
     }
 }

@@ -14,8 +14,8 @@ public abstract class Terraformer : ISaveable, ISerializable
     public static List<TerraformerDef> Defaults = [
         TerraformerDefOf.Normal,
         TerraformerDefOf.Sea,
-        //TerraformerDefOf.PerlinWorms, // caves after sea because we dont want underwater caves filled with water
-        TerraformerDefOf.Minerals,
+        TerraformerDefOf.PerlinWorms, // caves after sea because we dont want underwater caves filled with water
+        //TerraformerDefOf.Minerals,
         TerraformerDefOf.Grass,
         TerraformerDefOf.Flowers,
         TerraformerDefOf.Trees

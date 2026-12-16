@@ -9,8 +9,10 @@ namespace Project1.Core.Systems.WorldGen
 {
     class PerlinWormGenerator : Terraformer
     {
-        readonly TerraformerProperty CaveCount = new("Cave frequency", 5, 0, 20, 1);
-        readonly TerraformerProperty CaveSteps = new("Cave average length", 64, 0, 128, 1); //32
+        //readonly TerraformerProperty CaveCount = new("Cave frequency", 5, 0, 20, 1);
+        readonly TerraformerProperty CaveCount = new("Cave frequency", 1, 0, 20, 1);
+        //readonly TerraformerProperty CaveSteps = new("Cave average length", 64, 0, 128, 1); //32
+        readonly TerraformerProperty CaveSteps = new("Cave average length", 4, 0, 128, 1); //32
 
 
         public override IEnumerable<TerraformerProperty> GetAdjustableParameters()

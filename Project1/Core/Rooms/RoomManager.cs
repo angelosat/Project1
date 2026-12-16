@@ -104,6 +104,7 @@ public sealed class RoomManager : TownComp
         var maxh = MapBase.MaxHeight;
         this.Rooms.Clear();
         var sw = Stopwatch.StartNew();
+        int diagnosticCount = 0;
         foreach (var chunk in map.ActiveChunks.Values)
         {
             for (int i = 0; i < chunk.Cells.Length; i++)
@@ -115,36 +116,28 @@ public sealed class RoomManager : TownComp
                     continue;
                 if (cell.IsRoomBorder)
                     continue;
-                //var positions = FloodFill.BeginIncludeEdges(map, global, (cell, global) => !cell.IsRoomBorder);
-                //bool isOutdoors = false;
-                //foreach (var p in positions)
-                //{
-                //    if (!isOutdoors)
-                //    {
-                //        if (map.IsAboveHeightMap(p))
-                //            isOutdoors = true;
-                //    }
-                //    handled.Add(p);
-                //}
-
-                //if (!isOutdoors)
-                //{
-                //    var newroom = new Room(map, positions);
-                //    this.AddRoom(newroom);
-                //    $"Room found (size: {newroom.Size} outdoors: {isOutdoors})".ToConsole();
-                //    this.ToValidate.Enqueue(newroom);
-                //}
+                
                 var result = FloodFill.FloodFillRegion(map, global, (cell, pos) => !cell.IsRoomBorder);
+                if (global == new IntVec3(12, 16, 60))
+                {
+                    foreach (var offset in IntVec3.AdjacentIntVec3)
+                    {
+                        var n = global + offset;
+                        bool exists = map.TryGetCell(n, out var neighborCell);
 
+                        bool aboveHeight = exists && map.IsAboveHeightMap(n);
+                        bool roomBorder = exists && neighborCell.IsRoomBorder;
+
+                        ($"[RoomScan] Neighbor: {n}, Exists: {exists}, " +
+                        $"Handled: {result.Handled.Contains(n)}, " +
+                        $"AboveHeight: {aboveHeight}, RoomBorder: {roomBorder}").ToConsole();
+                    }
+                }
                 // Always mark handled
                 handled.UnionWith(result.Handled);
-                //$"Room found (interior: {result.Interior.Count} edges: {result.Edges.Count} enclosed: {result.IsEnclosed})".ToConsole();
                 if (!result.IsEnclosed)
                     continue;
 
-                //var newRoom = new Room(map, result.Interior, result.Edges);
-                //this.AddRoom(newRoom);
-                //$"Room found (interior: {result.Interior.Count} edges: {result.Edges.Count} enclosed: {result.IsEnclosed})".ToConsole();
                 var newRoom = new Room(map, result.Interior);
                 this.AddRoom(newRoom);
                 $"Room found (interior: {result.Interior.Count} enclosed: {result.IsEnclosed})".ToConsole();
@@ -173,17 +166,23 @@ public sealed class RoomManager : TownComp
 
         Dictionary<int, int> chunkIndices = new(chunks.Length);
         byte[][] visited = new byte[chunks.Length][];
+        int[][] componentVisited = new int[chunks.Length][];
 
         for (int i = 0; i < chunks.Length; i++)
         {
             chunkIndices.Add(chunks[i].Key, i);
             visited[i] = new byte[chunkVolume];
+            componentVisited[i] = new int[chunkVolume];
         }
 
         // Reused for every connected component.
         // Also serves as the BFS queue.
         List<int> component = [];
-
+        int componentId = 0;
+        int diagnosticCount = 0;
+        int totalComponents = 0;
+        int enclosedComponents = 0;
+        int roomsCreated = 0;
         for (int chunkIndex = 0; chunkIndex < chunks.Length; chunkIndex++)
         {
             var chunk = chunks[chunkIndex].Value;
@@ -200,7 +199,9 @@ public sealed class RoomManager : TownComp
 
                 component.Clear();
                 component.Add(chunkIndex * chunkVolume + i);
+
                 visited[chunkIndex][i] = 1;
+                componentVisited[chunkIndex][i] = ++componentId;
 
                 bool touchedMapEdge = false;
                 bool touchedAboveHeight = false;
@@ -226,7 +227,29 @@ public sealed class RoomManager : TownComp
                         int nx = x + offset.X;
                         int ny = y + offset.Y;
                         int nz = z + offset.Z;
+                        if (x == 12 && y == 16 && z == 60)
+                        {
+                            var n = new IntVec3(nx, ny, nz);
 
+                            bool exists = map.TryGetCell(n, out var mapCell);
+                            bool aboveHeight = exists && map.IsAboveHeightMap(n);
+                            bool roomBorder = exists && mapCell.IsRoomBorder;
+
+                            int keyy = MapBase.GetChunkKey(nx >> 4, ny >> 4);
+                            bool chunkExists = chunkIndices.TryGetValue(keyy, out int neighborIndex);
+
+                            bool wasVisited = false;
+
+                            if (chunkExists && nz >= 0 && nz < maxHeight)
+                            {
+                                int index = (nz << 8) | ((ny & 15) << 4) | (nx & 15);
+                                wasVisited = visited[neighborIndex][index] != 0;
+                            }
+
+                            ($"[RoomScanDense] Neighbor: {n}, Exists: {exists}, " +
+                            $"Visited: {wasVisited}, AboveHeight: {aboveHeight}, " +
+                            $"RoomBorder: {roomBorder}").ToConsole();
+                        }
                         // Outside the vertical map bounds.
                         if (nz < 0 || nz >= maxHeight)
                         {
@@ -249,11 +272,13 @@ public sealed class RoomManager : TownComp
                         int neighborCellIndex =
                             (nz << 8) | (localY << 4) | localX;
 
-                        if (visited[neighborChunkIndex][neighborCellIndex] != 0)
+                        if (componentVisited[neighborChunkIndex][neighborCellIndex] == componentId)
                             continue;
 
-                        // Mark before checking heightmap or room borders,
-                        // matching the original Handled behavior.
+                        // Mark locally so this component doesn't process the neighbor again.
+                        componentVisited[neighborChunkIndex][neighborCellIndex] = componentId;
+
+                        // Mark globally so the outer scan doesn't start another component here.
                         visited[neighborChunkIndex][neighborCellIndex] = 1;
 
                         var neighborChunk = chunks[neighborChunkIndex].Value;
@@ -272,7 +297,41 @@ public sealed class RoomManager : TownComp
                             neighborChunkIndex * chunkVolume + neighborCellIndex);
                     }
                 }
+                totalComponents++;
 
+                bool enclosed = !touchedMapEdge && !touchedAboveHeight;
+
+                if (enclosed)
+                    enclosedComponents++;
+
+                if (enclosed && roomsCreated < 20)
+                {
+                    int currentChunkIndex = component[0] / chunkVolume;
+                    int currentCellIndex = component[0] % chunkVolume;
+                    var startChunk = chunks[currentChunkIndex].Value;
+
+                    var start = new IntVec3(
+                        startChunk.Start.X + (currentCellIndex & 15),
+                        startChunk.Start.Y + ((currentCellIndex >> 4) & 15),
+                        currentCellIndex >> 8);
+
+                    $"[RoomScanDense] ENCLOSED Start: {start}, Interior: {component.Count}".ToConsole();
+                }
+                //if (diagnosticCount++ < 20)
+                //{
+                //    int currentChunkIndex = component[0] / chunkVolume;
+                //    int currentCellIndex = component[0] % chunkVolume;
+                //    var startChunk = chunks[currentChunkIndex].Value;
+
+                //    var start = new IntVec3(
+                //        startChunk.Start.X + (currentCellIndex & 15),
+                //        startChunk.Start.Y + ((currentCellIndex >> 4) & 15),
+                //        currentCellIndex >> 8);
+
+                //    ($"[RoomScanDense] Start: {start}, Interior: {component.Count}, " +
+                //    $"MapEdge: {touchedMapEdge}, AboveHeight: {touchedAboveHeight}, " +
+                //    $"Enclosed: {!touchedMapEdge && !touchedAboveHeight}").ToConsole();
+                //}
                 if (touchedMapEdge || touchedAboveHeight)
                     continue;
 
@@ -297,10 +356,13 @@ public sealed class RoomManager : TownComp
 
                 this.AddRoom(newRoom);
                 this.ToValidate.Enqueue(newRoom);
+                roomsCreated++;
             }
         }
 
         sw.Stop();
+        ($"[RoomScanDense] Components: {totalComponents}, " +
+$"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
         $"[{this.Map.Net}] {this.Rooms.Count} rooms found in {sw.ElapsedMilliseconds} ms".ToConsole();
     }
     internal void AddRoom(Room room)
@@ -451,8 +513,8 @@ public sealed class RoomManager : TownComp
     }
     internal override void ResolveReferences()
     {
-        this.ScanMap();
-        //this.ScanMapDense();
+        //this.ScanMap();
+        this.ScanMapDense();
         this.Validate();
     }
     protected override void SaveExtra(SaveTag tag)

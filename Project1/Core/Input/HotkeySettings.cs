@@ -31,6 +31,7 @@ class HotkeySettings : GameSettings
         //Hotkeys.Add(hotkey);
         var hotkey = new Hotkey(context, label, actionPress, actionRelease, key1, key2);
         HandleConflicts(hotkey, false);
+        hotkey.Binding.SetDefaults();
         hotkey.Apply();
         Hotkeys.Add(hotkey);
         return hotkey;
@@ -140,8 +141,8 @@ class HotkeySettings : GameSettings
     }
     internal override void Cancel()
     {
-        foreach (var hk in Hotkeys)
-            hk.Undo();
+        //foreach (var hk in Hotkeys)
+        //    hk.Undo();
     }
 
     GroupBox CreateGui()
@@ -238,12 +239,19 @@ class HotkeySettings : GameSettings
             }
         }
     }
-    protected override void SetDefaults()
+    internal override void ResetToDefaults()
     {
-        throw new NotImplementedException();
+        foreach (var hotkey in Hotkeys)
+        {
+            hotkey.Binding.ResetToDefaults();
+            HandleConflicts(hotkey, true);
+        }
+
+        Export();
+        Engine.SaveConfig();
     }
 
-    
+
     class WindowInputKey : Panel
     {
         string ActionLabel;

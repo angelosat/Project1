@@ -9,6 +9,17 @@ namespace Project1.Core.Input;
 
 public sealed class HotkeyBinding : ChangeNotifier
 {
+    readonly Keys[] _keysDefault = new Keys[2];
+    internal void SetDefaults()
+    {
+        this._keysDefault[0] = this._keys[0];
+        this._keysDefault[1] = this._keys[1];
+    }
+    internal void ResetToDefaults()
+    {
+        this.Key1 = this._keysDefault[0];
+        this.Key2 = this._keysDefault[1];
+    }
     //readonly Keys[] _keysPrevious = new Keys[2];
     readonly Keys[] _keys = new Keys[2];
     readonly Keys[] _keysApplied = new Keys[2];
@@ -133,11 +144,19 @@ public sealed class Hotkey : ChangeNotifier, IHotkey
         node.SetAttributeValue("Key1", this.Binding.Key1);
         node.SetAttributeValue("Key2", this.Binding.Key2);
     }
+    //internal void XRead(XElement node)
+    //{
+    //    if (Enum.TryParse(node.Attribute("Key1").Value, out Keys v1))
+    //        this.Binding.Key1 = v1;
+    //    if (Enum.TryParse(node.Attribute("Key2").Value, out Keys v2))
+    //        this.Binding.Key2 = v2;
+    //}
     internal void XRead(XElement node)
     {
-        if (Enum.TryParse(node.Attribute("Key1").Value, out Keys v1))
+        if (Enum.TryParse((string?)node.Attribute("Key1"), out Keys v1))
             this.Binding.Key1 = v1;
-        if (Enum.TryParse(node.Attribute("Key2").Value, out Keys v2))
+
+        if (Enum.TryParse((string?)node.Attribute("Key2"), out Keys v2))
             this.Binding.Key2 = v2;
     }
 }

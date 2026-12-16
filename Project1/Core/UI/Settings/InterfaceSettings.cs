@@ -96,13 +96,15 @@ class InterfaceSettings : GameSettings
         this._tmpMouseTooltip = MouseTooltip;
     }
 
-    protected override void SetDefaults()
+    internal override void ResetToDefaults()
     {
         this._tmpGuiScale = DefaultGuiScale;
         this._tmpTooltipDelay = DefaultTooltipDelay;
         this._tmpMouseTooltip = DefaultMouseTooltip;
         TintPrimary = DefaultTintPrimary;
         TintSecondary = DefaultTintSecondary;
+
+        this.MarkDirty();
     }
 
     internal override void Apply()

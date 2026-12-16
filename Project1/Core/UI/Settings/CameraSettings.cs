@@ -45,7 +45,7 @@ class CameraSettings : GameSettings
     {
     }
 
-    protected override void SetDefaults()
+    internal override void ResetToDefaults()
     {
         throw new System.NotImplementedException();
     }

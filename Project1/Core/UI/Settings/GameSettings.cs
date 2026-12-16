@@ -30,7 +30,7 @@ abstract class GameSettings
         this.DirtyStateChanged?.Invoke();
     }
 
-    protected abstract void SetDefaults();
+    internal abstract void ResetToDefaults();
 
     internal abstract void Apply();
 
@@ -47,11 +47,11 @@ abstract class GameSettings
         HotkeySettings.Import();
     }
 
-    internal void ResetToDefaults()
-    {
-        this.SetDefaults();
-        this.MarkDirty();
-    }
+    //internal void ResetToDefaults()
+    //{
+        //this.SetDefaults();
+        //this.MarkDirty();
+    //}
 
     internal abstract GroupBox Gui { get; }
 

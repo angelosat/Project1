@@ -268,7 +268,7 @@ class VideoSettings : GameSettings
         this.MarkClean();
     }
 
-    protected override void SetDefaults()
+    internal override void ResetToDefaults()
     {
         var desktop = Game1.Instance.GraphicsDevice.Adapter.CurrentDisplayMode;
 
@@ -286,6 +286,7 @@ class VideoSettings : GameSettings
         this._tempUseDisplayRefreshRate = true;
         this._tempMaxFps = Math.Clamp(Game1.Instance.GetDisplayRefreshRate(), 30, 240);
         this.UpdateControls(this._Gui);
+        this.MarkDirty();
     }
 }
 

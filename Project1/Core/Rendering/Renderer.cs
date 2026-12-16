@@ -1047,60 +1047,30 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             Vector4.One, Vector4.One, c, Color.Transparent, SpriteEffects.None, cd);
         sb.Flush(); // flush here because i might have to switch textures in an overriden tool draw call
     }
+
     public void DrawBlockMouseover(MySpriteBatch sb, InteractionTarget target, Color color)
     {
         var ctx = this._currentCtx;
         var global = target.Global;
         if (global.Z > ctx.View.Settings.DrawLevel)
             return;
-        var map = ctx.Map;
         var camera = ctx.Camera;
         var view = ctx.View;
         Rectangle bounds = Block.Bounds;
         view.GetEverything(global, bounds, out float cd, out Rectangle screenBounds, out Vector2 screenLoc);
-        //var scrbnds = camera.GetScreenBoundsVector4(global.X, global.Y, global.Z, bounds, Vector2.Zero);
         var scrbnds = ctx.View.GetScreenBoundsVector4(global.X, global.Y, global.Z, bounds, Vector2.Zero);
         screenLoc = new Vector2(scrbnds.X, scrbnds.Y);
-        //cd = global.GetDrawDepth(map, camera);
         cd = view.GetDrawDepth(global);
 
         Block.Atlas.Begin(Effect);
         var c = color * .5f;
         var zoom = new Vector2(camera.Zoom);
-        // this draws the back faces highlight
-        //sb.Draw(Block.Atlas.Texture, screenLoc, Block.BlockHighlightBack.Rectangle, 0, Vector2.Zero, zoom,
-        //    Color.White, Color.White, c, Color.Transparent, SpriteEffects.None, cd);
-
-        // this code draw individual faces instead of the whole highlight
-        //if(target.Face == Vector3.UnitX)
-        //sb.Draw(Block.Atlas.Texture, screenLoc, Block.FaceHighlights[-IntVec3.UnitX].Rectangle, 0, Vector2.Zero, zoom,
-        //  Color.White, Color.White, c, Color.Transparent, SpriteEffects.None, global.West().GetDrawDepth(map, this));
-        //else if(target.Face == Vector3.UnitY)
-        //    sb.Draw(Block.Atlas.Texture, screenLoc, Block.FaceHighlights[-IntVec3.UnitY].Rectangle, 0, Vector2.Zero, zoom,
-        //  Color.White, Color.White, c, Color.Transparent, SpriteEffects.None, global.North().GetDrawDepth(map, this));
-        //else if (target.Face == Vector3.UnitZ)
-        //    sb.Draw(Block.Atlas.Texture, screenLoc, Block.FaceHighlights[IntVec3.UnitZ].Rectangle, 0, Vector2.Zero, zoom,
-        //              Color.White, Color.White, c, Color.Transparent, SpriteEffects.None, global.Below().GetDrawDepth(map, this));
-
-        sb.Draw(Block.Atlas.Texture, screenLoc, Block.FaceHighlights[target.Face].Rectangle, 0, Vector2.Zero, zoom,
-        Vector4.One, Vector4.One, c, Color.Transparent, SpriteEffects.None, cd);// (global + target.Face).GetDrawDepth(map, this));
-
-        // this draws the front faces highlight
-        //sb.Draw(Block.Atlas.Texture, screenLoc, Block.BlockHighlight.Rectangle, 0, Vector2.Zero, zoom,
-        //    Color.White, Color.White, c, Color.Transparent, SpriteEffects.None, cd);
-        sb.Flush(); // flush here because i might have to switch textures in an overriden tool draw call
+        
+        var face = view.GetViewFace(target.Face);
+        sb.Draw(Block.Atlas.Texture, screenLoc, Block.FaceHighlights[face].Rectangle, 0, Vector2.Zero, zoom,
+        Vector4.One, Vector4.One, c, Color.Transparent, SpriteEffects.None, cd);
+        sb.Flush();
     }
-    //internal bool IsDrawable(MapBase map, Vector3 global)
-    //{
-    //    return global.Z <= this.GetMaxDrawLevel(map) + 1;
-    //}
-
-   
-
-    //internal bool IsCompletelyHiddenByFog(float z)
-    //{
-    //    return z < this.LastZTarget - FogZOffset - FogFadeLength + 1;
-    //}
 
     public void HandleKeyPress(KeyPressEventArgs e)
     {

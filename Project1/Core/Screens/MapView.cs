@@ -340,7 +340,14 @@ public sealed class MapView(int width, int height, MapBase map, Camera camera)//
         var rotated = this.Rotate(local);
         return rotated.X + rotated.Y;
     }
-   
+    public IntVec3 GetViewFace(IntVec3 worldFace)
+    {
+        if (worldFace.Z != 0)
+            return worldFace;
+
+        this.Rotate(worldFace.X, worldFace.Y, out int x, out int y);
+        return new IntVec3(x, y, 0);
+    }
     public Vector3 Rotate(Vector3 pos)
     {
         var camera = this.Camera;
@@ -349,6 +356,7 @@ public sealed class MapView(int width, int height, MapBase map, Camera camera)//
             (float)(pos.X * camera.RotSin + pos.Y * camera.RotCos),
             pos.Z);
     }
+
     public Vector2 Rotate(Vector2 vector)
     {
         var camera = this.Camera;

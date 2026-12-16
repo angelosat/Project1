@@ -5,7 +5,6 @@ using Project1.Core.Helpers;
 using Project1.Core.Input;
 using Project1.Core.Networking;
 using Project1.Core.Rendering;
-using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Core.Towns;
 using Project1.Core.UI;
@@ -17,170 +16,124 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using static Project1.Framework.TextInputHandler;
 
 namespace Project1.Core.Rooms;
 
 public sealed class RoomManager : TownComp
 {
     int RoomIDSequence;
+
+    readonly Dictionary<int, Room> Rooms = [];
+
+    readonly HashSet<Room> ScheduledForValidation = [];
+
+    readonly Queue<Room> ToValidate = [];
+
+    bool Valid = true;
+
+    public RoomManager(Town town)
+    {
+        this.Town = town;
+        town.Map.Events.ListenTo<BlocksChangedEvent>(this.HandleBlocksChangedEvent);
+
+    }
+
+    void AddRoomInt(Room room)
+    {
+        this.Rooms.Add(room.ID, room);
+    }
+
     int GetNextRoomID()
     {
         return this.RoomIDSequence++;
     }
-    public override string Name => "InsideManager";
-    readonly Dictionary<int, Room> Rooms = [];
-    readonly Queue<Room> ToValidate = [];
-    readonly HashSet<Room> ScheduledForValidation = [];
-    private void ScheduleValidation(Room room)
-    {
-        if (this.ScheduledForValidation.Add(room))
-            this.ToValidate.Enqueue(room);
-    }
-    public RoomManager(Town town)
-    {
-        this.Town = town;
-        town.Map.Events.ListenTo<BlocksChangedEvent>(HandleBlocksChangedEvent);
 
-    }
-    private bool TryRemovePosition(Room room, IntVec3 global, out List<Room> newRooms)
+    void Handle(IntVec3 global)
     {
         var map = this.Map;
-
-        if (!room.Contains(global))
-            throw new Exception();
-
-        newRooms = [];
-
-        if (!map.GetCell(global).IsRoomBorder)
-            return false;
-
-        room.RemovePosition(global);
-
-        foreach (var n in global.GetAdjacentLazy())
+        var block = map.GetBlock(global);
+        if (!block.IsRoomBorder)
         {
-            if (!map.TryGetCell(n, out var cell))
-                continue;
-
-            if (cell.IsRoomBorder)
-                continue;
-
-            // Check if the remaining interior is still connected.
-            var area = FloodFill.BeginExclusiveAsList(map, n);
-
-            if (area is not null)
+            if (this.TryGetRoomAt(global, out var existing))
+                this.ScheduleValidation(existing);
+            else
+                this.TryConnectRoomsAtNew(global);
+        }
+        else
+        {
+            if (this.TryGetRoomAt(global, out var existing))
             {
-                if (room.Interior.Any(p => !area.Contains(p)))
+                if (this.TryRemovePosition(existing, global, out var newRooms))
                 {
-                    // Determine which region is the dominant room.
-                    if (area.Count > (float)room.Interior.Count / 2)
+                    this.ScheduleValidation(existing);
+
+                    foreach (var newRoom in newRooms)
                     {
-                        var oldPositions = room.Interior;
-                        room.Interior = area;
-
-                        oldPositions.RemoveWhere(area.Contains);
-
-                        newRooms.Add(new Room(map, oldPositions)
-                        {
-                            Anchor = oldPositions.First()
-                        });
+                        this.AddRoom(newRoom);
+                        this.ScheduleValidation(newRoom);
                     }
-                    else
-                    {
-                        newRooms.Add(new Room(map, area)
-                        {
-                            Anchor = area.First()
-                        });
+                }
+                else if (existing.Interior.Count == 0)
+                {
+                    this.RemoveRoom(existing);
+                }
+                else
+                {
+                    this.ScheduleValidation(existing);
+                }
 
-                        room.RemovePositions(
-                            [.. room.Interior.Where(area.Contains)]);
+                return;
+            }
+            else if (this.GetRoomBorderAt(global) is Room existingBorder)
+            {
+                /// added this check here because the same room is detected twice when adding a door (which calls blockchanged for the 2 blocks that are part of the door)
+            }
+            else // the changed position wasn't part of a room, so no room has been split. check adjacent cells for newly formed rooms
+            {
+                for (int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
+                {
+                    var n = global + IntVec3.AdjacentIntVec3[i];
+                    if (this.TryCreateRoom(n) is Room newRoom)
+                    {
+                        this.AddRoom(newRoom);
+                        this.ScheduleValidation(newRoom);
                     }
                 }
             }
         }
-
-        if (room.Interior.Count > 0 && !room.Interior.Contains(room.Anchor))
-            room.Anchor = room.Interior.First();
-
-        return newRooms.Count != 0;
     }
+
     void HandleBlocksChangedEvent(BlocksChangedEvent e)
     {
         foreach (var cell in e.Changes.Select(c => c.Global))
             this.Handle(cell);
         this.Validate();
     }
-    internal override void OnBlocksChanged(IEnumerable<IntVec3> positions)
+
+    void ReconstructRooms()
     {
-        foreach (var pos in positions)
-            this.Handle(pos);
-        this.Validate();
-    }
-    internal Room GetRoom(int roomID)
-    {
-        return this.Rooms[roomID];
-    }
-    public bool TryGetRoom(int roomID, out Room room)
-    {
-        return this.Rooms.TryGetValue(roomID, out room);
-    }
-    internal Room FindRoom(int actorID)
-    {
-        return this.Rooms.Values.FirstOrDefault(r => r.OwnerRef == actorID);
-    }
-    internal IEnumerable<Room> GetRoomsByOwner(Actor actor)
-    {
-        return this.GetRoomsByOwner(actor.RefId);
-    }
-    internal IEnumerable<Room> GetRoomsByOwner(int actorID)
-    {
-        return this.Rooms.Values.Where(r => r.OwnerRef == actorID);
-    }
-    bool Valid = true;
-    internal void Init()
-    {
-        return;
-        var sw = Stopwatch.StartNew();
-        foreach(var r in this.Rooms.Values)
-            r.Validate();
-        sw.Stop();
-        $"rooms validated in {sw.ElapsedMilliseconds} ms".ToConsole();
-        if (!this.Valid)
+        foreach (var r in this.Rooms.Values)
         {
-            this.Valid = true;
-            this.ScanMap();
+            var start = r.Anchor;
+            var result = FloodFill.FloodFillRegion(
+            this.Map,
+            start,
+            (cell, pos) => !cell.IsRoomBorder);
+            if (!result.IsEnclosed ||
+                result.Interior.Count == 0 ||
+                !result.Interior.Contains(start))
+            {
+                throw new InvalidOperationException(
+                    $"Failed to reconstruct room {r.ID} at {start}. " +
+                    $"Touched map edge: {result.TouchedMapEdge}, " +
+                    $"Touched above height: {result.TouchedAboveHeight}.");
+            }
+
+            r.Interior = result.Interior;
+            $"[CLIENT] {r} reconstructed".ToConsole();
         }
     }
-    //public override void Tick()
-    //{
-    //    this.Validate();  
-    //}
-    //void Validate()
-    //{
-    //    while (this.ToValidate.Count > 0)
-    //    {
-    //        var room = this.ToValidate.Dequeue();
-    //        room.Validate();
-    //    }
-    //}
-    void Validate()
-    {
-        while (this.ToValidate.Count > 0)
-        {
-            var room = this.ToValidate.Dequeue();
 
-            if (!this.ScheduledForValidation.Remove(room))
-                continue;
-
-            // The room may have been removed while waiting in the queue.
-            if (!this.Rooms.TryGetValue(room.ID, out var registered) ||
-                registered != room)
-                continue;
-
-            room.RecalculateProperties();
-            room.RefreshRendering();
-        }
-    }
     private void ScanMap()
     {
         var map = this.Map as StaticMap;
@@ -203,7 +156,7 @@ public sealed class RoomManager : TownComp
                     continue;
                 if (cell.IsRoomBorder)
                     continue;
-                
+
                 var result = FloodFill.FloodFillRegion(map, global, (cell, pos) => !cell.IsRoomBorder);
                 if (global == new IntVec3(12, 16, 60))
                 {
@@ -228,13 +181,13 @@ public sealed class RoomManager : TownComp
                 var newRoom = new Room(map, result.Interior) { Anchor = global };
                 this.AddRoom(newRoom);
                 $"Room found (interior: {result.Interior.Count} enclosed: {result.IsEnclosed})".ToConsole();
-                //this.ToValidate.Enqueue(newRoom);
                 this.ScheduleValidation(newRoom);
             }
         }
         sw.Stop();
         $"[{this.Map.Net}] {this.Rooms.Count} rooms found in {sw.ElapsedMilliseconds} ms".ToConsole();
     }
+
     private void ScanMapDense()
     {
         var map = this.Map as StaticMap;
@@ -408,21 +361,7 @@ public sealed class RoomManager : TownComp
 
                     $"[RoomScanDense] ENCLOSED Start: {start}, Interior: {component.Count}".ToConsole();
                 }
-                //if (diagnosticCount++ < 20)
-                //{
-                //    int currentChunkIndex = component[0] / chunkVolume;
-                //    int currentCellIndex = component[0] % chunkVolume;
-                //    var startChunk = chunks[currentChunkIndex].Value;
-
-                //    var start = new IntVec3(
-                //        startChunk.Start.X + (currentCellIndex & 15),
-                //        startChunk.Start.Y + ((currentCellIndex >> 4) & 15),
-                //        currentCellIndex >> 8);
-
-                //    ($"[RoomScanDense] Start: {start}, Interior: {component.Count}, " +
-                //    $"MapEdge: {touchedMapEdge}, AboveHeight: {touchedAboveHeight}, " +
-                //    $"Enclosed: {!touchedMapEdge && !touchedAboveHeight}").ToConsole();
-                //}
+                
                 if (touchedMapEdge || touchedAboveHeight)
                     continue;
 
@@ -446,7 +385,6 @@ public sealed class RoomManager : TownComp
                 var newRoom = new Room(map, interior, new HashSet<IntVec3>()) { Anchor = origin };
 
                 this.AddRoom(newRoom);
-                //this.ToValidate.Enqueue(newRoom);
                 this.ScheduleValidation(newRoom);
 
                 roomsCreated++;
@@ -455,113 +393,64 @@ public sealed class RoomManager : TownComp
 
         sw.Stop();
         ($"[RoomScanDense] Components: {totalComponents}, " +
-$"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
+        $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
         $"[{this.Map.Net}] {this.Rooms.Count} rooms found in {sw.ElapsedMilliseconds} ms".ToConsole();
     }
-    internal void AddRoom(Room room)
-    {
-        room.ID = this.GetNextRoomID();
-        this.Rooms.Add(room.ID, room);
-    }
-    void AddRoomInt(Room room)
-    {
-        this.Rooms.Add(room.ID, room);
-    }
-    internal void RemoveRoom(Room room)
-    {
-        this.Rooms.Remove(room.ID);
-        room.Remove();
-    }
 
-    void Handle(IntVec3 global)
+    private void ScheduleValidation(Room room)
     {
-        var map = this.Map;
-        var block = map.GetBlock(global);
-        if (!block.IsRoomBorder)
+        if (this.ScheduledForValidation.Add(room))
+            this.ToValidate.Enqueue(room);
+    }
+    
+    private void TryConnectRoomsAtNew(IntVec3 global)
+    {
+        var adjGlobals = global.GetAdjacentLazy();
+        var adjRooms = adjGlobals.Select(this.GetRoomAt);
+        var nrooms = adjRooms.OfType<Room>().Distinct().ToArray();
+
+        if (adjGlobals.Any(g =>
+            this.Map.GetCell(g) is Cell cell &&
+            !cell.IsRoomBorder &&
+            this.GetRoomAt(g) is null))
         {
-            if (this.TryGetRoomAt(global, out var existing))
-            //{
-                //existing.Invalidate();
-                //this.ToValidate.Enqueue(existing);
-            this.ScheduleValidation(existing);
+            foreach (var room in nrooms)
+                this.RemoveRoom(room);
 
-            //}
-            else
-                this.TryConnectRoomsAtNew(global);
+            return;
+        }
+
+        if (nrooms.Length == 0)
+        {
+            var newRoom = new Room(this, [global]) { Anchor = global };
+            this.AddRoom(newRoom);
+            this.ScheduleValidation(newRoom);
+
+        }
+        else if (nrooms.Length == 1)
+        {
+            var room = nrooms[0];
+            room.AddPosition(global);
+            this.ScheduleValidation(room);
+
         }
         else
         {
-            //if (this.TryGetRoomAt(global, out var existing))
-            //{
-            //    existing.Invalidate();
-            //    if (existing.TryRemovePosition(global, out var newRooms)) // TODO this method is old and doesnt include edges
-            //    {
-            //        foreach (var newroom in newRooms)
-            //            this.AddRoom(newroom);
-            //    }
-            //    else
-            //    {
-            //        if (existing.Interior.Count == 0)
-            //            this.RemoveRoom(existing);
-            //    }
-            //    return; // temporary
-            //}
-            if (this.TryGetRoomAt(global, out var existing))
+            var bySize = nrooms.OrderByDescending(r => r.Size);
+            var largestRoom = bySize.First();
+
+            largestRoom.AddPosition(global);
+
+            foreach (var other in bySize.Skip(1))
             {
-                //existing.Invalidate();
-
-                if (this.TryRemovePosition(existing, global, out var newRooms))
-                {
-                    //this.ToValidate.Enqueue(existing);
-                    this.ScheduleValidation(existing);
-
-                    foreach (var newRoom in newRooms)
-                    {
-                        this.AddRoom(newRoom);
-                        //this.ToValidate.Enqueue(newRoom);
-                        this.ScheduleValidation(newRoom);
-
-                    }
-                }
-                else if (existing.Interior.Count == 0)
-                {
-                    this.RemoveRoom(existing);
-                }
-                else
-                {
-                    //this.ToValidate.Enqueue(existing);
-                    this.ScheduleValidation(existing);
-
-                }
-
-                return;
+                largestRoom.Absorb(other);
+                this.RemoveRoom(other);
             }
-            else if (this.GetRoomBorderAt(global) is Room existingBorder)
-            {
-                /// added this check here because the same room is detected twice when adding a door (which calls blockchanged for the 2 blocks that are part of the door)
-            }
-            else // the changed position wasn't part of a room, so no room has been split. check adjacent cells for newly formed rooms
-            {
-                //foreach (var n in global.GetAdjacentLazy())
-                //{
-                //    // TODO check if a new indoors area has been created after placing this block
-                //    if (Room.TryCreate(map, n) is Room newRoom)
-                //        this.AddRoom(newRoom);
-                //}
-                for(int i = 0; i<IntVec3.AdjacentIntVec3.Length; i++)
-                {
-                    var n = global + IntVec3.AdjacentIntVec3[i];
-                    if (this.TryCreateRoom(n) is Room newRoom)
-                    {
-                        this.AddRoom(newRoom);
-                        //this.ToValidate.Enqueue(newRoom);
-                        this.ScheduleValidation(newRoom);
 
-                    }
-                }
-            }
+            this.ScheduleValidation(largestRoom);
         }
     }
+
     private Room TryCreateRoom(IntVec3 origin)
     {
         var map = this.Map;
@@ -585,137 +474,119 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
             Anchor = origin
         };
     }
-    //private void TryConnectRoomsAtNew(IntVec3 global)
-    //{
-    //    // TODO can optimize below
-    //    var adjGlobals = global.GetAdjacentLazy();
-    //    var adjRooms = adjGlobals.Select(this.GetRoomAt);
-    //    var nrooms = adjRooms.OfType<Room>().Distinct().ToArray();
 
-    //    if (adjGlobals.Any(g => this.Map.GetCell(g) is Cell cell && !cell.IsRoomBorder && this.GetRoomAt(g) is null))
-    //    // if an adjacent cell is NOT a room boundary and it's not contained in an existing room
-    //    // it means that it adjacent to an outdoors area. so delete all adjacent rooms
-    //    {
-    //        foreach (var r in nrooms)
-    //            this.RemoveRoom(r);
-    //        return;
-    //    }
-
-    //    if (nrooms.Length == 0) // if the position was surrounded by room borders, create a new room of size 1
-    //    {
-    //        var newroom = new Room(this, [global]) { Origin = global };
-    //        this.AddRoom(newroom);
-    //        return;
-    //    }
-    //    else if (nrooms.Length == 1)
-    //    {
-    //        var singleRoom = nrooms[0];
-    //        singleRoom.AddPosition(global);
-    //        singleRoom.Invalidate();
-    //        return;
-    //    }
-    //    else
-    //    {
-    //        var bySize = nrooms.OrderByDescending(r => r.Size);
-    //        var largestRoom = bySize.First();
-    //        largestRoom.AddPosition(global);
-    //        var otherRooms = bySize.Skip(1);
-    //        foreach (var other in otherRooms)
-    //        {
-    //            largestRoom.Absorb(other);
-    //            this.RemoveRoom(other);
-    //        }
-    //        largestRoom.Invalidate();
-    //    }
-    //}
-    private void TryConnectRoomsAtNew(IntVec3 global)
+    private bool TryRemovePosition(Room room, IntVec3 global, out List<Room> newRooms)
     {
-        var adjGlobals = global.GetAdjacentLazy();
-        var adjRooms = adjGlobals.Select(this.GetRoomAt);
-        var nrooms = adjRooms.OfType<Room>().Distinct().ToArray();
+        var map = this.Map;
 
-        if (adjGlobals.Any(g =>
-            this.Map.GetCell(g) is Cell cell &&
-            !cell.IsRoomBorder &&
-            this.GetRoomAt(g) is null))
+        if (!room.Contains(global))
+            throw new Exception();
+
+        newRooms = [];
+
+        if (!map.GetCell(global).IsRoomBorder)
+            return false;
+
+        room.RemovePosition(global);
+
+        foreach (var n in global.GetAdjacentLazy())
         {
-            foreach (var room in nrooms)
-                this.RemoveRoom(room);
+            if (!map.TryGetCell(n, out var cell))
+                continue;
 
-            return;
-        }
+            if (cell.IsRoomBorder)
+                continue;
 
-        if (nrooms.Length == 0)
-        {
-            var newRoom = new Room(this, [global]) { Anchor = global };
-            this.AddRoom(newRoom);
-            //this.ToValidate.Enqueue(newRoom);
-            this.ScheduleValidation(newRoom);
+            // Check if the remaining interior is still connected.
+            var area = FloodFill.BeginExclusiveAsList(map, n);
 
-        }
-        else if (nrooms.Length == 1)
-        {
-            var room = nrooms[0];
-            room.AddPosition(global);
-            //room.Invalidate();
-            //this.ToValidate.Enqueue(room);
-            this.ScheduleValidation(room);
-
-        }
-        else
-        {
-            var bySize = nrooms.OrderByDescending(r => r.Size);
-            var largestRoom = bySize.First();
-
-            largestRoom.AddPosition(global);
-
-            foreach (var other in bySize.Skip(1))
+            if (area is not null)
             {
-                largestRoom.Absorb(other);
-                this.RemoveRoom(other);
+                if (room.Interior.Any(p => !area.Contains(p)))
+                {
+                    // Determine which region is the dominant room.
+                    if (area.Count > (float)room.Interior.Count / 2)
+                    {
+                        var oldPositions = room.Interior;
+                        room.Interior = area;
+
+                        oldPositions.RemoveWhere(area.Contains);
+
+                        newRooms.Add(new Room(map, oldPositions)
+                        {
+                            Anchor = oldPositions.First()
+                        });
+                    }
+                    else
+                    {
+                        newRooms.Add(new Room(map, area)
+                        {
+                            Anchor = area.First()
+                        });
+
+                        room.RemovePositions(
+                            [.. room.Interior.Where(area.Contains)]);
+                    }
+                }
             }
+        }
 
-            //largestRoom.Invalidate();
-            //this.ToValidate.Enqueue(largestRoom);
-            this.ScheduleValidation(largestRoom);
+        if (room.Interior.Count > 0 && !room.Interior.Contains(room.Anchor))
+            room.Anchor = room.Interior.First();
 
+        return newRooms.Count != 0;
+    }
+
+    void Validate()
+    {
+        while (this.ToValidate.Count > 0)
+        {
+            var room = this.ToValidate.Dequeue();
+
+            if (!this.ScheduledForValidation.Remove(room))
+                continue;
+
+            // The room may have been removed while waiting in the queue.
+            if (!this.Rooms.TryGetValue(room.ID, out var registered) ||
+                registered != room)
+                continue;
+
+            room.RecalculateProperties();
+            room.RefreshRendering();
         }
     }
-    public override ISelectable QuerySelectable(CellSelection cell)
-        => this.GetRoomAt(cell.Global + cell.Face) is Room r ? r : null;
-        // instead of selecting the room itself, add a tab when selecting a block that is contained in the room?
-    
-    public override void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
+
+    protected override void SaveExtra(SaveTag tag)
     {
-        if (!Engine.DrawRooms)
-            return;
-        foreach (var room in this.Rooms.Values)
-            room.Draw(ctx);
+        tag.Add(this.RoomIDSequence.Save("RoomIDSequence"));
     }
 
-    public bool TryGetRoomAt(IntVec3 global, out Room room)
+    internal void AddRoom(Room room)
     {
-        room = this.Rooms.Values.FirstOrDefault(r => r.Contains(global));
-        return room != null;
+        room.ID = this.GetNextRoomID();
+        this.Rooms.Add(room.ID, room);
     }
-    public Room GetRoomAt(IntVec3 global)
+
+    internal Room FindRoom(int actorID)
     {
-        return this.Rooms.Values.FirstOrDefault(r => r.Contains(global));
+        return this.Rooms.Values.FirstOrDefault(r => r.OwnerRef == actorID);
     }
-    public Room GetRoomBorderAt(IntVec3 global)
+
+    internal Room GetRoom(int roomID)
     {
-        return this.Rooms.Values.FirstOrDefault(r => r.ContainsBorder(global));
+        return this.Rooms[roomID];
     }
-    //internal override void OnTooltipCreated(Control tooltip, InteractionTarget targetArgs)
-    //{
-    //    if (targetArgs.Type != TargetType.Cell)
-    //        return;
-    //    var global = targetArgs.FaceGlobal;
-    //    if (!this.TryGetRoomAt(global, out var room))
-    //        return;
-    //    var control = room.GetControl().ToPanelLabeled("Room");
-    //    tooltip.AddControlsBottomLeft(control);
-    //}
+
+    internal IEnumerable<Room> GetRoomsByOwner(Actor actor)
+    {
+        return this.GetRoomsByOwner(actor.RefId);
+    }
+
+    internal IEnumerable<Room> GetRoomsByOwner(int actorID)
+    {
+        return this.Rooms.Values.Where(r => r.OwnerRef == actorID);
+    }
+    
     internal override IEnumerable<Control> GetTooltipControls(InteractionTarget targetArgs)
     {
         if (targetArgs.Type != TargetType.Cell)
@@ -726,6 +597,35 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
         var control = room.GetControl().ToPanelLabeled("Room");
         yield return control;
     }
+
+    internal void Init()
+    {
+        return;
+        var sw = Stopwatch.StartNew();
+        foreach (var r in this.Rooms.Values)
+            r.Validate();
+        sw.Stop();
+        $"rooms validated in {sw.ElapsedMilliseconds} ms".ToConsole();
+        if (!this.Valid)
+        {
+            this.Valid = true;
+            this.ScanMap();
+        }
+    }
+
+    internal override void OnBlocksChanged(IEnumerable<IntVec3> positions)
+    {
+        foreach (var pos in positions)
+            this.Handle(pos);
+        this.Validate();
+    }
+
+    internal void RemoveRoom(Room room)
+    {
+        this.Rooms.Remove(room.ID);
+        room.Remove();
+    }
+
     internal override void ResolveReferences()
     {
         if (this.Rooms.Any())
@@ -734,81 +634,50 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
         }
         else
         {
-            //this.ScanMap();
             this.ScanMapDense();
         }
         this.Validate();
     }
-    protected override void SaveExtra(SaveTag tag)
+    // instead of selecting the room itself, add a tab when selecting a block that is contained in the room?
+
+    public override void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
     {
-        //this.Rooms.Values.TrySaveNewBEST(tag, "Rooms");
-        tag.Add(this.RoomIDSequence.Save("RoomIDSequence"));
-        //this.Valid.Save(tag, "Valid");
+        if (!Engine.DrawRooms)
+            return;
+        foreach (var room in this.Rooms.Values)
+            room.Draw(ctx);
     }
+
+    public Room GetRoomAt(IntVec3 global)
+    {
+        return this.Rooms.Values.FirstOrDefault(r => r.Contains(global));
+    }
+
+    public Room GetRoomBorderAt(IntVec3 global)
+    {
+        return this.Rooms.Values.FirstOrDefault(r => r.ContainsBorder(global));
+    }
+
     public override void Load(SaveTag tag)
     {
-        //this.Rooms.Load(tag, "Rooms", r => { r.Map = this.Map; return r.ID; });
         tag.TryGetTagValueOrDefault<int>("RoomIDSequence", out this.RoomIDSequence);
-        //tag.TryGetTagValue("Valid", ref this.Valid);
     }
-    public override void Write(IDataWriter w)
-    {
-        w.Write(this.RoomIDSequence);
-        //w.Write(this.Rooms.Values.ToList());
-        //w.Write(this.Valid);
 
-        var rooms = this.Rooms.Values.Select(r => (id: r.ID, anchor: r.Anchor)).ToArray();
-        w.Write(rooms.Length);
-        foreach(var (id, anchor) in rooms)
-        {
-            w.Write(id);
-            w.Write(anchor);
-        }
-    }
+    public override ISelectable QuerySelectable(CellSelection cell)
+        => this.GetRoomAt(cell.Global + cell.Face) is Room r ? r : null;
+
     public override void Read(IDataReader r)
     {
         this.RoomIDSequence = r.ReadInt32();
-        //this.Rooms.Read(r, room => room.ID, this.Map);
-        //foreach (var room in this.Rooms.Values)
-        //{
-        //    room.Map = this.Map;
-        //    this.ToValidate.Enqueue(room);
-        //}
-        ////this.Validate();
-        //this.Valid = r.ReadBoolean();
         var count = r.ReadInt32();
         for (int i = 0; i < count; i++)
         {
             var id = r.ReadInt32();
             var anchor = r.ReadIntVec3();
             this.AddRoomInt(new Room(this.Map, []) { ID = id, Anchor = anchor });
-            //var room = ReconstructRoom(id, start);
-            //$"[CLIENT] {room} reconstructed".ToConsole();
         }
     }
-    void ReconstructRooms()
-    {
-        foreach(var r in this.Rooms.Values)
-        {
-            var start = r.Anchor;
-            var result = FloodFill.FloodFillRegion(
-            this.Map,
-            start,
-            (cell, pos) => !cell.IsRoomBorder);
-            if (!result.IsEnclosed ||
-                result.Interior.Count == 0 ||
-                !result.Interior.Contains(start))
-            {
-                throw new InvalidOperationException(
-                    $"Failed to reconstruct room {r.ID} at {start}. " +
-                    $"Touched map edge: {result.TouchedMapEdge}, " +
-                    $"Touched above height: {result.TouchedAboveHeight}.");
-            }
 
-            r.Interior = result.Interior;
-            $"[CLIENT] {r} reconstructed".ToConsole();
-        }
-    }
     public Room ReconstructRoom(int roomId, IntVec3 anchor)
     {
         var result = FloodFill.FloodFillRegion(
@@ -833,4 +702,29 @@ $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
         this.AddRoomInt(room);
         return room;
     }
+
+    public bool TryGetRoom(int roomID, out Room room)
+    {
+        return this.Rooms.TryGetValue(roomID, out room);
+    }
+
+    public bool TryGetRoomAt(IntVec3 global, out Room room)
+    {
+        room = this.Rooms.Values.FirstOrDefault(r => r.Contains(global));
+        return room != null;
+    }
+
+    public override void Write(IDataWriter w)
+    {
+        w.Write(this.RoomIDSequence);
+        var rooms = this.Rooms.Values.Select(r => (id: r.ID, anchor: r.Anchor)).ToArray();
+        w.Write(rooms.Length);
+        foreach (var (id, anchor) in rooms)
+        {
+            w.Write(id);
+            w.Write(anchor);
+        }
+    }
+
+    public override string Name => "InsideManager";
 }

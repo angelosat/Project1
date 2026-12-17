@@ -1,10 +1,13 @@
 ﻿using Project1.Core.Simulation;
+using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using static Project1.Core.Blocks.Block;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Project1.Core.Networking;
 
@@ -140,37 +143,7 @@ public class Packet
             PacketReader = new DataReader(r)
         };
     }
-    //static public Packet Read(byte[] data)
-    //{
-    //    using BinaryReader reader = new(new MemoryStream(data));
-    //    long orderReliableseq = 0;
-    //    long id = reader.ReadInt64();
-    //    ReliabilityType sendType = (ReliabilityType)reader.ReadInt32(); //read and write sendtype as 2 bits
-    //    if (sendType == ReliabilityType.OrderedReliable)
-    //        orderReliableseq = reader.ReadInt64();
-    //    PacketType type = (PacketType)reader.ReadByte();
 
-    //    bool isCompressed = reader.ReadBoolean();
-    //    int length = reader.ReadInt32();
-    //    byte[] payload = reader.ReadBytes(length);
-    //    byte[] decompressed = isCompressed ? payload.Decompress() : payload; // TODO: FIX: i already have a decompressed payload and i still deserialize everything when handling packets???
-    //    bool synced = reader.ReadBoolean();
-    //    //double tick = reader.ReadDouble();
-    //    var hasTick = reader.ReadBoolean();
-    //    var tick = (SimulationTick?)(hasTick ? reader.ReadUInt64() : null);
-    //    //long tick = reader.ReadInt64();
-    //    var r = new BinaryReader(new MemoryStream(decompressed));
-    //    return new Packet(id, type, length, payload)
-    //    {
-    //        Reliability = sendType,
-    //        Decompressed = decompressed,
-    //        OrderedReliableID = orderReliableseq,
-    //        Tick = tick,
-    //        Synced = synced,
-    //        Reader = r,
-    //        PacketReader = new DataReader(r)
-    //    };
-    //}
     static public Packet Create(PlayerData reciepient, PacketType type, byte[] data, ReliabilityType sendType = ReliabilityType.Unreliable)
     {
         return new Packet(reciepient.PacketSequenceIncrement, type, data.Length, data) { 
@@ -234,7 +207,6 @@ public class Packet
     {
         this.RTT.Restart();
         byte[] array = this.ToArray();
-
         try
         {
             //socket.BeginSendTo(array, 0, array.Length, SocketFlags.None, ip, a =>

@@ -316,6 +316,7 @@ public class Server : NetEndpoint
                 if (!player.OutReliable.TryDequeue(out Packet packet))
                     return;
                 packet.Player.WaitingForAck[packet.ID] = packet;
+                
                 packet.BeginSendTo(Listener, player.IP);
             }
     }

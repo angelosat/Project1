@@ -251,9 +251,13 @@ public sealed class Client : NetEndpoint
             }
         }
 
-        //if (this.PlayerData is not null && this.Map is not null)
-        if (this.PlayerData is not null && this.MainView is not null)
-            PacketMousePosition.Send(Instance, this.PlayerData.ID, ToolManager.CurrentTarget); // TODO: do this at the toolmanager class instead of here
+        if (this.PlayerData is not null &&
+            this.MainView is not null &&
+            this.World is not null)
+        {
+            PacketMousePosition.Send(this, this.PlayerData.ID, ToolManager.CurrentTarget);
+        }
+        // TODO: do this at the toolmanager class instead of here
 
         PacketAcks.Send(this, this.PlayerData); 
         this.SendOutgoingStreamsArray();

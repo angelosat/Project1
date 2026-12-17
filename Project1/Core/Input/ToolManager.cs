@@ -142,6 +142,7 @@ public sealed class ToolManager : IInputEventHandler
         foreach (var pl in GetOtherPlayers(map))
         {
             pl.Target.Map = map;
+            pl.Target.World = map.World;
             if (pl.Target.Type != TargetType.Null && pl.Target.Exists)
             {
                 Vector2 pos = GetSmoothedMousePosition(viewport, pl);

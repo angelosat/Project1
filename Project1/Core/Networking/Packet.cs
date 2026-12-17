@@ -237,10 +237,21 @@ public class Packet
 
         try
         {
+            //socket.BeginSendTo(array, 0, array.Length, SocketFlags.None, ip, a =>
+            //{
+            //    socket.EndSend(a);
+            //    callback(a);
+            //}, socket);
             socket.BeginSendTo(array, 0, array.Length, SocketFlags.None, ip, a =>
             {
-                socket.EndSend(a);
-                callback(a);
+                try
+                {
+                    socket.EndSend(a);
+                }
+                finally
+                {
+                    callback(a);
+                }
             }, socket);
         }
         catch (ObjectDisposedException) { }

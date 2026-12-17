@@ -97,6 +97,7 @@ public class Server : NetEndpoint
 
     public static void Stop()
     {
+        IsRunning = false;
         Listener?.Close();
 
         Instance.ConsoleBox?.Write("SERVER", "Stopped");
@@ -137,12 +138,20 @@ public class Server : NetEndpoint
         uint SIO_UDP_CONNRESET = IOC_IN | IOC_VENDOR | 12;
         Listener.IOControl((int)SIO_UDP_CONNRESET, new byte[] { Convert.ToByte(false) }, null);
 
-        EndPoint remote = new IPEndPoint(IPAddress.Any, Port);
-        var state = new UdpConnection("player", remote) { Buffer = new byte[Packet.Size], IP = remote };
-        Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, ref remote, ar =>
+        //EndPoint remote = new IPEndPoint(IPAddress.Any, Port);
+        //var state = new UdpConnection("player", remote) { Buffer = new byte[Packet.Size], IP = remote };
+        var state = new UdpConnection("server listener", Listener)
         {
-            ReceiveMessage(ar);
-        }, state);
+            Buffer = new byte[Packet.Size],
+            IP = new IPEndPoint(IPAddress.Any, Port)
+        };
+        //Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, ref remote, ar =>
+        //{
+        //    ReceiveMessage(ar);
+        //}, state);
+        Listener.BeginReceiveFrom(
+            state.Buffer, 0, state.Buffer.Length,
+            SocketFlags.None, ref state.IP, ReceiveMessage, state);
         Instance.ConsoleBox.Write(Color.Yellow, "SERVER", $"Listening to port {Port} ...");
     }
     int _Speed = 0;// 1;
@@ -410,38 +419,57 @@ public class Server : NetEndpoint
     
     static void ReceiveMessage(IAsyncResult ar)
     {
-        UdpConnection state = (UdpConnection)ar.AsyncState;
-        EndPoint remoteIP = state.IP;
-        EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
+        //UdpConnection state = (UdpConnection)ar.AsyncState;
+        //EndPoint remoteIP = state.IP;
+        //EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
+        UdpConnection receiveState = (UdpConnection)ar.AsyncState;
+        Socket socket = receiveState.Socket;
 
+        if (!IsRunning || !ReferenceEquals(socket, Listener))
+            return;
+
+        EndPoint remoteIP = new IPEndPoint(IPAddress.Any, Port);
+        UdpConnection connection = null;
         try
         {
-            int bytesRead = Listener.EndReceiveFrom(ar, ref remoteIP);
-
+            //int bytesRead = Listener.EndReceiveFrom(ar, ref remoteIP);
+            int bytesRead = socket.EndReceiveFrom(ar, ref remoteIP);
             if (bytesRead <= 0)
                 return;
 
-            byte[] bytesReceived = state.Buffer.Take(bytesRead).ToArray();
+            byte[] bytesReceived = receiveState.Buffer.Take(bytesRead).ToArray();
 
-            state.Buffer = new byte[Packet.Size];
-            Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length,
-                SocketFlags.None, ref anyIP, ReceiveMessage, state);
+            receiveState.Buffer = new byte[Packet.Size];
+
+            EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
+
+            socket.BeginReceiveFrom(
+                receiveState.Buffer, 0, receiveState.Buffer.Length,
+                SocketFlags.None, ref anyIP, ReceiveMessage, receiveState);
 
             Packet packet = Packet.Read(bytesReceived);
 
-            if (!Connections.TryGetValue(remoteIP, out state))
+            //if (!Connections.TryGetValue(remoteIP, out connection))
+            //{
+            //    // only register new connection if it's a requestplayerid packet type
+            //    if (packet.PacketType != PacketType.RequestConnection)
+            //        return;
+
+            //    Server.Instance.ConsoleBox.Write(Color.Yellow, "SERVER", remoteIP + " connecting...");
+            //    UdpConnection newConnection = CreateConnection(remoteIP);
+            //    connection = newConnection;
+            //}
+            if (!Connections.TryGetValue(remoteIP, out connection))
             {
-                // only register new connection if it's a requestplayerid packet type
                 if (packet.PacketType != PacketType.RequestConnection)
                     return;
 
-                Server.Instance.ConsoleBox.Write(Color.Yellow, "SERVER", remoteIP + " connecting...");
-                UdpConnection newConnection = CreateConnection(remoteIP);
-                state = newConnection;
-            }
+                connection = Connections.GetOrAdd(remoteIP, CreateConnection);
 
-            packet.Connection = state;
-            var player = state.Player;
+                Server.Instance.ConsoleBox.Write(Color.Yellow, "SERVER", remoteIP + " connecting...");
+            }
+            packet.Connection = connection;
+            var player = connection.Player;
             packet.Player = player;
 
             player.IncomingAll.Enqueue(packet);
@@ -453,9 +481,13 @@ public class Server : NetEndpoint
         {
             // Discard malformed packet.
         }
-        catch (SocketException)
+        catch (SocketException e)
         {
-            CloseConnection(state);
+            if (!IsRunning || !ReferenceEquals(socket, Listener))
+                return;
+
+            Server.Instance.ConsoleBox.Write(
+                Color.Red, "SERVER", $"Socket error: {e.SocketErrorCode}");
         }
         catch (ObjectDisposedException) { }
     }
@@ -467,7 +499,7 @@ public class Server : NetEndpoint
             Player = newPlayer
         };
         newPlayer.Connection = newConnection;
-        Connections.TryAdd(newConnection.IP, newConnection);
+        //Connections.TryAdd(newConnection.IP, newConnection);
 
         newConnection.Ping = new System.Diagnostics.Stopwatch();
 
@@ -499,9 +531,10 @@ public class Server : NetEndpoint
                     w.Write(Instance.Speed);
                 }), ReliabilityType.Reliable | ReliabilityType.Ordered));
 
-                var state = new UdpConnection(pl.Name + " listener", pl.IP) { Buffer = new byte[Packet.Size], Player = pl };
-                EndPoint ip = state.IP;
-                Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, ref ip, ReceiveMessage, state);
+                //var state = new UdpConnection(pl.Name + " listener", pl.IP) { Buffer = new byte[Packet.Size], Player = pl };
+                //EndPoint ip = state.IP;
+                //Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, ref ip, ReceiveMessage, state);
+
                 PacketPlayerConnecting.Send(Instance, msg.Player);
 
                 // add to players when entering world instead?

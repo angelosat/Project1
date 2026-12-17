@@ -107,23 +107,19 @@ internal static class EntitySystem
         entity.Parent = null;
     }
 
-    //public static void SetStack(Entity item, int size)
-    //    => item.World.Events.Post(new EntityStackUpdatingEvent((StaticWorld)item.World, item.RefId, size));
-
     public static void ApplyStackDelta(Entity item, int delta)
     {
         var e = new EntityStackUpdatingEvent((StaticWorld)item.World, item.RefId, item.StackSize + delta);
         if (item.World is not null)
             item.World.Events.Post(e);
         else
-            //item.SetStackSize(item.StackSize + delta);
-            OnEntityStackUpdating(e);
+            item.SetStackSize(e.Size);
     }
 
     public static void Dispose(Entity entity)
         => entity.World.Events.Post(new EntityDisposingEvent((StaticWorld)entity.World, entity.RefId));
 
-    public static void Register(Entity entity, WorldBase world)//, bool immediate = false)
+    public static void Register(Entity entity, WorldBase world)
     {
         if (world is null)
             return;

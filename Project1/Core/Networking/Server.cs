@@ -104,21 +104,20 @@ public class Server : NetEndpoint
         Instance.ResetOutgoingStreams();
 
         Instance.Players = new PlayerList(Instance);
-        IsRunning = false;
         Instance.World = null;
         Connections = new ConcurrentDictionary<EndPoint, UdpConnection>();
         Instance.Speed = 0;
     }
     public static void Start()
     {
+        IsRunning = false;
+
         Instance.Speed = 0;
-        IsRunning = true;
         Instance.ResetOutgoingStreams();
 
         Connections = new ConcurrentDictionary<EndPoint, UdpConnection>();
         Instance.ConsoleBox.Write("SERVER", "Started");
-        if (Listener != null)
-            Listener.Close();
+        Listener?.Close();
         Listener = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
         Listener.ReceiveBufferSize = Listener.SendBufferSize = Packet.Size;
         var anyIP = new IPEndPoint(IPAddress.Any, Port);
@@ -138,17 +137,13 @@ public class Server : NetEndpoint
         uint SIO_UDP_CONNRESET = IOC_IN | IOC_VENDOR | 12;
         Listener.IOControl((int)SIO_UDP_CONNRESET, new byte[] { Convert.ToByte(false) }, null);
 
-        //EndPoint remote = new IPEndPoint(IPAddress.Any, Port);
-        //var state = new UdpConnection("player", remote) { Buffer = new byte[Packet.Size], IP = remote };
+        IsRunning = true;
         var state = new UdpConnection("server listener", Listener)
         {
             Buffer = new byte[Packet.Size],
             IP = new IPEndPoint(IPAddress.Any, Port)
         };
-        //Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, ref remote, ar =>
-        //{
-        //    ReceiveMessage(ar);
-        //}, state);
+       
         Listener.BeginReceiveFrom(
             state.Buffer, 0, state.Buffer.Length,
             SocketFlags.None, ref state.IP, ReceiveMessage, state);

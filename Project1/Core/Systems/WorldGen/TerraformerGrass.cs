@@ -14,7 +14,8 @@ class TerraformerGrass : Terraformer
         {
             for (int ly = 0; ly < count; ly++)
             {
-                int z = chunk.HeightMap[lx][ly];
+                //int z = chunk.HeightMap[lx][ly];
+                int z = chunk.GetHeightMap(lx, ly);
                 var c = chunk.GetLocalCell(lx, ly, z);
                 if (c.Block != BlockDefOf.Soil.Block)
                     continue;

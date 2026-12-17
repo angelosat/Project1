@@ -527,7 +527,8 @@ public sealed class Region : Inspectable
     {
         foreach(var node in this.Nodes)
         {
-            var heightmapvalue = this.Chunk.GetHeightMapValue(node.Value.Local);
+            //var heightmapvalue = this.Chunk.GetHeightMapValue(node.Value.Local);
+            var heightmapvalue = this.Chunk.GetHeightMap(node.Value.Local.X, node.Value.Local.Y);
             if (node.Key.Z == heightmapvalue)
                 return true;
         }

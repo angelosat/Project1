@@ -39,10 +39,11 @@ internal sealed class GrassController(Chunk chunk) : ChunkController(chunk)
 
     protected override void ScheduledTick()
     {
-        var heightMap = this.Chunk.HeightMap;
+        //var heightMap = this.Chunk.HeightMap;
         var x = this.Random.Next(Chunk.Size);
         var y = this.Random.Next(Chunk.Size);
-        var z = heightMap[x][y];
+        //var z = heightMap[x][y];
+        var z = this.Chunk.GetHeightMap(x, y);
         var local = new IntVec3Local(x, y, z);
         var edit = this.Chunk.Edit(local);
 
@@ -67,7 +68,8 @@ internal sealed class GrassController(Chunk chunk) : ChunkController(chunk)
         {
             for (int j = 0; j < Chunk.Size; j++)
             {
-                var cell = this.Chunk.Query(new IntVec3Local(i, j, this.Chunk.HeightMap[i][j]));
+                //var cell = this.Chunk.Query(new IntVec3Local(i, j, this.Chunk.HeightMap[i][j]));
+                var cell = this.Chunk.Query(new IntVec3Local(i, j, this.Chunk.GetHeightMap(i, j)));
                 if (cell.Block.BlockDef == BlockDefOf.Grass)
                     cell.Block = BlockDefOf.Soil.Block;
             }

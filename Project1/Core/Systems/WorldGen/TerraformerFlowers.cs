@@ -21,7 +21,8 @@ namespace Project1.Core.Systems.WorldGen
             {
                 for (int ly = 0; ly < size; ly++)
                 {
-                    var cell = chunk.GetLocalCell(lx, ly, chunk.HeightMap[lx][ly]);
+                    //var cell = chunk.GetLocalCell(lx, ly, chunk.HeightMap[lx][ly]);
+                    var cell = chunk.GetLocalCell(lx, ly, chunk.GetHeightMap(lx, ly));
                     if (cell.Block != BlockDefOf.Grass.Block)
                         continue;
 

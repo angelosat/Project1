@@ -26,7 +26,8 @@ class GeneratorPlants : Terraformer
                     continue;
                 var x = rand.Next(0, size);
                 var y = rand.Next(0, size);
-                var z = chunk.HeightMap[x][y];
+                //var z = chunk.HeightMap[x][y];
+                var z = chunk.GetHeightMap(x, y);
                 var cell = chunk.GetLocalCell(x, y, z);
 
                 if (

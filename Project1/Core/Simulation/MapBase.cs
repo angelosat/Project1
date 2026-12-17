@@ -430,14 +430,16 @@ public abstract class MapBase : Inspectable
         var ch = this.GetChunk(global);
         if (ch == null)
             return int.MinValue;
-        return ch.GetHeightMapValue(global);
+        var local = global.ToLocal();
+        return ch.GetHeightMap(local.X, local.Y);
     }
     public virtual int GetHeightmapValue(IntVec3 global)
     {
         var ch = this.GetChunk(global);
         if (ch == null)
             return int.MinValue;
-        return ch.GetHeightMapValue(global.ToLocal());
+        var local = global.ToLocal();
+        return ch.GetHeightMap(local.X, local.Y);
     }
 
     internal bool IsAdjacentToSolid(Vector3 global)

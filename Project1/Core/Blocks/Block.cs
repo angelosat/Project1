@@ -182,7 +182,8 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         var light = map.GetLight(global + face, out var skylight, out var blocklight);
         yield return new Label($"Face sunlight: {skylight}");
         yield return new Label($"Face blocklight: {blocklight}") ;
-        yield return new Label($"Heightmap: {chunk.GetHeightMapValue(global)}");
+        var local = global.ToLocal();
+        yield return new Label($"Heightmap: {chunk.GetHeightMap(local.X, local.Y)}");
 
         Chunk.TryGetFinalLight(map, global + new IntVec3(1, 0, 0), out byte suneast, out byte blockeast);
         Chunk.TryGetFinalLight(map, global + new IntVec3(0, 1, 0), out byte sunsouth, out byte blocksouth);
@@ -197,36 +198,36 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     public virtual void GetTooltip(Control tooltip, MapView viewport, IntVec3 global, IntVec3 face)
     {
         throw new Exception();
-        var map = viewport.Map;
-        var cell = map.GetCell(global);
-        var chunk = map.GetChunk(global);
-        tooltip.Controls.Add(new Label($"Global: {global}") { Location = tooltip.Controls.BottomLeft });
-        tooltip.Controls.Add(new Label($"Local: {global.ToLocal()}") { Location = tooltip.Controls.BottomLeft });
-        tooltip.Controls.Add(new Label("Chunk: " + map.GetChunk(global).MapCoords.ToString()) { Location = tooltip.Controls.BottomLeft });
-        if (viewport.Settings.MysteriousBlocks && map.IsUndiscovered(global))
-        {
-            tooltip.AddControlsBottomLeft(new Label("Undiscovered area") { Font = UIManager.FontBold, TextColor = Color.Goldenrod });
-            return;
-        }
-        tooltip.Controls.Add(new Label(this.Name) { Location = tooltip.Controls.BottomLeft, Font = UIManager.FontBold, TextColor = Color.Goldenrod });
-        if(cell.Material is MaterialDef mat)
-            tooltip.Controls.Add(new Label(mat/*.ToString()*/) { TextColorFunc = () => mat.Color, Location = tooltip.Controls.BottomLeft });
+        //var map = viewport.Map;
+        //var cell = map.GetCell(global);
+        //var chunk = map.GetChunk(global);
+        //tooltip.Controls.Add(new Label($"Global: {global}") { Location = tooltip.Controls.BottomLeft });
+        //tooltip.Controls.Add(new Label($"Local: {global.ToLocal()}") { Location = tooltip.Controls.BottomLeft });
+        //tooltip.Controls.Add(new Label("Chunk: " + map.GetChunk(global).MapCoords.ToString()) { Location = tooltip.Controls.BottomLeft });
+        //if (viewport.Settings.MysteriousBlocks && map.IsUndiscovered(global))
+        //{
+        //    tooltip.AddControlsBottomLeft(new Label("Undiscovered area") { Font = UIManager.FontBold, TextColor = Color.Goldenrod });
+        //    return;
+        //}
+        //tooltip.Controls.Add(new Label(this.Name) { Location = tooltip.Controls.BottomLeft, Font = UIManager.FontBold, TextColor = Color.Goldenrod });
+        //if(cell.Material is MaterialDef mat)
+        //    tooltip.Controls.Add(new Label(mat/*.ToString()*/) { TextColorFunc = () => mat.Color, Location = tooltip.Controls.BottomLeft });
 
-        var data = cell.BlockData;
-        var binary = Convert.ToString(data, 2);
-        var datastring = int.Parse(binary).ToString("00000000");
-        tooltip.Controls.Add(new Label("BlockData: " + datastring + " (" + data.ToString() + ")") { Location = tooltip.Controls.BottomLeft });
-        tooltip.Controls.Add(new Label("Variation: " + cell.Variation.ToString()) { Location = tooltip.Controls.BottomLeft });
-        tooltip.Controls.Add(new Label("Orientation: " + cell.Orientation.ToString()) { Location = tooltip.Controls.BottomLeft });
-        //tooltip.Controls.Add(new Label("Face light: " + map.GetSunLight(global + face)) { Location = tooltip.Controls.BottomLeft });
-        var light = map.GetLight(global + face, out var skylight, out var blocklight);
-        tooltip.Controls.Add(new Label($"Face sunlight: {skylight}") { Location = tooltip.Controls.BottomLeft });
-        tooltip.Controls.Add(new Label($"Face blocklight: {blocklight}") { Location = tooltip.Controls.BottomLeft });
-        tooltip.Controls.Add(new Label($"Heightmap: {chunk.GetHeightMapValue(global)}") { Location = tooltip.Controls.BottomLeft });
+        //var data = cell.BlockData;
+        //var binary = Convert.ToString(data, 2);
+        //var datastring = int.Parse(binary).ToString("00000000");
+        //tooltip.Controls.Add(new Label("BlockData: " + datastring + " (" + data.ToString() + ")") { Location = tooltip.Controls.BottomLeft });
+        //tooltip.Controls.Add(new Label("Variation: " + cell.Variation.ToString()) { Location = tooltip.Controls.BottomLeft });
+        //tooltip.Controls.Add(new Label("Orientation: " + cell.Orientation.ToString()) { Location = tooltip.Controls.BottomLeft });
+        ////tooltip.Controls.Add(new Label("Face light: " + map.GetSunLight(global + face)) { Location = tooltip.Controls.BottomLeft });
+        //var light = map.GetLight(global + face, out var skylight, out var blocklight);
+        //tooltip.Controls.Add(new Label($"Face sunlight: {skylight}") { Location = tooltip.Controls.BottomLeft });
+        //tooltip.Controls.Add(new Label($"Face blocklight: {blocklight}") { Location = tooltip.Controls.BottomLeft });
+        //tooltip.Controls.Add(new Label($"Heightmap: {chunk.GetHeightMapValue(global)}") { Location = tooltip.Controls.BottomLeft });
 
       
 
-        map.GetBlockEntity(global)?.GetTooltip(tooltip);
+        //map.GetBlockEntity(global)?.GetTooltip(tooltip);
     }
 
     public virtual void DrawUI(SpriteBatch sb, Vector2 pos)

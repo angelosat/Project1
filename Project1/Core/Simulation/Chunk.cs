@@ -59,7 +59,8 @@ public sealed class Chunk : Inspectable
 
     public readonly List<Entity> Entities = [];
 
-    public int[][] HeightMap;
+    int[] HeightMap = new int[Chunk.Size * Chunk.Size];
+    //public int[][] HeightMap;
 
     public int[] HeightMapPerCellIndex = new int[Chunk.Size * Chunk.Size];
 
@@ -83,9 +84,9 @@ public sealed class Chunk : Inspectable
     Chunk()
     {
         this.Cells = new Cell[Chunk.Size * Chunk.Size * MapBase.MaxHeight];
-        this.HeightMap = new int[Size][];
-        for (int i = 0; i < Size; i++)
-            this.HeightMap[i] = new int[Size];
+        //this.HeightMap = new int[Size][];
+        //for (int i = 0; i < Size; i++)
+        //    this.HeightMap[i] = new int[Size];
         for (int i = 0; i < MapBase.MaxHeight; i++)
             this.Slices[i] = new Slice();
         this.BlockDamageSystem = new(this);
@@ -227,7 +228,7 @@ public sealed class Chunk : Inspectable
         && global.X < this.Start.X + Size
         && global.Y >= this.Start.Y
         && global.Y < this.Start.Y + Size;
-
+   
     internal Block GetBlock(IntVec3Local local) => this.Cells[GetCellIndex(local)].Block;
     internal Block GetBlock(CellId cellIndex) => this.Cells[cellIndex].Block;
 
@@ -270,11 +271,11 @@ public sealed class Chunk : Inspectable
                     n++;
                 }
 
-        var heightTag = chunktag["Heightmap"].Value as List<SaveTag>;
-        n = 0;
-        for (int j = 0; j < Size; j++)
-            for (int i = 0; i < Size; i++)
-                this.HeightMap[i][j] = (byte)heightTag[n++].Value;
+        //var heightTag = chunktag["Heightmap"].Value as List<SaveTag>;
+        //n = 0;
+        //for (int j = 0; j < Size; j++)
+        //    for (int i = 0; i < Size; i++)
+        //        this.HeightMap[i][j] = (byte)heightTag[n++].Value;
 
         var list = chunktag.LoadListEntityRefId("Entities");
         foreach (var refId in list)
@@ -615,6 +616,17 @@ public sealed class Chunk : Inspectable
     public byte GetBlockLight(int x, int y, int z)
         => this.Light[GetCellIndex(x, y, z)].Block;
 
+    private static int GetHeightMapIndex(int x, int y)
+       => (y << 4) | x;
+
+    internal int GetHeightMap(int x, int y)
+        => this.HeightMap[GetHeightMapIndex(x, y)];
+    //=> this.HeightMap[x][y];
+
+    private void SetHeightMap(int x, int y, int value)
+        => this.HeightMap[GetHeightMapIndex(x, y)] = value;
+    //=> this.HeightMap[x][y] = value;
+
     public static CellId GetCellIndex(IntVec3 global)
         => (global.Z << 8) | ((global.Y & 15) << 4) | (global.X & 15);
 
@@ -626,12 +638,6 @@ public sealed class Chunk : Inspectable
 
     public static int GetCellIndex(float x, float y, float z)
         => GetCellIndex((int)Math.Round(x), (int)Math.Round(y), (int)Math.Round(z));
-
-    public int GetHeightMapValue(IntVec3Local local)
-        => this.GetHeightMapValue(local.X, local.Y);
-
-    public int GetHeightMapValue(int localx, int localy)
-        => this.HeightMap[localx][localy];
 
     public Cell GetLocalCell(CellId cellIndex)
       => this.Cells[cellIndex];
@@ -717,8 +723,10 @@ public sealed class Chunk : Inspectable
     public void InvalidateLight(IntVec3 global)
     {
         var z = global.Z;
-        foreach (var n in global.GetAdjacentLazy())
+        //foreach (var n in global.GetAdjacentLazy())
+        for(int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
         {
+            var n = global + IntVec3.AdjacentIntVec3[i];
             if (this.Contains(n))
             {
                 this.InvalidateLightCache(n);
@@ -756,12 +764,34 @@ public sealed class Chunk : Inspectable
 
     public void InvalidateSlice(int z)
         => this.InvalidateSlice((byte)z);
+    public bool IsAboveHeightMap(int x, int y, int z)
+        => z > this.GetHeightMap(x, y);
+          //=> z > this.HeightMap[(y << 4) | x];
+          //=> z > this.HeightMap[x][y];
 
     public bool IsAboveHeightMap(IntVec3Local local)
-        => local.Z > this.HeightMap[local.X][local.Y];
+        => this.IsAboveHeightMap(local.X, local.Y, local.Z);
 
-    public bool IsAboveHeightMap(int localx, int localy, int localz)
-        => localz > this.HeightMap[localx][localy];
+    //public bool IsAboveHeightMap(CellId cellIndex)
+    //{
+    //    int columnIndex = cellIndex & 0xFF;
+    //    int z = cellIndex >> 8;
+    //    return z > this.HeightMap[columnIndex];
+    //}
+
+    //public bool IsAboveHeightMap(CellId cellIndex)
+    //{
+    //    int columnIndex = cellIndex & 0xFF;
+    //    int z = cellIndex >> 8;
+
+    //    return z > this.HeightMap[columnIndex];
+    //}
+
+    //public bool IsAboveHeightMap(IntVec3Local local)
+    //    => local.Z > this.HeightMap[local.X][local.Y];
+
+    //public bool IsAboveHeightMap(int localx, int localy, int localz)
+    //    => localz > this.HeightMap[localx][localy];
 
     public static Chunk Load(MapBase map, Vector2 key, SaveTag tag)
     {
@@ -812,12 +842,13 @@ public sealed class Chunk : Inspectable
         sw.Stop();
         string.Format("light saved in {0} ms", sw.ElapsedMilliseconds).ToConsole();
 
-        sw.Restart();
-        for (int j = 0; j < Size; j++)
-            for (int i = 0; i < Size; i++)
-                heightTag.Add(new SaveTag(SaveTag.Types.Byte, "", (byte)this.HeightMap[i][j]));
-        sw.Stop();
-        string.Format("heightmap saved in {0} ms", sw.ElapsedMilliseconds).ToConsole();
+        //sw.Restart();
+        //for (int j = 0; j < Size; j++)
+        //    for (int i = 0; i < Size; i++)
+        //        heightTag.Add(new SaveTag(SaveTag.Types.Byte, "", (byte)this.HeightMap[i][j]));
+
+        //sw.Stop();
+        //string.Format("heightmap saved in {0} ms", sw.ElapsedMilliseconds).ToConsole();
 
         var entityRefIds = this.Entities.Select(e => e.RefId).ToList();
         //var entitiestag = entityRefIds.Save("Entities");
@@ -990,7 +1021,8 @@ public sealed class Chunk : Inspectable
             {
                 if (light > 0)
                 {
-                    this.HeightMap[localx][localy] = z;
+                    //this.HeightMap[localx][localy] = z;
+                    this.SetHeightMap(localx, localy, z);
                     light = 0;
                 }
             }
@@ -1001,7 +1033,8 @@ public sealed class Chunk : Inspectable
         }
 
         if (light > 0)
-            this.HeightMap[localx][localy] = z;
+            //this.HeightMap[localx][localy] = z;
+            this.SetHeightMap(localx, localy, z);
     }
 
     /// <summary>
@@ -1018,7 +1051,8 @@ public sealed class Chunk : Inspectable
         z = MapBase.MaxHeight - 1;
         bool found = false;
         bool hit = false;
-        var oldValue = this.HeightMap[localx][localy];
+        //var oldValue = this.HeightMap[localx][localy];
+        var oldValue = this.GetHeightMap(localx, localy);
         int minVal = 0, maxVal = this.Map.GetMaxHeight();
         List<PositionQuery> positionsForLightUpdate = new();
         while (z >= 0)
@@ -1036,8 +1070,8 @@ public sealed class Chunk : Inspectable
                 {
                     found = true;
                     int newValue = z;
-                    this.HeightMap[localx][localy] = newValue;
-
+                    //this.HeightMap[localx][localy] = newValue;
+                    this.SetHeightMap(localx, localy, newValue);
                     if (newValue > oldValue)
                     {
                         minVal = oldValue;
@@ -1062,7 +1096,8 @@ public sealed class Chunk : Inspectable
         }
         this.Map.LightingEngine.HandleImmediate(positionsForLightUpdate);
         if (!found)
-            this.HeightMap[localx][localy] = 0;
+            //this.HeightMap[localx][localy] = 0;
+            this.SetHeightMap(localx, localy, 0);
     }
 
     public void ValidateCells()
@@ -1541,9 +1576,12 @@ public sealed class Chunk : Inspectable
         writer.Write(refids);
 
         this.WriteBlockEntitiesDistinct(writer);
-        for (int j = 0; j < Size; j++)
-            for (int i = 0; i < Size; i++)
-                writer.Write(this.HeightMap[i][j]);
+        //for (int j = 0; j < Size; j++)
+        //    for (int i = 0; i < Size; i++)
+        //        writer.Write(this.HeightMap[i][j]);
+
+        for (int j = 0; j < this.HeightMap.Length; j++)
+            writer.Write(this.HeightMap[j]);
 
         this.Light.WriteImmutable(writer);
     }
@@ -1563,9 +1601,11 @@ public sealed class Chunk : Inspectable
         foreach (var refId in entityRefIds)
             this.Add(this.Map.World.Resolve(refId));
         this.ReadBlockEntitiesDistinct(reader);
-        for (int j = 0; j < Size; j++)
-            for (int i = 0; i < Size; i++)
-                this.HeightMap[i][j] = reader.ReadInt32();
+        //for (int j = 0; j < Size; j++)
+        //    for (int i = 0; i < Size; i++)
+        //        this.HeightMap[i][j] = reader.ReadInt32();
+        for (int j = 0; j < this.HeightMap.Length; j++)
+            this.HeightMap[j] = reader.ReadInt32();
 
         this.Light.ReadImmutable(reader);
     }

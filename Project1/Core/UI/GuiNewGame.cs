@@ -116,8 +116,30 @@ class GuiNewGame : GroupBox
     {
         StartGameNew(name, size, terraformers, actors);
     }
-
     void StartGameNew(string name, StaticMap.MapSize size, List<Terraformer> terraformers, Actor[] actors)
+    {
+        var world = new StaticWorld(name, terraformers);
+        var map = new StaticMap(world, "test", Vector2.Zero, size);
+
+        var loadingTasks = WorldGenerationSystem.GetGenerationTasks(world)
+            .Concat(MapGenerationSystem.GetGenerationTasks(map))
+            .ToList();
+
+        var progress = new LoadingProgress();
+
+        var loadingDialog = new DialogLoading("Please wait...", progress);
+        loadingDialog.ShowDialog();
+
+        Game1.Instance.LoadingTasks = new LoadingTaskRunner(
+            loadingTasks,
+            progress,
+            () =>
+            {
+                loadingDialog.Close();
+                OnMapGenerated(actors, world, map);
+            });
+    }
+    void StartGameNewOld(string name, StaticMap.MapSize size, List<Terraformer> terraformers, Actor[] actors)
     {
         var loadingDialog = new DialogLoading();
         loadingDialog.ShowDialog();

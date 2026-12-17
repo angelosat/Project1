@@ -1,32 +1,37 @@
-﻿using System;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using Project1.Framework.UI.Primitives;
+using System;
+using System.Collections.Generic;
 
 namespace Project1.Core.UI
 {
-    class LoadingWidgetNoBar : GroupBox
+    class LoadingWidget : GroupBox, IDisposable
     {
-        public Action Callback = () => { };
-       
-        public override void Draw(Microsoft.Xna.Framework.Graphics.SpriteBatch sb)
-        {
-            base.Draw(sb);
-        }
-        public override void Draw(Microsoft.Xna.Framework.Graphics.SpriteBatch sb, Rectangle viewport)
-        {
-            base.Draw(sb, viewport);
-        }
-    }
-    class LoadingWidget : GroupBox
-    {
-        readonly Label LblLoading, LblInfo;
+        readonly LabelNew LblLoading, LblInfo;
         readonly Panel PanelBar;
         readonly BarImmediate ProgressBar;
         readonly ProgressFloat MapLoadProgress;
         public Action Callback = () => { };
+        IDisposable ProgressSubscription;
+        LoadingProgress Progress;
+        void UpdateProgress()
+        {
+            this.LblInfo.Text = this.Progress.CurrentTask;
+            this.MapLoadProgress.Percentage = this.Progress.Percentage;
+        }
 
+        public void Dispose()
+        {
+            this.ProgressSubscription?.Dispose();
+        }
+        public LoadingWidget(int barWidth, LoadingProgress progress) : this(barWidth)
+        {
+            this.Progress = progress;
+            this.ProgressSubscription = progress.Subscribe(this.UpdateProgress);
+            this.UpdateProgress();
+        }
         public LoadingWidget(int barWidth)
         {
             this.MapLoadProgress = new ProgressFloat();
@@ -35,12 +40,12 @@ namespace Project1.Core.UI
             this.PanelBar.Controls.Add(this.ProgressBar);
             this.PanelBar.LocationFunc = () => new Vector2((float)Math.Floor( this.LblInfo.BottomCenter.X), (float)Math.Floor(this.LblInfo.BottomCenter.Y));
             this.PanelBar.Anchor = new Vector2(.5f, 0);
-            this.LblLoading = new Label("Please wait...")
+            this.LblLoading = new LabelNew("Please wait...")
             {
                 LocationFunc = () => new Vector2((int)(this.PanelBar.Width * 0.5f), 0),
                 Anchor = Vector2.UnitX * 0.5f
             };
-            this.LblInfo = new Label() { AutoSize = true };
+            this.LblInfo = new LabelNew() { AutoSize = true };
             this.LblInfo.LocationFunc = () => this.LblLoading.BottomCenter;
             this.LblInfo.Anchor = new Vector2(.5f, 0);
             this.Controls.Add(this.LblLoading, this.LblInfo, this.PanelBar);
@@ -49,9 +54,9 @@ namespace Project1.Core.UI
         public LoadingWidget(int barWidth, string initialMessage, float initialPercentage)
         {
             this.MapLoadProgress = new ProgressFloat() { Percentage = initialPercentage };
-            this.LblLoading = new Label("Please wait...") { Location = new Vector2((int)(barWidth * 0.5f), 0) };
+            this.LblLoading = new LabelNew("Please wait...") { Location = new Vector2((int)(barWidth * 0.5f), 0) };
             this.LblLoading.Anchor = Vector2.UnitX * 0.5f;
-            this.LblInfo = new Label(initialMessage);
+            this.LblInfo = new LabelNew(initialMessage);
             this.PanelBar = new Panel() { AutoSize = true };
             this.ProgressBar = new BarImmediate(this.MapLoadProgress) { Width = barWidth };
             this.PanelBar.Controls.Add(this.ProgressBar);

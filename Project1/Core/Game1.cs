@@ -102,7 +102,7 @@ public class Game1 : Game
     double FpsTimer;
     int Fps;
     public static Renderer Renderer;// = new();
-
+    internal LoadingTaskRunner LoadingTasks;
 
     static public Rectangle Bounds => new(0, 0, Instance.graphics.PreferredBackBufferWidth, Instance.graphics.PreferredBackBufferHeight);
 
@@ -384,7 +384,8 @@ public class Game1 : Game
 
             this.Network.Update(gameTime);
             ScreenManager.Instance.Update(this, gameTime);
-
+            if (this.LoadingTasks?.Update() == true)
+                this.LoadingTasks = null;
             Log.Update();
             base.Update(gameTime);
             updatesOccured++;
@@ -403,6 +404,7 @@ public class Game1 : Game
         GraphicsDevice.SetRenderTarget(null);
         GraphicsDevice.Clear(Color.Black);
         ScreenManager.Instance.Draw(spriteBatch, Renderer);
+        this.LoadingTasks?.OnDraw();
         Controller.Instance.MouseoverNext.Valid = true; // i added this here to fix mouseover flickering but it caused other problems
         base.Draw(gameTime);
         var elapsed = gameTime.ElapsedGameTime.TotalSeconds;

@@ -130,7 +130,7 @@ public sealed class RoomManager : TownComp
             }
 
             r.Interior = result.Interior;
-            $"[CLIENT] {r} reconstructed".ToConsole();
+            //$"[CLIENT] {r} reconstructed".ToConsole();
         }
     }
 

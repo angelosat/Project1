@@ -1,8 +1,9 @@
-﻿using System;
+﻿using Project1.Framework.Events;
+using Project1.Framework.UI;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Project1.Framework.UI;
 
 namespace Project1.Core.UI
 {
@@ -35,6 +36,16 @@ namespace Project1.Core.UI
         }
         LoadingWidget Widget;
 
+        public DialogLoading(string title, LoadingProgress progress)
+        {
+            this.Title = title;
+            this.Movable = false;
+            this.AutoSize = true;
+            this.Closable = false;
+
+            this.Widget = new LoadingWidget(200, progress);
+            this.Client.Controls.Add(this.Widget);
+        }
         public DialogLoading() : this(() => { }) { }
         public DialogLoading(Action callback) : this("Please wait...", callback) { }
         public DialogLoading(string text) : this(text, () => { }) { }

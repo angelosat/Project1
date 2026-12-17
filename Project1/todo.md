@@ -1,4 +1,9 @@
 # todo 2026
+## urgent
+- chat/debug window
+- connection/desconnectino notifications
+- speed indicators for other players
+- "connecting to" before "awaiting response"
 ## item preferences
 - fix commiting only one role from TryGetPotentialNew(); for the item chosen to be picked up in PlannerInventory
 ## encounters

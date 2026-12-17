@@ -103,12 +103,12 @@ namespace Project1.Core.Networking
 
             bool isCompressed = reader.ReadBoolean();
             int length = reader.ReadInt32();
-            if (length > Network.MaxDecompressedPacketSize)
-                throw new InvalidDataException("Packet payload exceeds the maximum allowed size.");
-            // Payload must fit, leaving at least Synced and HasTick.
-            if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position - 2)
+            if (length < 0 || length > Network.MaxDecompressedPacketSize)
                 throw new InvalidDataException("Invalid packet payload length.");
-   
+            // Payload must fit, leaving at least Synced and HasTick.
+            if (length > reader.BaseStream.Length - reader.BaseStream.Position - 2)
+                throw new InvalidDataException("Invalid packet payload length.");
+
             byte[] payload = reader.ReadBytes(length);
 
             if (payload.Length != length)

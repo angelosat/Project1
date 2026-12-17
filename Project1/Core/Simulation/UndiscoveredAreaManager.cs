@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Diagnostics;
+﻿using Project1.Core.Blocks;
 using Project1.Core.Helpers;
-using Project1.Framework.Serialization;
 using Project1.Framework;
-using Project1.Core.Blocks;
+using Project1.Framework.Serialization;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar;
 
 namespace Project1.Core.Simulation
 {
@@ -48,17 +48,37 @@ namespace Project1.Core.Simulation
                 return;
             var tohandle = new Queue<IntVec3>();
             tohandle.Enqueue(current);
-            while (tohandle.Any())
+            while (tohandle.Count != 0)
             {
                 current = tohandle.Dequeue();
-                foreach(var n in current.GetAdjacentLazy())
-                    if (map.TryGetCell(n, out var ncell) && !ncell.Discovered)
+                for (int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
+                {
+                    var n = current + IntVec3.AdjacentIntVec3[i];
+                    //if (map.TryQueryPosition(n, out var pos) && !pos.Cell.Discovered)
+                    //{
+                    //    pos.Cell.Discovered = true;
+                    //    pos.Chunk.InvalidateSlice(n.Z);
+                    //    if (!pos.Cell.IsRoomBorder)
+                    //        tohandle.Enqueue(n);
+                    //}
+
+
+                    if (map.TryGetAll(n, out var nchunk, out var ncell) && !ncell.Discovered)
                     {
                         ncell.Discovered = true;
-                        map.GetChunk(n).InvalidateSlice(n.Z);
-                        if(!ncell.IsRoomBorder)
+                        nchunk.InvalidateSlice(n.Z);
+                        if (!ncell.IsRoomBorder)
                             tohandle.Enqueue(n);
                     }
+
+                    //if (map.TryGetCell(n, out var ncell) && !ncell.Discovered)
+                    //{
+                    //    ncell.Discovered = true;
+                    //    map.GetChunk(n).InvalidateSlice(n.Z);
+                    //    if (!ncell.IsRoomBorder)
+                    //        tohandle.Enqueue(n);
+                    //}
+                }
             }
         }
 

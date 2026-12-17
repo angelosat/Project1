@@ -10,7 +10,6 @@ using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace Project1.Core.UI;
 
@@ -139,34 +138,34 @@ class GuiNewGame : GroupBox
                 OnMapGenerated(actors, world, map);
             });
     }
-    void StartGameNewOld(string name, StaticMap.MapSize size, List<Terraformer> terraformers, Actor[] actors)
-    {
-        var loadingDialog = new DialogLoading();
-        loadingDialog.ShowDialog();
-        var world = new StaticWorld(name, terraformers);
+    //void StartGameNewOld(string name, StaticMap.MapSize size, List<Terraformer> terraformers, Actor[] actors)
+    //{
+    //    var loadingDialog = new DialogLoading();
+    //    loadingDialog.ShowDialog();
+    //    var world = new StaticWorld(name, terraformers);
 
-        var map = new StaticMap(world, "test", Vector2.Zero, size);
-        //var loadingTasks = world.GetGenerationTasks()
-        //    .Concat(map.GetGenerationTasks())
-        //    .ToList();
-        var loadingTasks = WorldGenerationSystem.GetGenerationTasks(world).Concat(MapGenerationSystem
-            .GetGenerationTasks(map))
-            .ToList();
+    //    var map = new StaticMap(world, "test", Vector2.Zero, size);
+    //    //var loadingTasks = world.GetGenerationTasks()
+    //    //    .Concat(map.GetGenerationTasks())
+    //    //    .ToList();
+    //    var loadingTasks = WorldGenerationSystem.GetGenerationTasks(world).Concat(MapGenerationSystem
+    //        .GetGenerationTasks(map))
+    //        .ToList();
 
-        var taskCount = loadingTasks.Count;
-        var i = 0;
+    //    var taskCount = loadingTasks.Count;
+    //    var i = 0;
 
-        Task.Factory.StartNew(() =>
-        {
-            foreach ((string label, Action action) in loadingTasks)
-            {
-                loadingDialog.Refresh(string.Format(label, i, taskCount), i / (float)taskCount);
-                i++;
-                action();
-            }
-        }).ContinueWith(_ => OnMapGenerated(actors, world, map));
-        loadingDialog.Close();
-    }
+    //    Task.Factory.StartNew(() =>
+    //    {
+    //        foreach ((string label, Action action) in loadingTasks)
+    //        {
+    //            loadingDialog.Refresh(string.Format(label, i, taskCount), i / (float)taskCount);
+    //            i++;
+    //            action();
+    //        }
+    //    }).ContinueWith(_ => OnMapGenerated(actors, world, map));
+    //    loadingDialog.Close();
+    //}
 
     private static void OnMapGenerated(Actor[] actors, StaticWorld world, StaticMap map)
     {

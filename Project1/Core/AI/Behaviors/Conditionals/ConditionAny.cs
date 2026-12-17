@@ -1,10 +1,5 @@
-﻿using Project1.Core.AI;
-using Project1.Core.Entities;
-using System;
+﻿using Project1.Core.Entities;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Project1.Core.AI.Behaviors.Conditionals
 {

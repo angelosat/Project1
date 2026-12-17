@@ -2,7 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Project1.Core;
 using System;
-using System.Threading;
+//using System.Threading;
 using System.Windows.Forms;
 
 namespace Project1.Framework.UI
@@ -257,11 +257,11 @@ namespace Project1.Framework.UI
                 //    this.Text = "";
                 //    break;
 
-                case (char)22: //paste
-                    var t = new Thread(this.GetTextFromClipboard);
-                    t.SetApartmentState(ApartmentState.STA);
-                    t.Start();
-                    break;
+                //case (char)22: //paste
+                //    var t = new Thread(this.GetTextFromClipboard);
+                //    t.SetApartmentState(ApartmentState.STA);
+                //    t.Start();
+                //    break;
 
                 default:
                     if (this.Text.Length == this.MaxLength)

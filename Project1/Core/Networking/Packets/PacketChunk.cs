@@ -30,7 +30,7 @@ static class PacketChunk
         var map = client.PendingMaps[mapid];
         var chunk = Chunk.Create(map, r);
         client.ReceiveChunk(mapid, chunk);
-        ("chunk received " + chunk.MapCoords.ToString()).ToConsole();
+        //("chunk received " + chunk.MapCoords.ToString()).ToConsole();
         PacketChunkReceived.Send(client, Client.Instance.PlayerData, mapid, chunk.MapCoords);
         // change screen when player entity is assigned instead of here?
         if(map.AreChunksLoaded)

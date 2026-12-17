@@ -285,6 +285,63 @@ public sealed class Region : Inspectable
     {
         if (this.Validated)
             return;
+
+        this.Validated = true;
+        this.Size = 1;
+
+        if (this.Nodes.Count == 1 && this.Map.GetBlock(this.Nodes.First().Key.Above()) is BlockDoor)
+            return;
+
+        var queue = new Queue<Region>();
+
+        foreach (var n in this.Neighbors)
+            queue.Enqueue(n);
+
+        var counted = new HashSet<Region>() { this };
+
+        int dequeued = 0;
+        int duplicates = 0;
+        int processed = 0;
+
+        while (queue.Count > 0)
+        {
+            var r = queue.Dequeue();
+            dequeued++;
+
+            // A region may already have been queued through another neighbor.
+            if (!counted.Add(r))
+            {
+                duplicates++;
+                continue;
+            }
+
+            processed++;
+
+            r.RoomID = this.RoomID;
+            r.Validated = true;
+            this.Size++;
+
+            foreach (var n in r.Neighbors)
+            {
+                if (counted.Contains(n))
+                    continue;
+
+                if (n.Nodes.Count == 1 && this.Map.GetBlock(n.Nodes.First().Key.Above()) is BlockDoor)
+                    continue;
+
+                queue.Enqueue(n);
+            }
+        }
+
+        foreach (var r in counted)
+            r.Size = this.Size;
+
+        //$"Region refresh: size={this.Size}, processed={processed}, dequeued={dequeued}, duplicates={duplicates}".ToConsole();
+    }
+    internal void RefreshOld()
+    {
+        if (this.Validated)
+            return;
         this.Validated = true;
         this.Size = 1;
         if (this.Nodes.Count == 1 && this.Map.GetBlock(this.Nodes.First().Key.Above()) is BlockDoor) // TODO: FIX LOL
@@ -293,9 +350,15 @@ public sealed class Region : Inspectable
         foreach (var n in this.Neighbors)
             queue.Enqueue(n);
         var counted = new HashSet<Region>() { this };
-        while (queue.Any())
+        var duplicateCount = 0;
+        while (queue.Count != 0)
         {
             var r = queue.Dequeue();
+            if (!counted.Add(r))
+            {
+                duplicateCount++;
+                continue;
+            }
             r.RoomID = this.RoomID;
             r.Validated = true;
             counted.Add(r);

@@ -6,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Threading;
+//using System.Threading;
 using System.Xml.Linq;
 
 namespace Project1.Framework.Helpers
@@ -163,16 +163,16 @@ namespace Project1.Framework.Helpers
 
         }
 
-        public static void ShowDialog(this Exception e)
-        {
-            MessageBox.Create("Exception", e.ToString(),
-                        "Copy to Clipboard", () =>
-                        {
-                            var t = new Thread(() => System.Windows.Forms.Clipboard.SetText(e.ToString()));
-                            t.SetApartmentState(ApartmentState.STA);
-                            t.Start();
-                        }).ShowDialog();
-        }
+        //public static void ShowDialog(this Exception e)
+        //{
+        //    MessageBox.Create("Exception", e.ToString(),
+        //                "Copy to Clipboard", () =>
+        //                {
+        //                    var t = new Thread(() => System.Windows.Forms.Clipboard.SetText(e.ToString()));
+        //                    t.SetApartmentState(ApartmentState.STA);
+        //                    t.Start();
+        //                }).ShowDialog();
+        //}
         
         
 

@@ -290,9 +290,9 @@ public sealed class RoomManager : TownComp
                                 wasVisited = visited[neighborIndex][index] != 0;
                             }
 
-                            ($"[RoomScanDense] Neighbor: {n}, Exists: {exists}, " +
-                            $"Visited: {wasVisited}, AboveHeight: {aboveHeight}, " +
-                            $"RoomBorder: {roomBorder}").ToConsole();
+                            //($"[RoomScanDense] Neighbor: {n}, Exists: {exists}, " +
+                            //$"Visited: {wasVisited}, AboveHeight: {aboveHeight}, " +
+                            //$"RoomBorder: {roomBorder}").ToConsole();
                         }
                         // Outside the vertical map bounds.
                         if (nz < 0 || nz >= maxHeight)
@@ -359,7 +359,7 @@ public sealed class RoomManager : TownComp
                         startChunk.Start.Y + ((currentCellIndex >> 4) & 15),
                         currentCellIndex >> 8);
 
-                    $"[RoomScanDense] ENCLOSED Start: {start}, Interior: {component.Count}".ToConsole();
+                    //$"[RoomScanDense] ENCLOSED Start: {start}, Interior: {component.Count}".ToConsole();
                 }
                 
                 if (touchedMapEdge || touchedAboveHeight)
@@ -392,9 +392,9 @@ public sealed class RoomManager : TownComp
         }
 
         sw.Stop();
-        ($"[RoomScanDense] Components: {totalComponents}, " +
-        $"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
-        $"[{this.Map.Net}] {this.Rooms.Count} rooms found in {sw.ElapsedMilliseconds} ms".ToConsole();
+        //($"[RoomScanDense] Components: {totalComponents}, " +
+        //$"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
+        //$"[{this.Map.Net}] {this.Rooms.Count} rooms found in {sw.ElapsedMilliseconds} ms".ToConsole();
     }
 
     private void ScheduleValidation(Room room)

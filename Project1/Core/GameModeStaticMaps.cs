@@ -137,41 +137,39 @@ class GameModeStaticMaps : GameMode
     {
         this.SendPendingChunks(server);
     }
+    //private void SendPendingChunks(Server server)
+    //{
+    //    foreach (var pl in server.Players?.GetList())
+    //    {
+    //        if (pl.SentChunks.Count > 0)
+    //            continue;
+
+    //        if (pl.PendingChunks.Count == 0)
+    //            continue;
+    //        var pending = pl.PendingChunks;
+    //        var first = pending.First();
+    //        pending.Remove(first.Key);
+    //        pl.SentChunks.Add(first.Key);
+    //        //PacketChunk.Send(server, first.Key.MapCoords, first.Key.Map, first.Value, pl);
+    //        PacketChunk.Send(server, first.Key.map, first.Value, pl);
+    //        ("sending chunk " + first.Key.ToString()).ToConsole();
+    //    }
+    //}
     private void SendPendingChunks(Server server)
     {
         foreach (var pl in server.Players?.GetList())
         {
-            //if (pl.SentChunks.Count > 0)
-            //{
-            //    continue;
-            //}
-            //if (pl.PendingChunks.Count == 0)
-            //{
-            //    continue;
-            //}
-            //var pending = pl.PendingChunks;
-            //var first = pending.First();
-            //pending.Remove(first.Key);
-            //pl.SentChunks.Add(first.Key);
-            ////PacketChunk.Send(server, first.Key.MapCoords, first.Key.Map, first.Value, pl);
-            //PacketChunk.Send(server, first.Key, first.Value, pl);
-            //("sending chunk " + first.Key.ToString()).ToConsole();
-
-            if (pl.SentChunks.Count > 0)
-                continue;
-
             if (pl.PendingChunks.Count == 0)
                 continue;
-            var pending = pl.PendingChunks;
-            var first = pending.First();
-            pending.Remove(first.Key);
+
+            var first = pl.PendingChunks.First();
+            pl.PendingChunks.Remove(first.Key);
             pl.SentChunks.Add(first.Key);
-            //PacketChunk.Send(server, first.Key.MapCoords, first.Key.Map, first.Value, pl);
+
             PacketChunk.Send(server, first.Key.map, first.Value, pl);
-            ("sending chunk " + first.Key.ToString()).ToConsole();
         }
     }
-    
+
     internal override void AllChunksReceived(NetEndpoint net, MapId mapid)
     {
         // all chunks received, enter world

@@ -699,6 +699,10 @@ public sealed class Client : NetEndpoint
 
             this.IncomingAll.Enqueue(packet);
         }
+        catch (InvalidDataException e)
+        {
+            // Discard malformed packet.
+        }
         catch (ObjectDisposedException)
         {
         }

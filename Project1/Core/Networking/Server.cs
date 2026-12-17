@@ -430,27 +430,75 @@ public class Server : NetEndpoint
     }
     
     static ConcurrentDictionary<EndPoint, UdpConnection> Connections = new();
+    //static void ReceiveMessage(IAsyncResult ar)
+    //{
+    //    UdpConnection state = (UdpConnection)ar.AsyncState;
+    //    EndPoint remoteIP = state.IP;
+    //    EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
+    //    try
+    //    {
+    //        Packet packet = Packet.Read(state.Buffer);
+    //        int bytesReceived = Listener.EndReceiveFrom(ar, ref remoteIP);
+
+    //        state.Buffer = new byte[Packet.Size];
+    //        Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, ref anyIP, ReceiveMessage, state);
+
+    //        if (!Connections.TryGetValue(remoteIP, out state))
+    //        {
+    //            // only register new connection if it's a requestplayerid packet type
+    //            if (packet.PacketType != PacketType.RequestConnection)
+    //            {
+    //                //throw new Exception("Invalid sender");
+    //                return;
+    //            }
+    //            Server.Instance.ConsoleBox.Write(Color.Yellow, "SERVER", remoteIP + " connecting...");
+    //            UdpConnection newConnection = CreateConnection(remoteIP);
+    //            state = newConnection;
+    //        }
+
+    //        packet.Connection = state;
+    //        var player = state.Player;
+    //        packet.Player = player;
+
+    //        player.IncomingAll.Enqueue(packet);
+
+    //        if ((packet.Reliability & ReliabilityType.Reliable) == ReliabilityType.Reliable)
+    //            player.AckQueue.Enqueue(packet.ID);
+    //    }
+    //    catch (SocketException)
+    //    {
+    //        // this is thrown (at least) twice because the client sends 2 packets per frame (reliable+unreliable) + any resent reliable packets
+    //        CloseConnection(state);
+    //    }
+    //    catch (ObjectDisposedException) { }
+    //}
     static void ReceiveMessage(IAsyncResult ar)
     {
         UdpConnection state = (UdpConnection)ar.AsyncState;
         EndPoint remoteIP = state.IP;
         EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
+
         try
         {
-            Packet packet = Packet.Read(state.Buffer);
-            int bytesReceived = Listener.EndReceiveFrom(ar, ref remoteIP);
+            int bytesRead = Listener.EndReceiveFrom(ar, ref remoteIP);
+
+            if (bytesRead <= 0)
+                return;
+
+            byte[] bytesReceived = state.Buffer.Take(bytesRead).ToArray();
 
             state.Buffer = new byte[Packet.Size];
-            Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, ref anyIP, ReceiveMessage, state);
+            Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length,
+                SocketFlags.None, ref anyIP, ReceiveMessage, state);
+
+            Packet packet = Packet.Read(bytesReceived);
 
             if (!Connections.TryGetValue(remoteIP, out state))
             {
                 // only register new connection if it's a requestplayerid packet type
                 if (packet.PacketType != PacketType.RequestConnection)
-                {
-                    //throw new Exception("Invalid sender");
                     return;
-                }
+
                 Server.Instance.ConsoleBox.Write(Color.Yellow, "SERVER", remoteIP + " connecting...");
                 UdpConnection newConnection = CreateConnection(remoteIP);
                 state = newConnection;
@@ -465,14 +513,16 @@ public class Server : NetEndpoint
             if ((packet.Reliability & ReliabilityType.Reliable) == ReliabilityType.Reliable)
                 player.AckQueue.Enqueue(packet.ID);
         }
+        catch (InvalidDataException e)
+        {
+            // Discard malformed packet.
+        }
         catch (SocketException)
         {
-            // this is thrown (at least) twice because the client sends 2 packets per frame (reliable+unreliable) + any resent reliable packets
             CloseConnection(state);
         }
         catch (ObjectDisposedException) { }
     }
-
     private static UdpConnection CreateConnection(EndPoint remoteIP)
     {
         var newPlayer = new PlayerData(remoteIP);

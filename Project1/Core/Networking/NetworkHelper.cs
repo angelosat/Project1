@@ -35,13 +35,33 @@ namespace Project1.Core.Networking
             writer(w);
             return (w.BaseStream as MemoryStream).ToArray();
         }
-        
-        public static byte[] Decompress(this byte[] compressed)
+
+        //public static byte[] Decompress(this byte[] compressed)
+        //{
+        //    using var compressedStream = new MemoryStream(compressed);
+        //    using var zipStream = new GZipStream(compressedStream, CompressionMode.Decompress);
+        //    using var output = new MemoryStream();
+        //    zipStream.CopyTo(output);
+        //    return output.ToArray();
+        //}
+        public static byte[] Decompress(this byte[] compressed, int maxOutputSize)
         {
             using var compressedStream = new MemoryStream(compressed);
             using var zipStream = new GZipStream(compressedStream, CompressionMode.Decompress);
             using var output = new MemoryStream();
-            zipStream.CopyTo(output);
+
+            byte[] buffer = new byte[8192];
+            int bytesRead;
+
+            while ((bytesRead = zipStream.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                if (output.Length + bytesRead > maxOutputSize)
+                    throw new InvalidDataException(
+                        "Decompressed payload exceeds the maximum allowed size.");
+
+                output.Write(buffer, 0, bytesRead);
+            }
+
             return output.ToArray();
         }
         public static byte[] Compress(this byte[] data)

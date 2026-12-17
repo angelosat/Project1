@@ -1,10 +1,11 @@
-﻿using System;
-using System.Net.Sockets;
-using System.Net;
-using System.IO;
-using System.Diagnostics;
+﻿using Project1.Core.Simulation;
+using Project1.Framework;
 using Project1.Framework.Serialization;
-using Project1.Core.Simulation;
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
 
 namespace Project1.Core.Networking
 {
@@ -61,27 +62,80 @@ namespace Project1.Core.Networking
             this.Retries = MaxAttempts;
             this.IsCompressed = payload.Length >= Network.CompressionThreshold; // do i need to set this here or when a packet is received?
         }
+        private static void RequireRemaining(BinaryReader reader, int count)
+        {
+            if (reader.BaseStream.Length - reader.BaseStream.Position < count)
+                throw new InvalidDataException("Incomplete packet.");
+        }
 
         static public Packet Read(byte[] data)
         {
             using BinaryReader reader = new(new MemoryStream(data));
-            long orderReliableseq = 0;
+
+            // Minimum header:
+            // ID (8) + Reliability (4) + Type (1) + Compressed (1)
+            // + Payload length (4) + Synced (1) + HasTick (1)
+            if (data.Length < 20)
+                throw new InvalidDataException("Packet is too small.");
+
             long id = reader.ReadInt64();
-            ReliabilityType sendType = (ReliabilityType)reader.ReadInt32(); //read and write sendtype as 2 bits
+
+            ReliabilityType sendType = (ReliabilityType)reader.ReadInt32();
+
+            if (sendType != ReliabilityType.Unreliable &&
+                sendType != ReliabilityType.Ordered &&
+                sendType != ReliabilityType.Reliable &&
+                sendType != ReliabilityType.OrderedReliable)
+                throw new InvalidDataException("Invalid reliability type.");
+
+            long orderReliableseq = 0;
+
             if (sendType == ReliabilityType.OrderedReliable)
+            {
+                RequireRemaining(reader, 16);
                 orderReliableseq = reader.ReadInt64();
+            }
+
             PacketType type = (PacketType)reader.ReadByte();
+
+            if (!Enum.IsDefined(typeof(PacketType), type))
+                throw new InvalidDataException("Invalid packet type.");
 
             bool isCompressed = reader.ReadBoolean();
             int length = reader.ReadInt32();
+            if (length > Network.MaxDecompressedPacketSize)
+                throw new InvalidDataException("Packet payload exceeds the maximum allowed size.");
+            // Payload must fit, leaving at least Synced and HasTick.
+            if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position - 2)
+                throw new InvalidDataException("Invalid packet payload length.");
+   
             byte[] payload = reader.ReadBytes(length);
-            byte[] decompressed = isCompressed ? payload.Decompress() : payload; // TODO: FIX: i already have a decompressed payload and i still deserialize everything when handling packets???
+
+            if (payload.Length != length)
+                throw new InvalidDataException("Incomplete packet payload.");
+
             bool synced = reader.ReadBoolean();
-            //double tick = reader.ReadDouble();
-            var hasTick = reader.ReadBoolean();
-            var tick = (SimulationTick?)(hasTick ? reader.ReadUInt64() : null);
-            //long tick = reader.ReadInt64();
+            bool hasTick = reader.ReadBoolean();
+
+            SimulationTick? tick = null;
+
+            if (hasTick)
+            {
+                RequireRemaining(reader, 8);
+                tick = reader.ReadUInt64();
+            }
+
+            if (reader.BaseStream.Position != reader.BaseStream.Length)
+                throw new InvalidDataException("Unexpected trailing packet data.");
+
+            //byte[] decompressed = isCompressed ? payload.Decompress() : payload;
+       
+
+            byte[] decompressed = isCompressed
+                ? payload.Decompress(Network.MaxDecompressedPacketSize)
+                : payload;
             var r = new BinaryReader(new MemoryStream(decompressed));
+
             return new Packet(id, type, length, payload)
             {
                 Reliability = sendType,
@@ -93,6 +147,37 @@ namespace Project1.Core.Networking
                 PacketReader = new DataReader(r)
             };
         }
+        //static public Packet Read(byte[] data)
+        //{
+        //    using BinaryReader reader = new(new MemoryStream(data));
+        //    long orderReliableseq = 0;
+        //    long id = reader.ReadInt64();
+        //    ReliabilityType sendType = (ReliabilityType)reader.ReadInt32(); //read and write sendtype as 2 bits
+        //    if (sendType == ReliabilityType.OrderedReliable)
+        //        orderReliableseq = reader.ReadInt64();
+        //    PacketType type = (PacketType)reader.ReadByte();
+
+        //    bool isCompressed = reader.ReadBoolean();
+        //    int length = reader.ReadInt32();
+        //    byte[] payload = reader.ReadBytes(length);
+        //    byte[] decompressed = isCompressed ? payload.Decompress() : payload; // TODO: FIX: i already have a decompressed payload and i still deserialize everything when handling packets???
+        //    bool synced = reader.ReadBoolean();
+        //    //double tick = reader.ReadDouble();
+        //    var hasTick = reader.ReadBoolean();
+        //    var tick = (SimulationTick?)(hasTick ? reader.ReadUInt64() : null);
+        //    //long tick = reader.ReadInt64();
+        //    var r = new BinaryReader(new MemoryStream(decompressed));
+        //    return new Packet(id, type, length, payload)
+        //    {
+        //        Reliability = sendType,
+        //        Decompressed = decompressed,
+        //        OrderedReliableID = orderReliableseq,
+        //        Tick = tick,
+        //        Synced = synced,
+        //        Reader = r,
+        //        PacketReader = new DataReader(r)
+        //    };
+        //}
         static public Packet Create(PlayerData reciepient, PacketType type, byte[] data, ReliabilityType sendType = ReliabilityType.Unreliable)
         {
             return new Packet(reciepient.PacketSequenceIncrement, type, data.Length, data) { 
@@ -136,7 +221,10 @@ namespace Project1.Core.Networking
             w.Write(this.Tick.HasValue);
             if (this.Tick.HasValue)
                 w.Write(this.Tick.Value);
-            return mem.ToArray();
+            //return mem.ToArray();
+            byte[] result = mem.ToArray();
+
+            return result;
         }
 
         private static BinaryWriter GetWriter(MemoryStream mem)
@@ -158,6 +246,7 @@ namespace Project1.Core.Networking
         {
             this.RTT.Restart();
             byte[] array = this.ToArray();
+            //$"UDP OUT: {array.Length:N0} bytes | Type: {this.PacketType} | Reliability: {this.Reliability} | Payload: {this.Length:N0} bytes".ToConsole();
 
             try
             {

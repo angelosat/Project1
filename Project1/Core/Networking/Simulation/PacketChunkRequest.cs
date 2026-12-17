@@ -1,4 +1,5 @@
 ﻿using Project1.Framework;
+using System;
 
 namespace Project1.Core.Networking.Simulation;
 
@@ -15,14 +16,12 @@ class PacketChunkRequest
     internal static void Receive(NetEndpoint net, Packet pck)
     {
         var r = pck.PacketReader;
-        var server = net as Server;
-        if (server != null)
-        {
-            "sending chunks".ToConsole();
-            var player = net.GetPlayer(r.ReadInt32());
-            foreach(var map in server.World.Maps)
+        if (net is not Server server)
+            throw new ArgumentException();
+        "sending chunks".ToConsole();
+        var player = net.GetPlayer(r.ReadInt32());
+        foreach (var map in server.World.Maps)
             foreach (var ch in map.GetActiveChunks().Values)
                 player.PendingChunks.Add((map, ch), Network.Serialize(ch.Write));
-        }
     }
 }

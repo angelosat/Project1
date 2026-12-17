@@ -15,6 +15,7 @@ static class PacketChunk
     }
     internal static void Send(INetEndpoint net, MapBase map, byte[] chunkData, PlayerData player)
     {
+        //$"Chunk {map.ID}: {chunkData.Length:N0} bytes".ToConsole();
         var server = net as Server;
         var w = player.BeginReliable(p);
         w.Write(map.ID);

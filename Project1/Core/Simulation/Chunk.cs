@@ -62,7 +62,6 @@ public sealed class Chunk : Inspectable
     int[] HeightMap = new int[Chunk.Size * Chunk.Size];
     //public int[][] HeightMap;
 
-    public int[] HeightMapPerCellIndex = new int[Chunk.Size * Chunk.Size];
 
     public Light[] Light = new Light[Volume];
 
@@ -917,6 +916,10 @@ public sealed class Chunk : Inspectable
         this.Light[GetCellIndex(x, y, z)].Sky = value;
         var global = new IntVec3(this.Start.X + x, this.Start.Y + y, z);
         this.InvalidateLight(global);
+    }
+    public void SetSkylightRaw(CellId index, byte value)
+    {
+        this.Light[index].Sky = value;
     }
     public override string ToString()
     {

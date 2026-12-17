@@ -134,6 +134,7 @@ public struct IntVec3(int x, int y, int z) : IEquatable<IntVec3>
         for (int i = 0; i < 4; i++)
             yield return this + AdjacentXYIntVec3[i];
     }
+    
     static public readonly IntVec3[] AdjacentCubeIntVec3 = [
         new(-1, -1, -1),
         new( 0, -1, -1),

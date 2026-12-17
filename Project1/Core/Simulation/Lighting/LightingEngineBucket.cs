@@ -55,7 +55,8 @@ public sealed class LightingEngineBucket(MapBase map)
             if (chunk.GetSkylight(cellIndex) >= 15)
                 continue;
 
-            chunk.SetSkylight(cellIndex, seed, 15);
+            //chunk.SetSkylight(cellIndex, seed, 15);
+            chunk.SetSkylightRaw(cellIndex, 15);
 
             this.Buckets[15].Enqueue(new LightNode(chunk, cellIndex, seed));
         }
@@ -74,9 +75,11 @@ public sealed class LightingEngineBucket(MapBase map)
 
                 int nextLevel = level - 1;
 
-                for (int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
-                {
-                    var global = pos.Global + IntVec3.AdjacentIntVec3[i];
+                //for (int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
+                //{
+                //    var global = pos.Global + IntVec3.AdjacentIntVec3[i];
+                foreach(var global in pos.Global.Adjacent)
+                { 
 
                     if (!this.Map.TryGetAll(global, out var chunk, out var cell, out CellId cellIndex))
                         continue;
@@ -111,7 +114,8 @@ public sealed class LightingEngineBucket(MapBase map)
                     if (candidate <= current)
                         continue;
 
-                    chunk.SetSkylight(cellIndex, global, (byte)candidate);
+                    //chunk.SetSkylight(cellIndex, global, (byte)candidate);
+                    chunk.SetSkylightRaw(cellIndex, (byte)candidate);
 
 
                     //bucket = this.Buckets[candidate];

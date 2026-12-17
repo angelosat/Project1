@@ -5,6 +5,20 @@ namespace Project1.Core.Helpers;
 
 internal static class IntVecHelpers
 {
+    extension(IntVec3 vec)
+    {
+        public IntVec3[] Adjacent
+        {
+            get
+            {
+                var adj = new IntVec3[IntVec3.AdjacentIntVec3.Length];
+                for (int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
+                    adj[i] = vec + IntVec3.AdjacentIntVec3[i];
+                return adj;
+            }
+        }
+    }
+
     public static IntVec3 ToGlobal(this IntVec3 vec, Chunk chunk)
     {
         return new IntVec3(chunk.Start.X + vec.X, chunk.Start.Y + vec.Y, vec.Z);

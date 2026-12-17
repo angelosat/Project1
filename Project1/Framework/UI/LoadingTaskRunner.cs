@@ -34,15 +34,21 @@ class LoadingTaskRunner
 
         var task = this.Tasks[this.CurrentTask];
 
-        this.Progress.BeginTask(
-            string.Format(task.Label, this.CurrentTask, this.Tasks.Count),
-            this.CurrentTask,
-            this.Tasks.Count);
-
         task.Action();
 
         this.CurrentTask++;
         this.Progress.Advance();
+
+        if (this.CurrentTask < this.Tasks.Count)
+        {
+            var nextTask = this.Tasks[this.CurrentTask];
+
+            this.Progress.BeginTask(
+                string.Format(nextTask.Label, this.CurrentTask, this.Tasks.Count),
+                this.CurrentTask,
+                this.Tasks.Count);
+        }
+
         this.WaitingForDraw = true;
 
         return false;

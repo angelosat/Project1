@@ -104,8 +104,12 @@ public sealed class Client : NetEndpoint
         this.World = null;
         this.Timeout = -1;
 
+        //Packet.Create(this.NextPacketID, PacketType.PlayerDisconnected)
+        //    .BeginSendTo(this.Host, this.RemoteIP, a => { });
+        Socket socket = this.Host;
+
         Packet.Create(this.NextPacketID, PacketType.PlayerDisconnected)
-            .BeginSendTo(this.Host, this.RemoteIP, a => { });
+            .BeginSendTo(socket, this.RemoteIP, a => socket.Close());
 
         this.IncomingAll = new ConcurrentQueue<Packet>();
         this.PacketsBuffer = new Queue<Packet>();
@@ -118,6 +122,8 @@ public sealed class Client : NetEndpoint
     private void Disconnected()
     {
         this.IsRunning = false;
+        this.Host?.Close();
+
         "receiving pakets from server timed out".ToConsole();
         this.Timeout = -1;
         this.World = null;
@@ -128,7 +134,6 @@ public sealed class Client : NetEndpoint
         ScreenManager.Add(MainScreen.Instance);
         this.Events.Post(new ServerConnectionFailedEvent());
     }
-
     public void Connect(string address, string playername, AsyncCallback callBack)
     {
         this.Connect(address, new PlayerData(playername), callBack);
@@ -136,6 +141,26 @@ public sealed class Client : NetEndpoint
 
     public void Connect(string address, PlayerData playerData, AsyncCallback callBack)
     {
+
+        if (!IPAddress.TryParse(address, out IPAddress ipAddress))
+        {
+            try
+            {
+                var fromdns = Dns.GetHostEntry(address);
+                ipAddress = fromdns.AddressList[0];
+            }
+            catch (Exception)
+            {
+                "error resolving hostname".ToConsole();
+                return;
+            }
+        }
+
+        this.PlayerData = playerData;
+        this.PacketsBuffer = new Queue<Packet>();
+        this.Timeout = this.TimeoutLength;
+        this.LastReceivedTime = int.MinValue;
+        this.IsRunning = true;
         this.PlayerData = playerData;
         this.PacketsBuffer = new Queue<Packet>();
         this.Timeout = this.TimeoutLength;
@@ -159,23 +184,10 @@ public sealed class Client : NetEndpoint
         this.World = null;
         this.IncomingAll = new ConcurrentQueue<Packet>();
         this.Players = new PlayerList(this);
-        if (this.Host != null)
-            this.Host.Close();
+        this.Host?.Close();
         this.Host = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
         this.Host.ReceiveBufferSize = this.Host.SendBufferSize = Packet.Size;
-        if (!IPAddress.TryParse(address, out IPAddress ipAddress))
-        {
-            try
-            {
-                var fromdns = Dns.GetHostEntry(address);
-                ipAddress = fromdns.AddressList[0];
-            }
-            catch (Exception)
-            {
-                "error resolving hostname".ToConsole();
-                return;
-            }
-        }
+        
         this.RemoteIP = new IPEndPoint(ipAddress, 5541);
         var state = new UdpConnection("Server", this.Host) { Buffer = new byte[Packet.Size] };
         this.Host.Bind(new IPEndPoint(IPAddress.Any, 0));

@@ -21,6 +21,8 @@ namespace Project1.Core.Networking.Packets
         {
             var r = pck.PacketReader;
             var playerid = r.ReadInt32();
+            if (net.World is null)
+                return;
             var target = InteractionTarget.Read(net.World, r);
             net.GetPlayer(playerid)?.UpdateTarget(target);
             if (net is Server server)

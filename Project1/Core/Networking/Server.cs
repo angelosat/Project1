@@ -411,58 +411,122 @@ public class Server : NetEndpoint
     }
     
     static ConcurrentDictionary<EndPoint, UdpConnection> Connections = new();
-    
+
+    //static void ReceiveMessage(IAsyncResult ar)
+    //{
+    //    UdpConnection receiveState = (UdpConnection)ar.AsyncState;
+    //    Socket socket = receiveState.Socket;
+
+    //    if (!IsRunning || !ReferenceEquals(socket, Listener))
+    //        return;
+
+    //    EndPoint remoteIP = new IPEndPoint(IPAddress.Any, Port);
+    //    UdpConnection connection = null;
+    //    try
+    //    {
+    //        int bytesRead = socket.EndReceiveFrom(ar, ref remoteIP);
+    //        if (bytesRead <= 0)
+    //            return;
+
+    //        byte[] bytesReceived = receiveState.Buffer.Take(bytesRead).ToArray();
+
+    //        receiveState.Buffer = new byte[Packet.Size];
+
+    //        EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
+
+    //        socket.BeginReceiveFrom(
+    //            receiveState.Buffer, 0, receiveState.Buffer.Length,
+    //            SocketFlags.None, ref anyIP, ReceiveMessage, receiveState);
+
+    //        Packet packet = Packet.Read(bytesReceived);
+
+    //        if (!Connections.TryGetValue(remoteIP, out connection))
+    //        {
+    //            if (packet.PacketType != PacketType.RequestConnection)
+    //                return;
+
+    //            connection = Connections.GetOrAdd(remoteIP, CreateConnection);
+
+    //            Server.Instance.ConsoleBox.Write(Color.Yellow, "SERVER", remoteIP + " connecting...");
+    //        }
+    //        packet.Connection = connection;
+    //        var player = connection.Player;
+    //        packet.Player = player;
+
+    //        player.IncomingAll.Enqueue(packet);
+
+    //        if ((packet.Reliability & ReliabilityType.Reliable) == ReliabilityType.Reliable)
+    //            player.AckQueue.Enqueue(packet.ID);
+    //    }
+    //    catch (InvalidDataException e)
+    //    {
+    //        // Discard malformed packet.
+    //    }
+    //    catch (SocketException e)
+    //    {
+    //        if (!IsRunning || !ReferenceEquals(socket, Listener))
+    //            return;
+
+    //        Server.Instance.ConsoleBox.Write(
+    //            Color.Red, "SERVER", $"Socket error: {e.SocketErrorCode}");
+    //    }
+    //    catch (ObjectDisposedException) { }
+    //}
+    private static void BeginReceive(Socket socket, UdpConnection receiveState)
+    {
+        receiveState.Buffer = new byte[Packet.Size];
+
+        EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
+
+        socket.BeginReceiveFrom(
+            receiveState.Buffer, 0, receiveState.Buffer.Length,
+            SocketFlags.None, ref anyIP, ReceiveMessage, receiveState);
+    }
+
     static void ReceiveMessage(IAsyncResult ar)
     {
-        //UdpConnection state = (UdpConnection)ar.AsyncState;
-        //EndPoint remoteIP = state.IP;
-        //EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
         UdpConnection receiveState = (UdpConnection)ar.AsyncState;
         Socket socket = receiveState.Socket;
+        var connections = Connections;
 
         if (!IsRunning || !ReferenceEquals(socket, Listener))
             return;
 
         EndPoint remoteIP = new IPEndPoint(IPAddress.Any, Port);
-        UdpConnection connection = null;
+
         try
         {
-            //int bytesRead = Listener.EndReceiveFrom(ar, ref remoteIP);
             int bytesRead = socket.EndReceiveFrom(ar, ref remoteIP);
             if (bytesRead <= 0)
                 return;
 
             byte[] bytesReceived = receiveState.Buffer.Take(bytesRead).ToArray();
 
-            receiveState.Buffer = new byte[Packet.Size];
-
-            EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
-
-            socket.BeginReceiveFrom(
-                receiveState.Buffer, 0, receiveState.Buffer.Length,
-                SocketFlags.None, ref anyIP, ReceiveMessage, receiveState);
+            BeginReceive(socket, receiveState);
 
             Packet packet = Packet.Read(bytesReceived);
 
-            //if (!Connections.TryGetValue(remoteIP, out connection))
-            //{
-            //    // only register new connection if it's a requestplayerid packet type
-            //    if (packet.PacketType != PacketType.RequestConnection)
-            //        return;
+            if (!IsRunning ||
+                !ReferenceEquals(socket, Listener) ||
+                !ReferenceEquals(connections, Connections))
+                return;
 
-            //    Server.Instance.ConsoleBox.Write(Color.Yellow, "SERVER", remoteIP + " connecting...");
-            //    UdpConnection newConnection = CreateConnection(remoteIP);
-            //    connection = newConnection;
-            //}
-            if (!Connections.TryGetValue(remoteIP, out connection))
+            if (!connections.TryGetValue(remoteIP, out UdpConnection connection))
             {
                 if (packet.PacketType != PacketType.RequestConnection)
                     return;
 
-                connection = Connections.GetOrAdd(remoteIP, CreateConnection);
+                connection = connections.GetOrAdd(remoteIP, CreateConnection);
 
-                Server.Instance.ConsoleBox.Write(Color.Yellow, "SERVER", remoteIP + " connecting...");
+                Server.Instance.ConsoleBox.Write(
+                    Color.Yellow, "SERVER", remoteIP + " connecting...");
             }
+
+            if (!IsRunning ||
+                !ReferenceEquals(socket, Listener) ||
+                !ReferenceEquals(connections, Connections))
+                return;
+
             packet.Connection = connection;
             var player = connection.Player;
             packet.Player = player;
@@ -472,7 +536,7 @@ public class Server : NetEndpoint
             if ((packet.Reliability & ReliabilityType.Reliable) == ReliabilityType.Reliable)
                 player.AckQueue.Enqueue(packet.ID);
         }
-        catch (InvalidDataException e)
+        catch (InvalidDataException)
         {
             // Discard malformed packet.
         }
@@ -483,6 +547,18 @@ public class Server : NetEndpoint
 
             Server.Instance.ConsoleBox.Write(
                 Color.Red, "SERVER", $"Socket error: {e.SocketErrorCode}");
+
+            try
+            {
+                BeginReceive(socket, receiveState);
+            }
+            catch (SocketException recoveryError)
+            {
+                Server.Instance.ConsoleBox.Write(
+                    Color.Red, "SERVER",
+                    $"Failed to restart receive loop: {recoveryError.SocketErrorCode}");
+            }
+            catch (ObjectDisposedException) { }
         }
         catch (ObjectDisposedException) { }
     }
@@ -494,7 +570,6 @@ public class Server : NetEndpoint
             Player = newPlayer
         };
         newPlayer.Connection = newConnection;
-        //Connections.TryAdd(newConnection.IP, newConnection);
 
         newConnection.Ping = new System.Diagnostics.Stopwatch();
 
@@ -525,10 +600,6 @@ public class Server : NetEndpoint
                     Instance.Players.Write(w);
                     w.Write(Instance.Speed);
                 }), ReliabilityType.Reliable | ReliabilityType.Ordered));
-
-                //var state = new UdpConnection(pl.Name + " listener", pl.IP) { Buffer = new byte[Packet.Size], Player = pl };
-                //EndPoint ip = state.IP;
-                //Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, ref ip, ReceiveMessage, state);
 
                 PacketPlayerConnecting.Send(Instance, msg.Player);
 

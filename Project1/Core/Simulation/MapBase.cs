@@ -659,6 +659,10 @@ public abstract class MapBase : Inspectable
         }
         return false;
     }
+
+    public AdjacentCellEnumerator GetAdjacent(IntVec3 global)
+        => new(this, global);
+
     public bool TryGetAll(
         IntVec3 global,
         out Chunk chunk,

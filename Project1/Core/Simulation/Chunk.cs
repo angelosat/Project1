@@ -590,6 +590,7 @@ public sealed class Chunk : Inspectable
         }
     }
 
+
     public IEnumerable<(Cell cell, CellId index)> GetAllCellsWithIndex()
     {
         for (int i = 0; i < this.Cells.Length; i++)

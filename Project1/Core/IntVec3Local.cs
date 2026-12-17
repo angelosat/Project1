@@ -4,6 +4,8 @@ using Project1.Framework;
 
 namespace Project1.Core;
 
+
+
 public readonly record struct IntVec3Local
 {
     public readonly int X, Y, Z;

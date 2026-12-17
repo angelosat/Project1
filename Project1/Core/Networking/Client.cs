@@ -146,8 +146,14 @@ public sealed class Client : NetEndpoint
         {
             try
             {
-                var fromdns = Dns.GetHostEntry(address);
-                ipAddress = fromdns.AddressList[0];
+                ipAddress = Dns.GetHostEntry(address).AddressList
+                    .FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
+
+                if (ipAddress is null)
+                {
+                    "no IPv4 address found".ToConsole();
+                    return;
+                }
             }
             catch (Exception)
             {
@@ -155,12 +161,7 @@ public sealed class Client : NetEndpoint
                 return;
             }
         }
-
-        this.PlayerData = playerData;
-        this.PacketsBuffer = new Queue<Packet>();
-        this.Timeout = this.TimeoutLength;
-        this.LastReceivedTime = int.MinValue;
-        this.IsRunning = true;
+        
         this.PlayerData = playerData;
         this.PacketsBuffer = new Queue<Packet>();
         this.Timeout = this.TimeoutLength;

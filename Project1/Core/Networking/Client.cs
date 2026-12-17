@@ -626,13 +626,17 @@ public sealed class Client : NetEndpoint
         try
         {
             UdpConnection state = (UdpConnection)ar.AsyncState;
+            if (!this.IsRunning || !ReferenceEquals(state.Socket, this.Host))
+                return;
             int bytesRead = state.Socket.EndReceive(ar);
+           
             if (bytesRead == Packet.Size)
                 throw new Exception("buffer full");
 
             byte[] bytesReceived = state.Buffer.Take(bytesRead).ToArray();
-            this.Host.BeginReceive(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, this.ReceiveMessage, state);
-
+            //this.Host.BeginReceive(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, this.ReceiveMessage, state);
+            state.Socket.BeginReceive(state.Buffer, 0, state.Buffer.Length,
+                SocketFlags.None, this.ReceiveMessage, state);
             Packet packet = Packet.Read(bytesReceived);
             packet.Player = this.PlayerData;
 

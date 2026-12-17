@@ -571,9 +571,6 @@ public class Server : NetEndpoint
         existing.Ping.Stop();
         "connection closed".ToConsole();
         Instance.Players.Remove(existing.Player);
-        if (existing.Player.IsActive)
-            existing.Player.ControllingEntity.OnDespawn();
-        Instance.DisposeObject(existing.Player.CharacterID);
         PacketPlayerDisconnected.Send(Instance, existing.Player.ID);
     }
 

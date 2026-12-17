@@ -615,11 +615,15 @@ public sealed class Chunk : Inspectable
     public byte GetBlockLight(int x, int y, int z)
         => this.Light[GetCellIndex(x, y, z)].Block;
 
+    public static CellId GetCellIndex(IntVec3 global)
+        => (global.Z << 8) | ((global.Y & 15) << 4) | (global.X & 15);
+
     public static int GetCellIndex(IntVec3Local local)
         => GetCellIndex(local.X, local.Y, local.Z);
 
     public static int GetCellIndex(int x, int y, int z)
         => (z << 8) | (y << 4) | x;// (z * Size + y) * Size + x;
+
     public static int GetCellIndex(float x, float y, float z)
         => GetCellIndex((int)Math.Round(x), (int)Math.Round(y), (int)Math.Round(z));
 
@@ -628,6 +632,7 @@ public sealed class Chunk : Inspectable
 
     public int GetHeightMapValue(int localx, int localy)
         => this.HeightMap[localx][localy];
+
     public Cell GetLocalCell(CellId cellIndex)
       => this.Cells[cellIndex];
 
@@ -642,7 +647,14 @@ public sealed class Chunk : Inspectable
 
         return this.Cells[index];
     }
+    public Cell GetLocalCell(IntVec3 global, out CellId cellId)
+    {
+        cellId = (global.Z << 8)
+                  | ((global.Y & 15) << 4)
+                  | (global.X & 15);
 
+        return this.Cells[cellId];
+    }
     public Cell GetLocalCell(int x, int y, int z)
         => this.Cells[GetCellIndex(x, y, z)];
 
@@ -851,6 +863,12 @@ public sealed class Chunk : Inspectable
 
     public void SetSkylight(IntVec3Local local, byte value)
         => this.SetSkylight(local.X, local.Y, local.Z, value);
+
+    public void SetSkylight(CellId index, IntVec3 global, byte value)
+    {
+        this.Light[index].Sky = value;
+        this.InvalidateLight(global);
+    }
     public void SetSkylight(PositionQuery pos, byte value)
     {
         this.Light[pos.CellIndex].Sky = value;

@@ -660,6 +660,39 @@ public abstract class MapBase : Inspectable
     public bool TryGetAll(
         IntVec3 global,
         out Chunk chunk,
+        out Cell cell,
+        out CellId cellIndex)
+    {
+        if (global.Z < 0 || global.Z >= MaxHeight)
+        {
+            chunk = null;
+            cell = null;
+            cellIndex = default;
+            return false;
+        }
+
+        int chunkX = global.X >> 4;
+        int chunkY = global.Y >> 4;
+
+        if (!this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk))
+        {
+            cell = null;
+            cellIndex = default;
+            return false;
+        }
+
+        //cellIndex = (global.Z << 8)
+        //          | ((global.Y & 15) << 4)
+        //          | (global.X & 15);
+
+        //cell = chunk.Cells[cellIndex];
+        cell = chunk.GetLocalCell(global, out cellIndex);
+
+        return true;
+    }
+    public bool TryGetAll(
+        IntVec3 global,
+        out Chunk chunk,
         out Cell cell)
     {
         if (global.Z < 0 || global.Z >= MaxHeight)
@@ -685,7 +718,7 @@ public abstract class MapBase : Inspectable
 
         //cell = chunk.Cells[index];
         // why not use chunk.GetLocalCell ?
-        cell = chunk.GetLocalCell(global);
+        cell = chunk.GetLocalCell(global, out _);
         return true;
     }
     internal bool IsStandableIn(Vector3 global)

@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- change the lighting cache to also use cell indices instead of a intvec3local dictionary
 - chat/debug window
 - connection/desconnectino notifications
 - speed indicators for other players

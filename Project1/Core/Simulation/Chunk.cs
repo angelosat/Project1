@@ -634,6 +634,15 @@ public sealed class Chunk : Inspectable
     public Cell GetLocalCell(IntVec3Local local)
         => this.Cells[GetCellIndex(local)];
 
+    public Cell GetLocalCell(IntVec3 global)
+    {
+        int index = (global.Z << 8)
+                  | ((global.Y & 15) << 4)
+                  | (global.X & 15);
+
+        return this.Cells[index];
+    }
+
     public Cell GetLocalCell(int x, int y, int z)
         => this.Cells[GetCellIndex(x, y, z)];
 

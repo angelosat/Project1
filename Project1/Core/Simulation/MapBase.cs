@@ -657,6 +657,37 @@ public abstract class MapBase : Inspectable
         }
         return false;
     }
+    public bool TryGetAll(
+        IntVec3 global,
+        out Chunk chunk,
+        out Cell cell)
+    {
+        if (global.Z < 0 || global.Z >= MaxHeight)
+        {
+            chunk = null;
+            cell = null;
+            return false;
+        }
+
+        int chunkX = global.X >> 4;
+        int chunkY = global.Y >> 4;
+
+        if (!this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk))
+        {
+            cell = null;
+            return false;
+        }
+
+        //int localX = global.X & 15;
+        //int localY = global.Y & 15;
+
+        //int index = (global.Z << 8) | (localY << 4) | localX;
+
+        //cell = chunk.Cells[index];
+        // why not use chunk.GetLocalCell ?
+        cell = chunk.GetLocalCell(global);
+        return true;
+    }
     internal bool IsStandableIn(Vector3 global)
     {
         var pos = global.Below();

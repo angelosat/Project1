@@ -1189,9 +1189,14 @@ public abstract class MapBase : Inspectable
         for (int i = 0; i < count; i++)
         {
             var n = global + IntVec3.AdjacentIntVec3[i];
-            var ncell = this.GetCell(n);
-            //if (ncell is not null && !ncell.Opaque)
-            if (ncell is not null && !ncell.Block.HidingAdjacent)
+
+            //var ncell = this.GetCell(n);
+            ////if (ncell is not null && !ncell.Opaque)
+            //if (ncell is not null && !ncell.Block.HidingAdjacent)
+            //    return true;
+
+            if (this.TryGetAll(n, out _, out var ncell, out CellId _) &&
+                !ncell.Block.HidingAdjacent)
                 return true;
         }
         return false;

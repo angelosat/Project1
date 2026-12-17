@@ -23,7 +23,7 @@ namespace Project1.Core.UI
             Task.Factory.StartNew(() =>
             {
                 var i = 0;
-                while(LoadingTasks.Any())
+                while(LoadingTasks.Count != 0)
                 {
                     var task = LoadingTasks.Dequeue();
                     loadingDialog.Refresh(string.Format(task.Label, i, count), i / (float)count);

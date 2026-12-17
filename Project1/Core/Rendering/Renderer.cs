@@ -13,6 +13,7 @@ using Project1.Framework.Input;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -591,16 +592,28 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     private void DrawOpaquePass(RenderContext ctx, IEnumerable<Chunk> visibleChunks)
     {
         Effect.Parameters["HideWalls"].SetValue(ctx.View.HideWalls);
+        Stopwatch sw = null;
+        if (visibleChunks.Any(c => !c.Valid))
+            sw = Stopwatch.StartNew();
+        var chunksBuilt = 0;
         foreach (var chunk in visibleChunks)
         {
             // TODO: DONT BUILD TOP SLICE TWICE!
             if (!chunk.Valid)
+            {
                 chunk.Build(ctx);
+                chunksBuilt++;
+            }
             this.ApplyChunkTransform(chunk, ctx.View);
  
             Effect.CurrentTechnique.Passes["Pass1"].Apply();
 
             chunk.DrawOpaqueLayers(ctx.View); // TODO: is it faster to pass only the effectparameters?
+        }
+        if(sw is not null)
+        {
+            sw.Stop();
+            $"{chunksBuilt} chunks built in {sw.ElapsedMilliseconds} ms".ToConsole();
         }
     }
     private void DrawTransparentPass(

@@ -41,9 +41,9 @@ sealed class BlockChair : Block
     {
         return Orientations[0];
     }
-    public override MyVertex[] Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
+    public override void /*MyVertex[]*/ Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         DrawShadow(canvas.NonOpaque, global, view, screenBounds, sunlight, blocklight, fog, tint, depth);
-        return base.Draw(canvas, chunk, global, view, screenBounds, sunlight, blocklight, fog, tint, depth, 0, variation, data, mat);
+        /*return*/ base.Draw(canvas, chunk, global, view, screenBounds, sunlight, blocklight, fog, tint, depth, 0, variation, data, mat);
     }
 }

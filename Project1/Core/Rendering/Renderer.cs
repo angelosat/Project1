@@ -142,7 +142,9 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     
     public bool DrawCell(Canvas canvas, MapView view, Chunk chunk, IntVec3Local local)
     {
-        var block = chunk.GetBlock(local);
+        //var block = chunk.GetBlock(local);
+        var cell = chunk.GetLocalCell(local);
+        var block = cell.Block;
         if (block is BlockAir)
             throw new Exception(); /// drawcell should never be called for air blocks, there are problems elsewhere
 
@@ -158,8 +160,9 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         var finalFogColor = Color.Transparent; // i calculate fog inside the shader from now on
         //var isDiscovered = !map.IsUndiscovered(global);
 
-        block.Draw(canvas, chunk, global, view, screenBoundsVector4, light.Sun, light.Block, finalFogColor, Color.White, depth);//.Variation, cell.Orientation, cell.BlockData, cell.Material);
-
+        //block.Draw(canvas, chunk, global, view, screenBoundsVector4, light.Sun, light.Block, finalFogColor, Color.White, depth);//.Variation, cell.Orientation, cell.BlockData, cell.Material);
+        block.Draw(canvas, chunk, global, view, screenBoundsVector4,
+            light.Sun, light.Block, finalFogColor, Color.White, depth, cell);
         return true;
     }
     static readonly Color CellSelectionTint = Color.White * .5f;

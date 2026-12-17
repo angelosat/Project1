@@ -216,7 +216,7 @@ public sealed class BlockDoor : Block
         sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[ori], zoom, fog, Color.White, sunlight, blocklight, depth);
     }
 
-    public override MyVertex[] Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
+    public override void/*MyVertex[]*/ Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         Read(data, out bool locked, out bool open, out int part);
         int ori = orientation - view.Rotation + (open ? 1 : 0); // FASTER???
@@ -224,7 +224,7 @@ public sealed class BlockDoor : Block
             ori += 4;
         else
             ori %= 4;
-        return canvas.Opaque.DrawBlock(Atlas.Texture, screenBounds, Orientations[ori], view.Zoom, fog, Color.White, sunlight, blocklight, depth, this, global);
+        /*return*/ canvas.Opaque.DrawBlock(Atlas.Texture, screenBounds, Orientations[ori], view.Zoom, fog, Color.White, sunlight, blocklight, depth, this, global);
     }
     public override void DrawPreview(MySpriteBatch sb, IntVec3 global, MapView view, Color tint, byte data, MaterialDef material, int variation = 0, int orientation = 0)
     {

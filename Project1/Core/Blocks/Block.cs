@@ -591,42 +591,42 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
 
         sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[Math.Min(cell.Variation, this.Variations.Count - 1)], zoom, fog, tint, sunlight, blocklight, depth, this);
     }
-    public virtual MyVertex[] Draw(MySpriteBatch sb, Vector3 blockCoordinates, float zoom, int rotation, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
+    public virtual void/*MyVertex[]*/ Draw(MySpriteBatch sb, Vector3 blockCoordinates, float zoom, int rotation, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         if (this == BlockDefOf.Air.Block)
-            return null;
+            return /*null*/;
 
         var material = this.DrawMaterialColor ? mat.ColorVector : DefaultColorVector;// this.GetColorVector(data);
 
         var token = this.GetToken(variation, orientation, rotation, data);// maybe change the method to accept double so i don't have to cast the camera rotation to int?
-        return sb.DrawBlock(Atlas.Texture, screenBounds,
+        /*return*/ sb.DrawBlock(Atlas.Texture, screenBounds,
             token,
             zoom, fog, tint, material, sunlight, blocklight, Vector4.Zero, depth, this, blockCoordinates);
 
     }
-    public virtual MyVertex[] Draw(MySpriteBatch sb, Vector3 blockCoordinates, Camera camera, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
+    public virtual void Draw(MySpriteBatch sb, Vector3 blockCoordinates, Camera camera, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         if (this == BlockDefOf.Air.Block)
-            return null;
+            return /*null*/;
 
         var material = this.DrawMaterialColor ? mat.ColorVector : DefaultColorVector;// this.GetColorVector(data);
 
         var token = this.GetToken(variation, orientation, (int)camera.Rotation, data);// maybe change the method to accept double so i don't have to cast the camera rotation to int?
-        return sb.DrawBlock(Atlas.Texture, screenBounds,
+        /*return*/ sb.DrawBlock(Atlas.Texture, screenBounds,
             token,
             camera.Zoom, fog, tint, material, sunlight, blocklight, Vector4.Zero, depth, this, blockCoordinates);
 
     }
-    public virtual MyVertex[] Draw(Chunk chunk, IntVec3 blockCoordinates, Camera camera, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
+    public virtual void/*MyVertex[]*/ Draw(Chunk chunk, IntVec3 blockCoordinates, Camera camera, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         if (this == BlockDefOf.Air.Block)
-            return null;
+            return /*null*/;
 
         //var material = this.GetColorVector(data);
         var material = this.DrawMaterialColor ? mat.ColorVector : DefaultColorVector;// this.GetColorVector(data);
 
         var token = this.GetToken(variation, orientation, (int)camera.Rotation, data);// maybe change the method to accept double so i don't have to cast the camera rotation to int?
-        return chunk.Canvas.Opaque.DrawBlock(Atlas.Texture, screenBounds,
+        /*return*/ chunk.Canvas.Opaque.DrawBlock(Atlas.Texture, screenBounds,
             token,
             camera.Zoom, fog, tint, material, sunlight, blocklight, Vector4.Zero, depth, this, blockCoordinates);
     }
@@ -643,23 +643,23 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         if (cell.Damage > 0)
             DrawCracks(canvas.Opaque, global, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Damage);
     }
-    public virtual MyVertex[] Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
+    public virtual void/*MyVertex[]*/ Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         if (this == BlockDefOf.Air.Block)
-            return null;
+            return /*null*/;
 
         //var material = this.GetColorVector(data);
         var material = this.DrawMaterialColor ? mat.ColorVector : DefaultColorVector;// this.GetColorVector(data);
 
         var mesh = this.Opaque ? canvas.Opaque : canvas.NonOpaque;
 
-        if (this.IsRoomBorder && 
-            chunk.Map.Town.RoomManager.GetRoomBorderAt(global) is Room room && 
+        if (this.IsRoomBorder &&
+            chunk.Map.Town.RoomManager.GetRoomBorderAt(global) is Room room &&
             room.IsWallHidable(global, view.Camera.RotationReverse))
             mesh = canvas.WallHidable;
 
         var token = this.GetToken(variation, orientation, (int)view.Rotation, data);// maybe change the method to accept double so i don't have to cast the camera rotation to int?
-        return mesh.DrawBlock(Atlas.Texture, screenBounds,
+        /*return*/ mesh.DrawBlock(Atlas.Texture, screenBounds,
             token,
             view.Zoom, fog, tint, material, sunlight, blocklight, Vector4.Zero, depth, this, global);
     }
@@ -796,9 +796,9 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
 
     static readonly AtlasDepthNormals.Node.Token Token = Atlas.Load("blocks/blockunknown", BlockDepthMap, NormalMap);
 
-    public static MyVertex[] DrawUnknown(MySpriteBatch opaquemesh, Vector3 blockCoordinates, Camera camera, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth)
+    public static void /*MyVertex[]*/ DrawUnknown(MySpriteBatch opaquemesh, Vector3 blockCoordinates, Camera camera, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth)
     {
-        return opaquemesh.DrawBlock(Atlas.Texture, screenBounds,
+        /*return*/ opaquemesh.DrawBlock(Atlas.Texture, screenBounds,
             Token,
             camera.Zoom, fog, tint, Vector4.One, sunlight, blocklight, Vector4.Zero, depth, null, blockCoordinates);
     }

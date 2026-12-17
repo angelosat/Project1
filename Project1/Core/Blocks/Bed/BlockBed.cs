@@ -132,7 +132,7 @@ sealed class BlockBed : Block
         var part = origin == IntVec3.Zero ? Part.Top : Part.Bottom;
         return this.Parts[(int)part][(cell.Orientation + cameraRotation) % 4];
     }
-    public override MyVertex[] Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
+    public override void /*MyVertex[]*/ Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         var map = chunk.Map;
         var origin = Cell.GetOrigin(map, global);// map.GetCell(global)
@@ -142,7 +142,7 @@ sealed class BlockBed : Block
         var comp = chunk.Map.GetBlockComp<BlockBedComp>(origin);
         var col = comp.GetColorFromType();
 
-        return canvas.NonOpaque.DrawBlock(Block.Atlas.Texture, screenBounds, token, view.Zoom, fog, col /*Color.White*/, sunlight, blocklight, depth, this, global);
+        /*return*/ canvas.NonOpaque.DrawBlock(Block.Atlas.Texture, screenBounds, token, view.Zoom, fog, col /*Color.White*/, sunlight, blocklight, depth, this, global);
     }
     public override void DrawPreview(MySpriteBatch sb, IntVec3 global, MapView view, Color tint, byte data, MaterialDef material, int variation = 0, int orientation = 0)
     {

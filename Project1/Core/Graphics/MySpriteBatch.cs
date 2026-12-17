@@ -317,9 +317,13 @@ public sealed class MySpriteBatch
 
         //  ensure space for my vertices and indices.
         //this.EnsureSpace(6, 4);
-        if (indexCount + 6 >= indices.Length)
+        //if (indexCount + 6 >= indices.Length)
+        //    Array.Resize(ref indices, Math.Max(indexCount + 6, indices.Length * 2));
+        //if (vertexCount + 4 >= vertices.Length)
+        //    Array.Resize(ref vertices, Math.Max(vertexCount + 4, vertices.Length * 2));
+        if (indexCount + 6 > indices.Length)
             Array.Resize(ref indices, Math.Max(indexCount + 6, indices.Length * 2));
-        if (vertexCount + 4 >= vertices.Length)
+        if (vertexCount + 4 > vertices.Length)
             Array.Resize(ref vertices, Math.Max(vertexCount + 4, vertices.Length * 2));
 
         //  add the new indices
@@ -351,9 +355,9 @@ public sealed class MySpriteBatch
 
         //  ensure space for my vertices and indices.
         //this.EnsureSpace(6, 4);
-        if (indexCount + 6 >= indices.Length)
+        if (indexCount + 6 > indices.Length)
             Array.Resize(ref indices, Math.Max(indexCount + 6, indices.Length * 2));
-        if (vertexCount + 4 >= vertices.Length)
+        if (vertexCount + 4 > vertices.Length)
             Array.Resize(ref vertices, Math.Max(vertexCount + 4, vertices.Length * 2));
 
         //  add the new indices
@@ -392,9 +396,9 @@ public sealed class MySpriteBatch
 
         //  ensure space for my vertices and indices.
         //this.EnsureSpace(6, 4);
-        if (indexCount + 6 >= indices.Length)
+        if (indexCount + 6 > indices.Length)
             Array.Resize(ref indices, Math.Max(indexCount + 6, indices.Length * 2));
-        if (vertexCount + 4 >= vertices.Length)
+        if (vertexCount + 4 > vertices.Length)
             Array.Resize(ref vertices, Math.Max(vertexCount + 4, vertices.Length * 2));
 
         //  add the new indices
@@ -427,9 +431,9 @@ public sealed class MySpriteBatch
 
         //  ensure space for my vertices and indices.
         //this.EnsureSpace(6, 4);
-        if (indexCount + 6 >= indices.Length)
+        if (indexCount + 6 > indices.Length)
             Array.Resize(ref indices, Math.Max(indexCount + 6, indices.Length * 2));
-        if (vertexCount + 4 >= vertices.Length)
+        if (vertexCount + 4 > vertices.Length)
             Array.Resize(ref vertices, Math.Max(vertexCount + 4, vertices.Length * 2));
 
         //  add the new indices
@@ -453,32 +457,32 @@ public sealed class MySpriteBatch
             new Vector3(dstRectangle.X, dstRectangle.W, depth)
             , tint, sunLight, blockLight, token.BottomLeftUV);
     }
-    public MyVertex[] DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Vector4 sunLight, Vector4 blockLight, float depth, Block block)
+    public void /*MyVertex[]*/ DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Vector4 sunLight, Vector4 blockLight, float depth, Block block)
     {
-        return this.DrawBlock(texture, screenBounds, token, scale, fog, tint, Color.White, sunLight, blockLight, Color.Transparent.ToVector4(), depth, block);
+        /*return*/ this.DrawBlock(texture, screenBounds, token, scale, fog, tint, Color.White, sunLight, blockLight, Color.Transparent.ToVector4(), depth, block);
     }
-    public MyVertex[] DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Vector4 sunLight, Vector4 blockLight, float depth, Block block, Vector3 blockcoords)
+    public void /*MyVertex[] */DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Vector4 sunLight, Vector4 blockLight, float depth, Block block, Vector3 blockcoords)
     {
-        return this.DrawBlock(texture, screenBounds, token, scale, fog, tint, Color.White, sunLight, blockLight, Color.Transparent.ToVector4(), depth, block, blockcoords);
+        /*return*/ this.DrawBlock(texture, screenBounds, token, scale, fog, tint, Color.White, sunLight, blockLight, Color.Transparent.ToVector4(), depth, block, blockcoords);
     }
-    public MyVertex[] DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Color material, Vector4 sunLight, Vector4 blockLight, Vector4 water, float depth, Block block)
+    public void /*MyVertex[]*/ DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Color material, Vector4 sunLight, Vector4 blockLight, Vector4 water, float depth, Block block)
     {
-        return this.DrawBlock(texture, screenBounds, token, scale, fog, tint, material.ToVector4(), sunLight, blockLight, water, depth, block, Vector3.Zero);
+        /*return*/ this.DrawBlock(texture, screenBounds, token, scale, fog, tint, material.ToVector4(), sunLight, blockLight, water, depth, block, Vector3.Zero);
     }
-    public MyVertex[] DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Color material, Vector4 sunLight, Vector4 blockLight, Vector4 water, float depth, Block block, IntVec3 blockcoords)
+    public void DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Color material, Vector4 sunLight, Vector4 blockLight, Vector4 water, float depth, Block block, IntVec3 blockcoords)
     {
-        return this.DrawBlock(texture, screenBounds, token, scale, fog, tint, material.ToVector4(), sunLight, blockLight, water, depth, block, blockcoords);
+        /*return*/ this.DrawBlock(texture, screenBounds, token, scale, fog, tint, material.ToVector4(), sunLight, blockLight, water, depth, block, blockcoords);
     }
-    public MyVertex[] DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Vector4 material, Vector4 sunLight, Vector4 blockLight, Vector4 water, float depth, Block block, IntVec3 blockCoords)
+    public void DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Vector4 material, Vector4 sunLight, Vector4 blockLight, Vector4 water, float depth, Block block, IntVec3 blockCoords)
     {
         if (this.texture != null && this.texture != texture)
             this.Flush();
         this.texture = texture;
 
         //  ensure space for my vertices and indices.
-        if (indexCount + 6 >= indices.Length)
+        if (indexCount + 6 > indices.Length)
             Array.Resize(ref indices, Math.Max(indexCount + 6, indices.Length * 2));
-        if (vertexCount + 4 >= vertices.Length)
+        if (vertexCount + 4 > vertices.Length)
             Array.Resize(ref vertices, Math.Max(vertexCount + 4, vertices.Length * 2));
 
         //  add the new indices
@@ -505,7 +509,7 @@ public sealed class MySpriteBatch
         vertices[vertexCount++] = vertex2; 
         vertices[vertexCount++] = vertex3; 
         vertices[vertexCount++] = vertex4;
-        return [vertex1, vertex2, vertex3, vertex4];
+        //return [vertex1, vertex2, vertex3, vertex4];
     }
    
     Vector2 GetUV(float x, float y)
@@ -516,9 +520,9 @@ public sealed class MySpriteBatch
     void EnsureSpace(int indexSpace, int vertexSpace)
     {
         // it doubles the size
-        if (indexCount + indexSpace >= indices.Length)
+        if (indexCount + indexSpace > indices.Length)
             Array.Resize(ref indices, Math.Max(indexCount + indexSpace, indices.Length * 2));
-        if (vertexCount + vertexSpace >= vertices.Length)
+        if (vertexCount + vertexSpace > vertices.Length)
             Array.Resize(ref vertices, Math.Max(vertexCount + vertexSpace, vertices.Length * 2));
     }
 

@@ -17,7 +17,7 @@ using System.Linq;
 
 namespace Project1.Core;
 
-class GameModeStaticMaps : GameMode
+sealed class GameModeStaticMaps : GameMode
 {
     readonly CommandParserMap Parser = new();
 
@@ -123,11 +123,6 @@ class GameModeStaticMaps : GameMode
         player.SentChunks.Remove((server.World.Get(mapid), ch));
         if (player.SentChunks.Count == 0 && player.PendingChunks.Count == 0)
             player.SendSnapshots = true;
-        //var player = server.GetPlayer(playerid);
-        //player.SentChunks.Remove(vec);
-        //if (player.SentChunks.Count == 0 && player.PendingChunks.Count == 0)
-        //    player.SendSnapshots = true;
-
     }
     internal override void MapsReceived(Client client)
     {
@@ -137,24 +132,7 @@ class GameModeStaticMaps : GameMode
     {
         this.SendPendingChunks(server);
     }
-    //private void SendPendingChunks(Server server)
-    //{
-    //    foreach (var pl in server.Players?.GetList())
-    //    {
-    //        if (pl.SentChunks.Count > 0)
-    //            continue;
-
-    //        if (pl.PendingChunks.Count == 0)
-    //            continue;
-    //        var pending = pl.PendingChunks;
-    //        var first = pending.First();
-    //        pending.Remove(first.Key);
-    //        pl.SentChunks.Add(first.Key);
-    //        //PacketChunk.Send(server, first.Key.MapCoords, first.Key.Map, first.Value, pl);
-    //        PacketChunk.Send(server, first.Key.map, first.Value, pl);
-    //        ("sending chunk " + first.Key.ToString()).ToConsole();
-    //    }
-    //}
+  
     private void SendPendingChunks(Server server)
     {
         foreach (var pl in server.Players?.GetList())
@@ -215,14 +193,4 @@ class GameModeStaticMaps : GameMode
     {
         throw new System.NotImplementedException();
     }
-
-    //internal override IEnumerable<(string label, Action<WorldBase> world)> GetInitTasks()
-    //{
-    //    yield return ("Generating factions", this.GenerateFactions);
-    //}
-
-    //void GenerateFactions(WorldBase world)
-    //{
-    //    var factionsComp = world.Factions;
-    //}
 }

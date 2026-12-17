@@ -83,7 +83,6 @@ public class Server : NetEndpoint
         this._tick++;
     }
 
-    //public override MapBase Map { get; set; }
     public override WorldBase World { get; set; }
     public static int Port = 5541;
     static Socket Listener;
@@ -106,7 +105,6 @@ public class Server : NetEndpoint
         Instance.Players = new PlayerList(Instance);
         IsRunning = false;
         Instance.World = null;
-        //Instance.Map = null;
         Connections = new ConcurrentDictionary<EndPoint, UdpConnection>();
         Instance.Speed = 0;
     }
@@ -158,8 +156,6 @@ public class Server : NetEndpoint
         HandleIncoming();
         HandleIncomingOrdered();
         GameMode.Current?.Update(Instance);
-        //if (Instance.Map is null)
-        //    return;
         if (Instance.IsSaving)
             return;
         var lastTick = this.CurrentTick;
@@ -168,25 +164,6 @@ public class Server : NetEndpoint
         this.WritePlayerSpecificNew();
         this.FlushStreams(false);
         this.SendPackets();
-
-        //if (!IsRunning)
-        //    return;
-        //HandleIncoming();
-        //HandleIncomingOrdered();
-        //GameMode.Current?.Update(Instance);
-        //if (Instance.Map is null)
-        //    return;
-        //if (!Instance.IsSaving)
-        //{
-        //    var lastTick = this.CurrentTick;
-        //    this.TickMaps();
-        //    //this.Map.Validate();
-        //    //this.Snapshots.Flush(this, this.EntitiesChangedSinceLastSnapshot);
-        //    this.FlushSnapshots(lastTick);
-        //}
-        //this.WritePlayerSpecificNew();
-        //this.FlushStreams(false);
-        //this.SendPackets();
     }
     private void WritePlayerSpecificNew()
     {
@@ -430,48 +407,7 @@ public class Server : NetEndpoint
     }
     
     static ConcurrentDictionary<EndPoint, UdpConnection> Connections = new();
-    //static void ReceiveMessage(IAsyncResult ar)
-    //{
-    //    UdpConnection state = (UdpConnection)ar.AsyncState;
-    //    EndPoint remoteIP = state.IP;
-    //    EndPoint anyIP = new IPEndPoint(IPAddress.Any, Port);
-    //    try
-    //    {
-    //        Packet packet = Packet.Read(state.Buffer);
-    //        int bytesReceived = Listener.EndReceiveFrom(ar, ref remoteIP);
-
-    //        state.Buffer = new byte[Packet.Size];
-    //        Listener.BeginReceiveFrom(state.Buffer, 0, state.Buffer.Length, SocketFlags.None, ref anyIP, ReceiveMessage, state);
-
-    //        if (!Connections.TryGetValue(remoteIP, out state))
-    //        {
-    //            // only register new connection if it's a requestplayerid packet type
-    //            if (packet.PacketType != PacketType.RequestConnection)
-    //            {
-    //                //throw new Exception("Invalid sender");
-    //                return;
-    //            }
-    //            Server.Instance.ConsoleBox.Write(Color.Yellow, "SERVER", remoteIP + " connecting...");
-    //            UdpConnection newConnection = CreateConnection(remoteIP);
-    //            state = newConnection;
-    //        }
-
-    //        packet.Connection = state;
-    //        var player = state.Player;
-    //        packet.Player = player;
-
-    //        player.IncomingAll.Enqueue(packet);
-
-    //        if ((packet.Reliability & ReliabilityType.Reliable) == ReliabilityType.Reliable)
-    //            player.AckQueue.Enqueue(packet.ID);
-    //    }
-    //    catch (SocketException)
-    //    {
-    //        // this is thrown (at least) twice because the client sends 2 packets per frame (reliable+unreliable) + any resent reliable packets
-    //        CloseConnection(state);
-    //    }
-    //    catch (ObjectDisposedException) { }
-    //}
+    
     static void ReceiveMessage(IAsyncResult ar)
     {
         UdpConnection state = (UdpConnection)ar.AsyncState;
@@ -660,20 +596,11 @@ public class Server : NetEndpoint
    
     public void AddMap(MapBase map)
     {
-        //if(this.Map is not null)
-        //{
-        //    Registry.MapEventHooksServer.UnHook(this.Map.Events);
-        //}
-        //this.Map = map;
-        //this.World = map.World;
-        //this.World.Net = this;
         Registry.MapEventHooksServer.HookTo(map.Events);
-        //Registry.WorldEventHooksServer.HookTo(map.World.Events);
         foreach (var obj in map.World.Entities)
             obj.Value.OnMapLoaded(map);
         map.ResolveReferences();
         Random = new RandomThreaded(map.Random);
-        //this.MainViewport = new(map, map.Camera);
         map.Validate();
     }
     internal void UnloadMap(MapId mapid)
@@ -692,7 +619,6 @@ public class Server : NetEndpoint
     {
         var map = this.World.Get(mapid);
         var camera = new Camera();
-        //var renderer = new Renderer();
         var bounds = Game1.Bounds;
         this.MainView = new(bounds.Width, bounds.Height, map, camera);//, renderer);
         return this.MainView;

@@ -1,7 +1,6 @@
 ﻿using Project1.Core.Simulation;
 using Project1.Framework;
 using System;
-using System.Linq;
 
 namespace Project1.Core.Networking.Simulation;
 
@@ -30,8 +29,7 @@ class PacketMap
     {
         var r = packet.PacketReader;
         var client = net as Client;
-        //if (client.Map is not null)
-        //    throw new Exception("map already received");
+
         if (client.World is null)
             throw new Exception("map received before world");
         int count = r.ReadInt32();
@@ -49,11 +47,5 @@ class PacketMap
             GameMode.Current.MapReceived(map);
         }
         GameMode.Current.MapsReceived(client);
-        //StaticMap map = StaticMap.ReadData(client, r);
-        //if(client.World.Maps.Any(m=>m.ID == map.ID))
-        //    throw new Exception("map already received");
-        //map.World = client.World as StaticWorld;
-        //client.PendingMaps.Add(map.ID, map);
-        //GameMode.Current.MapReceived(map);
     }
 }

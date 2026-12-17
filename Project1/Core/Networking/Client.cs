@@ -1,5 +1,4 @@
 ﻿using Microsoft.Xna.Framework;
-using Project1.Core.Components;
 using Project1.Core.Entities;
 using Project1.Core.Input;
 using Project1.Core.Loot;
@@ -51,11 +50,6 @@ public sealed class Client : NetEndpoint
     public long NextPacketID => this._packetID++;
     private long RemoteSequence = 0;
 
-    //public override MapBase Map
-    //{
-    //    set => Engine.Map = value;
-    //    get => Engine.Map;
-    //}
     public override WorldBase World { get; set; }
 
     private readonly int TimeoutLength = Ticks.PerSecond * 2;
@@ -63,19 +57,11 @@ public sealed class Client : NetEndpoint
 
     private const int OrderedReliablePacketsHistoryCapacity = 64;
     private readonly Queue<Packet> OrderedReliablePacketsHistory = new(OrderedReliablePacketsHistoryCapacity);
-    //readonly List<IPresentationSystem> _systems = [];
     private Client()
     {
         Registry.EndpointHooks.HookTo(this.Events);
         this.ChatService = new(this);
 
-        //foreach (var type in AppDomain.CurrentDomain.GetAssemblies().SelectMany(a => a.GetTypes()))
-        //{
-        //    if (typeof(IPresentationSystem).IsAssignableFrom(type) && !type.IsAbstract)
-        //        _systems.Add((IPresentationSystem)Activator.CreateInstance(type));
-        //}
-        //foreach (var sys in _systems)
-        //    sys.Init();
     }
     SnapshotManager Snapshots = new();
     public PlayerData PlayerData;
@@ -87,16 +73,14 @@ public sealed class Client : NetEndpoint
     private readonly MyPriorityQueue<long, Packet> IncomingOrderedReliable = new();
     private readonly MyPriorityQueue<long, Packet> IncomingSynced = new();
     private ConcurrentDictionary<Vector2, ConcurrentQueue<Action<Chunk>>> ChunkCallBackEvents;
-    //private TimeSpan ClientClock = new();
     private double LastReceivedTime = int.MinValue;
     public static bool IsSaving;
     internal Dictionary<MapId, MapBase> PendingMaps = [];
-    //public override TimeSpan Clock => this.ClientClock;
 
 
-    public BinaryWriter OutgoingStreamUnreliable => this.GetStream(ReliabilityType.Unreliable).Writer;// this[ReliabilityType.Unreliable];
-    public BinaryWriter OutgoingStreamOrderedReliable => this.GetStream(ReliabilityType.OrderedReliable).Writer;// this[ReliabilityType.OrderedReliable];
-    public BinaryWriter OutgoingStreamReliable => this.GetStream(ReliabilityType.Reliable).Writer;// this[ReliabilityType.Reliable];
+    public BinaryWriter OutgoingStreamUnreliable => this.GetStream(ReliabilityType.Unreliable).Writer;
+    public BinaryWriter OutgoingStreamOrderedReliable => this.GetStream(ReliabilityType.OrderedReliable).Writer;
+    public BinaryWriter OutgoingStreamReliable => this.GetStream(ReliabilityType.Reliable).Writer;
 
     public override BinaryWriter GetOutgoingStreamOrderedReliable()
     {
@@ -114,16 +98,6 @@ public sealed class Client : NetEndpoint
     /// </summary>
     public override int Speed { get => this._Speed; protected set => this._Speed = value; }
 
-    //public void Disconnect()
-    //{
-    //    this.IsRunning = false;
-    //    Instance.World = null;
-    //    //Engine.Map = null;
-    //    this.Timeout = -1;
-    //    Packet.Create(this.NextPacketID, PacketType.PlayerDisconnected).BeginSendTo(this.Host, this.RemoteIP, a => { });
-    //    this.IncomingAll = new ConcurrentQueue<Packet>();
-    //    this.PacketsBuffer = new Queue<Packet>();
-    //}
     public void Disconnect()
     {
         this.IsRunning = false;
@@ -147,15 +121,12 @@ public sealed class Client : NetEndpoint
         "receiving pakets from server timed out".ToConsole();
         this.Timeout = -1;
         this.World = null;
-        //Engine.Map = null;
         this.IncomingAll = new ConcurrentQueue<Packet>();
         this.PacketsBuffer = new Queue<Packet>();
 
         ScreenManager.GameScreens.Clear();
         ScreenManager.Add(MainScreen.Instance);
-        //this.EventOccured((int)Message.Types.ServerNoResponse);
         this.Events.Post(new ServerConnectionFailedEvent());
-        //this.ClientClock = new TimeSpan();
     }
 
     public void Connect(string address, string playername, AsyncCallback callBack)
@@ -187,7 +158,6 @@ public sealed class Client : NetEndpoint
         this.MainView = null;
         this.World = null;
         this.IncomingAll = new ConcurrentQueue<Packet>();
-        //this.ClientClock = new TimeSpan();
         this.Players = new PlayerList(this);
         if (this.Host != null)
             this.Host.Close();
@@ -239,29 +209,6 @@ public sealed class Client : NetEndpoint
         this.HandleOrderedReliablePackets();
         GameMode.Current?.Update(Instance);
 
-        //var activeMaps = this.World?.Maps ?? [];
-        //if (activeMaps.Count > 0)
-        //{
-        //    foreach (var map in activeMaps)
-        //    {
-        //        var size = map.GetSizeInChunks();
-        //        var maxChunks = size * size;
-        //        if (map.ActiveChunks.Count == maxChunks && !IsSaving)
-        //        {
-        //            //map.Validate();
-        //            //this.ApplyEntitySnapshots();
-        //            this.Snapshots.ApplyEntitySnapshots(this.World, this.CurrentTick);
-        //            while (this.CurrentTick + ClientTickDelay < this.TickTarget)
-        //            {
-        //                // moved this here because on speed > 0 the map wasn't ticked and logic wasn't executed between handling consecutive tick packets
-        //                this.HandleBufferedPackets();
-        //                this._tick++;
-        //                this.TickMaps();
-        //            }
-        //        }
-        //    }
-        //}
-
         var activeMaps = this.World?.Maps ?? [];
         if (activeMaps.Count > 0)
         {
@@ -282,12 +229,10 @@ public sealed class Client : NetEndpoint
                     var maxChunks = size * size;
                     if (map.ActiveChunks.Count == maxChunks && !IsSaving)
                     {
-                        //this.ApplyEntitySnapshots();
                         this.Snapshots.ApplyEntitySnapshots(this.World, this.CurrentTick);
                         // moved this here because on speed > 0 the map wasn't ticked and logic wasn't executed between handling consecutive tick packets
                         map.UpdateParticles();
                         map.Tick();
-                        //this.TickMaps();
                     }
                 }
             }
@@ -297,10 +242,7 @@ public sealed class Client : NetEndpoint
         if (this.PlayerData is not null && this.MainView is not null)
             PacketMousePosition.Send(Instance, this.PlayerData.ID, ToolManager.CurrentTarget); // TODO: do this at the toolmanager class instead of here
 
-        PacketAcks.Send(this, this.PlayerData); // acks are written to the unreliable packet
-                                                //simulate the unreliable packet getting lost
-                                                //var packetLost = _random.Chance(.8);
-                                                //if (!packetLost)
+        PacketAcks.Send(this, this.PlayerData); 
         this.SendOutgoingStreamsArray();
         this.TryResendPacketsFirst();
         this.ResetStreams();
@@ -779,20 +721,6 @@ public sealed class Client : NetEndpoint
     public HashSet<(MapId mapid, Vector2 chunkCoords)> ChunkRequestsNew = new();
     private ulong lasttickreceived;
 
-    //public void ReceiveChunk(Chunk chunk)
-    //{
-    //    this.ChunkRequests.Remove(chunk.MapCoords);
-
-    //    if (this.Map.GetActiveChunks().ContainsKey(MapBase.GetChunkKey(chunk.MapCoords)))
-    //    {
-    //        (chunk.MapCoords.ToString() + " already loaded").ToConsole();
-    //        return;
-    //    }
-    //    chunk.Map = this.Map;
-
-    //    Instance.Map.AddChunk(chunk);
-    //    return;
-    //}
     public void ReceiveChunk(MapId mapid, Chunk chunk)
     {
         this.ChunkRequestsNew.Remove((mapid, chunk.MapCoords));
@@ -824,79 +752,7 @@ public sealed class Client : NetEndpoint
     internal void ReadSnapshot(IDataReader reader)
     {
         this.Snapshots.ReadSnapshot(reader);
-        //var time = reader.ReadDouble();
-        //var worldState = new WorldSnapshot(time, reader);
-        //// insert world snapshot to world snapshot history
-        //this.WorldStateBuffer.Enqueue(worldState);
-        //while (this.WorldStateBuffer.Count > this.WorldStateBufferSize)
-        //    this.WorldStateBuffer.Dequeue();
     }
-
-    //private void ApplyEntitySnapshots()
-    //{
-    //    // iterate through the state buffer and find position
-    //    List<WorldSnapshot> list = this.WorldStateBuffer.ToList();
-    //    for (int i = 0; i < this.WorldStateBuffer.Count - 1; i++)
-    //    {
-    //        WorldSnapshot
-    //            prev = list[i],
-    //            next = list[i + 1];
-
-    //        //if (this.CurrentTick >= prev.Time && this.CurrentTick < next.Time)
-    //        if (this.CurrentTick < next.Time && prev.Time <= this.CurrentTick)
-    //        {
-    //            this.SnapObjectPositions(prev, next);
-    //            //return;
-    //        }
-    //    }
-    //}
-    //private void SnapObjectPositions(WorldSnapshot prev, WorldSnapshot next)
-    //{
-    //    float t = (float)((this.CurrentTick - prev.Time) /
-    //          (next.Time - prev.Time));
-    //    t = Math.Clamp(t, 0f, 1f);
-
-    //    foreach (var kv in prev.Dictionary)
-    //    {
-    //        var prevSnap = kv.Value;
-    //        next.Dictionary.TryGetValue(prevSnap.RefID, out var nextSnap);
-    //        var entity = this.World.GetEntity(prevSnap.RefID);
-    //        if (entity is null) /// snapshot for entity that hasn't been spawned but the client yet? silently drop?
-    //            continue;
-    //        if (nextSnap is null)
-    //        {
-    //            // extrapolation
-    //            // temporarily disabling extrapolation because of a bug
-    //            //double dt = CurrentTick - prev.Time;
-    //            //var predictedPos = entity.Global + entity.Velocity * (float)dt;
-    //            //entity.SetPosition(predictedPos);
-    //            continue;
-    //        }
-    //        entity.SetPosition(prevSnap.Position + (nextSnap.Position - prevSnap.Position) * t);
-    //        entity.Velocity = prevSnap.Velocity + (nextSnap.Velocity - prevSnap.Velocity) * t;
-    //        entity.Direction = prevSnap.Orientation + (nextSnap.Orientation - prevSnap.Orientation) * t;
-
-    //        if (float.IsNaN(entity.Direction.X) || float.IsNaN(entity.Direction.Y))
-    //            throw new Exception();
-    //    }
-
-    //    foreach(var kv in next.Dictionary)
-    //    {
-    //        if (prev.Dictionary.ContainsKey(kv.Key))
-    //            continue;
-
-    //        var nextObj = kv.Value;
-    //        var entity = this.World.GetEntity(nextObj.RefID);
-    //        if (entity == null) continue;
-    //        if (entity.Map == null) continue; // a snapshot could have been received earlier than the packet to actually spawn an entity that actually is registered in the world but is unspawned
-
-    //        // Policy for spawns: snap to the authoritative snapshot immediately.
-    //        // Alternative: treat prev as same as next and interpolate from same => same.
-    //        entity.SetPosition(nextObj.Position);
-    //        entity.Velocity = nextObj.Velocity;
-    //        entity.Direction = nextObj.Orientation;
-    //    }
-    //}
 
     internal static void PlayerCommand(string command)
     {
@@ -905,16 +761,7 @@ public sealed class Client : NetEndpoint
         switch (type)
         {
             case "reset":
-                //ScreenManager.CurrentScreen.Renderer.OnDeviceLost();
                 return;
-
-            //case "rebuildchunks":
-            //    foreach (var chunk in Instance.MainView.Map.GetActiveChunks().Values)
-            //    {
-            //        chunk.LightCache.Clear();
-            //        chunk.InvalidateMesh();
-            //    }
-            //    return;
 
             default:
                 break;
@@ -946,75 +793,11 @@ public sealed class Client : NetEndpoint
     public override void Enqueue(PacketType packetType, byte[] payload, ReliabilityType sendType)
     { }
 
-    /// <summary>
-    /// Posts event data to a local object
-    /// </summary>
-    /// <param name="data">A serialized ObjectEventArgs array</param>
-    //public override void PostLocalEvent(GameObject recipient, ObjectEventArgs args)
-    //{
-    //    args.Network = Instance;
-    //    recipient.PostMessage(args);
-    //}
-
-    //public override void PostLocalEvent(GameObject recipient, Components.Message.Types type, params object[] args)
-    //{
-    //    ObjectEventArgs a = ObjectEventArgs.Create(type, args);
-    //    a.Network = Instance;
-    //    recipient.PostMessage(a);
-    //}
-
     public override void PopLoot(GameObject loot, Vector3 startPosition, Vector3 startVelocity)
     { }
 
     public override void PopLoot(LootTable table, Vector3 startPosition, Vector3 startVelocity)
     { }
-
-    //public void InventoryOperation(GameObjectSlot sourceSlot, GameObjectSlot targetSlot, int amount)
-    //{
-    //    var sourceParent = sourceSlot.Owner;
-    //    var destinationParent = targetSlot.Owner;
-    //    if (targetSlot == sourceSlot)
-    //        return;
-    //    if (!targetSlot.Filter(sourceSlot.Object))
-    //        return;
-
-    //    this.Map.GetChunk(sourceParent.Global).Invalidate();
-    //    this.Map.GetChunk(destinationParent.Global).Invalidate();
-
-    //    var obj = sourceSlot.Object;
-    //    if (!targetSlot.HasValue) // if target slot empty, set object of target slot without swapping and return
-    //    {
-    //        if (amount < sourceSlot.StackSize) // if the amount moved is smaller than the source amount
-    //        {
-    //            sourceSlot.Object.Consume(amount);
-    //            // DO NOTHING. WAIT FOR NEW OBJECT FROM SERVER INSTEAD
-    //            return;
-    //        }
-    //        else
-    //            sourceSlot.Clear();
-    //        //targetSlot.Object = obj;
-    //        targetSlot.Assign(obj);
-    //        return;
-    //    }
-    //    if (targetSlot.Object.CanAbsorb(sourceSlot.Object))
-    //    {
-    //        if (sourceSlot.StackSize + targetSlot.StackSize <= targetSlot.StackMax)
-    //        {
-    //            targetSlot.StackSize += sourceSlot.StackSize;
-    //            this.DisposeObject(sourceSlot.Object.RefId);
-    //            sourceSlot.Clear();
-    //            //merge slots
-    //            return;
-    //        }
-    //    }
-    //    else
-    //        if (amount < sourceSlot.StackSize)
-    //        return;
-
-    //    if (targetSlot.Filter(obj))
-    //        if (sourceSlot.Filter(targetSlot.Object))
-    //            targetSlot.Swap(sourceSlot);
-    //}
 
     public override PlayerData GetPlayer(int id)
     {
@@ -1063,16 +846,8 @@ public sealed class Client : NetEndpoint
 
     internal void AddMap(MapBase map)
     {
-        //if(this.Map is not null)
-        //{
-        //    Registry.MapEventHooksClient.UnHook(this.Map.Events);
-        //}
-        //this.Map = map;
-        //this.World = map.World;
         this.World.AddMap(map);
         Registry.MapEventHooksClient.HookTo(map.Events);
-        //Registry.WorldEventHooksClient.HookTo(map.World.Events);
-        //this.MainViewport = new(map, map.Camera);
         map.Validate();
     }
     internal void UnloadMap(MapId mapid)
@@ -1087,9 +862,8 @@ public sealed class Client : NetEndpoint
     {
         var map = this.World.Get(mapid);
         var camera = new Camera();
-        //var renderer = new Renderer();
         var bounds = Game1.Bounds;
-        this.MainView = new(bounds.Width, bounds.Height, map, camera);//, renderer);
+        this.MainView = new(bounds.Width, bounds.Height, map, camera);
         return this.MainView;
     }
     internal void SetWorld(StaticWorld world)
@@ -1104,6 +878,4 @@ public sealed class Client : NetEndpoint
     {
         return this.BeginPacket(pType);
     }
-
-    
 }

@@ -3,6 +3,7 @@ using Project1.Core.Blocks;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Plants;
+using Project1.Framework;
 using Project1.Framework.Helpers;
 using System.Linq;
 
@@ -28,10 +29,10 @@ class GeneratorPlants : Terraformer
                 var y = rand.Next(0, size);
                 //var z = chunk.HeightMap[x][y];
                 var z = chunk.GetHeightMap(x, y);
-                var cell = chunk.GetLocalCell(x, y, z);
-
-                if (
-                    cell.Block == BlockDefOf.Grass.Block)
+                var cellId = Chunk.GetCellIndex(new IntVec3(x, y, z));
+                //var cell = chunk.GetLocalCell(x, y, z, out var cellId);
+                var block = chunk.GetBlockDef(cellId);
+                if (block == BlockDefOf.Grass)
                 {
                     var allPlants = this.ValidPlants ??= this.GetValidPlants();
                     var randomPlant = allPlants.SelectRandom(map.Random);

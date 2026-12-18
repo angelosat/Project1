@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using Project1.Core.Blocks;
 using Project1.Core.Blocks.Doors;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
@@ -36,7 +37,12 @@ public class RegionTracker
                     var vec = new IntVec3(x, y, z);
                     var global = vec.ToGlobal(this.Chunk);
                     var cell = this.Chunk[x, y, z];
-                    if (cell.IsSolid() && cell.Block is not BlockDoor)
+                    var cellId = Chunk.GetCellIndex(vec);
+                    var block = this.Chunk.GetBlockDef(cellId);
+                    var blockData = this.Chunk.GetBlockData(cellId);
+                    var isSolid = block.Block.IsSolid(blockData);
+                    //if (cell.IsSolid() && cell.Block is not BlockDoor)
+                    if (isSolid && block != BlockDefOf.Door)
                     {
                         foundSolid = true;
                         lastSolidZ = z;

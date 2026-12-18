@@ -425,6 +425,8 @@ public sealed class Chunk : Inspectable
     {
         if (local.Z > this.Map.GetMaxHeight() - 1)
             return false;
+        var id = GetCellIndex(local);
+        return this.GetBlock(id).IsSolid(this.GetBlockData(id));
         return this[local].IsSolid();
     }
 
@@ -1003,13 +1005,16 @@ public sealed class Chunk : Inspectable
     //=> this.HeightMap[x][y] = value;
 
     public static CellId GetCellIndex(IntVec3 global)
-        => (global.Z << 8) | ((global.Y & 15) << 4) | (global.X & 15);
+            //=> (global.Z << 8) | ((global.Y & 15) << 4) | (global.X & 15);
+            => GetCellIndex(global.X, global.Y, global.Z);
 
     public static int GetCellIndex(IntVec3Local local)
         => GetCellIndex(local.X, local.Y, local.Z);
 
+    //public static int GetCellIndex(int x, int y, int z)
+    //    => (z << 8) | (y << 4) | x;// (z * Size + y) * Size + x;
     public static int GetCellIndex(int x, int y, int z)
-        => (z << 8) | (y << 4) | x;// (z * Size + y) * Size + x;
+    => (z << 8) | ((y & 15) << 4) | (x & 15);
 
     public static int GetCellIndex(float x, float y, float z)
         => GetCellIndex((int)Math.Round(x), (int)Math.Round(y), (int)Math.Round(z));

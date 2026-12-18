@@ -213,7 +213,8 @@ public class Cell : Inspectable, ISlottable
 
     public bool IsSolid()
     {
-        return this.Block.IsSolid(this);
+        throw new NotImplementedException();
+        //return this.Block.IsSolid(this);
     }
    
 

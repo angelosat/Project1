@@ -16,13 +16,17 @@ class TerraformerGrass : Terraformer
             {
                 //int z = chunk.HeightMap[lx][ly];
                 int z = chunk.GetHeightMap(lx, ly);
+                var cellId = Chunk.GetCellIndex(lx, ly, z);
                 var c = chunk.GetLocalCell(lx, ly, z);
-                if (c.Block != BlockDefOf.Soil.Block)
+                var block = chunk.GetBlockDef(cellId);
+                //if (c.Block != BlockDefOf.Soil.Block)
+                if (block != BlockDefOf.Soil)
                     continue;
                 var variation = (byte)context.BlockVariationRandomizer.Next(varCount);
-                c.Block = BlockDefOf.Grass.Block;
+                //c.Block = BlockDefOf.Grass.Block;
+                chunk.SetBlock(cellId, BlockDefOf.Grass);
                 c.Material = MaterialDefOf.Soil;
-                chunk.SetVariation(Chunk.GetCellIndex(lx, ly, z), variation);
+                chunk.SetVariation(cellId, variation);
                 //c.Variation = variation;
             }
         }

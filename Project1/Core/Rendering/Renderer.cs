@@ -1555,11 +1555,23 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         var map = parent.Map;
         int n = (int)global.RoundXY().Z;
         bool drawn = false;
+        var cellVec = entity.Cell;
+
         while (n >= 0 && !drawn)
         {
+            //var globalcheck = new Vector3(global.X, global.Y, n);
             var globalcheck = new Vector3(global.X, global.Y, n);
-            if (map.TryGetCell(globalcheck, out Cell cellShadow) && cellShadow.Block.IsSolid(cellShadow))
+            var cellCheck = new IntVec3(cellVec.X, cellVec.Y, n);
+            //var chunk = map.GetChunk(globalcheck);
+            //var cellId = Chunk.GetCellIndex(cellVec);
+            //var blockData = chunk.GetBlockData()
+            //if (map.TryGetCell(globalcheck, out Cell cellShadow) && cellShadow.Block.IsSolid(cellShadow))
+            if (map.TryGetAll(cellCheck, out var chunk, out Cell cellShadow, out CellId cellId)) //&& cellShadow.Block.IsSolid(cellShadow))
             {
+                var blockData = chunk.GetBlockData(cellId);
+                var block = chunk.GetBlock(cellId);
+                if (!block.IsSolid(blockData))
+                    continue;
                 var blockheight = Block.GetBlockHeight(map, globalcheck);
                 var shadow = new Shadow(parent, new Vector3(global.X, global.Y, n + blockheight));
                 shadow.Draw(this.ShadowsSpriteBatch, ctx.View);

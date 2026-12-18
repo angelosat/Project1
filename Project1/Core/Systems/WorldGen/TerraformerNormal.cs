@@ -19,7 +19,7 @@ class TerraformerNormal : Terraformer
 
     public override void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double gradient)
     {
-        var cellId = Chunk.GetCellIndex(x, y, z);
+        var cellId = Chunk.GetCellIndex(x - chunk.Start.X, y - chunk.Start.Y, z);
         if (z == 0)
         {
             //c.Block = BlockDefOf.Stone.Block;

@@ -558,7 +558,7 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         return offset.Z < h ? this.Density : 0;
     }
 
-    public virtual bool IsSolid(Cell cell)
+    public virtual bool IsSolid(byte blockData)
     {
         return this.Solid;
     }

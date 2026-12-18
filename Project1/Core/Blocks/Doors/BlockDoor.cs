@@ -128,14 +128,15 @@ public sealed class BlockDoor : Block
         return baseLoc;
     }
 
-    public override bool IsSolid(Cell cell)
+    public override bool IsSolid(byte blockData)
     {
-        Read(cell.BlockData, out var locked, out var open, out var part);
+        Read(blockData, out var locked, out var open, out var part);
         return !open;
     }
     public override bool IsSolid(Cell cell, Vector3 withinBlock)
     {
-        return this.IsSolid(cell);
+        throw new NotImplementedException();
+        //return this.IsSolid(cell);
     }
     public override float GetDensity(byte data, Vector3 global)
     {

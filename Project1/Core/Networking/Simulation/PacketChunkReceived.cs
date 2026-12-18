@@ -4,7 +4,7 @@ using Project1.Framework;
 namespace Project1.Core.Networking.Simulation;
 
 [EnsureStaticCtorCall]
-class PacketChunkReceived
+sealed class PacketChunkReceived
 {
     static readonly int _packetTypeId = Registry.PacketHandlers.Register(Receive);
     

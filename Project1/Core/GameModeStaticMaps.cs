@@ -132,21 +132,36 @@ sealed class GameModeStaticMaps : GameMode
     {
         this.SendPendingChunks(server);
     }
-  
+    private const int ChunksPerTick = 3;
+
     private void SendPendingChunks(Server server)
     {
         foreach (var pl in server.Players?.GetList())
         {
-            if (pl.PendingChunks.Count == 0)
-                continue;
+            for (int i = 0; i < ChunksPerTick && pl.PendingChunks.Count > 0; i++)
+            {
+                var first = pl.PendingChunks.First();
+                pl.PendingChunks.Remove(first.Key);
+                pl.SentChunks.Add(first.Key);
 
-            var first = pl.PendingChunks.First();
-            pl.PendingChunks.Remove(first.Key);
-            pl.SentChunks.Add(first.Key);
-
-            PacketChunk.Send(server, first.Key.map, first.Value, pl);
+                PacketChunk.Send(server, first.Key.map, first.Value, pl);
+            }
         }
     }
+    //private void SendPendingChunks(Server server)
+    //{
+    //    foreach (var pl in server.Players?.GetList())
+    //    {
+    //        if (pl.PendingChunks.Count == 0)
+    //            continue;
+
+    //        var first = pl.PendingChunks.First();
+    //        pl.PendingChunks.Remove(first.Key);
+    //        pl.SentChunks.Add(first.Key);
+
+    //        PacketChunk.Send(server, first.Key.map, first.Value, pl);
+    //    }
+    //}
 
     internal override void AllChunksReceived(NetEndpoint net, MapId mapid)
     {

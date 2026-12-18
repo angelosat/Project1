@@ -1754,11 +1754,15 @@ public sealed class Chunk : Inspectable
         //    for (int i = 0; i < Size; i++)
         //        writer.Write(this.HeightMap[i][j]);
 
-        for (int j = 0; j < this.HeightMap.Length; j++)
-            writer.Write(this.HeightMap[j]);
+        //for (int j = 0; j < this.HeightMap.Length; j++)
+        //    writer.Write(this.HeightMap[j]);
 
+        swWriteLight.Start();
         this.Light.WriteImmutable(writer);
+        swWriteLight.Stop();
     }
+    static public Stopwatch swWriteLight = new();
+    static public Stopwatch swReadLight = new();
     void Read(IDataReader reader)
     {
         this.MapCoords = reader.ReadIntVec2();
@@ -1778,10 +1782,14 @@ public sealed class Chunk : Inspectable
         //for (int j = 0; j < Size; j++)
         //    for (int i = 0; i < Size; i++)
         //        this.HeightMap[i][j] = reader.ReadInt32();
-        for (int j = 0; j < this.HeightMap.Length; j++)
-            this.HeightMap[j] = reader.ReadInt32();
+        //for (int j = 0; j < this.HeightMap.Length; j++)
+        //    this.HeightMap[j] = reader.ReadInt32();
+        this.UpdateHeightMap();
+        swReadLight.Start();
 
         this.Light.ReadImmutable(reader);
+        swReadLight.Stop();
+
     }
     #endregion
 

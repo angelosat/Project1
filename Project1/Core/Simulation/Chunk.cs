@@ -64,7 +64,9 @@ public sealed class Chunk : Inspectable
     //public int[][] HeightMap;
 
 
-    public Light[] Light = new Light[Volume];
+    //public Light[] Light = new Light[Volume];
+    public byte[] SkyLight = new byte[Volume];
+    public byte[] BlockLight = new byte[Volume];
 
     public bool LightValid = false;
 
@@ -271,7 +273,9 @@ public sealed class Chunk : Inspectable
                     byte light = (byte)lightTag[n].Value;
                     var sunlight = (byte)((light & 0xF0) >> 4);
                     var blocklight = (byte)(light & 0x0F);
-                    this.Light[n] = new() { Sky = sunlight, Block = blocklight };
+                    //this.Light[n] = new() { Sky = sunlight, Block = blocklight };
+                    this.SkyLight[n] = sunlight;
+                    this.BlockLight[n] = blocklight;
                     n++;
                 }
 
@@ -762,15 +766,42 @@ public sealed class Chunk : Inspectable
     }
 
     public byte GetBlockLight(IntVec3Local local)
-        => this.GetBlockLight(local.X, local.Y, local.Z);
+    => this.GetBlockLight(local.X, local.Y, local.Z);
 
     public byte GetBlockLight(CellId cellIndex)
-        => this.Light[cellIndex].Block;
+        => this.BlockLight[cellIndex];
+
     public byte GetBlockLight(PositionQuery pos)
-     => this.Light[pos.CellIndex].Block;
+        => this.BlockLight[pos.CellIndex];
 
     public byte GetBlockLight(int x, int y, int z)
-        => this.Light[GetCellIndex(x, y, z)].Block;
+        => this.BlockLight[GetCellIndex(x, y, z)];
+
+    public byte GetSkylight(IntVec3Local local)
+        => this.GetSkylight(local.X, local.Y, local.Z);
+
+    public byte GetSkylight(CellId cellIndex)
+        => this.SkyLight[cellIndex];
+
+    public byte GetSkylight(int x, int y, int z)
+    {
+        if (z >= this.Map.GetMaxHeight())
+            return 15;
+
+        return this.SkyLight[GetCellIndex(x, y, z)];
+    }
+
+
+    //public byte GetBlockLight(IntVec3Local local)
+    //    => this.GetBlockLight(local.X, local.Y, local.Z);
+
+    //public byte GetBlockLight(CellId cellIndex)
+    //    => this.Light[cellIndex].Block;
+    //public byte GetBlockLight(PositionQuery pos)
+    // => this.Light[pos.CellIndex].Block;
+
+    //public byte GetBlockLight(int x, int y, int z)
+    //    => this.Light[GetCellIndex(x, y, z)].Block;
 
     private static int GetHeightMapIndex(int x, int y)
        => (y << 4) | x;
@@ -835,23 +866,23 @@ public sealed class Chunk : Inspectable
         return this.RandomOrderedCells[index];
     }
 
-    public byte GetSkylight(IntVec3Local local)
-        => this.GetSkylight(local.X, local.Y, local.Z);
+    //public byte GetSkylight(IntVec3Local local)
+    //    => this.GetSkylight(local.X, local.Y, local.Z);
 
-    public byte GetSkylight(CellId cellIndex)
-       => this.Light[cellIndex].Sky;
+    //public byte GetSkylight(CellId cellIndex)
+    //   => this.Light[cellIndex].Sky;
 
-    public byte GetSkylight(int x, int y, int z)
-    {
-        if (z >= this.Map.GetMaxHeight())
-            return 15;
-        var index = GetCellIndex(x, y, z);
-        var token = this.Light[index];
-        return token.Sky;
-    }
+    //public byte GetSkylight(int x, int y, int z)
+    //{
+    //    if (z >= this.Map.GetMaxHeight())
+    //        return 15;
+    //    var index = GetCellIndex(x, y, z);
+    //    var token = this.Light[index];
+    //    return token.Sky;
+    //}
 
     public float GetSkylightPercentage(IntVec3Local local)
-        => (float)this.GetSkylight(local) / 15;
+        => this.GetSkylight(local) / 15f;
 
 
     public void Invalidate()
@@ -997,8 +1028,8 @@ public sealed class Chunk : Inspectable
         int n = 0;
         foreach (Cell cell in this.Cells)
         {
-            //byte light = (byte)((this.Sunlight[n] << 4) + this.BlockLight[n++]);
-            byte light = (byte)((this.Light[n].Sky << 4) + this.Light[n++].Block);
+            //byte light = (byte)((this.Light[n].Sky << 4) + this.Light[n++].Block);
+            byte light = (byte)((this.SkyLight[n] << 4) + this.BlockLight[n++]);
             lightTag.Add(new SaveTag(SaveTag.Types.Byte, "", light));
         }
         sw.Stop();
@@ -1038,19 +1069,19 @@ public sealed class Chunk : Inspectable
     public void SetBlockLight(IntVec3Local local, byte value)
     {
         var index = GetCellIndex(local);
-        this.Light[index].Block = value;
+        this.BlockLight[index] = value;
         var global = local.ToGlobal(this);
         this.InvalidateLight(global);
     }
     public void SetBlockLight(CellId index, byte value)
     {
-        this.Light[index].Block = value;
+        this.BlockLight[index] = value;
         var global = Chunk.GetLocalFromIndex(index).ToGlobal(this);
         this.InvalidateLight(global);
     }
     public void SetBlockLight(PositionQuery pos, byte value)
     {
-        this.Light[pos.CellIndex].Block = value;
+        this.BlockLight[pos.CellIndex] = value;
         this.InvalidateLight(pos.Global);
     }
 
@@ -1059,30 +1090,30 @@ public sealed class Chunk : Inspectable
 
     public void SetSkylight(CellId index, IntVec3 global, byte value)
     {
-        this.Light[index].Sky = value;
+        this.SkyLight[index] = value;
         this.InvalidateLight(global);
     }
     public void SetSkylight(PositionQuery pos, byte value)
     {
-        this.Light[pos.CellIndex].Sky = value;
+        this.SkyLight[pos.CellIndex] = value;
         //var light = this.GetSkylight(pos.Global);
         this.InvalidateLight(pos.Global);
     }
     public void SetSkylight(CellId index, byte value)
     {
-        this.Light[index].Sky = value;
+        this.SkyLight[index] = value;
         this.InvalidateLight(Chunk.GetLocalFromIndex(index).ToGlobal(this));
     }
 
     public void SetSkylight(int x, int y, int z, byte value)
     {
-        this.Light[GetCellIndex(x, y, z)].Sky = value;
+        this.SkyLight[GetCellIndex(x, y, z)] = value;
         var global = new IntVec3(this.Start.X + x, this.Start.Y + y, z);
         this.InvalidateLight(global);
     }
     public void SetSkylightRaw(CellId index, byte value)
     {
-        this.Light[index].Sky = value;
+        this.SkyLight[index] = value;
     }
     public override string ToString()
     {
@@ -1758,7 +1789,9 @@ public sealed class Chunk : Inspectable
         //    writer.Write(this.HeightMap[j]);
 
         swWriteLight.Start();
-        this.Light.WriteImmutable(writer);
+        //this.Light.WriteImmutable(writer);
+        writer.Write(this.SkyLight);
+        writer.Write(this.BlockLight);
         swWriteLight.Stop();
     }
     static public Stopwatch swWriteLight = new();
@@ -1786,8 +1819,9 @@ public sealed class Chunk : Inspectable
         //    this.HeightMap[j] = reader.ReadInt32();
         this.UpdateHeightMap();
         swReadLight.Start();
-
-        this.Light.ReadImmutable(reader);
+        this.SkyLight = reader.ReadBytes(Volume);
+        this.BlockLight = reader.ReadBytes(Volume);
+        //this.Light.ReadImmutable(reader);
         swReadLight.Stop();
 
     }

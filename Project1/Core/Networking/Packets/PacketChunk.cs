@@ -47,7 +47,7 @@ static class PacketChunk
             $"time spent reading chunks={swReadChunkFromStream.ElapsedMilliseconds} ms".ToConsole();
             $"chunks transfer total={PacketChunkRequest.swChunkTransferTotal.ElapsedMilliseconds} ms".ToConsole();
             $"time spent writing light={Chunk.swWriteLight.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent readint light={Chunk.swReadLight.ElapsedMilliseconds} ms".ToConsole();
+            $"time spent reading light={Chunk.swReadLight.ElapsedMilliseconds} ms".ToConsole();
             GameMode.Current.AllChunksReceived(net, mapid);
         }
     }

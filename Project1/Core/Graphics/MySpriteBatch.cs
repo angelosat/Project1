@@ -493,22 +493,61 @@ public sealed class MySpriteBatch
         indices[indexCount++] = vertexCount + 2;
         indices[indexCount++] = vertexCount + 3;
 
-        var vertex1 = new MyVertex(
-            new Vector3(screenBounds.X, screenBounds.Y, depth)
-            , fog, tint, material, sunLight, blockLight, water, token.TopLeftUV, block, blockCoords);
-        var vertex2 = new MyVertex(
-            new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y, depth)
-            , fog, tint, material, sunLight, blockLight, water, token.TopRightUV, block, blockCoords);
-        var vertex3 = new MyVertex(
-            new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y + screenBounds.W, depth)
-            , fog, tint, material, sunLight, blockLight, water, token.BottomRightUV, block, blockCoords);
-        var vertex4 = new MyVertex(
-            new Vector3(screenBounds.X, screenBounds.Y + screenBounds.W, depth)
-            , fog, tint, material, sunLight, blockLight, water, token.BottomLeftUV, block, blockCoords);
-        vertices[vertexCount++] = vertex1;
-        vertices[vertexCount++] = vertex2; 
-        vertices[vertexCount++] = vertex3; 
-        vertices[vertexCount++] = vertex4;
+        var materialColor = new Color(material);
+        var waterColor = new Color(water);
+        var blockCoordsVec3 = (Vector3)blockCoords;
+
+        //var vertex1 = new MyVertex(
+        //    new Vector3(screenBounds.X, screenBounds.Y, depth)
+        //    , fog, tint, materialColor, sunLight, blockLight, waterColor, token.TopLeftUV, block, blockCoordsVec3);
+
+        //var vertex2 = new MyVertex(
+        //    new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y, depth)
+        //    , fog, tint, materialColor, sunLight, blockLight, waterColor, token.TopRightUV, block, blockCoordsVec3);
+
+        //var vertex3 = new MyVertex(
+        //    new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y + screenBounds.W, depth)
+        //    , fog, tint, materialColor, sunLight, blockLight, waterColor, token.BottomRightUV, block, blockCoordsVec3);
+
+        //var vertex4 = new MyVertex(
+        //    new Vector3(screenBounds.X, screenBounds.Y + screenBounds.W, depth)
+        //    , fog, tint, materialColor, sunLight, blockLight, waterColor, token.BottomLeftUV, block, blockCoordsVec3);
+        //vertices[vertexCount++] = vertex1;
+        //vertices[vertexCount++] = vertex2; 
+        //vertices[vertexCount++] = vertex3; 
+        //vertices[vertexCount++] = vertex4;
+        vertices[vertexCount++] = new MyVertex(
+    new Vector3(screenBounds.X, screenBounds.Y, depth),
+    fog, tint, material, sunLight, blockLight, water,
+    token.TopLeftUV, block, blockCoords);
+
+        vertices[vertexCount++] = new MyVertex(
+            new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y, depth),
+            fog, tint, material, sunLight, blockLight, water,
+            token.TopRightUV, block, blockCoords);
+
+        vertices[vertexCount++] = new MyVertex(
+            new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y + screenBounds.W, depth),
+            fog, tint, material, sunLight, blockLight, water,
+            token.BottomRightUV, block, blockCoords);
+
+        vertices[vertexCount++] = new MyVertex(
+            new Vector3(screenBounds.X, screenBounds.Y + screenBounds.W, depth),
+            fog, tint, material, sunLight, blockLight, water,
+            token.BottomLeftUV, block, blockCoords);
+        //var vertex1 = new MyVertex(
+        //    new Vector3(screenBounds.X, screenBounds.Y, depth)
+        //    , fog, tint, material, sunLight, blockLight, water, token.TopLeftUV, block, blockCoords);
+        //var vertex2 = new MyVertex(
+        //    new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y, depth)
+        //    , fog, tint, material, sunLight, blockLight, water, token.TopRightUV, block, blockCoords);
+        //var vertex3 = new MyVertex(
+        //    new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y + screenBounds.W, depth)
+        //    , fog, tint, material, sunLight, blockLight, water, token.BottomRightUV, block, blockCoords);
+        //var vertex4 = new MyVertex(
+        //    new Vector3(screenBounds.X, screenBounds.Y + screenBounds.W, depth)
+        //    , fog, tint, material, sunLight, blockLight, water, token.BottomLeftUV, block, blockCoords);
+
         //return [vertex1, vertex2, vertex3, vertex4];
     }
    

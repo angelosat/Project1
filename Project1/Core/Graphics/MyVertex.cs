@@ -93,5 +93,49 @@ namespace Project1.Core.Graphics
             this.Material = new Color(material);
             this.BlockCoords = blockGlobalCoords;
         }
+        public MyVertex(
+            Vector3 pos,
+            Color fog,
+            Color tint,
+            Color material,
+            Vector4 sunlight,
+            Vector4 blocklight,
+            Color water,
+            Vector2 texCoord,
+            Block block,
+            IntVec3 blockGlobalCoords)
+        {
+            this.Position = pos;
+            this.Fog = fog;
+            this.Color = tint;
+            this.SunLight = sunlight;
+            this.BlockLight = blocklight;
+            this.TexCoord = texCoord;
+            this.Water = water;
+            this.Material = material;
+            this.BlockCoords = blockGlobalCoords;
+        }
+        public MyVertex(
+            Vector3 pos,
+            Color fog,
+            Color tint,
+            Color material,
+            Vector4 sunlight,
+            Vector4 blocklight,
+            Color water,
+            Vector2 texCoord,
+            Block block,
+            Vector3 blockGlobalCoords)
+        {
+            this.Position = pos;
+            this.Fog = fog;
+            this.Color = tint;
+            this.SunLight = sunlight;
+            this.BlockLight = blocklight;
+            this.TexCoord = texCoord;
+            this.Water = water;
+            this.Material = material;
+            this.BlockCoords = blockGlobalCoords;
+        }
     }
 }

@@ -334,7 +334,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     //    float camerax = coordinates.X;
     //    float cameray = coordinates.Y;
     //    view = view * Matrix.CreateTranslation(new Vector3(-camerax, cameray, 0)) * Matrix.CreateScale(zoom) * Matrix.CreateTranslation(new Vector3(w / 2, -h / 2, 0));
-        
+
     //    var near = viewport.GetNearDepth();
     //    var far = viewport.GetFarDepth();
 
@@ -355,20 +355,63 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     //    Effect.Parameters["OutlineThreshold"].SetValue(1 / depthD);
 
     //}
+    private static void TryGetFinalLight(
+    MapBase map,
+    Chunk currentChunk,
+    int globalX,
+    int globalY,
+    int globalZ,
+    out byte sky,
+    out byte block)
+    {
+        int startX = (int)currentChunk.Start.X;
+        int startY = (int)currentChunk.Start.Y;
+
+        if (globalX >= startX && globalX < startX + Chunk.Size &&
+            globalY >= startY && globalY < startY + Chunk.Size &&
+            globalZ >= 0 && globalZ < MapBase.MaxHeight)
+        {
+            int lx = globalX - startX;
+            int ly = globalY - startY;
+
+            sky = (byte)Math.Max(
+                0,
+                currentChunk.GetSkylight(lx, ly, globalZ) - map.GetSkyDarkness());
+
+            block = currentChunk.GetBlockLight(lx, ly, globalZ);
+            return;
+        }
+
+        Chunk.TryGetFinalLight(
+            map, globalX, globalY, globalZ, out sky, out block);
+    }
+
+    //static int LightCacheHits, LightCacheMisses;
     public static LightToken GetFinalLight(MapView view, Chunk chunk, IntVec3 global)
     {
         if (chunk.TryGetCachedLight(global, out LightToken cached))
+        {
+            //LightCacheHits++;
             return cached;
-
-        //Coords.Rotate(camera, 1, 0, out int rightx, out int righty);
-        //Coords.Rotate(camera, 0, 1, out int leftx, out int lefty);
+        }
+        //LightCacheMisses++;
         view.Rotate(1, 0, out int rightx, out int righty);
         view.Rotate(0, 1, out int leftx, out int lefty);
         var map = view.Map;
-        Chunk.TryGetFinalLight(map, global + new IntVec3(rightx, -righty, 0), out byte suneast, out byte blockeast);
-        Chunk.TryGetFinalLight(map, global + new IntVec3(-leftx, lefty, 0), out byte sunsouth, out byte blocksouth);
-        Chunk.TryGetFinalLight(map, global, out byte sunCenter, out byte blockCenter);
+        //Chunk.TryGetFinalLight(map, global + new IntVec3(rightx, -righty, 0), out byte suneast, out byte blockeast);
+        //Chunk.TryGetFinalLight(map, global + new IntVec3(-leftx, lefty, 0), out byte sunsouth, out byte blocksouth);
+        //Chunk.TryGetFinalLight(map, global, out byte sunCenter, out byte blockCenter);
+        TryGetFinalLight(map, chunk,
+    global.X + rightx, global.Y - righty, global.Z,
+    out byte suneast, out byte blockeast);
 
+        TryGetFinalLight(map, chunk,
+            global.X - leftx, global.Y + lefty, global.Z,
+            out byte sunsouth, out byte blocksouth);
+
+        TryGetFinalLight(map, chunk,
+            global.X, global.Y, global.Z,
+            out byte sunCenter, out byte blockCenter);
         byte suntop, blocktop;
         if (global.Z + 1 < MapBase.MaxHeight)
         {
@@ -380,12 +423,9 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             suntop = 15;
             blocktop = 15;
         }
-        // add the current cell's light as the 4th coord?
-        //Color sun = new((suneast + 1) / 16f, (sunsouth + 1) / 16f, (suntop + 1) / 16f, (sunCenter + 1) / 16f);
-        //Vector4 block = new((blockeast + 1) / 16f, (blocksouth + 1) / 16f, (blocktop + 1) / 16f, (blockCenter + 1) / 16f);// 1f);
-
+     
         var sun = new Vector4(suneast / 15f, sunsouth / 15f, suntop / 15f, sunCenter / 15f);
-        var block = new Vector4(blockeast / 15f, blocksouth / 15f, blocktop / 15f, blockCenter / 15f);// 1f);
+        var block = new Vector4(blockeast / 15f, blocksouth / 15f, blocktop / 15f, blockCenter / 15f);
 
         var light = new LightToken(global, sun, block);
         chunk.CacheLight(global, light);
@@ -617,6 +657,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         {
             sw.Stop();
             $"{chunksBuilt} chunks built in {sw.ElapsedMilliseconds} ms".ToConsole();
+            //$"LightCacheHits={LightCacheHits}, LightCacheMisses={LightCacheMisses}".ToConsole();
         }
     }
     private void DrawTransparentPass(

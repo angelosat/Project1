@@ -176,7 +176,8 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         var binary = Convert.ToString(data, 2);
         var datastring = int.Parse(binary).ToString("00000000");
         yield return new Label("BlockData: " + datastring + " (" + data.ToString() + ")");
-        yield return new Label("Variation: " + cell.Variation.ToString());
+        //yield return new Label("Variation: " + cell.Variation.ToString());
+        yield return new Label("Variation: " + map.GetCellVariation(global).ToString());
         yield return new Label("Orientation: " + cell.Orientation.ToString());
         //tooltip.Controls.Add(new Label("Face light: " + map.GetSunLight(global + face)) { Location = tooltip.Controls.BottomLeft });
         var light = map.GetLight(global + face, out var skylight, out var blocklight);
@@ -576,21 +577,21 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
             this.Variations.Add(token);
         }
     }
-    public virtual void Draw(MySpriteBatch sb, Rectangle screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float zoom, float depth, Cell cell)
-    {
-        if (this == BlockDefOf.Air.Block)
-            return;
+    //public virtual void Draw(MySpriteBatch sb, Rectangle screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float zoom, float depth, Cell cell)
+    //{
+    //    if (this == BlockDefOf.Air.Block)
+    //        return;
 
-        sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[Math.Min(cell.Variation, this.Variations.Count - 1)], zoom, fog, tint, sunlight, blocklight, depth);
-    }
+    //    sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[Math.Min(cell.Variation, this.Variations.Count - 1)], zoom, fog, tint, sunlight, blocklight, depth);
+    //}
   
-    public virtual void Draw(MySpriteBatch sb, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float zoom, float depth, Cell cell)
-    {
-        if (this == BlockDefOf.Air.Block)
-            return;
+    //public virtual void Draw(MySpriteBatch sb, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float zoom, float depth, Cell cell)
+    //{
+    //    if (this == BlockDefOf.Air.Block)
+    //        return;
 
-        sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[Math.Min(cell.Variation, this.Variations.Count - 1)], zoom, fog, tint, sunlight, blocklight, depth, this);
-    }
+    //    sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[Math.Min(cell.Variation, this.Variations.Count - 1)], zoom, fog, tint, sunlight, blocklight, depth, this);
+    //}
     public virtual void/*MyVertex[]*/ Draw(MySpriteBatch sb, Vector3 blockCoordinates, float zoom, int rotation, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         if (this == BlockDefOf.Air.Block)
@@ -632,17 +633,31 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     }
     internal void Draw(Canvas canvas, Chunk chunk, IntVec3 vector3, MapView view, Vector4 screenBoundsVector4, Vector4 sun, Vector4 block, Color finalFogColor, Color tint, int depth, Cell cell)
     {
-        this.Draw(canvas, chunk, vector3, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Variation, cell.Orientation, cell.BlockData, cell.Material);
+        //this.Draw(canvas, chunk, vector3, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Variation, cell.Orientation, cell.BlockData, cell.Material);
+        this.Draw(canvas,
+                  chunk,
+                  vector3,
+                  view,
+                  screenBoundsVector4,
+                  sun,
+                  block,
+                  finalFogColor,
+                  tint,
+                  depth,
+                  view.Map.GetCellVariation(vector3),
+                  cell.Orientation,
+                  cell.BlockData,
+                  cell.Material);
         if (cell.Damage > 0)
             DrawCracks(canvas.Opaque, vector3, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Damage);
     }
-    internal void Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBoundsVector4, Vector4 sun, Vector4 block, Color finalFogColor, Color tint, int depth)
-    {
-        var cell = chunk.GetLocalCell(global);
-        this.Draw(canvas, chunk, global, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Variation, cell.Orientation, cell.BlockData, cell.Material);
-        if (cell.Damage > 0)
-            DrawCracks(canvas.Opaque, global, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Damage);
-    }
+    //internal void Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBoundsVector4, Vector4 sun, Vector4 block, Color finalFogColor, Color tint, int depth)
+    //{
+    //    var cell = chunk.GetLocalCell(global);
+    //    this.Draw(canvas, chunk, global, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Variation, cell.Orientation, cell.BlockData, cell.Material);
+    //    if (cell.Damage > 0)
+    //        DrawCracks(canvas.Opaque, global, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Damage);
+    //}
     public virtual void/*MyVertex[]*/ Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         if (this == BlockDefOf.Air.Block)
@@ -663,13 +678,12 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
             token,
             view.Zoom, fog, tint, material, sunlight, blocklight, Vector4.Zero, depth, this, global);
     }
-    public virtual void Draw(MySpriteBatch sb, Vector2 screenPos, Vector4 sunlight, Vector4 blocklight, Color tint, float zoom, float depth, Cell cell)
-    {
-        if (this == BlockDefOf.Air.Block)
-            return;
-
-        sb.DrawBlock(Atlas.Texture, screenPos, this.Variations[cell.Variation], zoom, tint, sunlight, blocklight, depth);
-    }
+    //public virtual void Draw(MySpriteBatch sb, Vector2 screenPos, Vector4 sunlight, Vector4 blocklight, Color tint, float zoom, float depth, Cell cell)
+    //{
+    //    if (this == BlockDefOf.Air.Block)
+    //        return;
+    //    sb.DrawBlock(Atlas.Texture, screenPos, this.Variations[cell.Variation], zoom, tint, sunlight, blocklight, depth);
+    //}
     public virtual void DrawPreview(MySpriteBatch sb, IntVec3 global, MapView view, byte data, MaterialDef mat, int variation = 0, int orientation = 0)
     {
         this.DrawPreview(sb, global, view, Color.White * .5f, data, mat, variation, orientation);
@@ -696,9 +710,13 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         return this.Variations[Math.Min(variation, this.Variations.Count - 1)];
     }
-    public virtual AtlasDepthNormals.Node.Token GetToken(int cameraRotation, Cell cell)
+    //public AtlasDepthNormals.Node.Token GetToken(int cameraRotation, Cell cell)
+    //{
+    //    return this.Variations[Math.Min(cell.Variation, this.Variations.Count - 1)];
+    //}
+    public virtual AtlasDepthNormals.Node.Token GetToken(int cameraRotation, MapBase map, IntVec3 global)
     {
-        return this.Variations[Math.Min(cell.Variation, this.Variations.Count - 1)];
+        return this.Variations[Math.Min(map.GetCellVariation(global), this.Variations.Count - 1)];
     }
     public virtual AtlasDepthNormals.Node.Token GetPreviewToken(int variation, int orientation, int cameraRotation, byte data)
     {

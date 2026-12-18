@@ -1064,7 +1064,8 @@ public abstract class MapBase : Inspectable
             //var cell = this.GetCell(global);
             cell.Block = args.Block;
             cell.Material = args.Material;
-            cell.Variation = 0;
+            //cell.Variation = 0;
+            this.SetCellVariation(global, 0);
             cell.BlockData = args.Data;
             cell.Orientation = args.Orientation;
             cell.Origin = args.Source;
@@ -1113,7 +1114,9 @@ public abstract class MapBase : Inspectable
 
         cell.Block = block;
         cell.Material = material;
-        cell.Variation = (byte)variation;
+        //cell.Variation = (byte)variation;
+        this.SetCellVariation(global, (byte)variation);
+
         cell.BlockData = data;
         cell.Orientation = orientation;
         cell.Origin = source;

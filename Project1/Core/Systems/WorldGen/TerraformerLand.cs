@@ -21,14 +21,14 @@ namespace Project1.Core.Systems.WorldGen
         {
             this.LandLevel = MapBase.MaxHeight / 2;
         }
-        public override void Initialize(MapGenerationContext context, WorldBase w, Cell c, int x, int y, int z, double g)
+        public override void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double g)
         {
             if (z > this.LandLevel)
             {
                 c.Block = BlockDefOf.Air.Block;
                 return;
             }
-            c.Block = w.DefaultBlock;
+            c.Block = chunk.Map.World.DefaultBlock;
             c.Material = c.Block.DefaultMaterial;
         }
         public override IEnumerable<TerraformerProperty> GetAdjustableParameters()

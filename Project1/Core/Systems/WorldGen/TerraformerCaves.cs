@@ -20,7 +20,7 @@ namespace Project1.Core.Systems.WorldGen
         
         static public Stopwatch Watch = new();
 
-        public override void Initialize(MapGenerationContext context, WorldBase w, Cell c, int x, int y, int z, double g)
+        public override void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double g)
         {
             Watch.Start();
             if (z == 0)

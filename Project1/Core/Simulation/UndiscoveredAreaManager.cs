@@ -38,17 +38,20 @@ class UndiscoveredAreaManager
     public static void FloodFill(MapBase map, IntVec3 begin, bool value, bool invalidate)
     {
         var current = begin;
-        var cell = map.GetCell(current);
-        //if (cell.Discovered == value)
-        if(map.GetCellDiscovered(current) == value)
-            throw new Exception(); // was a test
-        //cell.Discovered = value;
-        map.SetCellDiscovered(current, value, invalidate);
-        // i don't need to invalidate slices during game load
-        if(invalidate)
-            map.GetChunk(begin).InvalidateSlice(begin.Z);
+        if (!map.TryGetAll(current, out var chunk, out var cell, out CellId index))
+            return;
+
+        if (chunk.GetDiscovered(index) == value)
+            throw new Exception();
+
+        chunk.SetDiscovered(index, value, invalidate);
+
+        if (invalidate)
+            chunk.InvalidateSlice(current.Z);
+
         if (cell.Block != BlockDefOf.Air.Block)
             return;
+
         var tohandle = new Queue<IntVec3>();
         tohandle.Enqueue(current);
         while (tohandle.Count != 0)
@@ -57,19 +60,20 @@ class UndiscoveredAreaManager
             foreach (var offset in IntVec3.AdjacentIntVec3)
             {
                 var n = current + offset;
-                //if (map.TryGetAll(n, out var nchunk, out var ncell) && !ncell.Discovered)
-                if (map.TryGetAll(n, out var nchunk, out var ncell, out CellId _) && 
-                    //!ncell.Discovered)
-                    !map.GetCellDiscovered(n))
-                    {
-                    //ncell.Discovered = true;
-                    map.SetCellDiscovered(n, true, invalidate);
-                    // i don't need to invalidate slices during game load
-                    if (invalidate)
-                        nchunk.InvalidateSlice(n.Z);
-                    if (!ncell.IsRoomBorder)
-                        tohandle.Enqueue(n);
-                }
+
+                if (!map.TryGetAll(n, out var nchunk, out var ncell, out CellId nindex))
+                    continue;
+
+                if (nchunk.GetDiscovered(nindex))
+                    continue;
+
+                nchunk.SetDiscovered(nindex, true, invalidate);
+
+                if (invalidate)
+                    nchunk.InvalidateSlice(n.Z);
+
+                if (!ncell.IsRoomBorder)
+                    tohandle.Enqueue(n);
             }
         }
     }

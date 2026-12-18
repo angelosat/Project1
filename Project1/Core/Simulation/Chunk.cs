@@ -28,6 +28,7 @@ public sealed class Chunk : Inspectable
     public const int BlockHitPointsMax = 4;
     static readonly BitVector32.Section _valid = BitVector32.CreateSection(1); //1 bits
     static readonly BitVector32.Section _discovered = BitVector32.CreateSection(1, _valid); //1 bits
+    static readonly int _discoveredMask = _discovered.Mask << _discovered.Offset;
     static readonly BitVector32.Section _orientation = BitVector32.CreateSection(3, _discovered); //2 bits
     static readonly BitVector32.Section _variation = BitVector32.CreateSection(3, _orientation); //2 bits
     static readonly BitVector32.Section _luminance = BitVector32.CreateSection(15, _variation); //4 bits
@@ -88,8 +89,10 @@ public sealed class Chunk : Inspectable
     internal bool GetValid(CellId index)
     => new BitVector32(this.CellData[index])[_valid] == 1;
 
+    //internal bool GetDiscovered(CellId index)
+    //    => new BitVector32(this.CellData[index])[_discovered] == 1;
     internal bool GetDiscovered(CellId index)
-        => new BitVector32(this.CellData[index])[_discovered] == 1;
+    => (this.CellData[index] & _discoveredMask) != 0;
 
     internal int GetOrientation(CellId index)
         => new BitVector32(this.CellData[index])[_orientation];
@@ -401,7 +404,7 @@ public sealed class Chunk : Inspectable
     internal MaterialDef GetMaterial(CellId cellIndex) => this.Cells[cellIndex].Material;
 
     //internal int GetVariation(CellId cellIndex) => this.Cells[cellIndex].Variation;
-    internal int GetVariation(IntVec3Local local) => this.Cells[GetCellIndex(local)].Variation;
+    //internal int GetVariation(IntVec3Local local) => this.Cells[GetCellIndex(local)].Variation;
 
     internal bool IsSolid(IntVec3 local)
     {

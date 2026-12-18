@@ -126,11 +126,19 @@ sealed class BlockBed : Block
             return false;
         return true;
     }
-    public override AtlasDepthNormals.Node.Token GetToken(int cameraRotation, Cell cell)
+    //public override AtlasDepthNormals.Node.Token GetToken(int cameraRotation, Cell cell)
+    //{
+    //    var origin = cell.Origin;
+    //    var part = origin == IntVec3.Zero ? Part.Top : Part.Bottom;
+    //    return this.Parts[(int)part][(cell.Orientation + cameraRotation) % 4];
+    //}
+    public override AtlasDepthNormals.Node.Token GetToken(int cameraRotation, MapBase map, IntVec3 global)
     {
-        var origin = cell.Origin;
+        //var origin = cell.Origin;
+        var origin = map.GetCellOrigin(global);
         var part = origin == IntVec3.Zero ? Part.Top : Part.Bottom;
-        return this.Parts[(int)part][(cell.Orientation + cameraRotation) % 4];
+        var orientation = map.GetCellOrientation(global);
+        return this.Parts[(int)part][(orientation + cameraRotation) % 4];
     }
     public override void /*MyVertex[]*/ Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {

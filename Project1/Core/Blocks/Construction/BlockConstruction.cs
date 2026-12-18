@@ -28,8 +28,10 @@ sealed class BlockConstruction : Block
     {
         var block = chunk.Map.GetBlockComp<BlockConstructionComp>(global).Block;
         block = BlockDefOf.Construction.Block;
-        AtlasDepthNormals.Node.Token token;
-            token = block.GetToken(view.Rotation, chunk.Map.GetCell(global));
+        //AtlasDepthNormals.Node.Token token;
+            //token = block.GetToken(view.Rotation, chunk.Map.GetCell(global));
+        //var token = block.GetToken(view.Rotation, chunk.GetVariation(Chunk.GetCellIndex(global)));
+        var token = block.GetToken(view.Rotation, chunk.Map, global);
 
         var color = Color.White;
         var targetMesh = canvas.Opaque;

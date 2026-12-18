@@ -203,18 +203,18 @@ public sealed class BlockDoor : Block
         }
     }
     protected override Rectangle ParticleTextureRect => Orientations[0].Rectangle;
-    public override void Draw(MySpriteBatch sb, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float zoom, float depth, Cell cell)
-    {
-        Read(cell.BlockData, out bool locked, out bool open, out int part);
-        int ori = (cell.Orientation + (open ? 1 : 0)) % 4; // FASTER???
-        sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[ori], zoom, fog, Color.White, sunlight, blocklight, depth, this);
-    }
-    public override void Draw(MySpriteBatch sb, Rectangle screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float zoom, float depth, Cell cell)
-    {
-        Read(cell.BlockData, out bool locked, out bool open, out int part);
-        int ori = (cell.Orientation + (open ? 1 : 0)) % 4; // FASTER???
-        sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[ori], zoom, fog, Color.White, sunlight, blocklight, depth);
-    }
+    //public override void Draw(MySpriteBatch sb, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float zoom, float depth, Cell cell)
+    //{
+    //    Read(cell.BlockData, out bool locked, out bool open, out int part);
+    //    int ori = (cell.Orientation + (open ? 1 : 0)) % 4; // FASTER???
+    //    sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[ori], zoom, fog, Color.White, sunlight, blocklight, depth, this);
+    //}
+    //public override void Draw(MySpriteBatch sb, Rectangle screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float zoom, float depth, Cell cell)
+    //{
+    //    Read(cell.BlockData, out bool locked, out bool open, out int part);
+    //    int ori = (cell.Orientation + (open ? 1 : 0)) % 4; // FASTER???
+    //    sb.DrawBlock(Atlas.Texture, screenBounds, this.Variations[ori], zoom, fog, Color.White, sunlight, blocklight, depth);
+    //}
 
     public override void/*MyVertex[]*/ Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {

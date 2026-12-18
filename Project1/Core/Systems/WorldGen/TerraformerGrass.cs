@@ -22,7 +22,8 @@ class TerraformerGrass : Terraformer
                 var variation = (byte)context.BlockVariationRandomizer.Next(varCount);
                 c.Block = BlockDefOf.Grass.Block;
                 c.Material = MaterialDefOf.Soil;
-                c.Variation = variation;
+                chunk.SetVariation(Chunk.GetCellIndex(lx, ly, z), variation);
+                //c.Variation = variation;
             }
         }
     }

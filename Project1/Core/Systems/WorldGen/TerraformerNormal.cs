@@ -17,7 +17,7 @@ class TerraformerNormal : Terraformer
         yield return SoilDepthProp;// new TerraformerProperty("Soil thickness", this.SoilThickness, 0, 1, .01f, "##0%");
     }
 
-    public override void Initialize(MapGenerationContext context, WorldBase w, Cell c, int x, int y, int z, double gradient)
+    public override void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double gradient)
     {
         if (z == 0)
         {
@@ -39,7 +39,9 @@ class TerraformerNormal : Terraformer
 
         if (gradientSoil <= context.GroundAirThreshold)
         {
-            c.Variation = (byte)context.BlockVariationRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
+            //c.Variation = (byte)context.BlockVariationRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
+            var variation = (byte)context.BlockVariationRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
+            chunk.SetVariation(Chunk.GetCellIndex(x, y, z), variation);
             c.Block = BlockDefOf.Soil.Block;
             c.Material = MaterialDefOf.Soil;
             return;

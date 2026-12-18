@@ -8,8 +8,9 @@ using System.Linq;
 
 namespace Project1.Core.Systems.WorldGen;
 
-public class MapGenerationContext
+public class MapGenerationContext(MapBase map)
 {
+    internal MapBase Map = map;
     public float GroundAirThreshold { get; set; }
     internal Dictionary<Chunk, double[]> GradientCache { get; } = [];
     public Random BlockVariationRandomizer { get; } = new();
@@ -52,7 +53,7 @@ internal static class MapGenerationSystem
 
             terraformer.Initialize(
                 context,
-                chunk.Map.World,
+                chunk,
                 cell,
                 chunk.Start.X + coords.X,
                 chunk.Start.Y + coords.Y,
@@ -69,7 +70,7 @@ internal static class MapGenerationSystem
         var mutatorlist = map.World.Terraformers.ToList();
         //mutatorlist.ForEach(m => m.SetWorld(map.World));
 
-        var context = new MapGenerationContext();
+        var context = new MapGenerationContext(map);
         foreach (var terraformer in mutatorlist)
         {
             terraformer.SetWorld(map.World);

@@ -195,11 +195,11 @@ public class Cell : Inspectable, ISlottable
         get => this.Data[_orientation];
         set => this.Data[_orientation] = value;
     }
-    public int Variation
-    {
-        get => this.Data[_variation];
-        set => this.Data[_variation] = value;
-    }
+    //public int Variation
+    //{
+    //    //get => this.Data[_variation];
+    //    set => this.Data[_variation] = value;
+    //}
     public bool IsRoomBorder => this.Block.IsRoomBorder;
     public byte Luminance
     {

@@ -117,7 +117,8 @@ namespace Project1.Core.Simulation
 
                 // --- Solid run ---
                 if (solidRunStart == -1) solidRunStart = i;
-                solidRunData.Add(cell.Data);
+                    //solidRunData.Add(cell.Data);
+                    solidRunData.Add(new BitVector32(chunk.GetData(i)));
 
                 // --- BlockDef run ---
                 if (currentBlock != cell.Block.BlockDef)
@@ -473,10 +474,11 @@ namespace Project1.Core.Simulation
             {
                 for (int i = 0; i < run.Count; i++)
                 {
-                    var cell = cells[run.StartIndex + i];
+                    var index = run.StartIndex + i;
+                    var cell = cells[index];
                     cell.Block = BlockDefOf.Air.Block;
                     //cell.Discovered = run.Discovered;
-                    chunk.SetDiscovered(i, run.Discovered, false);
+                    chunk.SetDiscovered(index, run.Discovered, invalidate: false);
                     // BitVector32 / material not needed for air
                 }
             }
@@ -488,6 +490,7 @@ namespace Project1.Core.Simulation
                 {
                     var cell = cells[run.StartIndex + i];
                     cell.Data = run.Cells[i];
+                    chunk.CellData[run.StartIndex + i] = run.Cells[i].Data;
                     // BlockDef and MaterialDef will be filled below
                 }
             }

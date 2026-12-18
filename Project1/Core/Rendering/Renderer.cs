@@ -128,7 +128,8 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         int lx = local.X, ly = local.Y, gx = (int)chunk.Start.X + lx, gy = (int)chunk.Start.Y + ly;
         int z = local.Z;
         var global = new IntVec3(gx, gy, z);
-        var light = GetFinalLight(view, chunk, global);
+        var cellId = Chunk.GetCellIndex(local);
+        var light = GetFinalLight(view, chunk, global, cellId);
 
         var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(lx, ly, z, Block.Bounds, Vector2.Zero);
         view.Rotate(lx, ly, out int rlx, out int rly);
@@ -143,7 +144,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     public bool DrawCell(Canvas canvas, MapView view, Chunk chunk, IntVec3Local local)
     {
         //var block = chunk.GetBlock(local);
-        var cell = chunk.GetLocalCell(local);
+        var cell = chunk.GetLocalCell(local, out var cellId);
         var block = cell.Block;
         if (block is BlockAir)
             throw new Exception(); /// drawcell should never be called for air blocks, there are problems elsewhere
@@ -151,7 +152,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         int lx = local.X, ly = local.Y, gx = chunk.Start.X + lx, gy = chunk.Start.Y + ly;
         int z = local.Z;
         var global = local.ToGlobal(chunk);
-        var light = GetFinalLight(view, chunk, global);
+        var light = GetFinalLight(view, chunk, global, cellId);
 
         var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(lx, ly, z, Block.Bounds, Vector2.Zero);
         view.Rotate(lx, ly, out int rlx, out int rly);
@@ -195,9 +196,10 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         var map = view.Map;
         var camera = view.Camera;
         var global = local.ToGlobal(chunk);
+        var cellId = Chunk.GetCellIndex(local);
         var mapOffset = map.GetOffset();
         view.Rotate(gx - mapOffset.X, gy - mapOffset.Y, out int rgx, out int rgy);
-        var light = GetFinalLight(view, chunk, global);
+        var light = GetFinalLight(view, chunk, global, cellId);
 
         var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(lx, ly, z, Block.Bounds, Vector2.Zero);
         view.Rotate(lx, ly, out int rlx, out int rly);
@@ -387,16 +389,22 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     }
 
     //static int LightCacheHits, LightCacheMisses;
-    public static LightToken GetFinalLight(MapView view, Chunk chunk, IntVec3 global)
+    public static LightToken GetFinalLight(MapView view, Chunk chunk, IntVec3 global, CellId cellId)
     {
-        if (chunk.TryGetCachedLight(global, out LightToken cached))
+        if (chunk.TryGetCachedLight(cellId, out LightToken cached))
         {
             //LightCacheHits++;
             return cached;
         }
         //LightCacheMisses++;
-        view.Rotate(1, 0, out int rightx, out int righty);
-        view.Rotate(0, 1, out int leftx, out int lefty);
+        //view.Rotate(1, 0, out int rightx, out int righty);
+        //view.Rotate(0, 1, out int leftx, out int lefty);
+        var camera = view.Camera;
+
+        int rightx = camera.RightX;
+        int righty = camera.RightY;
+        int leftx = camera.LeftX;
+        int lefty = camera.LeftY;
         var map = view.Map;
         //Chunk.TryGetFinalLight(map, global + new IntVec3(rightx, -righty, 0), out byte suneast, out byte blockeast);
         //Chunk.TryGetFinalLight(map, global + new IntVec3(-leftx, lefty, 0), out byte sunsouth, out byte blocksouth);
@@ -427,8 +435,8 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         var sun = new Vector4(suneast / 15f, sunsouth / 15f, suntop / 15f, sunCenter / 15f);
         var block = new Vector4(blockeast / 15f, blocksouth / 15f, blocktop / 15f, blockCenter / 15f);
 
-        var light = new LightToken(global, sun, block);
-        chunk.CacheLight(global, light);
+        var light = new LightToken(sun, block);
+        chunk.CacheLight(cellId, light);
         return light;
     }
 

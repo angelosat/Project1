@@ -33,6 +33,10 @@ public sealed class Camera : ICamera
 
     public double RotCos { get; private set; }
     public double RotSin { get; private set; }
+    public int RightX { get; private set; }
+    public int RightY { get; private set; }
+    public int LeftX { get; private set; }
+    public int LeftY { get; private set; }
     public int RotationReverse { get; private set; }
 
     public double Rotation
@@ -56,6 +60,11 @@ public sealed class Camera : ICamera
             this.RotCos = Math.Round(this.RotCos + this.RotCos) / 2f;
             this.RotSin = Math.Round(this.RotSin + this.RotSin) / 2f;
 
+            this.RightX = (int)this.RotCos;
+            this.RightY = (int)this.RotSin;
+
+            this.LeftX = -(int)this.RotSin;
+            this.LeftY = (int)this.RotCos;
 
             if (field != oldRot)
                 this.OnRotationChanged();

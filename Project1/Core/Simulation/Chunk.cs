@@ -44,7 +44,8 @@ public sealed class Chunk : Inspectable
 
     HashSet<IntVec2> DirtyHeightmapColumns = [];
 
-    readonly Dictionary<IntVec3Local, LightToken> LightCache = [];
+    //readonly Dictionary<IntVec3Local, LightToken> LightCache = [];
+    readonly Dictionary<CellId, LightToken> LightCache = [];
 
     public Vector2 bottomRight;
 
@@ -141,8 +142,8 @@ public sealed class Chunk : Inspectable
     void InvalidateLightCache(IntVec3Local local)
     {
         long start = Stopwatch.GetTimestamp();
-
-        bool removed = this.LightCache.Remove(local);
+        var cellId = GetCellIndex(local);
+        bool removed = this.LightCache.Remove(cellId);
 
         LightCacheInvalidationTicks += Stopwatch.GetTimestamp() - start;
         LightCacheInvalidationCount++;
@@ -533,11 +534,14 @@ public sealed class Chunk : Inspectable
     //    slice.Cover = topCover;
     //    slice.FrontCover = frontCover;
     //}
-
-    public void CacheLight(IntVec3Local local, LightToken token)
+    public void CacheLight(CellId cellId, LightToken token)
     {
-        this.LightCache[local] = token;
+        this.LightCache[cellId] = token;
     }
+    //public void CacheLight(IntVec3Local local, LightToken token)
+    //{
+    //    this.LightCache[local] = token;
+    //}
 
     public Chunk Clone()
     {
@@ -724,6 +728,12 @@ public sealed class Chunk : Inspectable
 
     public Cell GetLocalCell(IntVec3Local local)
         => this.Cells[GetCellIndex(local)];
+
+    internal Cell GetLocalCell(IntVec3Local local, out CellId cellId)
+    {
+        cellId = GetCellIndex(local);
+        return this.Cells[cellId];
+    }
 
     public Cell GetLocalCell(IntVec3 global)
     {
@@ -1019,11 +1029,14 @@ public sealed class Chunk : Inspectable
         return this.BlockEntitiesByPosition.TryGetValue(local, out entity);
     }
 
-    public bool TryGetCachedLight(IntVec3Local local, out LightToken token)
+    //public bool TryGetCachedLight(IntVec3Local local, out LightToken token)
+    //{
+    //    return this.LightCache.TryGetValue(local, out token);
+    //}
+    public bool TryGetCachedLight(CellId cellId, out LightToken token)
     {
-        return this.LightCache.TryGetValue(local, out token);
+        return this.LightCache.TryGetValue(cellId, out token);
     }
-
     public static bool TryGetFinalLight(MapBase map, IntVec3 global, out byte sky, out byte block)
         => TryGetFinalLight(map, global.X, global.Y, global.Z, out sky, out block);
 

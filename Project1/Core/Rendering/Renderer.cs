@@ -149,15 +149,16 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         if (block is BlockAir)
             throw new Exception(); /// drawcell should never be called for air blocks, there are problems elsewhere
 
-        int lx = local.X, ly = local.Y, gx = chunk.Start.X + lx, gy = chunk.Start.Y + ly;
+        int lx = local.X, ly = local.Y;//, gx = chunk.Start.X + lx, gy = chunk.Start.Y + ly;
         int z = local.Z;
         var global = local.ToGlobal(chunk);
         var light = GetFinalLight(view, chunk, global, cellId);
 
-        var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(lx, ly, z, Block.Bounds, Vector2.Zero);
-        view.Rotate(lx, ly, out int rlx, out int rly);
-        var depth = rlx + rly;
-
+        //var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(lx, ly, z, Block.Bounds, Vector2.Zero);
+        //view.Rotate(lx, ly, out int rlx, out int rly);
+        //var depth = rlx + rly;
+        var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(
+    lx, ly, z, Block.Bounds, Vector2.Zero, out int depth);
         var finalFogColor = Color.Transparent; // i calculate fog inside the shader from now on
         //var isDiscovered = !map.IsUndiscovered(global);
 
@@ -188,28 +189,57 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             texToken,
             view.Zoom, Color.Transparent, tint, Color.White, Vector4.One, Vector4.One, Vector4.Zero, depth, null, global);
     }
-    
     public bool DrawUnknown(Canvas canvas, MapView view, Chunk chunk, IntVec3Local local)
     {
         int z = local.Z;
-        int lx = local.X, ly = local.Y, gx = (int)chunk.Start.X + lx, gy = (int)chunk.Start.Y + ly;
-        var map = view.Map;
+        int lx = local.X, ly = local.Y;
+        int gx = (int)chunk.Start.X + lx;
+        int gy = (int)chunk.Start.Y + ly;
+
         var camera = view.Camera;
-        var global = local.ToGlobal(chunk);
+        var global = new Vector3(gx, gy, z);
         var cellId = Chunk.GetCellIndex(local);
-        var mapOffset = map.GetOffset();
-        view.Rotate(gx - mapOffset.X, gy - mapOffset.Y, out int rgx, out int rgy);
+
         var light = GetFinalLight(view, chunk, global, cellId);
 
-        var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(lx, ly, z, Block.Bounds, Vector2.Zero);
-        view.Rotate(lx, ly, out int rlx, out int rly);
-        var depth = rlx + rly;
+        var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(
+            lx, ly, z, Block.Bounds, Vector2.Zero, out int depth);
 
-        Block.DrawUnknown(canvas.Opaque, new Vector3(gx, gy, z), camera, screenBoundsVector4, light.Sun, light.Block, Color.Transparent, Color.White, depth);
+        Block.DrawUnknown(
+            canvas.Opaque,
+            new Vector3(gx, gy, z),
+            camera,
+            screenBoundsVector4,
+            light.Sun,
+            light.Block,
+            Color.Transparent,
+            Color.White,
+            depth);
 
         return true;
     }
-    
+    //public bool DrawUnknown(Canvas canvas, MapView view, Chunk chunk, IntVec3Local local)
+    //{
+    //    int z = local.Z;
+    //    int lx = local.X, ly = local.Y, gx = (int)chunk.Start.X + lx, gy = (int)chunk.Start.Y + ly;
+    //    //var map = view.Map;
+    //    var camera = view.Camera;
+    //    var global = local.ToGlobal(chunk);
+    //    var cellId = Chunk.GetCellIndex(local);
+    //    //var mapOffset = map.GetOffset();
+    //    //view.Rotate(gx - mapOffset.X, gy - mapOffset.Y, out int rgx, out int rgy);
+    //    var light = GetFinalLight(view, chunk, global, cellId);
+
+    //    //var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(lx, ly, z, Block.Bounds, Vector2.Zero);
+    //    //view.Rotate(lx, ly, out int rlx, out int rly);
+    //    //var depth = rlx + rly;
+    //    var screenBoundsVector4 = view.GetScreenBoundsVector4NoOffset(
+    //lx, ly, z, Block.Bounds, Vector2.Zero, out int depth);
+    //    Block.DrawUnknown(canvas.Opaque, new Vector3(gx, gy, z), camera, screenBoundsVector4, light.Sun, light.Block, Color.Transparent, Color.White, depth);
+
+    //    return true;
+    //}
+
     //public Color GetFogColorNew(int z)
     //{
     //    if (!Fog)

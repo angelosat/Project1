@@ -265,6 +265,32 @@ public sealed class MapView(int width, int height, MapBase map, Camera camera)//
             (int)(zoom * spriteRectangle.Width),
             (int)(zoom * spriteRectangle.Height));
     }
+    public Vector4 GetScreenBoundsVector4NoOffset(
+    int x,
+    int y,
+    int z,
+    Rectangle spriteRectangle,
+    Vector2 origin,
+    out int depth)
+    {
+        var camera = this.Camera;
+
+        int rx = x * camera.RightX + y * camera.LeftX;
+        int ry = x * camera.RightY + y * camera.LeftY;
+
+        double xx = Block.Width * (rx - ry) / 2.0;
+        double yy = (rx + ry) * Block.Depth / 2.0
+                    - z * Block.BlockHeight;
+
+        depth = rx + ry;
+
+        return new Vector4(
+            (float)(xx + spriteRectangle.X - origin.X),
+            (float)(yy + spriteRectangle.Y - origin.Y),
+            spriteRectangle.Width,
+            spriteRectangle.Height);
+    }
+
     public Vector4 GetScreenBoundsVector4(float x, float y, float z, Rectangle spriteRectangle, Vector2 origin, float scale = 1)
     {
         this.Camera.Iso(x, y, z, out float xx, out float yy);

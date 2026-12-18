@@ -594,8 +594,8 @@ public sealed class StaticMap : MapBase, ITooltippable
     public override byte GetSkyDarkness()
         => this.SkyDarkness;
     
-    public override byte GetBlockData(IntVec3 global)
-        => this.TryGetCell(global, out Cell cell) ? cell.BlockData : (byte)0;
+    //public override byte GetBlockData(IntVec3 global)
+    //    => this.TryGetCell(global, out Cell cell) ? cell.BlockData : (byte)0;
     
     public override byte SetBlockData(IntVec3 global, byte data = 0)
     {
@@ -788,8 +788,9 @@ public sealed class StaticMap : MapBase, ITooltippable
     internal override bool IsUndiscovered(IntVec3 global)
     {
         swIsUndiscovered.Start();
-        this.TryGetAll(global, out _, out var cell, out CellId _);
-        if (cell.Discovered)
+        //this.TryGetAll(global, out _, out var cell, out CellId _);
+        //if (cell.Discovered)
+        if(this.GetCellDiscovered(global))
         {
             swIsUndiscovered.Stop();
             return false;
@@ -801,7 +802,8 @@ public sealed class StaticMap : MapBase, ITooltippable
             if (
                 this.TryGetAll(n, out _, out var nCell, out CellId _) &&
                 nCell.Block == BlockDefOf.Air.Block &&
-                nCell.Discovered)
+                //nCell.Discovered)
+                this.GetCellDiscovered(n))
             {
                 swIsUndiscovered.Stop();
                 return false;

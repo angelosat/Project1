@@ -79,7 +79,8 @@ namespace Project1.Core.Simulation
                     {
                         airRunStart = i;
                         airRunCount = 1;
-                        airRunDiscovered = cell.Discovered;
+                        //airRunDiscovered = cell.Discovered;
+                        airRunDiscovered = chunk.GetDiscovered(i);
                     }
                     else airRunCount++;
 
@@ -474,7 +475,8 @@ namespace Project1.Core.Simulation
                 {
                     var cell = cells[run.StartIndex + i];
                     cell.Block = BlockDefOf.Air.Block;
-                    cell.Discovered = run.Discovered;
+                    //cell.Discovered = run.Discovered;
+                    chunk.SetDiscovered(i, run.Discovered, false);
                     // BitVector32 / material not needed for air
                 }
             }

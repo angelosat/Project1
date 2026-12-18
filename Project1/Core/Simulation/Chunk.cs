@@ -15,6 +15,7 @@ using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -24,6 +25,160 @@ namespace Project1.Core.Simulation;
 
 public sealed class Chunk : Inspectable
 {
+    public const int BlockHitPointsMax = 4;
+    static readonly BitVector32.Section _valid = BitVector32.CreateSection(1); //1 bits
+    static readonly BitVector32.Section _discovered = BitVector32.CreateSection(1, _valid); //1 bits
+    static readonly BitVector32.Section _orientation = BitVector32.CreateSection(3, _discovered); //2 bits
+    static readonly BitVector32.Section _variation = BitVector32.CreateSection(3, _orientation); //2 bits
+    static readonly BitVector32.Section _luminance = BitVector32.CreateSection(15, _variation); //4 bits
+    static readonly BitVector32.Section _blockData = BitVector32.CreateSection(15, _luminance); //4 bits // sum: 14bits
+    static readonly BitVector32.Section _originx = BitVector32.CreateSection(2, _blockData); //2 bits // sum: 16bits
+    static readonly BitVector32.Section _originy = BitVector32.CreateSection(2, _originx); //2 bits // sum: 18bits
+    static readonly BitVector32.Section _originz = BitVector32.CreateSection(2, _originy); //2 bits // sum: 20bits
+    static readonly BitVector32.Section _damage = BitVector32.CreateSection(BlockHitPointsMax, _originz); //3 bits // sum: 23bits
+    private bool SetCellValue(CellId index, BitVector32.Section section, int value, bool invalidate = false)
+    {
+        var data = new BitVector32(this.CellData[index]);
+
+        if (data[section] == value)
+            return false;
+
+        data[section] = value;
+        this.CellData[index] = data.Data;
+        if(invalidate)
+            this.InvalidateFinal(GetLocalFromIndex(index));
+        return true;
+    }
+    internal void SetOrientation(CellId index, int value)
+    => this.SetCellValue(index, _orientation, value);
+
+    internal void SetVariation(CellId index, int value)
+        => this.SetCellValue(index, _variation, value);
+
+    internal void SetLuminance(CellId index, byte value)
+        => this.SetCellValue(index, _luminance, value);
+
+    internal void SetBlockData(CellId index, byte value)
+        => this.SetCellValue(index, _blockData, value);
+
+    internal void SetDiscovered(CellId index, bool value, bool invalidate)
+        => this.SetCellValue(index, _discovered, value ? 1 : 0, invalidate);
+
+    internal void SetDamage(CellId index, int value)
+        => this.SetCellValue(index, _damage, value);
+
+    internal void SetValid(CellId index, bool value)
+        => this.SetCellValue(index, _valid, value ? 1 : 0);
+    internal void SetOrigin(CellId index, IntVec3 origin)
+    {
+        var data = new BitVector32(this.CellData[index]);
+
+        if (data[_originx] == origin.X &&
+            data[_originy] == origin.Y &&
+            data[_originz] == origin.Z)
+            return;
+
+        data[_originx] = origin.X;
+        data[_originy] = origin.Y;
+        data[_originz] = origin.Z;
+
+        this.CellData[index] = data.Data;
+        //this.InvalidateFinal(GetLocalFromIndex(index));
+    }
+    internal bool GetValid(CellId index)
+    => new BitVector32(this.CellData[index])[_valid] == 1;
+
+    internal bool GetDiscovered(CellId index)
+        => new BitVector32(this.CellData[index])[_discovered] == 1;
+
+    internal int GetOrientation(CellId index)
+        => new BitVector32(this.CellData[index])[_orientation];
+
+    internal int GetVariation(CellId index)
+        => new BitVector32(this.CellData[index])[_variation];
+
+    internal byte GetLuminance(CellId index)
+        => (byte)new BitVector32(this.CellData[index])[_luminance];
+
+    internal byte GetBlockData(CellId index)
+        => (byte)new BitVector32(this.CellData[index])[_blockData];
+
+    internal int GetDamage(CellId index)
+        => new BitVector32(this.CellData[index])[_damage];
+
+    internal IntVec3 GetOrigin(CellId index)
+    {
+        var data = new BitVector32(this.CellData[index]);
+
+        return new IntVec3(
+            data[_originx],
+            data[_originy],
+            data[_originz]);
+    }
+    internal int GetData(CellId index)
+    => this.CellData[index];
+    //internal void SetValid(CellId index, bool value)
+    //=> this.SetCellValue(index, _valid, value ? 1 : 0);
+
+    //internal void SetDiscovered(CellId index, bool value)
+    //{
+    //    int oldValue = this.CellData[index];
+    //    this.SetCellValue(index, _discovered, value ? 1 : 0);
+
+    //    if (oldValue != this.CellData[index])
+    //        this.InvalidateFinal(GetLocalFromIndex(index));
+    //}
+
+    //internal void SetOrientation(CellId index, int value)
+    //{
+    //    int oldValue = this.CellData[index];
+    //    this.SetCellValue(index, _orientation, value);
+
+    //    if (oldValue != this.CellData[index])
+    //        this.InvalidateFinal(GetLocalFromIndex(index));
+    //}
+
+    //internal void SetVariation(CellId index, int value)
+    //{
+    //    int oldValue = this.CellData[index];
+    //    this.SetCellValue(index, _variation, value);
+
+    //    if (oldValue != this.CellData[index])
+    //        this.InvalidateFinal(GetLocalFromIndex(index));
+    //}
+
+    //internal void SetLuminance(CellId index, byte value)
+    //{
+    //    int oldValue = this.CellData[index];
+    //    this.SetCellValue(index, _luminance, value);
+
+    //    if (oldValue != this.CellData[index])
+    //        this.InvalidateFinal(GetLocalFromIndex(index));
+    //}
+
+    //internal void SetBlockData(CellId index, byte value)
+    //{
+    //    int oldValue = this.CellData[index];
+    //    this.SetCellValue(index, _blockData, value);
+
+    //    if (oldValue != this.CellData[index])
+    //        this.InvalidateFinal(GetLocalFromIndex(index));
+    //}
+
+    //internal void SetDamage(CellId index, int value)
+    //    => this.SetCellValue(index, _damage, value);
+
+    //internal void SetOrigin(CellId index, IntVec3 origin)
+    //{
+    //    var data = new BitVector32(this.CellData[index]);
+
+    //    data[_originx] = origin.X;
+    //    data[_originy] = origin.Y;
+    //    data[_originz] = origin.Z;
+
+    //    this.CellData[index] = data.Data;
+    //}
+
     public const int Size = 16;
 
     public const int SizeSquared = Size * Size;
@@ -53,7 +208,7 @@ public sealed class Chunk : Inspectable
     public Canvas Canvas;
     [InspectorHidden]
     public Cell[] Cells;
-
+    public int[] CellData = new int[Volume];
     public bool ChunkBoundariesUpdated = true;
 
     public bool EdgesValid = false;
@@ -238,14 +393,14 @@ public sealed class Chunk : Inspectable
     internal Block GetBlock(IntVec3Local local) => this.Cells[GetCellIndex(local)].Block;
     internal Block GetBlock(CellId cellIndex) => this.Cells[cellIndex].Block;
 
-    internal byte GetBlockData(CellId cellIndex) => this.Cells[cellIndex].BlockData;
+    //internal byte GetBlockData(CellId cellIndex) => this.Cells[cellIndex].BlockData;
     internal byte GetBlockData(IntVec3Local local) => this.Cells[GetCellIndex(local)].BlockData;
     internal IBlockHealth GetBlockToken(IntVec3Local local) => this.BlockDamageSystem.GetBlockHealth(local);
 
-    internal int GetData(CellId cellIndex) => this.Cells[cellIndex].Data.Data;
+    //internal int GetData(CellId cellIndex) => this.Cells[cellIndex].Data.Data;
     internal MaterialDef GetMaterial(CellId cellIndex) => this.Cells[cellIndex].Material;
 
-    internal int GetVariation(CellId cellIndex) => this.Cells[cellIndex].Variation;
+    //internal int GetVariation(CellId cellIndex) => this.Cells[cellIndex].Variation;
     internal int GetVariation(IntVec3Local local) => this.Cells[GetCellIndex(local)].Variation;
 
     internal bool IsSolid(IntVec3 local)
@@ -308,12 +463,12 @@ public sealed class Chunk : Inspectable
         this.GetLocalCell(local).BlockData = blockData;
         this.InvalidateFinal(local);
     }
-    internal void SetBlockData(CellId cellIndex, byte blockData)
-    {
-        this.GetLocalCell(cellIndex).BlockData = blockData;
-        var local = GetLocalFromIndex(cellIndex);
-        this.InvalidateFinal(local);
-    }
+    //internal void SetBlockData(CellId cellIndex, byte blockData)
+    //{
+    //    this.GetLocalCell(cellIndex).BlockData = blockData;
+    //    var local = GetLocalFromIndex(cellIndex);
+    //    this.InvalidateFinal(local);
+    //}
     internal void SetData(CellId cellIndex, int data)
     {
         this.Cells[cellIndex].Data = new(data);
@@ -332,12 +487,12 @@ public sealed class Chunk : Inspectable
         this.InvalidateFinal(local);
     }
 
-    internal void SetVariation(CellId cellIndex, int variation)
-    {
-        this.GetLocalCell(cellIndex).Variation = variation;
-        var local = GetLocalFromIndex(cellIndex);
-        this.InvalidateFinal(local);
-    }
+    //internal void SetVariation(CellId cellIndex, int variation)
+    //{
+    //    this.GetLocalCell(cellIndex).Variation = variation;
+    //    var local = GetLocalFromIndex(cellIndex);
+    //    this.InvalidateFinal(local);
+    //}
 
     internal void WriteCell(CellId cellIndex, BlockDef block, MaterialDef material, int? variation, byte? blockdata, int? data)
     {

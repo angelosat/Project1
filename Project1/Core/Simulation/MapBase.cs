@@ -29,6 +29,7 @@ using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Collections.Specialized;
 using System.Linq;
 
 namespace Project1.Core.Simulation;
@@ -85,6 +86,148 @@ public sealed class EntityQueryEnumerator() : ISaveableNewNew<EntityQueryEnumera
 }
 public abstract class MapBase : Inspectable
 {
+
+    public bool SetCellOrientation(IntVec3 global, int value)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return false;
+
+        var index = Chunk.GetCellIndex(global);
+        chunk.SetOrientation(index, value);
+        return true;
+    }
+
+    public bool SetCellVariation(IntVec3 global, int value)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return false;
+
+        var index = Chunk.GetCellIndex(global);
+        chunk.SetVariation(index, value);
+        return true;
+    }
+
+    public bool SetCellBlockData(IntVec3 global, byte value)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return false;
+
+        var index = Chunk.GetCellIndex(global);
+        chunk.SetBlockData(index, value);
+        return true;
+    }
+
+    public bool SetCellLuminance(IntVec3 global, byte value)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return false;
+
+        var index = Chunk.GetCellIndex(global);
+        chunk.SetLuminance(index, value);
+        return true;
+    }
+
+    public bool SetCellDiscovered(IntVec3 global, bool value, bool invalidate)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return false;
+
+        var index = Chunk.GetCellIndex(global);
+        chunk.SetDiscovered(index, value, invalidate);
+        return true;
+    }
+
+    public bool SetCellDamage(IntVec3 global, int value)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return false;
+
+        var index = Chunk.GetCellIndex(global);
+        chunk.SetDamage(index, value);
+        return true;
+    }
+
+    public bool SetCellOrigin(IntVec3 global, IntVec3 origin)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return false;
+
+        var index = Chunk.GetCellIndex(global);
+        chunk.SetOrigin(index, origin);
+        return true;
+    }
+
+    public bool GetCellValid(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return false;
+
+        return chunk.GetValid(Chunk.GetCellIndex(global));
+    }
+
+    public bool GetCellDiscovered(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return false;
+
+        return chunk.GetDiscovered(Chunk.GetCellIndex(global));
+    }
+
+    public int GetCellOrientation(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return 0;
+
+        return chunk.GetOrientation(Chunk.GetCellIndex(global));
+    }
+
+    public int GetCellVariation(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return 0;
+
+        return chunk.GetVariation(Chunk.GetCellIndex(global));
+    }
+
+    public byte GetCellLuminance(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return 0;
+
+        return chunk.GetLuminance(Chunk.GetCellIndex(global));
+    }
+
+    public byte GetBlockData(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return 0;
+
+        return chunk.GetBlockData(Chunk.GetCellIndex(global));
+    }
+
+    public int GetCellDamage(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return 0;
+
+        return chunk.GetDamage(Chunk.GetCellIndex(global));
+    }
+
+    public IntVec3 GetCellOrigin(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return IntVec3.Zero;
+
+        return chunk.GetOrigin(Chunk.GetCellIndex(global));
+    }
+
+    public int GetCellData(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            return 0;
+
+        return chunk.GetData(Chunk.GetCellIndex(global));
+    }
     public MapSize Size;
     public class MapSize(
         string name, int blocks) : INamed
@@ -514,10 +657,20 @@ public abstract class MapBase : Inspectable
             return false;
         }
         var cell = global.ToCell();
-        //int chunkX = (int)Math.Floor((float)cell.X / Chunk.Size);
-        //int chunkY = (int)Math.Floor((float)cell.Y / Chunk.Size);
+
         int chunkX = cell.X >> 4;
         int chunkY = cell.Y >> 4;
+        return this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk);
+    }
+    public bool TryGetChunk(IntVec3 global, out Chunk chunk)
+    {
+        if (global.Z < 0 || global.Z >= MaxHeight)
+        {
+            chunk = null;
+            return false;
+        }
+        int chunkX = global.X >> 4;
+        int chunkY = global.Y >> 4;
         return this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk);
     }
     public bool TryGetChunk(int x, int y, int z, out Chunk chunk)
@@ -700,33 +853,27 @@ public abstract class MapBase : Inspectable
         IntVec3 global,
         out Chunk chunk,
         out Cell cell)
-    {
-        if (global.Z < 0 || global.Z >= MaxHeight)
-        {
-            chunk = null;
-            cell = null;
-            return false;
-        }
+        => this.TryGetAll(global, out chunk, out cell, out CellId _);
+    //{
+    //    if (global.Z < 0 || global.Z >= MaxHeight)
+    //    {
+    //        chunk = null;
+    //        cell = null;
+    //        return false;
+    //    }
 
-        int chunkX = global.X >> 4;
-        int chunkY = global.Y >> 4;
+    //    int chunkX = global.X >> 4;
+    //    int chunkY = global.Y >> 4;
 
-        if (!this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk))
-        {
-            cell = null;
-            return false;
-        }
+    //    if (!this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk))
+    //    {
+    //        cell = null;
+    //        return false;
+    //    }
 
-        //int localX = global.X & 15;
-        //int localY = global.Y & 15;
-
-        //int index = (global.Z << 8) | (localY << 4) | localX;
-
-        //cell = chunk.Cells[index];
-        // why not use chunk.GetLocalCell ?
-        cell = chunk.GetLocalCell(global, out _);
-        return true;
-    }
+    //    cell = chunk.GetLocalCell(global, out _);
+    //    return true;
+    //}
     internal bool IsStandableIn(Vector3 global)
     {
         var pos = global.Below();
@@ -848,7 +995,7 @@ public abstract class MapBase : Inspectable
     }
     public abstract byte GetSkyDarkness();
     public abstract byte GetSunLight(IntVec3 global);
-    public abstract byte GetBlockData(IntVec3 global);
+    //public abstract byte GetBlockData(IntVec3 global);
     public abstract byte SetBlockData(IntVec3 global, byte data = 0);
     public abstract void Validate();
     public virtual void Tick() { }

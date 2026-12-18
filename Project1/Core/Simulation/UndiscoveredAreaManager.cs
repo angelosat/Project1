@@ -39,9 +39,11 @@ class UndiscoveredAreaManager
     {
         var current = begin;
         var cell = map.GetCell(current);
-        if (cell.Discovered == value)
+        //if (cell.Discovered == value)
+        if(map.GetCellDiscovered(current) == value)
             throw new Exception(); // was a test
-        cell.Discovered = value;
+        //cell.Discovered = value;
+        map.SetCellDiscovered(current, value, invalidate);
         // i don't need to invalidate slices during game load
         if(invalidate)
             map.GetChunk(begin).InvalidateSlice(begin.Z);
@@ -56,9 +58,12 @@ class UndiscoveredAreaManager
             {
                 var n = current + offset;
                 //if (map.TryGetAll(n, out var nchunk, out var ncell) && !ncell.Discovered)
-                if (map.TryGetAll(n, out var nchunk, out var ncell, out CellId _) && !ncell.Discovered)
+                if (map.TryGetAll(n, out var nchunk, out var ncell, out CellId _) && 
+                    //!ncell.Discovered)
+                    !map.GetCellDiscovered(n))
                     {
-                    ncell.Discovered = true;
+                    //ncell.Discovered = true;
+                    map.SetCellDiscovered(n, true, invalidate);
                     // i don't need to invalidate slices during game load
                     if (invalidate)
                         nchunk.InvalidateSlice(n.Z);
@@ -98,10 +103,13 @@ class UndiscoveredAreaManager
     private void Handle(MapBase map, IntVec3 global)
     {
         if (map.TryGetCell(global, out var gc))
-            if (!gc.Discovered)
-                return;
+            //if (!gc.Discovered)
+            if (!map.GetCellDiscovered(global))
+                    return;
         foreach (var n in global.GetNeighbors())
-            if (map.TryGetCell(n, out var nc) && !nc.Discovered)
+            if (map.TryGetCell(n, out var nc) && 
+                //!nc.Discovered)
+                map.GetCellDiscovered(n))
                 FloodFill(map, n, true, invalidate: true);
     }
 }

@@ -63,11 +63,13 @@ public class Cell : Inspectable, ISlottable
         _originz = BitVector32.CreateSection(2, _originy); //2 bits // sum: 20bits
         _damage = BitVector32.CreateSection(HitPointsMax, _originz); //3 bits // sum: 23bits
     }
+
     public static IntVec3 GetOrigin(int data)
     {
         var vec = new BitVector32(data);
         return new(vec[_originx], vec[_originy], vec[_originz]);
     }
+
     public float HitPointsPercentage => this.HitPoints / (float)HitPointsMax;
     public int HitPoints
     {
@@ -177,11 +179,11 @@ public class Cell : Inspectable, ISlottable
         get => this.Data[_valid] == 1;
         set => this.Data[_valid] = value ? 1 : 0;
     }
-    public bool Discovered
-    {
-        get => this.Data[_discovered] == 1;
-        set => this.Data[_discovered] = value ? 1 : 0;
-    }
+    //public bool Discovered
+    //{
+    //    get => this.Data[_discovered] == 1;
+    //    set => this.Data[_discovered] = value ? 1 : 0;
+    //}
     public byte BlockData
     {
         get => (byte)this.Data[_blockData];
@@ -310,13 +312,13 @@ public class Cell : Inspectable, ISlottable
         return this.Block.GetHeight(this.BlockData, offset.X, offset.Y);
     }
 
-    internal void Set(Block worker, MaterialDef material, int data, bool discovered)
-    {
-        this.Block = worker;
-        this.Material = material;
-        this.Data = new BitVector32(data);
-        this.Discovered = discovered;
-    }
+    //internal void Set(Block worker, MaterialDef material, int data, bool discovered)
+    //{
+    //    this.Block = worker;
+    //    this.Material = material;
+    //    this.Data = new BitVector32(data);
+    //    this.Discovered = discovered;
+    //}
 
     public IEnumerable<Control> GetTooltipControls()
     {

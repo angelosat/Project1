@@ -631,26 +631,71 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
             token,
             camera.Zoom, fog, tint, material, sunlight, blocklight, Vector4.Zero, depth, this, blockCoordinates);
     }
-    internal void Draw(Canvas canvas, Chunk chunk, IntVec3 vector3, MapView view, Vector4 screenBoundsVector4, Vector4 sun, Vector4 block, Color finalFogColor, Color tint, int depth, Cell cell)
+    internal void Draw(in BlockDrawContext context)
     {
-        //this.Draw(canvas, chunk, vector3, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Variation, cell.Orientation, cell.BlockData, cell.Material);
-        this.Draw(canvas,
-                  chunk,
-                  vector3,
-                  view,
-                  screenBoundsVector4,
-                  sun,
-                  block,
-                  finalFogColor,
-                  tint,
-                  depth,
-                  view.Map.GetCellVariation(vector3),
-                  cell.Orientation,
-                  cell.BlockData,
-                  cell.Material);
-        if (cell.Damage > 0)
-            DrawCracks(canvas.Opaque, vector3, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Damage);
+        this.Draw(
+            context.Canvas,
+            context.Chunk,
+            context.Position,
+            context.View,
+            context.ScreenBounds,
+            context.Sun,
+            context.Block,
+            context.FinalFogColor,
+            context.Tint,
+            context.Depth,
+            context.Variation,
+            context.Orientation,
+            context.BlockData,
+            context.Material);
+
+        if (context.Damage > 0)
+        {
+            DrawCracks(
+                context.Canvas.Opaque,
+                context.Position,
+                context.View,
+                context.ScreenBounds,
+                context.Sun,
+                context.Block,
+                context.FinalFogColor,
+                context.Tint,
+                context.Depth,
+                context.Damage);
+        }
     }
+    //internal void Draw(Canvas canvas,
+    //                   Chunk chunk,
+    //                   IntVec3 vector3,
+    //                   MapView view,
+    //                   Vector4 screenBoundsVector4,
+    //                   Vector4 sun,
+    //                   Vector4 block,
+    //                   Color finalFogColor,
+    //                   Color tint,
+    //                   int depth,
+    //                   Cell cell,
+    //                   CellId cellId)
+    //{
+    //    this.Draw(canvas,
+    //              chunk,
+    //              vector3,
+    //              view,
+    //              screenBoundsVector4,
+    //              sun,
+    //              block,
+    //              finalFogColor,
+    //              tint,
+    //              depth,
+    //              //view.Map.GetCellVariation(vector3),
+    //              //view.Map.GetCellOrientation(vector3),
+    //              chunk.GetVariation(cellId),
+    //              chunk.GetOrientation(cellId),
+    //              cell.BlockData,
+    //              cell.Material);
+    //    if (cell.Damage > 0)
+    //        DrawCracks(canvas.Opaque, vector3, view, screenBoundsVector4, sun, block, finalFogColor, tint, depth, cell.Damage);
+    //}
     //internal void Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBoundsVector4, Vector4 sun, Vector4 block, Color finalFogColor, Color tint, int depth)
     //{
     //    var cell = chunk.GetLocalCell(global);

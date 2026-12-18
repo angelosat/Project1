@@ -130,12 +130,13 @@ namespace Project1.Core.Towns.Terrain
             for (int z = MapBase.MaxHeight - 1; z > 0; z--)
             {
                 var local = new IntVec3(coords.X, coords.Y, z);
-                var cell = chunk.GetLocalCell(local);
+                var cell = chunk.GetLocalCell(local, out var cellId);
                 if (cell.Block == this.Grass)
                 {
                     if (init)
                         cell.BlockData = 0;
-                    if (this.Grass.HasFlower(cell.BlockData))
+                    var blockData = chunk.GetBlockData(cellId);
+                    if (this.Grass.HasFlower(blockData))
                         FlowersPerColumn[coords] = z;
                     else
                         GrassPerColumn[coords] = z;

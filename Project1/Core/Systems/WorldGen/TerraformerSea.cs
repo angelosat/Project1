@@ -58,7 +58,8 @@ class TerraformerSea : Terraformer
                 {
                     c.Block = BlockDefOf.Fluid.Block;
                     c.Material = MaterialDefOf.Water;
-                    c.BlockData = BlockFluid.GetData(1);
+                    //c.BlockData = BlockFluid.GetData(1);
+                    chunk.SetBlockData(i, BlockFluid.GetData(1));
                     continue;
                 }
             }

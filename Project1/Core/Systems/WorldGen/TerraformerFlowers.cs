@@ -22,7 +22,7 @@ namespace Project1.Core.Systems.WorldGen
                 for (int ly = 0; ly < size; ly++)
                 {
                     //var cell = chunk.GetLocalCell(lx, ly, chunk.HeightMap[lx][ly]);
-                    var cell = chunk.GetLocalCell(lx, ly, chunk.GetHeightMap(lx, ly));
+                    var cell = chunk.GetLocalCell(lx, ly, chunk.GetHeightMap(lx, ly), out var cellId);
                     if (cell.Block != BlockDefOf.Grass.Block)
                         continue;
 
@@ -50,7 +50,10 @@ namespace Project1.Core.Systems.WorldGen
                     {
                         var r = random.NextDouble();
                         if (r < nmax)
-                            cell.BlockData = (byte)(selectedFlower + 1); // because 0 == no flowers
+                        {
+                            //cell.BlockData = (byte)(selectedFlower + 1); // because 0 == no flowers
+                            chunk.SetBlockData(cellId, (byte)(selectedFlower + 1));
+                        }
                     }
                 }
             }

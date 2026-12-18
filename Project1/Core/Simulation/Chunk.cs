@@ -562,7 +562,8 @@ public sealed class Chunk : Inspectable
                 if (isair && map.Town.ConstructionsManager.IsDesignatedConstruction(global))
                     renderer.DrawBlock(canvas, view, BlockDefOf.Designation.Block, this, local);
 
-                var ismysterious = renderer.MysteriousBlocks && map.IsUndiscovered(global);
+                //var ismysterious = renderer.MysteriousBlocks && map.IsUndiscovered(global);
+                var ismysterious = renderer.MysteriousBlocks && !this.GetDiscovered(Chunk.GetCellIndex(local));
 
                 // Frontmost cells
                 if (global.X == frontCells.x || global.Y == frontCells.y)
@@ -1015,6 +1016,11 @@ public sealed class Chunk : Inspectable
     public Cell GetLocalCell(int x, int y, int z)
         => this.Cells[GetCellIndex(x, y, z)];
 
+    public Cell GetLocalCell(int x, int y, int z, out CellId cellId)
+    {
+        cellId = GetCellIndex(x, y, z);
+        return this.Cells[cellId];
+    }
     public static IntVec3Local GetLocalFromIndex(CellId index)
         => new(index % Size, (index / Size) % Size, index / (SizeSquared));
     public IntVec3 GetRandomCellInOrder(int index)

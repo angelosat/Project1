@@ -7,6 +7,7 @@ using Project1.Core.Input;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Core.Simulation.Lighting;
+using Project1.Core.Systems.Materials;
 using Project1.Framework;
 using Project1.Framework.Graphics;
 using Project1.Framework.Input;
@@ -18,7 +19,6 @@ using System.Linq;
 using System.Windows.Forms;
 
 namespace Project1.Core.Rendering;
-
 interface IDrawContext
 {
     RenderContext View { get; }
@@ -164,8 +164,31 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         //var isDiscovered = !map.IsUndiscovered(global);
 
         //block.Draw(canvas, chunk, global, view, screenBoundsVector4, light.Sun, light.Block, finalFogColor, Color.White, depth);//.Variation, cell.Orientation, cell.BlockData, cell.Material);
-        block.Draw(canvas, chunk, global, view, screenBoundsVector4,
-            light.Sun, light.Block, finalFogColor, Color.White, depth, cell);
+
+
+        var context = new BlockDrawContext(
+    canvas,
+    chunk,
+    global,
+    view,
+    screenBoundsVector4,
+    light.Sun,
+    light.Block,
+    finalFogColor,
+    Color.White,
+    depth,
+    chunk.GetVariation(cellId),
+    chunk.GetOrientation(cellId),
+    chunk.GetBlockData(cellId),
+    cell.Material,
+    chunk.GetDamage(cellId));
+    //cell.Damage);
+
+        block.Draw(in context);
+        //block.Draw(canvas, chunk, global, view, screenBoundsVector4,
+        //    light.Sun, light.Block, finalFogColor, Color.White, depth, cell, cellId);
+
+
         swCell.Stop();
         return true;
     }

@@ -64,7 +64,7 @@ namespace Project1.Core.Simulation
             get => this._chunk.GetBlock(_cellIndex);
             set
             {
-                this._chunk.SetBlock(_cellIndex, value);
+                this._chunk.SetBlock(_cellIndex, value.BlockDef);
                 this.Map.Events.Post(new CellEditEvent(this));
             }
         }

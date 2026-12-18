@@ -45,29 +45,35 @@ class PerlinWormGenerator : Terraformer
             }
         }
     }
-  
+
     void Carve(MapBase map, BoundingBox bbox)
     {
         //foreach (var current in bbox.ToListIntVec3())
         //foreach (var current in IntVec3Helper.GetBox(bbox.Min, bbox.Max))
-        foreach (var current in bbox.GetBox())
-            {
+        foreach (var current in bbox.GetBox()) // TODO optimize without an enumerable
+        {
             if (current.Z == 0)
                 continue;
 
             var c = map.GetCell(current);
             if (c is null)
                 continue;
-            if (c.Block == BlockDefOf.Air.Block ||
-                c.Block == BlockDefOf.Fluid.Block
-                //||
-                //c.Block == BlockDefOf.Sand
-                )
+            var chunk = map.GetChunk(current);
+            var cellId = Chunk.GetCellIndex(current);
+            var block = chunk.GetBlockDef(cellId);
+            //if (c.Block == BlockDefOf.Air.Block ||
+            //    c.Block == BlockDefOf.Fluid.Block
+            if (block == BlockDefOf.Air ||
+                 block == BlockDefOf.Fluid
+                 //||
+                 //c.Block == BlockDefOf.Sand
+                 )
                 continue;
-            c.Block = BlockDefOf.Air.Block;
+            //c.Block = BlockDefOf.Air.Block;
+            chunk.SetBlock(cellId, BlockDefOf.Air);
         }
     }
-  
+
     class PerlinWorm
     {
         private readonly int MaxLength;
@@ -111,11 +117,11 @@ class PerlinWormGenerator : Terraformer
         {
             return this.GetNextDirectionSpherical((int)global.X, (int)global.Y, (int)global.Z, radius);
         }
-       
+
         Vector3 GetNextDirectionSpherical(int x, int y, int z, float radius)
         {
             var f = 16;
-            
+
             //var s = BitConverter.GetBytes(seed);
             //var s2 = BitConverter.GetBytes(seed * seed);
             //var rtheta = Generator.Perlin3D(x, y, z, f, s);
@@ -133,7 +139,7 @@ class PerlinWormGenerator : Terraformer
             var rz = Math.Cos(atheta);
 
             var dir = new Vector3((float)rx, (float)ry, (float)rz);
-           
+
             dir *= radius;
             return dir;
         }
@@ -150,7 +156,7 @@ class PerlinWormGenerator : Terraformer
 
             return radius;
         }
-        
+
         public IEnumerable<BoundingBox> GetBoxes()
         {
             /// deeper caves should be bigger

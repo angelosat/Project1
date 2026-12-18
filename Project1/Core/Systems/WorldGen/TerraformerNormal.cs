@@ -19,9 +19,11 @@ class TerraformerNormal : Terraformer
 
     public override void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double gradient)
     {
+        var cellId = Chunk.GetCellIndex(x, y, z);
         if (z == 0)
         {
-            c.Block = BlockDefOf.Stone.Block;
+            //c.Block = BlockDefOf.Stone.Block;
+            chunk.SetBlock(cellId, BlockDefOf.Stone);
             return;
         }
         var maxZ = (float)MapBase.MaxHeight;
@@ -32,7 +34,8 @@ class TerraformerNormal : Terraformer
 
         if (gradientRock < context.GroundAirThreshold)
         {
-            c.Block = BlockDefOf.Cobblestone.Block;
+            //c.Block = BlockDefOf.Cobblestone.Block;
+            chunk.SetBlock(cellId, BlockDefOf.Cobblestone);
             c.Material = MaterialDefOf.Stone;
             return;
         }
@@ -41,8 +44,9 @@ class TerraformerNormal : Terraformer
         {
             //c.Variation = (byte)context.BlockVariationRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
             var variation = (byte)context.BlockVariationRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
-            chunk.SetVariation(Chunk.GetCellIndex(x, y, z), variation);
-            c.Block = BlockDefOf.Soil.Block;
+            chunk.SetVariation(cellId, variation);
+            //c.Block = BlockDefOf.Soil.Block;
+            chunk.SetBlock(cellId, BlockDefOf.Soil);
             c.Material = MaterialDefOf.Soil;
             return;
         }

@@ -567,7 +567,7 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         var h = this.GetHeight(cell.BlockData, withinBlock.X, withinBlock.Y);
         return this.Solid && withinBlock.Z < h;
     }
-    public virtual bool IsOpaque(Cell cell) => this.Opaque;
+    public virtual bool IsOpaque(byte blockData) => this.Opaque;
     public virtual void RandomBlockUpdate(INetEndpoint net, IntVec3 global, Cell cell) { }
     protected void LoadVariations(params string[] assetNames)
     {

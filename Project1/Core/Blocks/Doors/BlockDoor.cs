@@ -84,9 +84,9 @@ public sealed class BlockDoor : Block
         return data & 0x3;
     }
 
-    public override bool IsOpaque(Cell cell)
+    public override bool IsOpaque(byte blockData)
     {
-        return !IsOpen(cell.BlockData);
+        return !IsOpen(blockData);
     }
 
     internal override bool IsPathable(Cell cell, IntVec3 blockCoords)

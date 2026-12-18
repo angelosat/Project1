@@ -161,7 +161,12 @@ public class Cell : Inspectable, ISlottable
         return this.Block.GetChildren(this.Orientation).Select(v => v + global);
     }
 
-    public Block Block = BlockDefOf.Air.Block; // 4 bytes
+    //public Block Block = BlockDefOf.Air.Block; // 4 bytes
+    public Block Block
+    {
+        get => field;
+        set => field = value;
+    } = BlockDefOf.Air.Block;
     public MaterialDef Material = MaterialDefOf.Air;
     public BitVector32 Data; // 4 bytes
 
@@ -185,7 +190,7 @@ public class Cell : Inspectable, ISlottable
             this.Data[_blockData] = value;
         }
     }
-    public bool Opaque => this.Block.IsOpaque(this);
+    public bool Opaque => this.Block.IsOpaque(this.BlockData);
     public int Orientation
     {
         get

@@ -134,7 +134,7 @@ namespace Project1.Core.Towns.Terrain
                 if (cell.Block == this.Grass)
                 {
                     if (init)
-                        cell.BlockData = 0;
+                        chunk.SetBlockData(cellId, 0);
                     var blockData = chunk.GetBlockData(cellId);
                     if (this.Grass.HasFlower(blockData))
                         FlowersPerColumn[coords] = z;

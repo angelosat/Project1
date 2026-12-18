@@ -15,13 +15,13 @@ public class Canvas
         this.Designations = new MySpriteBatch(gd);
         this.WallHidable = new MySpriteBatch(gd);
     }
-    public Canvas(GraphicsDevice gd, int size)
+    public Canvas(GraphicsDevice gd, int size) :this(gd)
     {
-        this.Opaque = new MySpriteBatch(gd, size);
-        this.NonOpaque = new MySpriteBatch(gd, size);
-        this.Transparent = new MySpriteBatch(gd, size);
-        this.Designations = new MySpriteBatch(gd, size);
-        this.WallHidable = new MySpriteBatch(gd, size);
+        //this.Opaque = new MySpriteBatch(gd, size);
+        //this.NonOpaque = new MySpriteBatch(gd, size);
+        //this.Transparent = new MySpriteBatch(gd, size);
+        //this.Designations = new MySpriteBatch(gd, size);
+        //this.WallHidable = new MySpriteBatch(gd, size);
     }
     public IEnumerable<MyVertex[]> GetMouseoverableMeshes()
     {

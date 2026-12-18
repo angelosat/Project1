@@ -783,14 +783,31 @@ public sealed class StaticMap : MapBase, ITooltippable
         callback?.Invoke("Detecing undiscovered areas", 0);
         this.UndiscoveredAreaManager.Init(); // TODO: send undiscovered areas to clients instead of them initializing them themselves?
     }
-    internal override bool IsUndiscovered(Vector3 global)
-    {
-        if (!this.UndiscoveredAreaManager.IsUndiscovered(global))
-            return false;
+    public static Stopwatch swIsUndiscovered = new();
 
-        foreach (var n in global.GetAdjacentLazy())
-            if (this.IsAir(n) && !this.UndiscoveredAreaManager.IsUndiscovered(n))
+    internal override bool IsUndiscovered(IntVec3 global)
+    {
+        swIsUndiscovered.Start();
+        this.TryGetAll(global, out _, out var cell, out CellId _);
+        if (cell.Discovered)
+        {
+            swIsUndiscovered.Stop();
+            return false;
+        }
+
+        foreach (var offset in IntVec3.AdjacentIntVec3)
+        {
+            var n = global + offset;
+            if (
+                this.TryGetAll(n, out _, out var nCell, out CellId _) &&
+                nCell.Block == BlockDefOf.Air.Block &&
+                nCell.Discovered)
+            {
+                swIsUndiscovered.Stop();
                 return false;
+            }
+        }
+        swIsUndiscovered.Stop();
         return true;
     }
     internal override void AreaDiscovered(HashSet<Vector3> hashSet)

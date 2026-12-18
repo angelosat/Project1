@@ -164,19 +164,23 @@ public sealed class Chunk : Inspectable
     private (int x, int y) UpdateFrontmostXY(Camera cam)
     {
         int frontCellX = 0, frontCellY = 0;
-        var mapSizeInChunks = this.Map.GetSizeInChunks();
+        //var mapSizeInChunks = this.Map.GetSizeInChunks();
+        var mapSizeInBlocks = this.Map.Size.Blocks;
         switch ((int)cam.Rotation)
         {
             case 0:
-                frontCellX = frontCellY = mapSizeInChunks * Size - 1;
+                //frontCellX = frontCellY = mapSizeInChunks * Size - 1;
+                frontCellX = frontCellY = mapSizeInBlocks - 1;
                 break;
             case 1:
-                frontCellX = mapSizeInChunks * Size - 1;
+                //frontCellX = mapSizeInChunks * Size - 1;
+                frontCellX = mapSizeInBlocks - 1;
                 break;
             case 2:
                 break;
             case 3:
-                frontCellY = mapSizeInChunks * Size - 1;
+                //frontCellY = mapSizeInChunks * Size - 1;
+                frontCellY = mapSizeInBlocks - 1;
                 break;
             default:
                 break;
@@ -362,22 +366,28 @@ public sealed class Chunk : Inspectable
         this.ValidateSlicesNew(ctx);
         this.Valid = true;
     }
+    static internal Stopwatch swClassification = new();
+    static internal Stopwatch swBuildSlice = new();
+    static internal Stopwatch swListAllocation = new();
+    static internal Stopwatch swCanvasAllocation = new();
+    static internal Stopwatch swIsVisible = new();
+   
     public void BuildSliceNew(Slice slice, RenderContext ctx, int z, (int x, int y) frontCells)
     {
+        swBuildSlice.Start();
+
         var map = this.Map;
         var renderer = ctx.Renderer;
         var view = ctx.View;
+        var gd = Game1.Instance.GraphicsDevice;
 
-        var maxCapacity = Size * Size;
-        var obstructed = new List<IntVec3Local>(maxCapacity);
-        var mysterious = new List<IntVec3Local>(maxCapacity);
-        var visible = new List<IntVec3Local>(maxCapacity);
-        var frontmost = new List<IntVec3Local>(maxCapacity);
-        var frontmostMysterious = new List<IntVec3Local>(maxCapacity);
-        var designations = new List<IntVec3Local>(maxCapacity);
+        swCanvasAllocation.Start();
+        var canvas = new Canvas(gd, 0);
+        var topCover = new Canvas(gd, 0);
+        var frontCover = new Canvas(gd, 0);
+        swCanvasAllocation.Stop();
 
-        //var canvas = new Canvas(Game1.Instance.GraphicsDevice, visible.Count + frontmost.Count + frontmostMysterious.Count);
-
+        swClassification.Start();
         for (int i = 0; i < Chunk.Size; i++)
             for (int j = 0; j < Chunk.Size; j++)
             {
@@ -385,13 +395,77 @@ public sealed class Chunk : Inspectable
                 var block = this.GetBlock(local);
                 var global = local.ToGlobal(this);
                 var isair = block == BlockDefOf.Air.Block;
-                //if (isair && this.Map.Town.ConstructionsManager.IsDesignatedConstruction(global))
-                //    renderer.DrawBlock(canvas, view, BlockDefOf.Designation.Block, this, global);
+
+                // Designations
+                if (isair && map.Town.ConstructionsManager.IsDesignatedConstruction(global))
+                    renderer.DrawBlock(canvas, view, BlockDefOf.Designation.Block, this, local);
+
+                var ismysterious = renderer.MysteriousBlocks && map.IsUndiscovered(global);
+
+                // Frontmost cells
+                if (global.X == frontCells.x || global.Y == frontCells.y)
+                {
+                    if (ismysterious)
+                        renderer.DrawUnknown(frontCover, view, this, local);
+                    else if (!isair)
+                        renderer.DrawCell(frontCover, view, this, local);
+                }
+                // Regular cells
+                else
+                {
+                    if (ismysterious)
+                        renderer.DrawUnknown(topCover, view, this, local);
+                    else if (!isair)
+                    {
+                        swIsVisible.Start();
+                        bool isVisible = map.IsVisible(global);
+                        swIsVisible.Stop();
+
+                        if (!isVisible)
+                            renderer.DrawCell(topCover, view, this, local);
+                        else
+                            renderer.DrawCell(canvas, view, this, local);
+                    }
+                }
+            }
+        swClassification.Stop();
+        slice.Canvas = canvas;
+        slice.Cover = topCover;
+        slice.FrontCover = frontCover;
+        swBuildSlice.Stop();
+
+    }
+
+    public void BuildSliceNewOld(Slice slice, RenderContext ctx, int z, (int x, int y) frontCells)
+    {
+        swBuildSlice.Start();
+        var map = this.Map;
+        var renderer = ctx.Renderer;
+        var view = ctx.View;
+
+        var maxCapacity = SizeSquared;
+
+        swListAllocation.Start();
+        var obstructed = new List<IntVec3Local>(maxCapacity);
+        var mysterious = new List<IntVec3Local>(maxCapacity);
+        var visible = new List<IntVec3Local>(maxCapacity);
+        var frontmost = new List<IntVec3Local>(maxCapacity);
+        var frontmostMysterious = new List<IntVec3Local>(maxCapacity);
+        var designations = new List<IntVec3Local>(maxCapacity);
+        swListAllocation.Stop();
+
+        swClassification.Start();
+        for (int i = 0; i < Chunk.Size; i++)
+            for (int j = 0; j < Chunk.Size; j++)
+            {
+                var local = new IntVec3Local(i, j, z);
+                var block = this.GetBlock(local);
+                var global = local.ToGlobal(this);
+                var isair = block == BlockDefOf.Air.Block;
+               
                 if (isair && this.Map.Town.ConstructionsManager.IsDesignatedConstruction(global))
                     designations.Add(local);
-                //var isobstructed = !map.IsVisible(global);
-                //var isundiscovered = map.IsUndiscovered(global);
-                //var ismysterious = renderer.MysteriousBlocks && isundiscovered;
+               
                 var ismysterious = renderer.MysteriousBlocks && map.IsUndiscovered(global);
 
                 if (global.X == frontCells.x || global.Y == frontCells.y)
@@ -417,25 +491,22 @@ public sealed class Chunk : Inspectable
                     }
                 }
             }
+        swClassification.Stop();
+        swCanvasAllocation.Start();
         var canvas = new Canvas(Game1.Instance.GraphicsDevice, visible.Count + designations.Count);
         var topCover = new Canvas(Game1.Instance.GraphicsDevice, obstructed.Count + mysterious.Count);
         var frontCover = new Canvas(Game1.Instance.GraphicsDevice, frontmost.Count + frontmostMysterious.Count);
+        swCanvasAllocation.Stop();
         foreach (var cell in designations)
             renderer.DrawBlock(canvas, view, BlockDefOf.Designation.Block, this, cell);
         foreach (var cell in obstructed)
-            renderer.DrawCell(topCover, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
+            renderer.DrawCell(topCover, view, this, cell);
 
         foreach (var cell in mysterious)
             renderer.DrawUnknown(topCover, view, this, cell);//);
 
         foreach (var cell in visible)
-            renderer.DrawCell(canvas, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
-
-        //foreach (var cell in frontmost)
-        //    renderer.DrawCell(canvas, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
-
-        //foreach (var cell in frontmostMysterious)
-        //    renderer.DrawUnknown(canvas, view, this, cell);
+            renderer.DrawCell(canvas, view, this, cell);
 
         foreach (var cell in frontmost)
             renderer.DrawCell(frontCover, view, this, cell);
@@ -446,6 +517,7 @@ public sealed class Chunk : Inspectable
         slice.Canvas = canvas;
         slice.Cover = topCover;
         slice.FrontCover = frontCover;
+        swBuildSlice.Stop();
     }
     //public void BuildSliceNew(Slice slice, RenderContext ctx, int z, (int x, int y) frontCells)
     //{
@@ -1232,7 +1304,7 @@ public sealed class Chunk : Inspectable
             slice.Valid = true;
         }
         sw.Stop();
-        $"[chunk:{this.MapCoords}] {slicesBuilt} slices built in {sw.ElapsedMilliseconds} ms".ToConsole();
+        //$"[chunk:{this.MapCoords}] {slicesBuilt} slices built in {sw.ElapsedMilliseconds} ms".ToConsole();
     }
 
     public IEnumerable<BlockEntity> BlockEntities => this.BlockEntitiesByPosition.Values.Distinct();

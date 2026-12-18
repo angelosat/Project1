@@ -35,7 +35,8 @@ public sealed class MySpriteBatch
         if (device is null)
             throw new Exception();
         this.Device = device;
-        this.vertices = new MyVertex[32]; //[256];
+        //this.vertices = new MyVertex[32]; //[256];
+        this.vertices = new MyVertex[0]; //[256];
         this.indices = new int[vertices.Length * 3 / 2];
     }
     public MySpriteBatch(GraphicsDevice device, int size)
@@ -388,40 +389,40 @@ public sealed class MySpriteBatch
         var dstRectangle = view.GetScreenBounds(global, Block.Bounds);
         this.DrawBlock(texture, dstRectangle, token, view.Zoom, fog, tint, sunLight, blockLight, depth);
     }
-    public void DrawBlock(Texture2D texture, Rectangle screenBounds, IAtlasNodeToken token, float scale, Color tint, Vector4 sunLight, Vector4 blockLight, float depth)
-    {
-        if (this.texture != null && this.texture != texture)
-            this.Flush();
-        this.texture = texture;
+    //public void DrawBlock(Texture2D texture, Rectangle screenBounds, IAtlasNodeToken token, float scale, Color tint, Vector4 sunLight, Vector4 blockLight, float depth)
+    //{
+    //    if (this.texture != null && this.texture != texture)
+    //        this.Flush();
+    //    this.texture = texture;
 
-        //  ensure space for my vertices and indices.
-        //this.EnsureSpace(6, 4);
-        if (indexCount + 6 > indices.Length)
-            Array.Resize(ref indices, Math.Max(indexCount + 6, indices.Length * 2));
-        if (vertexCount + 4 > vertices.Length)
-            Array.Resize(ref vertices, Math.Max(vertexCount + 4, vertices.Length * 2));
+    //    //  ensure space for my vertices and indices.
+    //    //this.EnsureSpace(6, 4);
+    //    if (indexCount + 6 > indices.Length)
+    //        Array.Resize(ref indices, Math.Max(indexCount + 6, indices.Length * 2));
+    //    if (vertexCount + 4 > vertices.Length)
+    //        Array.Resize(ref vertices, Math.Max(vertexCount + 4, vertices.Length * 2));
 
-        //  add the new indices
-        indices[indexCount++] = vertexCount + 0;
-        indices[indexCount++] = vertexCount + 1;
-        indices[indexCount++] = vertexCount + 3;
-        indices[indexCount++] = vertexCount + 1;
-        indices[indexCount++] = vertexCount + 2;
-        indices[indexCount++] = vertexCount + 3;
+    //    //  add the new indices
+    //    indices[indexCount++] = vertexCount + 0;
+    //    indices[indexCount++] = vertexCount + 1;
+    //    indices[indexCount++] = vertexCount + 3;
+    //    indices[indexCount++] = vertexCount + 1;
+    //    indices[indexCount++] = vertexCount + 2;
+    //    indices[indexCount++] = vertexCount + 3;
 
-        vertices[vertexCount++] = new MyVertex(
-            new Vector3(screenBounds.X, screenBounds.Y, depth)
-            , tint, sunLight, blockLight, token.TopLeftUV);
-        vertices[vertexCount++] = new MyVertex(
-            new Vector3(screenBounds.X + screenBounds.Width, screenBounds.Y, depth)
-            , tint, sunLight, blockLight, token.TopRightUV);
-        vertices[vertexCount++] = new MyVertex(
-            new Vector3(screenBounds.X + screenBounds.Width, screenBounds.Y + screenBounds.Height, depth)
-            , tint, sunLight, blockLight, token.BottomRightUV);
-        vertices[vertexCount++] = new MyVertex(
-            new Vector3(screenBounds.X, screenBounds.Y + screenBounds.Height, depth)
-            , tint, sunLight, blockLight, token.BottomLeftUV);
-    }
+    //    vertices[vertexCount++] = new MyVertex(
+    //        new Vector3(screenBounds.X, screenBounds.Y, depth)
+    //        , tint, sunLight, blockLight, token.TopLeftUV);
+    //    vertices[vertexCount++] = new MyVertex(
+    //        new Vector3(screenBounds.X + screenBounds.Width, screenBounds.Y, depth)
+    //        , tint, sunLight, blockLight, token.TopRightUV);
+    //    vertices[vertexCount++] = new MyVertex(
+    //        new Vector3(screenBounds.X + screenBounds.Width, screenBounds.Y + screenBounds.Height, depth)
+    //        , tint, sunLight, blockLight, token.BottomRightUV);
+    //    vertices[vertexCount++] = new MyVertex(
+    //        new Vector3(screenBounds.X, screenBounds.Y + screenBounds.Height, depth)
+    //        , tint, sunLight, blockLight, token.BottomLeftUV);
+    //}
     public void DrawBlock(Texture2D texture, Vector2 screenPos, IAtlasNodeToken token, float scale, Color tint, Vector4 sunLight, Vector4 blockLight, float depth)
     {
         Vector4 dstRectangle = new Vector4(screenPos.X, screenPos.Y, screenPos.X + scale * token.Rectangle.Width, screenPos.Y + scale * token.Rectangle.Height);
@@ -473,6 +474,7 @@ public sealed class MySpriteBatch
     {
         /*return*/ this.DrawBlock(texture, screenBounds, token, scale, fog, tint, material.ToVector4(), sunLight, blockLight, water, depth, block, blockcoords);
     }
+    static public int indicesResizecount, verticesResizecount;
     public void DrawBlock(Texture2D texture, Vector4 screenBounds, IAtlasNodeToken token, float scale, Color fog, Color tint, Vector4 material, Vector4 sunLight, Vector4 blockLight, Vector4 water, float depth, Block block, IntVec3 blockCoords)
     {
         if (this.texture != null && this.texture != texture)
@@ -481,9 +483,15 @@ public sealed class MySpriteBatch
 
         //  ensure space for my vertices and indices.
         if (indexCount + 6 > indices.Length)
+        {
+            indicesResizecount++;
             Array.Resize(ref indices, Math.Max(indexCount + 6, indices.Length * 2));
+        }
         if (vertexCount + 4 > vertices.Length)
+        {
+            verticesResizecount++;
             Array.Resize(ref vertices, Math.Max(vertexCount + 4, vertices.Length * 2));
+        }
 
         //  add the new indices
         indices[indexCount++] = vertexCount + 0;
@@ -518,23 +526,23 @@ public sealed class MySpriteBatch
         //vertices[vertexCount++] = vertex4;
         vertices[vertexCount++] = new MyVertex(
     new Vector3(screenBounds.X, screenBounds.Y, depth),
-    fog, tint, material, sunLight, blockLight, water,
-    token.TopLeftUV, block, blockCoords);
+    fog, tint, materialColor, sunLight, blockLight, waterColor,
+    token.TopLeftUV, block, blockCoordsVec3);
 
         vertices[vertexCount++] = new MyVertex(
             new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y, depth),
-            fog, tint, material, sunLight, blockLight, water,
-            token.TopRightUV, block, blockCoords);
+            fog, tint, materialColor, sunLight, blockLight, waterColor,
+            token.TopRightUV, block, blockCoordsVec3);
 
         vertices[vertexCount++] = new MyVertex(
             new Vector3(screenBounds.X + screenBounds.Z, screenBounds.Y + screenBounds.W, depth),
-            fog, tint, material, sunLight, blockLight, water,
-            token.BottomRightUV, block, blockCoords);
+            fog, tint, materialColor, sunLight, blockLight, waterColor,
+            token.BottomRightUV, block, blockCoordsVec3);
 
         vertices[vertexCount++] = new MyVertex(
             new Vector3(screenBounds.X, screenBounds.Y + screenBounds.W, depth),
-            fog, tint, material, sunLight, blockLight, water,
-            token.BottomLeftUV, block, blockCoords);
+            fog, tint, materialColor, sunLight, blockLight, waterColor,
+            token.BottomLeftUV, block, blockCoordsVec3);
         //var vertex1 = new MyVertex(
         //    new Vector3(screenBounds.X, screenBounds.Y, depth)
         //    , fog, tint, material, sunLight, blockLight, water, token.TopLeftUV, block, blockCoords);

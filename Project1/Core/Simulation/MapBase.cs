@@ -1126,6 +1126,9 @@ public abstract class MapBase : Inspectable
     internal bool IsAir(Vector3 global)
         => this.GetBlock(global) == BlockDefOf.Air.Block;
 
+    internal bool IsAir(IntVec3 global)
+        => this.GetBlock(global) == BlockDefOf.Air.Block;
+
     internal void RandomBlockUpdate(IntVec3 global)
     {
         var cell = this.GetCell(global);
@@ -1153,7 +1156,8 @@ public abstract class MapBase : Inspectable
 
     internal virtual bool IsUndiscovered(Vector3 global)
         => false;
-
+    internal virtual bool IsUndiscovered(IntVec3 global)
+        => false;
     internal virtual void AreaDiscovered(HashSet<Vector3> hashSet) { }
 
     //internal virtual void CameraRecenter() { }

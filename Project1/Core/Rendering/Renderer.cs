@@ -143,6 +143,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     
     public bool DrawCell(Canvas canvas, MapView view, Chunk chunk, IntVec3Local local)
     {
+        swCell.Start();
         //var block = chunk.GetBlock(local);
         var cell = chunk.GetLocalCell(local, out var cellId);
         var block = cell.Block;
@@ -165,6 +166,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         //block.Draw(canvas, chunk, global, view, screenBoundsVector4, light.Sun, light.Block, finalFogColor, Color.White, depth);//.Variation, cell.Orientation, cell.BlockData, cell.Material);
         block.Draw(canvas, chunk, global, view, screenBoundsVector4,
             light.Sun, light.Block, finalFogColor, Color.White, depth, cell);
+        swCell.Stop();
         return true;
     }
     static readonly Color CellSelectionTint = Color.White * .5f;
@@ -189,12 +191,15 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             texToken,
             view.Zoom, Color.Transparent, tint, Color.White, Vector4.One, Vector4.One, Vector4.Zero, depth, null, global);
     }
+    static Stopwatch swUnknown = new();
+    static Stopwatch swCell = new();
     public bool DrawUnknown(Canvas canvas, MapView view, Chunk chunk, IntVec3Local local)
     {
+        swUnknown.Start();
         int z = local.Z;
         int lx = local.X, ly = local.Y;
-        int gx = (int)chunk.Start.X + lx;
-        int gy = (int)chunk.Start.Y + ly;
+        int gx = chunk.Start.X + lx;
+        int gy = chunk.Start.Y + ly;
 
         var camera = view.Camera;
         var global = new Vector3(gx, gy, z);
@@ -207,7 +212,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
 
         Block.DrawUnknown(
             canvas.Opaque,
-            new Vector3(gx, gy, z),
+            global,
             camera,
             screenBoundsVector4,
             light.Sun,
@@ -215,7 +220,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             Color.Transparent,
             Color.White,
             depth);
-
+        swUnknown.Stop();
         return true;
     }
     //public bool DrawUnknown(Canvas canvas, MapView view, Chunk chunk, IntVec3Local local)
@@ -677,26 +682,41 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         if (visibleChunks.Any(c => !c.Valid))
             sw = Stopwatch.StartNew();
         var chunksBuilt = 0;
+        var toValidate = visibleChunks.Where(c => !c.Valid);
+        foreach(var chunk in toValidate)
+        {
+            chunk.Build(ctx);
+            chunksBuilt++;
+        }
+        if (sw is not null)
+        {
+            sw.Stop();
+            $"{chunksBuilt} chunks built in {sw.ElapsedMilliseconds} ms".ToConsole();
+            $"time spent in {nameof(DrawUnknown)}={swUnknown.ElapsedMilliseconds} ms".ToConsole();
+            $"time spent in {nameof(DrawCell)}={swCell.ElapsedMilliseconds} ms".ToConsole();
+            $"time spent classifying cells in {nameof(Chunk.BuildSliceNew)}={Chunk.swClassification.ElapsedMilliseconds} ms".ToConsole();
+            $"time spent in {nameof(Chunk.BuildSliceNew)}={Chunk.swBuildSlice.ElapsedMilliseconds} ms".ToConsole();
+            $"time spent allocating lists={Chunk.swListAllocation.ElapsedMilliseconds} ms".ToConsole();
+            $"time spent allocating canvases={Chunk.swCanvasAllocation.ElapsedMilliseconds} ms".ToConsole();
+            $"time spent in map.IsUndiscovered()={StaticMap.swIsUndiscovered.ElapsedMilliseconds} ms".ToConsole();
+            $"indicesResizeCount={MySpriteBatch.indicesResizecount}, verticesResizeCount={MySpriteBatch.verticesResizecount}".ToConsole();
+            //$"LightCacheHits={LightCacheHits}, LightCacheMisses={LightCacheMisses}".ToConsole();
+        }
         foreach (var chunk in visibleChunks)
         {
             // TODO: DONT BUILD TOP SLICE TWICE!
-            if (!chunk.Valid)
-            {
-                chunk.Build(ctx);
-                chunksBuilt++;
-            }
+            //if (!chunk.Valid)
+            //{
+            //    chunk.Build(ctx);
+            //    chunksBuilt++;
+            //}
             this.ApplyChunkTransform(chunk, ctx.View);
  
             Effect.CurrentTechnique.Passes["Pass1"].Apply();
 
             chunk.DrawOpaqueLayers(ctx.View); // TODO: is it faster to pass only the effectparameters?
         }
-        if(sw is not null)
-        {
-            sw.Stop();
-            $"{chunksBuilt} chunks built in {sw.ElapsedMilliseconds} ms".ToConsole();
-            //$"LightCacheHits={LightCacheHits}, LightCacheMisses={LightCacheMisses}".ToConsole();
-        }
+       
     }
     private void DrawTransparentPass(
     GraphicsDevice gd,

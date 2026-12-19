@@ -105,7 +105,7 @@ public sealed class Chunk : Inspectable
 
     //internal byte GetBlockData(CellId index)
     //    => (byte)new BitVector32(this.CellData[index])[_blockData];
-    internal byte GetBlockData(CellId index)
+    internal byte GetBlockData(int index)
     => (byte)((this.CellData[index] >> _blockData.Offset) & _blockData.Mask);
 
     internal int GetDamage(CellId index)
@@ -128,9 +128,17 @@ public sealed class Chunk : Inspectable
     //    var isOpaque = block.IsOpaque(data);
     //    return isOpaque;
     //}
-    internal bool IsOpaque(CellId cellIndex)
-    => this.GetBlock(cellIndex).IsOpaque(this.GetBlockData(cellIndex));
+    //internal bool IsOpaque(CellId cellIndex)
+    //=> this.GetBlock(cellIndex).IsOpaque(this.GetBlockData(cellIndex));
+    internal bool IsOpaque(int index)
+    {
+        var block = this.BlockDefs[index].Block;
+        byte blockData = (byte)(
+            (this.CellData[index] >> _blockData.Offset)
+            & _blockData.Mask);
 
+        return block.IsOpaque(blockData);
+    }
     internal int GetData(CellId index)
     => this.CellData[index];
     //internal void SetValid(CellId index, bool value)
@@ -416,13 +424,13 @@ public sealed class Chunk : Inspectable
     internal BlockDef GetBlockDef(IntVec3Local local)
     => this.BlockDefs[GetCellIndex(local)];
 
-    internal BlockDef GetBlockDef(CellId cellIndex)
+    internal BlockDef GetBlockDef(int cellIndex)
         => this.BlockDefs[cellIndex];
 
     internal Block GetBlock(IntVec3Local local)
         => this.GetBlockDef(local).Block;
 
-    internal Block GetBlock(CellId cellIndex)
+    internal Block GetBlock(int cellIndex)
         => this.GetBlockDef(cellIndex).Block;
     //internal byte GetBlockData(CellId cellIndex) => this.Cells[cellIndex].BlockData;
     internal byte GetBlockData(IntVec3Local local) => this.Cells[GetCellIndex(local)].BlockData;
@@ -985,8 +993,10 @@ public sealed class Chunk : Inspectable
     public byte GetSkylight(IntVec3Local local)
         => this.GetSkylight(local.X, local.Y, local.Z);
 
-    public byte GetSkylight(CellId cellIndex)
-        => this.SkyLight[cellIndex];
+    public byte GetSkylight(int cellIndex)
+    {
+        return this.SkyLight[cellIndex];
+    }
 
     public byte GetSkylight(int x, int y, int z)
     {
@@ -1324,7 +1334,7 @@ public sealed class Chunk : Inspectable
         var global = new IntVec3(this.Start.X + x, this.Start.Y + y, z);
         this.InvalidateLight(global);
     }
-    public void SetSkylightRaw(CellId index, byte value)
+    public void SetSkylightRaw(int index, byte value)
     {
         this.SkyLight[index] = value;
     }

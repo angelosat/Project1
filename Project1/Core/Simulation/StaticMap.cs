@@ -477,7 +477,7 @@ public sealed class StaticMap : MapBase, ITooltippable
     
     public override bool SetBlockLuminance(IntVec3 global, byte luminance)
     {
-        if (!this.TryGetAll(global, out var chunk, out var cell))
+        if (!this.TryGetAll(global, out var chunk, out Cell cell))
             return false;
 
         if (cell.Luminance == luminance)

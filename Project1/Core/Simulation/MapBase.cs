@@ -836,6 +836,52 @@ public abstract class MapBase : Inspectable
         => new(this, global);
 
     public bool TryGetAll(
+    int x,
+    int y,
+    int z,
+    out Chunk chunk,
+    out CellId cellIndex)
+    {
+        if (z < 0 || z >= MaxHeight)
+        {
+            chunk = null;
+            cellIndex = default;
+            return false;
+        }
+
+        int chunkX = x >> 4;
+        int chunkY = y >> 4;
+
+        if (!this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk))
+        {
+            cellIndex = default;
+            return false;
+        }
+
+        cellIndex = (z << 8) | ((y & 15) << 4) | (x & 15);
+
+        return true;
+    }
+
+    public bool TryGetAll(
+    IntVec3 global,
+    out Chunk chunk,
+    out CellId cellIndex)
+    {
+        if (!this.TryGetChunk(global, out chunk))
+        {
+            cellIndex = default;
+            return false;
+        }
+
+        cellIndex = (global.Z << 8)
+                  | ((global.Y & 15) << 4)
+                  | (global.X & 15);
+
+        return true;
+    }
+
+    public bool TryGetAll(
         IntVec3 global,
         out Chunk chunk,
         out Cell cell,
@@ -1079,7 +1125,7 @@ public abstract class MapBase : Inspectable
             if (global.Z == 0)
                 throw new Exception();
 
-            this.TryGetAll(global, out var chunk, out var cell);
+            this.TryGetAll(global, out var chunk, out Cell cell);
             //var cell = this.GetCell(global);
             cell.Block = args.Block;
             cell.Material = args.Material;

@@ -36,7 +36,9 @@ class TerraformerNormal : Terraformer
         {
             //c.Block = BlockDefOf.Cobblestone.Block;
             chunk.SetBlock(cellId, BlockDefOf.Cobblestone);
-            c.Material = MaterialDefOf.Stone;
+
+            //c.Material = MaterialDefOf.Stone;
+            chunk.SetMaterial(cellId, MaterialDefOf.Stone);
             return;
         }
 
@@ -47,7 +49,8 @@ class TerraformerNormal : Terraformer
             chunk.SetVariation(cellId, variation);
             //c.Block = BlockDefOf.Soil.Block;
             chunk.SetBlock(cellId, BlockDefOf.Soil);
-            c.Material = MaterialDefOf.Soil;
+            //c.Material = MaterialDefOf.Soil;
+            chunk.SetMaterial(cellId, MaterialDefOf.Soil);
             return;
         }
         return;

@@ -240,7 +240,11 @@ public sealed class Chunk : Inspectable
     public BlockDef[] BlockDefs = new BlockDef[Volume];
 
     [InspectorHidden]
+    public MaterialDef[] Materials = new MaterialDef[Volume];
+
+    [InspectorHidden]
     public int[] CellData = new int[Volume];
+
     public bool ChunkBoundariesUpdated = true;
 
     public bool EdgesValid = false;
@@ -424,6 +428,17 @@ public sealed class Chunk : Inspectable
 
     //internal Block GetBlock(IntVec3Local local) => this.Cells[GetCellIndex(local)].Block;
     //internal Block GetBlock(CellId cellIndex) => this.Cells[cellIndex].Block;
+
+    internal MaterialDef GetMaterial(int index)
+    {
+        return this.Materials[index];
+    }
+
+    internal void SetMaterial(int index, MaterialDef material)
+    {
+        this.Materials[index] = material;
+    }
+
     internal BlockDef GetBlockDef(IntVec3Local local)
     => this.BlockDefs[GetCellIndex(local)];
 

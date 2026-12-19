@@ -56,17 +56,17 @@ namespace Project1.Core.Systems.WorldGen
                     int y = r.Next(mapSize);
                     int z = r.Next(ore.MaxZ);
                     var next = new IntVec3(x, y, z);
-                    var cellId = Chunk.GetCellIndex(next);
+                    var cellId = Chunk.GetCellIndexInt(next);
                     var chunk = map.GetChunk(next);
-                    var c = map.GetCell(next);
+                    //var c = map.GetCell(next);
                     
                     //if (c.Block != BlockDefOf.Cobblestone.Block)
                     if (chunk.GetBlockDef(cellId) != BlockDefOf.Cobblestone)
                         continue;
                     //c.Block = BlockDefOf.Mineral.Block;
                     chunk.SetBlock(cellId, BlockDefOf.Mineral);
-                    c.Material = ore.Material;
-
+                    //c.Material = ore.Material;
+                    chunk.SetMaterial(cellId, ore.Material);
                     for (int j = 0; j < ore.MaxVeinSize; j++)
                     {
                         //next += VectorHelper.Adjacent[r.Next(6)]; //slow?
@@ -74,8 +74,8 @@ namespace Project1.Core.Systems.WorldGen
 
                         if (!map.IsInBounds(next))
                             continue;
-                        c = map.GetCell(next);
-                        var nextId = Chunk.GetCellIndex(next);
+                        //c = map.GetCell(next);
+                        var nextId = Chunk.GetCellIndexInt(next);
                         var nchunk = map.GetChunk(next);
                         //if (c.Block != BlockDefOf.Cobblestone.Block)
                         if (nchunk.GetBlockDef(nextId) != BlockDefOf.Cobblestone)
@@ -83,7 +83,8 @@ namespace Project1.Core.Systems.WorldGen
 
                         //c.Block = BlockDefOf.Mineral.Block;
                         nchunk.SetBlock(nextId, BlockDefOf.Mineral);
-                        c.Material = ore.Material;
+                        //c.Material = ore.Material;
+                        nchunk.SetMaterial(nextId, ore.Material);
                     }
                 }
             }

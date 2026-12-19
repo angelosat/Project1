@@ -10,6 +10,7 @@ using Project1.Framework.UI.Primitives;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Configuration;
 using System.Linq;
 
 namespace Project1.Core.Simulation;
@@ -167,7 +168,12 @@ public class Cell : Inspectable, ISlottable
         get => field;
         set => field = value;
     } = BlockDefOf.Air.Block;
-    public MaterialDef Material = MaterialDefOf.Air;
+    //public MaterialDef Material = MaterialDefOf.Air;
+    public MaterialDef Material
+    {
+        get => field;
+        set => field = value;
+    } = MaterialDefOf.Air;
     public BitVector32 Data; // 4 bytes
 
     public Cell()

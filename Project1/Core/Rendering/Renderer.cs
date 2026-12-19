@@ -145,8 +145,9 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     {
         swCell.Start();
         //var block = chunk.GetBlock(local);
-        var cell = chunk.GetLocalCell(local, out var _cellId);
-        var cellId = _cellId.Value;
+        //var cell = chunk.GetLocalCell(local, out var _cellId);
+        //var cellId = _cellId.Value;
+        var cellId = Chunk.GetCellIndex(local);
         //var block = cell.Block;
         var block = chunk.GetBlock(cellId);
         if (block is BlockAir)
@@ -182,7 +183,8 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     chunk.GetVariation(cellId),
     chunk.GetOrientation(cellId),
     chunk.GetBlockData(cellId),
-    cell.Material,
+    //cell.Material,
+    chunk.GetMaterial(cellId),
     chunk.GetDamage(cellId));
     //cell.Damage);
 

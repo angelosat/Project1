@@ -169,11 +169,14 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
             yield break;
         }
         yield return new Label(this.Name) { Font = UIManager.FontBold, TextColor = Color.Goldenrod };
-        if (cell.Material is MaterialDef mat)
+     
+        //var data = cell.BlockData;
+        var index = Chunk.GetCellIndexInt(global);
+
+        var material = chunk.GetMaterial(index);
+        if (material is MaterialDef mat)
             yield return new Label(mat/*.ToString()*/) { TextColorFunc = () => mat.Color };
 
-        //var data = cell.BlockData;
-        var index = Chunk.GetCellIndex(global);
         var data = chunk.GetBlockData(index);
         var binary = Convert.ToString(data, 2);
         var datastring = int.Parse(binary).ToString("00000000");

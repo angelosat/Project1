@@ -52,7 +52,8 @@ class TerraformerSea : Terraformer
                 {
                     //c.Block = BlockDefOf.Fluid.Block;
                     chunk.SetBlock(cellId, BlockDefOf.Fluid);
-                    c.Material = MaterialDefOf.Water;
+                    //c.Material = MaterialDefOf.Water;
+                    chunk.SetMaterial(cellId, MaterialDefOf.Water);
                     continue;
                 }
             }
@@ -64,7 +65,8 @@ class TerraformerSea : Terraformer
                 {
                     //c.Block = BlockDefOf.Fluid.Block;
                     chunk.SetBlock(cellId, BlockDefOf.Fluid);
-                    c.Material = MaterialDefOf.Water;
+                    //c.Material = MaterialDefOf.Water;
+                    chunk.SetMaterial(cellId, MaterialDefOf.Water);
                     //c.BlockData = BlockFluid.GetData(1);
                     chunk.SetBlockData(cellId, BlockFluid.GetData(1));
                     continue;
@@ -72,7 +74,9 @@ class TerraformerSea : Terraformer
             }
             if (z == 0)
                 continue;
-            if (c.Material != MaterialDefOf.Soil)
+            var material = chunk.GetMaterial(cellId);
+            //if (c.Material != MaterialDefOf.Soil)
+            if (material != MaterialDefOf.Soil)
                 continue;
             var gradients = context.GradientCache[chunk];
             var soilGradient = zNormal + gradients[cellId];
@@ -80,7 +84,8 @@ class TerraformerSea : Terraformer
             {
                 //c.Block = BlockDefOf.Sand.Block;
                 chunk.SetBlock(cellId, BlockDefOf.Sand);
-                c.Material = MaterialDefOf.Sand;
+                //c.Material = MaterialDefOf.Sand;
+                chunk.SetMaterial(cellId, MaterialDefOf.Sand);
             }
         }
     }

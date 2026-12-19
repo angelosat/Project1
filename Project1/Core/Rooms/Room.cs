@@ -285,7 +285,9 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
         {
             //var index = Chunk.GetCellIndex(pos);
             var cell = this.Map.GetCell(pos);
-            var material = cell.Material;
+            //var material = cell.Material;
+            this.Map.TryGetAllInt(pos.X, pos.Y, pos.Z, out var chunk, out int index);
+            var material = chunk.GetMaterial(index);
             var value = material.Value;
 
             //if (cell.Block.Furniture is FurnitureDef furn)

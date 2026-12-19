@@ -138,13 +138,16 @@ namespace Project1.Core.Simulation
                     currentBlockRunStart = i;
                 }
 
+                var materialDef = chunk.GetMaterial(i);
                 // --- MaterialDef run ---
-                if (currentMaterial != cell.Material)
+                //if (currentMaterial != cell.Material)
+                if (currentMaterial != materialDef)
                 {
                     if (currentMaterial != null)
                         materialRuns[currentMaterial].Add(new Run { StartIndex = currentMaterialRunStart, Count = i - currentMaterialRunStart });
 
-                    currentMaterial = cell.Material;
+                    //currentMaterial = cell.Material;
+                    currentMaterial = materialDef;
                     if (!materialRuns.ContainsKey(currentMaterial))
                         materialRuns[currentMaterial] = new List<Run>();
                     currentMaterialRunStart = i;
@@ -525,8 +528,9 @@ namespace Project1.Core.Simulation
                 {
                     for (int i = 0; i < run.Count; i++)
                     {
-                        var cell = cells[run.StartIndex + i];
-                        cell.Material = matDef;
+                        //var cell = cells[run.StartIndex + i];
+                        //cell.Material = matDef;
+                        chunk.Materials[run.StartIndex + i] = matDef;
                     }
                 }
             }

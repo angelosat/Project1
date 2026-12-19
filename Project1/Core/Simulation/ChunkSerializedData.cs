@@ -2,6 +2,7 @@
 using Project1.Core.Systems.Materials;
 using Project1.Framework;
 using Project1.Framework.Serialization;
+using Project1.Framework.UI.Primitives;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
@@ -73,7 +74,9 @@ namespace Project1.Core.Simulation
                 var cell = cells[i];
 
                 // --- Air run ---
-                if (cell.Block == BlockDefOf.Air.Block)
+                //if (cell.Block == BlockDefOf.Air.Block)
+                var blockDef = chunk.GetBlockDef(i);
+                if (blockDef == BlockDefOf.Air)
                 {
                     if (airRunStart == -1)
                     {
@@ -121,12 +124,15 @@ namespace Project1.Core.Simulation
                     solidRunData.Add(new BitVector32(chunk.GetData(i)));
 
                 // --- BlockDef run ---
-                if (currentBlock != cell.Block.BlockDef)
+                //if (currentBlock != cell.Block.BlockDef)
+                if (currentBlock != blockDef)
                 {
                     if (currentBlock != null)
                         blockRuns[currentBlock].Add(new Run { StartIndex = currentBlockRunStart, Count = i - currentBlockRunStart });
 
-                    currentBlock = cell.Block.BlockDef;
+                    //currentBlock = cell.Block.BlockDef;
+                    currentBlock = blockDef;
+
                     if (!blockRuns.ContainsKey(currentBlock))
                         blockRuns[currentBlock] = new List<Run>();
                     currentBlockRunStart = i;
@@ -475,8 +481,9 @@ namespace Project1.Core.Simulation
                 for (int i = 0; i < run.Count; i++)
                 {
                     var index = run.StartIndex + i;
-                    var cell = cells[index];
-                    cell.Block = BlockDefOf.Air.Block;
+                    //var cell = cells[index];
+                    //cell.Block = BlockDefOf.Air.Block;
+                    chunk.SetBlock(index, BlockDefOf.Air);
                     //cell.Discovered = run.Discovered;
                     chunk.SetDiscovered(index, run.Discovered, invalidate: false);
                     // BitVector32 / material not needed for air
@@ -503,8 +510,9 @@ namespace Project1.Core.Simulation
                 {
                     for (int i = 0; i < run.Count; i++)
                     {
-                        var cell = cells[run.StartIndex + i];
-                        cell.Block = blockDef.Block;
+                        //var cell = cells[run.StartIndex + i];
+                        //cell.Block = blockDef.Block;
+                        chunk.BlockDefs[run.StartIndex + i] = blockDef;
                     }
                 }
             }

@@ -116,9 +116,10 @@ public sealed class RoomManager : TownComp
         {
             var start = r.Anchor;
             var result = FloodFill.FloodFillRegion(
-            this.Map,
-            start,
-            (cell, pos) => !cell.IsRoomBorder);
+                this.Map,
+                start,
+                //(cell, pos) => !cell.IsRoomBorder);
+                (cell, pos) => !this.Map.GetBlock(pos).IsRoomBorder);
             if (!result.IsEnclosed ||
                 result.Interior.Count == 0 ||
                 !result.Interior.Contains(start))
@@ -235,8 +236,9 @@ public sealed class RoomManager : TownComp
 
                 var cell = chunk.Cells[i];
 
-                if (cell.IsRoomBorder)
-                    continue;
+                //if (cell.IsRoomBorder)
+                if (chunk.GetBlock(i).IsRoomBorder)
+                        continue;
 
                 component.Clear();
                 component.Add(chunkIndex * chunkVolume + i);
@@ -271,29 +273,7 @@ public sealed class RoomManager : TownComp
                         int nx = x + offset.X;
                         int ny = y + offset.Y;
                         int nz = z + offset.Z;
-                        if (x == 12 && y == 16 && z == 60)
-                        {
-                            var n = new IntVec3(nx, ny, nz);
-
-                            bool exists = map.TryGetCell(n, out var mapCell);
-                            bool aboveHeight = exists && map.IsAboveHeightMap(n);
-                            bool roomBorder = exists && mapCell.IsRoomBorder;
-
-                            int keyy = MapBase.GetChunkKey(nx >> 4, ny >> 4);
-                            bool chunkExists = chunkIndices.TryGetValue(keyy, out int neighborIndex);
-
-                            bool wasVisited = false;
-
-                            if (chunkExists && nz >= 0 && nz < maxHeight)
-                            {
-                                int index = (nz << 8) | ((ny & 15) << 4) | (nx & 15);
-                                wasVisited = visited[neighborIndex][index] != 0;
-                            }
-
-                            //($"[RoomScanDense] Neighbor: {n}, Exists: {exists}, " +
-                            //$"Visited: {wasVisited}, AboveHeight: {aboveHeight}, " +
-                            //$"RoomBorder: {roomBorder}").ToConsole();
-                        }
+                        
                         // Outside the vertical map bounds.
                         if (nz < 0 || nz >= maxHeight)
                         {
@@ -334,8 +314,9 @@ public sealed class RoomManager : TownComp
                             continue;
                         }
 
-                        if (neighborCell.IsRoomBorder)
-                            continue;
+                        //if (neighborCell.IsRoomBorder)
+                        if (neighborChunk.GetBlock(neighborCellIndex).IsRoomBorder)
+                                continue;
 
                         component.Add(
                             neighborChunkIndex * chunkVolume + neighborCellIndex);

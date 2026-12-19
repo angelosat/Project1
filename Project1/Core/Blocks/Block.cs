@@ -172,7 +172,9 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         if (cell.Material is MaterialDef mat)
             yield return new Label(mat/*.ToString()*/) { TextColorFunc = () => mat.Color };
 
-        var data = cell.BlockData;
+        //var data = cell.BlockData;
+        var index = Chunk.GetCellIndex(global);
+        var data = chunk.GetBlockData(index);
         var binary = Convert.ToString(data, 2);
         var datastring = int.Parse(binary).ToString("00000000");
         yield return new Label("BlockData: " + datastring + " (" + data.ToString() + ")");
@@ -842,9 +844,19 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         /// check if cell exists?
         var offset = global.ToBlock();
-        var cell = map.GetCell(global);
-        var h = cell.Block.GetHeight(cell.BlockData, offset.X, offset.Y);
+        var intvec = global.ToCell();
+        var chunk = map.GetChunk(intvec);
+        var index = Chunk.GetCellIndex(intvec);
+        var blockData = chunk.GetBlockData(index);
+        var blockdef = chunk.GetBlockDef(index);
+        var h = blockdef.Block.GetHeight(blockData, offset.X, offset.Y);
         return h;
+        ///// check if cell exists?
+        //var offset = global.ToBlock();
+        //var cell = map.GetCell(global);
+        ////var h = cell.Block.GetHeight(cell.BlockData, offset.X, offset.Y);
+        //var h = cell.Block.GetHeight(cell.BlockData, offset.X, offset.Y);
+        //return h;
     }
     public virtual Vector3 GetVelocityTransform(byte data, Vector3 blockcoords) { return Vector3.Zero; }
 

@@ -118,6 +118,15 @@ public sealed class Chunk : Inspectable
             data[_originy],
             data[_originz]);
     }
+
+    internal bool IsOpaque(CellId cellIndex)
+    {
+        var data = this.GetBlockData(cellIndex);
+        var block = this.GetBlock(cellIndex);
+        var isOpaque = block.IsOpaque(data);
+        return isOpaque;
+    }
+
     internal int GetData(CellId index)
     => this.CellData[index];
     //internal void SetValid(CellId index, bool value)
@@ -421,15 +430,17 @@ public sealed class Chunk : Inspectable
     //internal int GetVariation(CellId cellIndex) => this.Cells[cellIndex].Variation;
     //internal int GetVariation(IntVec3Local local) => this.Cells[GetCellIndex(local)].Variation;
 
-    internal bool IsSolid(IntVec3 local)
+    internal bool IsSolid(IntVec3Local local)
     {
         if (local.Z > this.Map.GetMaxHeight() - 1)
             return false;
         var id = GetCellIndex(local);
         return this.GetBlock(id).IsSolid(this.GetBlockData(id));
-        return this[local].IsSolid();
+        //return this[local].IsSolid();
     }
-
+    internal bool IsSolid(CellId id)
+        => this.GetBlock(id).IsSolid(this.GetBlockData(id));
+    
     internal Chunk LoadFromTag(SaveTag chunktag)
     {
         this.LightValid = chunktag.TagValueOrDefault<bool>("LightValid", false);
@@ -2029,6 +2040,8 @@ public sealed class Chunk : Inspectable
         swReadLight.Stop();
 
     }
+
+
     #endregion
 
 }

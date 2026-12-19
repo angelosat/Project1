@@ -41,9 +41,10 @@ namespace Project1.Core.Towns
         { 
             foreach(var (chunk, cell, id) in this.Map.GetAllCellsWithIndex())
             {
-                if (cell.Block.BlockDef.Furniture is not FurnitureDef fd)
-                    continue;
-                this.Add(fd, id.Local.ToGlobal(chunk));
+                //if (cell.Block.BlockDef.Furniture is not FurnitureDef fd)
+                if (chunk.GetBlockDef(id).Furniture is not FurnitureDef fd)
+                        continue;
+                this.Add(fd, id.Local.ToGlobal(chunk)); // TODO optimize
             }
         }
         void Add(FurnitureDef def, IntVec3 cell)

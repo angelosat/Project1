@@ -146,7 +146,8 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         swCell.Start();
         //var block = chunk.GetBlock(local);
         var cell = chunk.GetLocalCell(local, out var cellId);
-        var block = cell.Block;
+        //var block = cell.Block;
+        var block = chunk.GetBlock(cellId);
         if (block is BlockAir)
             throw new Exception(); /// drawcell should never be called for air blocks, there are problems elsewhere
 
@@ -1566,8 +1567,8 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             //var cellId = Chunk.GetCellIndex(cellVec);
             //var blockData = chunk.GetBlockData()
             //if (map.TryGetCell(globalcheck, out Cell cellShadow) && cellShadow.Block.IsSolid(cellShadow))
-            if (map.TryGetAll(cellCheck, out var chunk, out Cell cellShadow, out CellId cellId)) //&& cellShadow.Block.IsSolid(cellShadow))
-            {
+            if (map.TryGetAll(cellCheck, out var chunk, out _, out CellId cellId) && chunk.IsSolid(cellId))
+            { 
                 var blockData = chunk.GetBlockData(cellId);
                 var block = chunk.GetBlock(cellId);
                 if (!block.IsSolid(blockData))

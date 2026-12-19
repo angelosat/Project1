@@ -144,13 +144,16 @@ public sealed class LightingEngine(MapBase map)
         {
             if (!this.TryQueryPosition(n, out var nquery))
                 continue;
-            if (nquery.Cell.Opaque)
-                continue;
+
+            //if (nquery.Cell.Opaque)
+            if (nquery.Chunk.IsOpaque(nquery.CellIndex))
+                    continue;
             byte l = nquery.Chunk.GetBlockLight(nquery.CellIndex);
             maxAdjLight = Math.Max(maxAdjLight, l);
         }
 
-        if (pos.Cell.Opaque)
+        //if (pos.Cell.Opaque)
+        if(pos.Chunk.IsOpaque(pos.CellIndex))
             return 0;
         if (pos.Cell.Luminance > 0)
             return pos.Cell.Luminance;
@@ -159,8 +162,9 @@ public sealed class LightingEngine(MapBase map)
     byte GetNextSunLightImmediate(PositionQuery pos)
     {
         byte next, maxAdjLight = 0;
-
-        if (pos.Cell.Opaque)
+        
+        //if (pos.Cell.Opaque)
+        if (pos.Chunk.IsOpaque(pos.CellIndex))
             next = 0;
         else if (pos.Chunk.IsAboveHeightMap(pos.Local))
             next = 15;

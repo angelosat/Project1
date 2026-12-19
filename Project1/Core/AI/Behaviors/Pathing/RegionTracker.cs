@@ -36,7 +36,7 @@ public class RegionTracker
                 {
                     var vec = new IntVec3(x, y, z);
                     var global = vec.ToGlobal(this.Chunk);
-                    var cell = this.Chunk[x, y, z];
+                    //var cell = this.Chunk[x, y, z];
                     var cellId = Chunk.GetCellIndex(vec);
                     var block = this.Chunk.GetBlockDef(cellId);
                     var blockData = this.Chunk.GetBlockData(cellId);
@@ -122,10 +122,13 @@ public class RegionTracker
         }
     }
     
-    bool IsNewRegion(Vector3 local)
+    bool IsNewRegion(IntVec3Local local)
     {
-        var blockAbove = this.Chunk[local.Above()].Block;
-        return blockAbove is BlockDoor;
+        //var blockAbove = this.Chunk[local.Above()].Block;
+        //return blockAbove is BlockDoor;
+
+        var blockAbove = this.Chunk.GetBlockDef(local);
+        return blockAbove == BlockDefOf.Door;
     }
     Region Flood(HashSet<Vector3> handled, int x, int y, int z)
     {
@@ -161,11 +164,20 @@ public class RegionTracker
         }
         return region;
     }
-    bool IsWalkableOn(Vector3 global)
+    //bool IsWalkableOn(Vector3 global)
+    //{
+    //    var pos = global.ToLocal();
+    //    var above = pos.Above();
+        
+    //    var possolid = this.Chunk.IsSolid(pos);
+    //    var abovesolid = this.Chunk.IsSolid(above);
+    //    return possolid && !abovesolid;
+
+    //}
+    bool IsWalkableOn(IntVec3 global)
     {
         var pos = global.ToLocal();
-        var above = pos.Above();
-        
+        var above = pos.Above;
         var possolid = this.Chunk.IsSolid(pos);
         var abovesolid = this.Chunk.IsSolid(above);
         return possolid && !abovesolid;

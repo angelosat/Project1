@@ -27,8 +27,11 @@ public sealed class LightingEngineBucket(MapBase map)
             if (!this.Map.TryGetAll(seed, out var chunk, out var cell, out CellId cellIndex))
                 continue;
 
-            if (cell.Opaque)
-                continue;
+            //var blockData = chunk.GetBlockData(cellIndex);
+            //if (cell.Opaque)
+            //if (chunk.GetBlock(cellIndex).IsOpaque(blockData))
+            if (chunk.IsOpaque(cellIndex))
+                    continue;
 
             if (!chunk.IsAboveHeightMap(seed.X & 15, seed.Y & 15, seed.Z))
                 continue;
@@ -68,7 +71,9 @@ public sealed class LightingEngineBucket(MapBase map)
                         out CellId cellIndex))
                         continue;
 
-                    if (cell.Opaque)
+                    
+                    //if (cell.Opaque)
+                    if(chunk.IsOpaque(cellIndex))
                         continue;
 
                     int candidate = chunk.IsAboveHeightMap(

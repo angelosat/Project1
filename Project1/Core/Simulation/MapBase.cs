@@ -228,6 +228,28 @@ public abstract class MapBase : Inspectable
 
         return chunk.GetData(Chunk.GetCellIndex(global));
     }
+    public Block? GetBlock(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            //throw new ArgumentOutOfRangeException(nameof(global));
+            return null;
+
+        return chunk.GetBlockDef(Chunk.GetCellIndex(global)).Block;
+    }
+    public BlockDef? GetBlockDef(IntVec3 global)
+    {
+        if (!this.TryGetChunk(global, out var chunk))
+            //throw new ArgumentOutOfRangeException(nameof(global));
+            return null;
+
+        return chunk.GetBlockDef(Chunk.GetCellIndex(global));
+    }
+    //public Block GetBlock(IntVec3 global)
+    //{
+    //    if (!this.TryGetCell(global, out var cell))
+    //        return null;
+    //    return cell.Block;
+    //}
     public MapSize Size;
     public class MapSize(
         string name, int blocks) : INamed
@@ -382,8 +404,8 @@ public abstract class MapBase : Inspectable
     public IEnumerable<(Chunk chunk, Cell cell, CellId id)> GetAllCellsWithIndex()
     {
         foreach (var ch in this.ActiveChunks.Values)
-            foreach (var c in ch.GetAllCellsWithIndex())
-                yield return (ch, c.cell, c.index);
+            foreach (var (cell, index) in ch.GetAllCellsWithIndex())
+                yield return (ch, cell, index);
     }
     internal void ResolveReferences()
     {
@@ -463,18 +485,15 @@ public abstract class MapBase : Inspectable
 
     internal void RemoveBlocks(IEnumerable<IntVec3> positions, bool notify = true)
     {
-        var nonAirPositions = positions.Where(vec => this.GetBlock(vec) != BlockDefOf.Air.Block).ToList();
+        //var nonAirPositions = positions.Where(vec => this.GetBlock(vec) != BlockDefOf.Air.Block).ToList();
+        var nonAirPositions = positions.Where(vec => this.GetBlockDef(vec) != BlockDefOf.Air).ToList();
         foreach (var global in nonAirPositions)
             this.RemoveBlock(global, false);
         if (notify)
             this.NotifyBlocksChanged(nonAirPositions);
     }
-    public Block GetBlock(IntVec3 global)
-    {
-        if (!this.TryGetCell(global, out var cell))
-            return null;
-        return cell.Block;
-    }
+   
+
     public Block GetBlock(IntVec3 global, out Cell cell)
     {
         if (!this.TryGetCell(global, out cell))
@@ -1349,8 +1368,9 @@ public abstract class MapBase : Inspectable
             //if (ncell is not null && !ncell.Block.HidingAdjacent)
             //    return true;
 
-            if (this.TryGetAll(n, out _, out var ncell, out CellId _) &&
-                !ncell.Block.HidingAdjacent)
+            if (this.TryGetAll(n, out var nchunk, out var ncell, out CellId index) &&
+                //!ncell.Block.HidingAdjacent)
+                !nchunk.GetBlock(index).HidingAdjacent)
                 return true;
         }
         return false;

@@ -49,8 +49,9 @@ class UndiscoveredAreaManager
         if (invalidate)
             chunk.InvalidateSlice(current.Z);
 
-        if (cell.Block != BlockDefOf.Air.Block)
-            return;
+        //if (cell.Block != BlockDefOf.Air.Block)
+        if (chunk.GetBlockDef(index) != BlockDefOf.Air)
+                return;
 
         var tohandle = new Queue<IntVec3>();
         tohandle.Enqueue(current);
@@ -72,8 +73,9 @@ class UndiscoveredAreaManager
                 if (invalidate)
                     nchunk.InvalidateSlice(n.Z);
 
-                if (!ncell.IsRoomBorder)
-                    tohandle.Enqueue(n);
+                //if (!ncell.IsRoomBorder)
+                if (!nchunk.GetBlock(nindex).IsRoomBorder)
+                        tohandle.Enqueue(n);
             }
         }
     }

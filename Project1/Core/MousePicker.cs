@@ -125,7 +125,9 @@ internal sealed class MousePicker
 
 
                         //var block = chunk.GetBlockFromGlobal(global.X, global.Y, global.Z);
-                        var block = map.GetCell(global).Block;
+                        //var block = map.GetCell(global).Block;
+                        var intvec = global.ToCell();
+                        var block = map.GetBlock(intvec);
 
                         if (!block.IsTargetable(global))
                             continue;
@@ -238,14 +240,17 @@ internal sealed class MousePicker
             if (view.GetDrawDepthSimple(obj.CellIfSpawned.Value) > view.GetDrawDepthSimple(global)) // HACK
                 return;
 
-        if (!map.TryGetAll(global, out var chunk, out var cell))
+        if (!map.TryGetAll(global, out var chunk, out _, out CellId index))
             return;
 
         var uvCoords = new Vector2((point.X - rect.X) / zoom, (point.Y - rect.Y) / zoom);
-        int faceIndex = (int)uvCoords.Y * cell.Block.MouseMap.Texture.Width + (int)uvCoords.X;
+        var block = chunk.GetBlock(index);
+        //int faceIndex = (int)uvCoords.Y * cell.Block.MouseMap.Texture.Width + (int)uvCoords.X;
+        int faceIndex = (int)uvCoords.Y * block.MouseMap.Texture.Width + (int)uvCoords.X;
 
         // find block coordinates
-        var sample = cell.Block.UV[faceIndex];
+        //var sample = cell.Block.UV[faceIndex];
+        var sample = block.UV[faceIndex];
         float u = sample.R / 255f;
         float v = sample.G / 255f;
         float w = sample.B / 255f;
@@ -253,7 +258,8 @@ internal sealed class MousePicker
         precise.X -= 0.5f;
         precise.Y -= 0.5f; // compensate for (0,0) being at the center of the block
 
-        cell.Block.MouseMap.HitTest(behind, (int)uvCoords.X, (int)uvCoords.Y, out Vector3 vec);
+        //cell.Block.MouseMap.HitTest(behind, (int)uvCoords.X, (int)uvCoords.Y, out Vector3 vec);
+        block.MouseMap.HitTest(behind, (int)uvCoords.X, (int)uvCoords.Y, out Vector3 vec);
 
         // comment these lines if i want to select blocks even if mouseover face is inaccessible
         //if (!Cell.CheckFace(this, cell, vec))

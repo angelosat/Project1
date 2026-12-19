@@ -283,11 +283,13 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
 
         foreach (var pos in this.Interior)
         {
+            //var index = Chunk.GetCellIndex(pos);
             var cell = this.Map.GetCell(pos);
             var material = cell.Material;
             var value = material.Value;
 
-            if (cell.Block.Furniture is FurnitureDef furn)
+            //if (cell.Block.Furniture is FurnitureDef furn)
+            if (this.Map.GetBlock(pos).Furniture is FurnitureDef furn)
             {
                 this.Furnitures.Add(furn);
                 value *= furnitureMultiplier;
@@ -324,9 +326,15 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
     }
     void DetectBorders(IntVec3 g)
     {
-        foreach(var n in g.GetAdjacentCubeLazy())// g.GetAdjacentLazy())
-            if (this.Map.GetCell(n).IsRoomBorder)
+        //foreach(var n in g.GetAdjacentCubeLazy())// g.GetAdjacentLazy())
+        //    if (this.Map.GetCell(n).IsRoomBorder)
+        //        this.Border.Add(n);
+        foreach (var offset in IntVec3.AdjacentIntVec3)// g.GetAdjacentLazy())
+        {
+            var n = g + offset;
+            if (this.Map.GetBlock(n).IsRoomBorder)
                 this.Border.Add(n);
+        }
     }
     public Actor Owner
     {

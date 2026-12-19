@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Blocks;
 using Project1.Core.Entities;
+using Project1.Core.Helpers;
 using Project1.Core.Networking;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -8,6 +9,7 @@ using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 
 namespace Project1.Core.Simulation.Physics;
@@ -77,19 +79,24 @@ public class PhysicsComp : EntityComp
         var net = map.Net;
         var lastGlobal = parent.Global;
         var lastVel = parent.Velocity;
-        if (!map.TryGetCell(lastGlobal, out var thisCell))
-            return;
+        var cell = lastGlobal.ToCell();
+        //if (!map.TryGetCell(lastGlobal, out var thisCell))
+        if (!map.TryGetAllInt(cell, out var chunk, out var index))
+                return;
 
         var velocity = parent.Velocity + force;
 
         var feetposition = lastGlobal + Vector3.UnitZ * .1f;
-        var feetcell = map.GetCell(feetposition);
-        var feetblock = feetcell.Block;
+        //var feetcell = map.GetCell(feetposition);
+        var feetcell = feetposition.ToCell();
+        map.TryGetAllInt(feetcell, out _, out int feetIndex);
+        //var feetblock = feetcell.Block;
+        var feetblock = chunk.GetBlockDef(feetIndex);
         if (!this.Enabled)
             return;
-
+        var feetData = chunk.GetBlockData(feetIndex);
         // TODO: make getdensity method on block that takes into account its height
-        float density = feetblock.GetDensity(feetcell.BlockData, feetposition);
+        float density = feetblock.Block.GetDensity(feetData, feetposition);
         velocity *= 1 - density;
 
         float nx, ny, nz;
@@ -210,11 +217,16 @@ public class PhysicsComp : EntityComp
 
         var underfeet = lastGlobal + new Vector3(0, 0, map.Gravity);
         var underfeetBlockCoords = underfeet.ToBlock();
-        var underfeetCell = map.GetCell(underfeet);
-        var underfeetBlock = underfeetCell.Block;
-        if (underfeetBlock != BlockDefOf.Air.Block)
+        //var underfeetCell = map.GetCell(underfeet);
+        var underfeetCell = underfeet.ToCell();
+        var chunk = map.GetChunk(underfeetCell);
+        //var underfeetBlock = underfeetCell.Block;
+        var underfeetBlock = chunk.GetBlockDef(underfeetCell);
+        if (underfeetBlock != BlockDefOf.Air)
         {
-            blocktransform = underfeetCell.Block.GetVelocityTransform(underfeetCell.BlockData, underfeetBlockCoords);
+            var data = chunk.GetBlockData(underfeetCell);
+            //blocktransform = underfeetCell.Block.GetVelocityTransform(underfeetCell.BlockData, underfeetBlockCoords);
+            blocktransform = underfeetBlock.Block.GetVelocityTransform(data, underfeetBlockCoords);
         }
         else
         {
@@ -276,17 +288,20 @@ public class PhysicsComp : EntityComp
                 tocheck[2] = new Vector3(-1, 1, 0);
             }
 
-            Cell contactCell;
+            //Cell contactCell;
             foreach (var check in tocheck)
             {
                 var cellglobal = (underfeet + check).ToRounded();
-                contactCell = map.GetCell(cellglobal);
-                if (contactCell == null || contactCell.Block == BlockDefOf.Air.Block)
+                //contactCell = map.GetCell(cellglobal);
+                var contactCell = cellglobal.ToCell();
+                var contactIndex = contactCell.ToCellIndex();
+                var contactBlock = chunk.GetBlockDef(contactIndex);
+                if (contactCell == null || contactBlock == BlockDefOf.Air)
                 {
                     continue;
                 }
-
-                blocktransform = contactCell.Block.GetVelocityTransform(contactCell.BlockData, (underfeetBlockCoords + check * .25f).ToRounded());
+                var data = chunk.GetBlockData(contactIndex);
+                blocktransform = contactBlock.Block.GetVelocityTransform(data, (underfeetBlockCoords + check * .25f).ToRounded());
             }
         }
         return blocktransform;

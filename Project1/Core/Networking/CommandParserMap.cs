@@ -30,28 +30,29 @@ namespace Project1.Core.Networking
                         break;
 
                     case "replace":
-                        var old = Def.Get<BlockDef>(p[1]).Block;
-                        var replace = Def.Get<BlockDef>(p[2]).Block;
-                        if (replace == BlockDefOf.Air.Block || old == BlockDefOf.Air.Block)
-                            break;
-                        foreach (var ch in net.MainView.Map.GetActiveChunks())
-                            foreach (var cell in ch.Value.Cells)
-                                if (cell.Block == old)
-                                {
-                                    cell.Block = replace;
-                                    var rest = p.Skip(3);
-                                    string data = "";
-                                    foreach(var s in rest)
-                                    {
-                                        data += s + " ";
-                                    }
-                                    data = data.TrimEnd(' ');
-                                    if (p.Length > 3)
-                                        cell.BlockData = replace.ParseData(data);
-                                }
-                        if (net is Server)
-                            (net as Server).Enqueue(PacketType.PlayerServerCommand, Network.Serialize(w => w.WriteASCII(command)), ReliabilityType.OrderedReliable);
-                        break;
+                        throw new NotImplementedException();
+                        //var old = Def.Get<BlockDef>(p[1]).Block;
+                        //var replace = Def.Get<BlockDef>(p[2]).Block;
+                        //if (replace == BlockDefOf.Air.Block || old == BlockDefOf.Air.Block)
+                        //    break;
+                        //foreach (var ch in net.MainView.Map.GetActiveChunks())
+                        //    foreach (var cell in ch.Value.Cells)
+                        //        if (cell.Block == old)
+                        //        {
+                        //            cell.Block = replace;
+                        //            var rest = p.Skip(3);
+                        //            string data = "";
+                        //            foreach(var s in rest)
+                        //            {
+                        //                data += s + " ";
+                        //            }
+                        //            data = data.TrimEnd(' ');
+                        //            if (p.Length > 3)
+                        //                cell.BlockData = replace.ParseData(data);
+                        //        }
+                        //if (net is Server)
+                        //    (net as Server).Enqueue(PacketType.PlayerServerCommand, Network.Serialize(w => w.WriteASCII(command)), ReliabilityType.OrderedReliable);
+                        //break;
 
                     case "remove":
                         throw new NotImplementedException();

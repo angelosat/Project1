@@ -1,6 +1,8 @@
 ﻿using Project1.Core.AI.Behaviors.NodeTypes;
+using Project1.Core.Blocks;
 using Project1.Core.Blocks.Doors;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Helpers;
 using Project1.Core.Interactions;
 using Project1.Core.Simulation;
 using Project1.Framework;
@@ -42,18 +44,26 @@ class BehaviorResolveDoors : Behavior
         var occupiedCells = corners.Select(c => c.ToCell()).Distinct();
         foreach (var cellVec in occupiedCells)
         {
-            var cell = map.GetCell(cellVec);
-            if (cell is null)
+            //var index = cellVec.ToCellIndex();
+            if (!map.TryGetAllInt(cellVec.X, cellVec.Y, cellVec.Z, out var chunk, out var index))
                 continue;
-            var door = Cell.GetOrigin(map, cellVec);
-            var cellOrigin = map.GetCell(door);
-            if (cellOrigin == null) // why check this? is actor at the edge of map? departing?
+            //var cell = map.GetCell(cellVec);
+            //if (cell is null)
+            //    continue;
+            var door = chunk.GetOrigin(index, cellVec);
+            //var door = Cell.GetOrigin(map, cellVec);
+            //var cellOrigin = map.GetCell(door);
+            //if (cellOrigin == null) // why check this? is actor at the edge of map? departing?
+            //    continue;
+            if (!map.TryGetAllInt(door.X, door.Y, door.Z, out var dChunk, out var dIndex))
                 continue;
-            if (cellOrigin.Block is not BlockDoor)
+            var block = dChunk.GetBlockDef(dIndex);
+            if (block != BlockDefOf.Door)
                 continue;
             if (this.OpenedDoors.Contains(door))
                 continue;
-            var (open, locked) = BlockDoor.GetState(cellOrigin.BlockData);
+            var blockData = dChunk.GetBlockData(dIndex);
+            var (open, locked) = BlockDoor.GetState(blockData);
             var doorComp = map.GetBlockComp<BlockDoorComp>(cellVec);
             this.OpenedDoors.Add(door);
             this.CellsToComps.Add(door, doorComp);

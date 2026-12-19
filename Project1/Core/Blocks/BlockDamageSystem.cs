@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
+using Project1.Core.Helpers;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Framework.UI.Primitives;
@@ -33,10 +34,13 @@ internal sealed class BlockDamageSystem(Chunk chunk) : ChunkSystem
             return BlockHealthToken.BlockDamageResult.NoChange;
         if (!this._blockTokens.TryGetValue(pos, out var token))
         {
-            var cell = this.Chunk.GetLocalCell(pos);
-            if (cell.Block.BlockDef == BlockDefOf.Air)
+            //var cell = this.Chunk.GetLocalCell(pos);
+            var index = pos.ToCellIndex();
+            var block = this.Chunk.GetBlockDef(index);
+            if (block == BlockDefOf.Air)
                 throw new Exception();
-            token = new(cell);
+            //token = new(cell);
+            token = new(this.Chunk, index);
             this._blockTokens.Add(pos, token);
         }
         return token.ApplyWork(work);

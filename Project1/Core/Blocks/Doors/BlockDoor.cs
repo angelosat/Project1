@@ -89,9 +89,9 @@ public sealed class BlockDoor : Block
         return !IsOpen(blockData);
     }
 
-    internal override bool IsPathable(Cell cell, IntVec3 blockCoords)
+    internal override bool IsPathable(byte blockData, Vector3 blockCoords)
     {
-        return !IsLocked(cell.BlockData);
+        return !IsLocked(blockData);
     }
     internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
     {
@@ -133,7 +133,7 @@ public sealed class BlockDoor : Block
         Read(blockData, out var locked, out var open, out var part);
         return !open;
     }
-    public override bool IsSolid(Cell cell, Vector3 withinBlock)
+    public override bool IsSolid(byte blockData, Vector3 withinBlock)
     {
         throw new NotImplementedException();
         //return this.IsSolid(cell);

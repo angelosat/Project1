@@ -103,8 +103,9 @@ internal sealed class PresentationParticles : IPresentationWorker
     {
         var entity = e.Entity;
         var map = entity.Map;
-        var query = map.Query(entity.Cell);
-        var emitter = query.Cell.Block.GetEmitter();
+        var block = map.GetBlockDef(entity.Cell);
+        //var query = map.Query(entity.Cell);
+        var emitter = block.Block.GetEmitter();
         emitter.Source = entity.Global;
         emitter.Emit(10, entity.Velocity);
         entity.Map.ParticleManager.AddEmitter(emitter);
@@ -136,14 +137,15 @@ internal sealed class PresentationParticles : IPresentationWorker
     //}
     private static void OnBlockDamaged(BlockDamagedEvent e)
     {
-        var query = e.Map.Query(e.Cell);
-        EmitBlockParticles(query.Cell.Block, e.Map, e.Cell);
+        //var query = e.Map.Query(e.Cell);
+        var block = e.Map.GetBlockDef(e.Cell);
+        EmitBlockParticles(block, e.Map, e.Cell);
     }
-    private static void EmitBlockParticles(Block block, MapBase map, IntVec3 global)
+    private static void EmitBlockParticles(BlockDef block, MapBase map, IntVec3 global)
     {
         var emitter = NewEmitter(global);
         emitter.Texture = Block.Atlas.Texture;
-        var rects = block.GetParticleRects(25);
+        var rects = block.Block.GetParticleRects(25);
         emitter.Emit(rects, Vector3.Zero);
         map.ParticleManager.AddEmitter(emitter);
     }

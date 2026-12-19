@@ -43,13 +43,14 @@ namespace Project1.Core
             base.OnPlaced(map, global, material, data, variation, orientation, notify);
         }
         public override bool IsRoomBorder => false;
-        protected override void OnDeconstruct(GameObject actor, Vector3 global)
+        protected override void OnDeconstruct(GameObject actor, IntVec3 global)
         {
         }
         protected override void OnBlockBelowChanged(MapBase map, IntVec3 global)
         {
-            map.GetBlock(global.Below, out var cell);
-            if (cell.Block == BlockDefOf.Air.Block)
+            //map.GetBlock(global.Below, out var cell);
+            var block = map.GetBlockDef(global);
+            if (block == BlockDefOf.Air)
                 map.RemoveBlock(global);
         }
     }

@@ -16,6 +16,7 @@ using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -112,9 +113,16 @@ public sealed class Chunk : Inspectable
     => (byte)((this.CellData[index] >> _blockData.Offset) & _blockData.Mask);
 
     internal int GetDamage(int index)
-        => new BitVector32(this.CellData[index])[_damage];
+        //=> new BitVector32(this.CellData[index])[_damage];
+        => (byte)((this.CellData[index] >> _damage.Offset) & _damage.Mask);
 
-    internal IntVec3 GetOrigin(int index)
+    internal int GetHitPoints(int index)
+        => Cell.HitPointsMax - this.GetDamage(index);
+
+    internal void SetHitPoints(int index, int value)
+        => this.SetDamage(index, Cell.HitPointsMax - value);
+
+    internal IntVec3 GetOriginOffset(int index)
     {
         var data = new BitVector32(this.CellData[index]);
 
@@ -122,6 +130,28 @@ public sealed class Chunk : Inspectable
             data[_originx],
             data[_originy],
             data[_originz]);
+    }
+
+    internal IntVec3 GetOrigin(int index, IntVec3 current)
+    {
+        var source = this.GetOriginOffset(index);
+        var handled = new HashSet<IntVec3>() { current };
+        while (source != IntVec3.Zero)
+        {
+            current += source;
+            if (handled.Contains(current))
+                throw new Exception("loop detected in cell sources");
+            handled.Add(current);
+            source = this.Map.GetCellOriginOffset(current);
+        }
+        return current;
+    }
+
+    public IEnumerable<IntVec3> GetParts(int index, IntVec3 source)
+    {
+        var block = this.GetBlockDef(index);
+        var orientation = this.GetOrientation(index);
+        return block.Block.GetChildren(orientation).Select(v => v + source);
     }
 
     //internal bool IsOpaque(CellId cellIndex)
@@ -434,10 +464,21 @@ public sealed class Chunk : Inspectable
         return this.Materials[index];
     }
 
-    internal void SetMaterial(int index, MaterialDef material)
+    internal void SetMaterial(int index, MaterialDef material, bool invalidate = false)
     {
         this.Materials[index] = material;
+        if (!invalidate)
+            return;
+        var local = GetLocalFromIndex(index);
+        this.InvalidateFinal(local);
     }
+
+    //internal void SetMaterial(int cellIndex, MaterialDef material)
+    //{
+    //    this.GetLocalCell(cellIndex).Material = material;
+    //    var local = GetLocalFromIndex(cellIndex);
+    //    this.InvalidateFinal(local);
+    //}
 
     internal BlockDef GetBlockDef(IntVec3Local local)
     => this.BlockDefs[GetCellIndex(local)];
@@ -455,7 +496,7 @@ public sealed class Chunk : Inspectable
     internal IBlockHealth GetBlockToken(IntVec3Local local) => this.BlockDamageSystem.GetBlockHealth(local);
 
     //internal int GetData(CellId cellIndex) => this.Cells[cellIndex].Data.Data;
-    internal MaterialDef GetMaterial(CellId cellIndex) => this.Cells[cellIndex].Material;
+    //internal MaterialDef GetMaterial(CellId cellIndex) => this.Cells[cellIndex].Material;
 
     //internal int GetVariation(CellId cellIndex) => this.Cells[cellIndex].Variation;
     //internal int GetVariation(IntVec3Local local) => this.Cells[GetCellIndex(local)].Variation;
@@ -550,17 +591,8 @@ public sealed class Chunk : Inspectable
         var local = GetLocalFromIndex(cellIndex);
         this.InvalidateFinal(local);
     }
-    internal void SetMaterial(IntVec3Local local, MaterialDef material)
-    {
-        this.GetLocalCell(local).Material = material;
-        this.InvalidateFinal(local);
-    }
-    internal void SetMaterial(CellId cellIndex, MaterialDef material)
-    {
-        this.GetLocalCell(cellIndex).Material = material;
-        var local = GetLocalFromIndex(cellIndex);
-        this.InvalidateFinal(local);
-    }
+   
+  
 
     //internal void SetVariation(CellId cellIndex, int variation)
     //{
@@ -1060,7 +1092,7 @@ public sealed class Chunk : Inspectable
     //public static int GetCellIndex(int x, int y, int z)
     //    => (z << 8) | (y << 4) | x;// (z * Size + y) * Size + x;
     public static int GetCellIndex(int x, int y, int z)
-    => (z << 8) | ((y & 15) << 4) | (x & 15);
+        => (z << 8) | ((y & 15) << 4) | (x & 15);
 
     public static int GetCellIndex(float x, float y, float z)
         => GetCellIndex((int)Math.Round(x), (int)Math.Round(y), (int)Math.Round(z));
@@ -1132,7 +1164,8 @@ public sealed class Chunk : Inspectable
 
     public float GetSkylightPercentage(IntVec3Local local)
         => this.GetSkylight(local) / 15f;
-
+    public float GetSkylightPercentage(int index)
+    => this.GetSkylight(index) / 15f;
 
     public void Invalidate()
     {
@@ -1499,7 +1532,7 @@ public sealed class Chunk : Inspectable
         //this.UpdateHeightMapColumn(localx, localy);
         //return;
         int z;
-        Cell cell;
+        //Cell cell;
         z = MapBase.MaxHeight - 1;
         bool found = false;
         bool hit = false;
@@ -1509,14 +1542,18 @@ public sealed class Chunk : Inspectable
         List<PositionQuery> positionsForLightUpdate = new();
         while (z >= 0)
         {
-
-            cell = this.GetLocalCell(localx, localy, z);
+            var index = Chunk.GetCellIndex(localx, localy, z);
+            //cell = this.GetLocalCell(localx, localy, z);
             if (!hit)
-                if (cell.Block != BlockDefOf.Air.Block)
+            {
+                var block = this.GetBlockDef(index);
+                if (block != BlockDefOf.Air)
                 {
                     hit = true;
                 }
-            if (cell.Opaque)
+            }
+            var opaque = this.IsOpaque(index);
+            if (opaque)
             {
                 if (!found)
                 {

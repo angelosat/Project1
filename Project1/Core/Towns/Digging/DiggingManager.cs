@@ -57,7 +57,8 @@ public sealed class DiggingManager : TownComp
 
     bool IsMinable(IntVec3 global)
     {
-        var material = Block.GetBlockMaterial(this.Town.Map, global);
+        //var material = Block.GetBlockMaterial(this.Town.Map, global);
+        var material = this.Town.Map.GetMaterial(global, out _, out _);
         var mattype = material.Type;
         return
             mattype == MaterialTypeDefOf.Soil ||

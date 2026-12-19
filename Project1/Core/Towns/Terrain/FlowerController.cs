@@ -94,10 +94,14 @@ namespace Project1.Core.Towns.Terrain
                 // Find valid adjacent grass cells with sunlight
                 var candidates = flowerGlobal.GetAdjacentCubeLazy()
                     .Where(c => 
-                        map.Query(c).Cell is Cell cell && 
-                        cell.Block == this.Grass && 
-                        cell.BlockData == 0 &&
-                        this.Chunk.GetSkylightPercentage(c.Above) >= .5f
+                        //map.Query(c).Cell is Cell cell && 
+                        //cell.Block == this.Grass && 
+                        //cell.BlockData == 0 &&
+                        //this.Chunk.GetSkylightPercentage(c.Above) >= .5f
+                        map.TryGetAllInt(c, out var chunk, out var index) &&
+                        chunk.GetBlockDef(index) == this.Grass.BlockDef &&
+                        chunk.GetBlockData(index) == 0 &&
+                        chunk.GetSkylightPercentage(c.Above.ToCellIndex()) >= .5f
                     ).ToList();
 
                 // Only spread if coarseness threshold met

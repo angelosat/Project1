@@ -105,21 +105,25 @@ namespace Project1.Core.Systems.Plants
             this.CachedSowing.Clear();
             foreach (var pos in this.Cells)
             {
+                this.Town.Map.TryGetAllInt(pos.X, pos.Y, pos.Z, out var chunk, out var index);
                 var cell = this.Town.Map.GetCell(pos);
-                var block = cell.Block;
-                var cellData = cell.BlockData;
+                //var block = cell.Block;
+                var block = chunk.GetBlockDef(index);
+                //var cellData = cell.BlockData;
+                var cellData = chunk.GetBlockData(index);
                 var entitiesOnBlock = this.Town.Map.GetEntitiesAt(pos.Above);
                 var hasPlantAbove = entitiesOnBlock.Any(o => o.IsPlant());
                 if (hasPlantAbove)
                     continue;
-                if (block == BlockDefOf.Farmland.Block)
+                var material = chunk.GetMaterial(index);
+                if (block == BlockDefOf.Farmland)
                 {
                     if (BlockFarmland.IsSeeded(cellData))
                         continue;
 
                     this.CachedSowing.Add(pos);
                 }
-                else if (cell.Material == MaterialDefOf.Soil)
+                else if (material == MaterialDefOf.Soil)
                 {
                     this.CachedTilling.Add(pos);
                 }

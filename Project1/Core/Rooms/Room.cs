@@ -284,7 +284,8 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
         foreach (var pos in this.Interior)
         {
             //var index = Chunk.GetCellIndex(pos);
-            var cell = this.Map.GetCell(pos);
+            //var index = pos.ToCellIndex();
+            //var cell = this.Map.GetCell(pos);
             //var material = cell.Material;
             this.Map.TryGetAllInt(pos.X, pos.Y, pos.Z, out var chunk, out int index);
             var material = chunk.GetMaterial(index);
@@ -414,14 +415,18 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
         var map = this.Map;
         var south = global + Coords.Rotate(IntVec3.UnitY, cameraRot); // cache these 2
         var east = global + Coords.Rotate(IntVec3.UnitX, cameraRot);
-        var scell = map.GetCell(south);
-        var ecell = map.GetCell(east);
+        //var scell = map.GetCell(south);
+        //var ecell = map.GetCell(east);
         var above = global.Above;
-        var aboveCell = map.GetCell(above);
+        //var aboveCell = map.GetCell(above);
+        //return
+        //    aboveCell.Block is BlockAir && !this.Interior.Contains(above) ||
+        //    scell.Block is BlockAir && !this.Interior.Contains(south) ||
+        //    ecell.Block is BlockAir && !this.Interior.Contains(east);
         return
-            aboveCell.Block is BlockAir && !this.Interior.Contains(above) ||
-            scell.Block is BlockAir && !this.Interior.Contains(south) ||
-            ecell.Block is BlockAir && !this.Interior.Contains(east);
+             map.GetBlockDef(above) == BlockDefOf.Air && !this.Interior.Contains(above) ||
+             map.GetBlockDef(south) == BlockDefOf.Air && !this.Interior.Contains(south) ||
+             map.GetBlockDef(east) == BlockDefOf.Air && !this.Interior.Contains(east);
     }
     
     public IEnumerable<(string Label, Type GuiType)> GetTabs()

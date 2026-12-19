@@ -97,7 +97,11 @@ public readonly struct AdjacentIntVec3(IntVec3 origin)
 
 internal static class IntVecHelpers
 {
-
+    extension(IntVec3Local vec)
+    {
+        public int ToCellIndex()
+            => (vec.Z << 8) | ((vec.Y & 15) << 4) | (vec.X & 15);
+    }
 
     extension(IntVec3 vec)
     {
@@ -112,6 +116,8 @@ internal static class IntVecHelpers
         //        return adj;
         //    }
         //}
+        public int ToCellIndex()
+            => (vec.Z << 8) | ((vec.Y & 15) << 4) | (vec.X & 15);
     }
 
     public static IntVec3 ToGlobal(this IntVec3 vec, Chunk chunk)
@@ -132,4 +138,6 @@ internal static class IntVecHelpers
         int chunkY = vec.Y / Chunk.Size;
         return new IntVec2(chunkX, chunkY);
     }
+
+   
 }

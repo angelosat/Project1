@@ -12,14 +12,18 @@ class PhysicsHelper
 
     static public void Update(float weight, float friction, MapBase map, Vector3 global, Vector3 velocity, out Vector3 nextglobal, out Vector3 nextvelocity)
     {
-        if (!map.TryGetCell(global, out var thisCell))
+        var cell = global.ToCell();
+        if (!map.TryGetAllInt(cell, out var chunk, out var index))
+        //if (!map.TryGetCell(global, out var thisCell))
         {
             nextglobal = global;
             nextvelocity = velocity;
             return;
         }
-        Block block = thisCell.Block;
-        float density = 1 - (block.IsSolid(thisCell, global.ToBlock()) ? block.Density : 0);
+        //Block block = thisCell.Block;
+        var block = chunk.GetBlockDef(index);
+        //float density = 1 - (block.IsSolid(thisCell, global.ToBlock()) ? block.Density : 0);
+        float density = 1 - (block.Block.IsSolid(chunk.GetBlockData(index), global.ToBlock()) ? block.Block.Density : 0);
 
         velocity *= density;
 

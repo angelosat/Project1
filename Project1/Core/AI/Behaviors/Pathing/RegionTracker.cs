@@ -221,20 +221,23 @@ public class RegionTracker
     
     internal void Handle(IntVec3 global)
     {
-        var isSolid = this.Map.IsSolid(global);// TODO: dont fetch cell twice!!!
+        //var isSolid = this.Map.IsSolid(global);// TODO: dont fetch cell twice!!!
+        this.Map.TryGetAllInt(global.X, global.Y, global.Z, out var chunk, out var index);
+        var isSolid = chunk.IsSolid(index);
         var below = global.Below;
         var belowbelow = below.Below;
 
         RegionNode newNode = null;
-        var cell = this.Map.GetCell(global);// TODO: dont fetch cell twice!!!
-        var block = cell.Block;
-        if (block is BlockDoor)
+        //var cell = this.Map.GetCell(global);// TODO: dont fetch cell twice!!!
+        var block = chunk.GetBlockDef(index);
+        //var block = cell.Block;
+        if (block == BlockDefOf.Door)
         {
-            if (cell.Origin != IntVec3.Zero) // only handle the base of the door
+            var origin = chunk.GetOriginOffset(index);
+            if (origin != IntVec3.Zero) // only handle the base of the door
                 return;
             var regionbelow = this.GetRegionAt(below);
-            if (regionbelow != null)
-                regionbelow.TrySplitRegion(below);
+            regionbelow?.TrySplitRegion(below);
             return;
         }
         else if (isSolid)
@@ -246,8 +249,8 @@ public class RegionTracker
             
             if (regionbelowbelow != null)
                 regionbelowbelow.TrySplitRegion(belowbelow);
-            else if (regionbelow != null)
-                regionbelow.TrySplitRegion(below);
+            else
+                regionbelow?.TrySplitRegion(below);
 
             if (!IsWalkableOn(global))
                 return;
@@ -263,10 +266,7 @@ public class RegionTracker
 
 
             var deletedNode = GetNodeAt(global);
-            if (deletedNode != null)
-            {
-                deletedNode.Region.TrySplitRegion(deletedNode);
-            }
+            deletedNode?.Region.TrySplitRegion(deletedNode);
 
             if (IsWalkableOn(below))
             {
@@ -303,8 +303,7 @@ public class RegionTracker
         {
             newNode.Region.Add(newNode);
         }
-        if (!this.Regions.Contains(newNode.Region)) // no idea why i had removed this from here but regions weren't getting added when removing a batch blocks containing the edges of neighboring chunks
-            this.Regions.Add(newNode.Region);
+        this.Regions.Add(newNode.Region);
     }
 
     void TryLinkAdjacentRegions(RegionNode newNode)
@@ -439,143 +438,4 @@ public class RegionTracker
         this.TryCreateNodeLinks(node);
         return node;
     }
-
-    //[Obsolete]
-    //public HashSet<Region> InitNoDoors()
-    //{
-    //    this.Regions.Clear();
-    //    var maxz = this.Chunk.Map.GetMaxHeight() - 1;
-    //    var handled = new HashSet<Vector3>();
-    //    for (int x = 0; x < Chunk.Size; x++)
-    //        for (int y = 0; y < Chunk.Size; y++)
-    //        {
-    //            bool foundSolid = false;
-    //            var lastSolidZ = 0;
-    //            for (int z = 0; z < maxz; z++)
-    //            {
-    //                var vec = new Vector3(x, y, z);
-    //                var global = vec.ToGlobal(this.Chunk);
-    //                var cell = this.Chunk[x, y, z];
-    //                if (cell.IsSolid())
-    //                {
-    //                    foundSolid = true;
-    //                    lastSolidZ = z;
-    //                }
-    //                else
-    //                {
-    //                    var existing = this.GetRegionAt(global - new Vector3(0, 0, 2));
-    //                    if (foundSolid && lastSolidZ == z - 2 && existing == null)
-    //                    {
-    //                        var region = Flood(handled, x, y, lastSolidZ);
-    //                        region.LinkNodes();
-    //                        this.Regions.Add(region);
-    //                        foundSolid = false;
-    //                    }
-    //                }
-    //            }
-    //        }
-    //    return this.Regions;
-    //}
-    [Obsolete]
-    internal void Handle2Height(Vector3 global)
-    {
-        var isSolid = this.Map.IsSolid(global);// TODO: dont fetch cell twice!!!
-        var below = global.Below();
-        var belowbelow = below.Below();
-        var belowbelowbelow = belowbelow.Below();
-
-        RegionNode newNode = null;
-        var cell = this.Map.GetCell(global);// TODO: dont fetch cell twice!!!
-        var block = cell.Block;
-        if (block is BlockDoor)
-        {
-            var part = BlockDoor.GetPart(cell.BlockData);
-            if (part != 0)
-                return;
-            var regionbelow = this.GetRegionAt(below);
-            if (regionbelow != null)
-                regionbelow.TrySplitRegion(below);
-            return;
-        }
-        else if (isSolid)
-        {
-            if (this.GetNodeAt(global) != null)
-                return; // existing solid block was replaced with another solid block so nothing changed region-wise
-            var regionbelowbelowbelow = this.GetRegionAt(belowbelowbelow);
-            var regionbelowbelow = this.GetRegionAt(belowbelow);
-            var regionbelow = this.GetRegionAt(below);
-            if (regionbelowbelowbelow != null)
-            {
-                var nodebbb = GetNodeAt(belowbelowbelow);
-                if (nodebbb != null)
-                {
-                    regionbelowbelowbelow.TrySplitRegion(belowbelowbelow);
-                    newNode = new RegionNode(new Region(this.Chunk), belowbelowbelow.ToLocal());
-                    this.TryCreateNodeLinks(newNode);
-                    this.TryLinkAdjacentRegions(newNode);
-                    return;
-                }
-            }
-            else
-            if (regionbelowbelow != null)
-                regionbelowbelow.TrySplitRegion(belowbelow);
-            else if (regionbelow != null)
-                regionbelow.TrySplitRegion(below);
-
-            if (!IsWalkableOn(global))
-                return;
-            newNode = new RegionNode(new Region(this.Chunk), global.ToLocal());
-            this.TryCreateNodeLinks(newNode);
-        }
-        else // block has been removed OR a nonsolid block has been added, like a designation
-        {
-            /// WRONG!!!! I DO RAISE EVENTS
-            //if (block == Block.Designation) // this isn't needed because i don't raise blockchanged events when placing designations  /// WRONG!!!! I DO RAISE EVENTS
-            /// WRONG!!!! I DO RAISE EVENTS
-            //    return; // TODO: surely this is wrong 
-
-            var deletedNode = GetNodeAt(global);
-            if (deletedNode != null)
-            {
-                deletedNode.Region.TrySplitRegion(deletedNode);
-            }
-
-            if (IsWalkableOn(below))
-            {
-                if (this.GetNodeAt(below) != null)
-                    return;
-                newNode = this.InsertNewNode(new Region(this.Chunk), below.ToLocal());//
-            }
-            else if (IsWalkableOn(belowbelow))
-            {
-                if (this.GetNodeAt(belowbelow) != null)
-                    return;
-                newNode = this.InsertNewNode(new Region(this.Chunk), belowbelow.ToLocal());//
-            }
-            else
-            {
-                var walkable = IsWalkableOn(belowbelowbelow);
-                var nodebelow3 = this.GetNodeAt(belowbelowbelow);
-                if (walkable && nodebelow3 != null)
-                {
-                    "trying to connect existing belowbelowbelow node".ToConsole();
-                    nodebelow3.ClearLinks();
-                    this.TryCreateNodeLinks(nodebelow3);
-                    this.TryLinkAdjacentRegions(nodebelow3);
-                    return;
-                }
-            }
-        }
-        if (newNode == null)
-            return;
-        this.TryLinkAdjacentRegions(newNode);
-
-        if (!newNode.Region.Contains(newNode))
-        {
-            newNode.Region.Add(newNode);
-        }
-        if (!this.Regions.Contains(newNode.Region)) // no idea why i had removed this from here but regions weren't getting added when removing a batch blocks containing the edges of neighboring chunks
-            this.Regions.Add(newNode.Region);
-    }
-
 }

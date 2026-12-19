@@ -12,8 +12,9 @@ namespace Project1.Core.Towns.Zones
                 return false;
             if (map.IsSolid(global.Above))
                 return false;
-            var cell = map.GetCell(global);
-            if (cell.Material != MaterialDefOf.Soil)
+            //var cell = map.GetCell(global);
+            var mat = map.GetMaterial(global, out _, out _);
+            if (mat != MaterialDefOf.Soil)
                 return false;
             return true;
         }

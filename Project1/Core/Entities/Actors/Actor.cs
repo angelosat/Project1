@@ -264,36 +264,36 @@ public sealed class Actor : Entity
         yield return ("Resources", typeof(ResourcesGui));
         yield return ("Effects", typeof(Gui_Effects));
     }
-    public bool CanOperate(InteractionTarget target)
-    {
-        if (target.Type != TargetType.Cell)
-            throw new Exception();
-        var global = target.Global;
-        return this.CanOperate(global);
-    }
-    public bool CanOperate(Vector3 global)
-    {
-        return this.FindOperatablePosition(global).HasValue;
-    }
-    public bool CanOperate(Vector3 global, out IntVec3 operatingPos)
-    {
-        var poos = this.FindOperatablePosition(global);
-        operatingPos = poos.Value;
-        return poos.HasValue;
-    }
-    public IntVec3? FindOperatablePosition(IntVec3 facilityGlobal)
-    {
-        var operatingPositions = this.Map.GetCell(facilityGlobal).GetInteractionSpotLocal(this.Map, facilityGlobal);
-        if (!operatingPositions.Any())
-            return null;
-        foreach (var pos in operatingPositions)
-        {
-            var globalpos = facilityGlobal + pos;
-            if (this.CanReach(globalpos) && this.Map.GetBlock(globalpos).IsStandableIn)
-                return globalpos;
-        }
-        return null;
-    }
+    //public bool CanOperate(InteractionTarget target)
+    //{
+    //    if (target.Type != TargetType.Cell)
+    //        throw new Exception();
+    //    var global = target.Global;
+    //    return this.CanOperate(global);
+    //}
+    //public bool CanOperate(Vector3 global)
+    //{
+    //    return this.FindOperatablePosition(global).HasValue;
+    //}
+    //public bool CanOperate(Vector3 global, out IntVec3 operatingPos)
+    //{
+    //    var poos = this.FindOperatablePosition(global);
+    //    operatingPos = poos.Value;
+    //    return poos.HasValue;
+    //}
+    //public IntVec3? FindOperatablePosition(IntVec3 facilityGlobal)
+    //{
+    //    var operatingPositions = this.Map.GetCell(facilityGlobal).GetInteractionSpotLocal(this.Map, facilityGlobal);
+    //    if (!operatingPositions.Any())
+    //        return null;
+    //    foreach (var pos in operatingPositions)
+    //    {
+    //        var globalpos = facilityGlobal + pos;
+    //        if (this.CanReach(globalpos) && this.Map.GetBlock(globalpos).IsStandableIn)
+    //            return globalpos;
+    //    }
+    //    return null;
+    //}
     public bool CanReach(GameObject obj)
     {
         return this.Map.Regions.CanReach(this.GetCellStandingOn(), obj.Global.ToCell(), this as Actor);

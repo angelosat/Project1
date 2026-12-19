@@ -213,12 +213,13 @@ public abstract class MapBase : Inspectable
         return chunk.GetDamage(Chunk.GetCellIndex(global));
     }
 
-    public IntVec3 GetCellOrigin(IntVec3 global)
+    public IntVec3 GetCellOriginOffset(IntVec3 global)
     {
         if (!this.TryGetChunk(global, out var chunk))
             return IntVec3.Zero;
 
-        return chunk.GetOrigin(Chunk.GetCellIndex(global));
+        //return chunk.GetOriginOffset(Chunk.GetCellIndex(global));
+        return chunk.GetOriginOffset(Chunk.GetCellIndexInt(global));
     }
 
     public int GetCellData(IntVec3 global)
@@ -236,6 +237,12 @@ public abstract class MapBase : Inspectable
 
         return chunk.GetBlockDef(Chunk.GetCellIndex(global)).Block;
     }
+    public Block? GetBlock(IntVec3 global, out Chunk chunk, out int index)
+    {
+        if (!this.TryGetAllInt(global.X, global.Y, global.Z, out chunk, out index))
+            return null;
+        return chunk.GetBlockDef(index).Block;
+    }
     public BlockDef? GetBlockDef(IntVec3 global)
     {
         if (!this.TryGetChunk(global, out var chunk))
@@ -243,6 +250,12 @@ public abstract class MapBase : Inspectable
             return null;
 
         return chunk.GetBlockDef(Chunk.GetCellIndex(global));
+    }
+    public MaterialDef? GetMaterial(IntVec3 global, out Chunk chunk, out int index)
+    {
+        if (!this.TryGetAllInt(global.X, global.Y, global.Z, out chunk, out index))
+            return null;
+        return chunk.GetMaterial(index);
     }
     //public Block GetBlock(IntVec3 global)
     //{
@@ -401,6 +414,12 @@ public abstract class MapBase : Inspectable
             foreach (var c in ch.Cells)
                 yield return c;
     }
+    public IEnumerable<(Chunk chunk, int index)> GetAllPositions()
+    {
+        foreach (var ch in this.ActiveChunks.Values)
+            for(int i = 0; i<Chunk.Volume; i++)
+                yield return (ch, i);
+    }
     public IEnumerable<(Chunk chunk, Cell cell, CellId id)> GetAllCellsWithIndex()
     {
         foreach (var ch in this.ActiveChunks.Values)
@@ -448,14 +467,16 @@ public abstract class MapBase : Inspectable
     }
     public void RemoveBlock(IntVec3 vec, bool notify = true)
     {
-        var global = Cell.GetOrigin(this, vec);
-        var cell = this.GetCell(global);
-        var block = cell.Block;
-       
+        this.TryGetAllInt(vec, out var chunk, out var index);
+        var global = chunk.GetOrigin(index, vec);
+        //var global = Cell.GetOrigin(this, vec);
+        //var cell = this.GetCell(global);
+        //var block = cell.Block;
+        var block = chunk.GetBlockDef(index);
         var blockentity = this.GetBlockEntity(global);
 
-        var parts = cell.GetParts(global);
-
+        //var parts = cell.GetParts(global);
+        var parts = chunk.GetParts(index, global);
         this.GetBlock(global).PreRemove(this, global); // preremove only center part or all parts?
         if (blockentity != null)
         {
@@ -493,14 +514,6 @@ public abstract class MapBase : Inspectable
             this.NotifyBlocksChanged(nonAirPositions);
     }
    
-
-    public Block GetBlock(IntVec3 global, out Cell cell)
-    {
-        if (!this.TryGetCell(global, out cell))
-            return null;
-        return cell.Block;
-    }
-
     public BlockEntity RemoveBlockEntity(IntVec3 global)
     {
         var chunk = this.GetChunk(global);
@@ -834,6 +847,10 @@ public abstract class MapBase : Inspectable
 
     public AdjacentCellEnumerator GetAdjacent(IntVec3 global)
         => new(this, global);
+
+    public bool TryGetAllInt(IntVec3 global, out Chunk chunk, out int index)
+        => this.TryGetAllInt(global.X, global.Y, global.Z, out chunk, out index);
+
     public bool TryGetAllInt(
 int x,
 int y,
@@ -986,23 +1003,30 @@ out int cellIndex)
     
     public virtual bool IsSolid(Vector3 global)
     {
-        if (!this.TryGetCell(global, out Cell cell))
+        //if (!this.TryGetCell(global, out Cell cell))
+        //    return true; // return true to prevent crashing by trying to add object to missing chunk
+        ////return false; // return false to let entity attempt to enter unloaded chunk so we can handle the event of that
+        if (!this.TryGetAllInt(global, out var chunk, out var index))
             return true; // return true to prevent crashing by trying to add object to missing chunk
-        //return false; // return false to let entity attempt to enter unloaded chunk so we can handle the event of that
-
 
         var offset = global + new Vector3(0.5f, 0.5f, 0);
         var blockCoords = offset - offset.FloorXY();
-
-        var issolid = cell.Block.IsSolid(cell, blockCoords);
+        var block = chunk.GetBlockDef(index);
+        var data = chunk.GetBlockData(index);
+        var issolid = block.Block.IsSolid(data, blockCoords);
         return issolid;
     }
     public virtual bool IsPathable(Vector3 global)
     {
         if (this.IsInBounds(global))
         {
-            var cell = this.GetCell(global);
-            return cell.Block.IsPathable(cell, global.ToBlock());
+            //var index = global.ToCellIndex();
+            var cell = global.ToCell();
+            this.TryGetAllInt(cell, out var chunk, out var index);
+            var block = chunk.GetBlockDef(index);
+            var data = chunk.GetBlockData(index);
+            //var cell = this.GetCell(global);
+            return block.Block.IsPathable(data, global.ToBlock());
         }
         return false;
     }
@@ -1152,18 +1176,26 @@ out int cellIndex)
             if (global.Z == 0)
                 throw new Exception();
 
-            this.TryGetAll(global, out var chunk, out Cell cell);
+            this.TryGetAllInt(global.X, global.Y, global.Z, out var chunk, out int cell);
             //var cell = this.GetCell(global);
-            cell.Block = args.Block;
-            cell.Material = args.Material;
+            var blockDef = args.Block.BlockDef;
+            //cell.Block = args.Block;
+            //cell.Material = args.Material;
             //cell.Variation = 0;
-            this.SetCellVariation(global, 0);
-            cell.BlockData = args.Data;
-            cell.Orientation = args.Orientation;
-            cell.Origin = args.Source;
-            cell.Damage = 0; // reset damage when block changes?
+            //cell.BlockData = args.Data;
+            //cell.Orientation = args.Orientation;
+            //cell.Origin = args.Source;
+            //cell.Damage = 0; // reset damage when block changes?
 
-            cell.Block.OnPlaced(new CellQuery(this, global));
+            chunk.SetBlock(cell, blockDef);
+            chunk.SetMaterial(cell, args.Material);
+            chunk.SetBlockData(cell, args.Data);
+            chunk.SetOrientation(cell, args.Orientation);
+            chunk.SetOrigin(cell, args.Source);
+            chunk.SetDamage(cell, 0);
+            this.SetCellVariation(global, 0);
+
+            args.Block.OnPlaced(new CellQuery(this, global));
 
             chunk.InvalidateCell(global);
             chunk.InvalidateSlice(global.Z);
@@ -1194,24 +1226,24 @@ out int cellIndex)
     {
         if (global.Z == 0)
             return new PlaceBlockResult(null, null, false);
-        var cell = this.GetCell(global);
+        //var cell = this.GetCell(global);
      
-        if (cell is null)
+        if (!this.TryGetAllInt(global, out var chunk, out int index))
             return new PlaceBlockResult(null, null, false);
 
-        var chunk = this.GetChunk(global);
-
-        if (cell.Block == BlockDefOf.Air.Block && cell.Block == block) // if the cell is already air, dont do anything, ESPECIALLY DONT call notifyblockchanged
-            return new PlaceBlockResult(null, cell, false);
-
-        cell.Block = block;
-        cell.Material = material;
-        //cell.Variation = (byte)variation;
-        this.SetCellVariation(global, (byte)variation);
-
-        cell.BlockData = data;
-        cell.Orientation = orientation;
-        cell.Origin = source;
+        //var chunk = this.GetChunk(global);
+        //this.TryGetAllInt(global, out var chunk, out int index);
+        var prevBlock = chunk.GetBlockDef(index);
+        throw new NotImplementedException();
+        if (prevBlock == BlockDefOf.Air && prevBlock == block.BlockDef) // if the cell is already air, dont do anything, ESPECIALLY DONT call notifyblockchanged
+            return new PlaceBlockResult(null, null/*cell*/, false);
+        var blockDef = block.BlockDef;
+        chunk.SetBlock(index, blockDef);
+        chunk.SetMaterial(index, material);
+        chunk.SetVariation(index, (byte)variation);
+        chunk.SetBlockData(index, data);
+        chunk.SetOrientation(index, orientation);
+        chunk.SetOrigin(index, source);
         if (block.TryLinkToAdjacentBlockEntity(this, global) is not BlockEntity entity)
         {
             entity = block.BlockDef.CreateEntity(global);
@@ -1247,7 +1279,7 @@ out int cellIndex)
             this.NotifyBlockChanged(global);
         var setblockargs = new SetBlockArgs(this.ID, global, block, material, data, orientation, source);
         this.Events.Post(new BlockSetEvent(setblockargs));
-        return new PlaceBlockResult(entity, cell, true);
+        return new PlaceBlockResult(entity, null/*cell*/, true);
     }
     public struct PlaceBlockResult(BlockEntity entity, Cell cell, bool success = true)
     {
@@ -1279,9 +1311,13 @@ out int cellIndex)
     
     public float GetSolidObjectHeight(Vector3 global)
     {
-        var cell = this.GetCell(global);
-        if (cell.Block != BlockDefOf.Air.Block)
-            return cell.Block.GetHeight(cell.BlockData, global.ToBlock());
+        var cell = global.ToCell();
+        //var cell = this.GetCell(global);
+        TryGetAllInt(cell, out var chunk, out var index);
+        var block = chunk.GetBlockDef(index);
+        var data = chunk.GetBlockData(index);
+        if (block != BlockDefOf.Air)
+            return block.Block.GetHeight(data, global.ToBlock());
 
         var entities = this.GetObjects(global - new Vector3(5), global + new Vector3(5));
         foreach (var entity in entities)
@@ -1373,11 +1409,12 @@ out int cellIndex)
 
     internal void RandomBlockUpdate(IntVec3 global)
     {
-        var cell = this.GetCell(global);
-        if (cell is not null)
-            cell.Block.RandomBlockUpdate(this.Net, global, cell);
-        else
-            this.RandomBlockUpdateQueue.Enqueue(global);
+        throw new NotImplementedException();
+        //var cell = this.GetCell(global);
+        //if (cell is not null)
+        //    cell.Block.RandomBlockUpdate(this.Net, global, cell);
+        //else
+        //    this.RandomBlockUpdateQueue.Enqueue(global);
     }
     public bool AreChunksLoaded
     {

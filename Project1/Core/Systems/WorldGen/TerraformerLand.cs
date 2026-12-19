@@ -23,13 +23,17 @@ namespace Project1.Core.Systems.WorldGen
         }
         public override void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double g)
         {
+            var index = Chunk.GetCellIndex(x, y, z);
             if (z > this.LandLevel)
             {
-                c.Block = BlockDefOf.Air.Block;
+                chunk.SetBlock(index, BlockDefOf.Air);
+                //c.Block = BlockDefOf.Air.Block;
                 return;
             }
-            c.Block = chunk.Map.World.DefaultBlock;
-            c.Material = c.Block.DefaultMaterial;
+            chunk.SetBlock(index, context.Map.World.DefaultBlock.BlockDef);
+            chunk.SetMaterial(index, context.Map.World.DefaultBlock.BlockDef.DefaultMaterial);
+            //c.Block = chunk.Map.World.DefaultBlock;
+            //c.Material = c.Block.DefaultMaterial;
         }
         public override IEnumerable<TerraformerProperty> GetAdjustableParameters()
         {

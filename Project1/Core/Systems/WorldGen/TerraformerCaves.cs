@@ -42,19 +42,13 @@ namespace Project1.Core.Systems.WorldGen
                 return;
 
             double ridged2 = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed2);
-
+            var index = Chunk.GetCellIndex(x, y, z);
             if (ridged2 > -this.Threshold && ridged2 < this.Threshold)
-                c.Block = BlockDefOf.Air.Block;
+                //c.Block = BlockDefOf.Air.Block;
+                chunk.SetBlock(index, BlockDefOf.Air);
             Watch.Stop();
         }
 
-        private static void CavesVariation(Cell c, int z, double ridged)
-        {
-            float sealevel = MapBase.MaxHeight / 2f;
-            float distanceFromSeaLevel = (sealevel - z) / sealevel;
-            if (ridged * distanceFromSeaLevel < -.2f)
-                c.Block = BlockDefOf.Air.Block;
-        }
         public override Terraformer SetWorld(WorldBase w)
         {
             this.RidgedSeed = BitConverter.GetBytes(w.Seed + Hash1);

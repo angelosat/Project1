@@ -18,13 +18,15 @@ namespace Project1.Core
             var map = this.Map;
             var current = global;
             var cell = m.GetCell(global);
-            var mat = cell.Material;
+            //var mat = cell.Material;
+            var mat = map.GetMaterial(global, out var chunk, out var index);
             var visc = mat.Viscosity;
             if (this.FlowTimer++ <= visc)
                 return;
             /// flow downwards
             var below = current.Below;
-            var belowBlock = this.Map.GetBlock(below);
+            //var belowBlock = this.Map.GetBlock(below);
+            var belowBlock = chunk.GetBlock(index);
             if (belowBlock == BlockDefOf.Air.Block)
             {
                 Block.Place(BlockDefOf.Fluid.Block, map, below, mat, 1, 0, 0);
@@ -32,9 +34,11 @@ namespace Project1.Core
             }
             else
             {
-                foreach (var n in global.GetAdjacentHorLazy())
+                //foreach (var n in global.GetAdjacentHorLazy())
+                foreach (var offset in IntVec3.AdjacentIntVec3)
                 {
-                    var nblock = this.Map.GetBlock(n);
+                    var n = global + offset;
+                    var nblock = this.Map.GetBlock(n, out _, out _);
                     if (nblock != BlockDefOf.Air.Block)
                         continue;
                     Block.Place(BlockDefOf.Fluid.Block, map, n, mat, 0, 0, 0);

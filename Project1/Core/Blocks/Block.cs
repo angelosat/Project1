@@ -471,11 +471,13 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         actor.Map.GetBlockEntity(global)?.Deconstruct(actor, global);
         actor.Map.RemoveBlock(global);
     }
-    protected virtual void OnDeconstruct(GameObject actor, Vector3 global)
+    protected virtual void OnDeconstruct(GameObject actor, IntVec3 global)
     {
         var map = actor.Map;
-        var cell = map.GetCell(global);
-        var material = cell.Material;
+        var index = global.ToCellIndex();
+        //var cell = map.GetCell(global);
+        //var material = cell.Material;
+        var material = map.GetChunk(global).GetMaterial(index);
         var scraps = RawMaterialDefOf.Scraps;
         var materialQuantity = this.Ingredient.Amount;
         actor.Net.PopLoot(new LootTable(new LootWrapper(a => scraps.CreateFrom(material), 1, materialQuantity, scraps.StackCapacity / 2, scraps.StackCapacity)), global, Vector3.Zero);
@@ -539,7 +541,7 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         var net = map.Net;
         var item = this.BreakProduct;
         if(item is not null)
-            net.PopLoot(ItemFactory.CreateFrom(item, map.GetCell(global).Material).SetStackSize(item.StackCapacity), global, Vector3.Zero);
+            net.PopLoot(ItemFactory.CreateFrom(item, map.GetMaterial(global, out _, out _)).SetStackSize(item.StackCapacity), global, Vector3.Zero);
         map.RemoveBlock(global);
     }
     public virtual void Break(MapBase map, IntVec3 global)
@@ -567,9 +569,9 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         return this.Solid;
     }
-    public virtual bool IsSolid(Cell cell, Vector3 withinBlock)
+    public virtual bool IsSolid(byte blockData, Vector3 withinBlock)
     {
-        var h = this.GetHeight(cell.BlockData, withinBlock.X, withinBlock.Y);
+        var h = this.GetHeight(blockData, withinBlock.X, withinBlock.Y);
         return this.Solid && withinBlock.Z < h;
     }
     public virtual bool IsOpaque(byte blockData) => this.Opaque;
@@ -803,8 +805,11 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
 
     public static float GetPathingCost(MapBase map, IntVec3 global)
     {
-        var cell = map.GetCell(global);
-        return cell.Block.GetPathingCost(cell.BlockData);
+        //var cell = map.GetCell(global);
+        map.TryGetAllInt(global.X, global.Y, global.Z, out var chunk, out var index);
+        var block = chunk.GetBlockDef(index);
+        var data = chunk.GetBlockData(index);
+        return block.Block.GetPathingCost(data);
     }
     public virtual float GetPathingCost(byte data)
     {
@@ -838,11 +843,6 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         return false;
     }
 
-    public static MaterialDef GetBlockMaterial(MapBase map, IntVec3 global)
-    {
-        var cell = map.GetCell(global);
-        return cell.Material;
-    }
     public static float GetBlockHeight(MapBase map, Vector3 global)
     {
         /// check if cell exists?
@@ -883,13 +883,18 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
 
     internal static bool IsBlockSolid(MapBase map, IntVec3 global)
     {
-        var cell = map.GetCell(global);
-        return cell == null || cell.Block.IsSolid(map, global, cell.BlockData);
+        //var cell = map.GetCell(global);
+        if (!map.TryGetAllInt(global, out var chunk, out var index))
+            return false;
+        var block = chunk.GetBlockDef(index);
+        var data = chunk.GetBlockData(index);
+        //return cell == null || cell.Block.IsSolid(map, global, cell.BlockData);
+        return block.Block.IsSolid(map, global, data);
     }
 
-    internal virtual bool IsPathable(Cell cell, IntVec3 blockCoords)
+    internal virtual bool IsPathable(byte blockData, Vector3 blockCoords)
     {
-        return !this.IsSolid(cell, blockCoords);
+        return !this.IsSolid(blockData, blockCoords);
     }
 
     public virtual void ShowUI(IntVec3 global)
@@ -1000,12 +1005,16 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         return this.Name;
     }
-    internal virtual float GetFertility(Cell cell)
+    internal virtual float GetFertility(MapBase map, IntVec3 global)
     {
-        return cell.Material == MaterialDefOf.Soil ? 1f : 0;
+        //return cell.Material == MaterialDefOf.Soil ? 1f : 0;
+        return map.GetMaterial(global, out _, out _) == MaterialDefOf.Soil ? 1f : 0;
         //return this.GetMaterial(cell.BlockData) == MaterialDefOf.Soil ? 1f : 0;
     }
-
+    internal virtual float GetFertility(Chunk chunk, int index)
+    {
+        return chunk.GetMaterial(index) == MaterialDefOf.Soil ? 1f : 0;
+    }
     internal virtual void OnDrawSelected(MySpriteBatch sb, RenderContext ctx, IntVec3 global)
     {
 

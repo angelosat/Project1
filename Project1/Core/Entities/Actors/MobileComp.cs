@@ -123,17 +123,20 @@ public class MobileComp : EntityComp
         {
             var force = Vector3.Zero;
             var feetposition = parent.Global + Vector3.UnitZ * 0.1f;
-            var cell = parent.Map.GetCell(feetposition);
-            var block = cell.Block;// parent.Net.Map.GetBlock(parent.Global + Vector3.UnitZ * 0.1f); // to check if entity is in water
+            //var cell = parent.Map.GetCell(feetposition);
+            this.Map.TryGetAllInt(feetposition, out var chunk, out var index);
+            var block = chunk.GetBlockDef(index);
+            //var block = cell.Block;// parent.Net.Map.GetBlock(parent.Global + Vector3.UnitZ * 0.1f); // to check if entity is in water
             var isStanding = PhysicsComp.IsStanding(parent);
             if (!isStanding)
                 return;
-            if (block == BlockDefOf.Fluid.Block)
+            if (block == BlockDefOf.Fluid)
             {
                 if (parent.Velocity.Z <= 0)// only allow jumping in water when sinking
                 {
                     force = Vector3.UnitZ * PhysicsComp.Jump;// * (1 + StatsComponent.GetStatOrDefault(parent, Stat.Types.JumpHeight, 0f));
-                    var density = BlockDefOf.Fluid.Block.GetDensity(cell.BlockData, feetposition);
+                    var data = chunk.GetBlockData(index);
+                    var density = BlockDefOf.Fluid.Block.GetDensity(data, feetposition);
                     force *= (1 + 3 * density);
                 }
             }

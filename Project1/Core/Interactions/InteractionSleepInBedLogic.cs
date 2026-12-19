@@ -44,10 +44,11 @@ sealed class InteractionSleepInBedLogic : InteractionLogic
                                                               new EffectConfig_ModifyNeed { Need = NeedDefOf.Energy, Delta = 1f / rate },
                                                               EffectSchedule.Permanent(rate)
                                                               ));
-
+        map.TryGetAllInt(bedPos, out var chunk, out var index);
         var topcell = map.GetCell(bedPos);
-        var testcell = map.GetCell((IntVec3)bedPos + IntVec3.UnitY);
-        var bedparts = topcell.GetParts(bedPos).ToArray();
+        //var testcell = map.GetCell((IntVec3)bedPos + IntVec3.UnitY);
+        //var bedparts = topcell.GetParts(bedPos).ToArray();
+        var bedparts = chunk.GetParts(index, bedPos).ToArray();
         var bedFeet = bedparts[1];
         a.FaceTowards(bedFeet);
 

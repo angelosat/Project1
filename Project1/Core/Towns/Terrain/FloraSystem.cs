@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Blocks;
+using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Plants;
@@ -53,8 +54,11 @@ namespace Project1.Core.Towns.Terrain
                 var x = global.X;
                 var y = global.Y;
                 var z = global.Z;
+                var index = global.ToCellIndex();
                 var cell = map.GetCell(x, y, z);
-                var fertility = cell.Fertility;
+                //var fertility = cell.Fertility;
+                var block = this.Map.GetChunk(global).GetBlockDef(index);
+                var fertility = block.Block.GetFertility(this.Map, global);
                 if (fertility > 0 )
                 {
                     this.TotalFertileCellsTemp++;
@@ -106,9 +110,11 @@ namespace Project1.Core.Towns.Terrain
 
         int GetTotalFertileCells()
         {
-            var total = this.Map.GetAllCells().Where(c => c.Fertility > 0).Count();
+            //var total = this.Map.GetAllCells().Where(c => c.Fertility > 0).Count();
+            var total = this.Map.GetAllPositions().Where(a => a.chunk.GetBlockDef(a.index).Block.GetFertility(a.chunk, a.index) > 0).Count();
             return total;
         }
+        
         //protected override void AddSaveData(SaveTag tag)
         //{
         //    tag.Add(this.DensityValidated.Save("Validated"));
@@ -135,8 +141,11 @@ namespace Project1.Core.Towns.Terrain
                     for (int z = MapBase.MaxHeight - 1; z > 0 ; z--)
                     {
                         var local = new IntVec3(i, j, z);
-                        var cell = chunk.GetLocalCell(local);
-                        if (cell.Block.GetFertility(cell) > 0)
+                        //var cell = chunk.GetLocalCell(local);
+                        var index = local.ToCellIndex();
+                        var fert = chunk.GetBlock(index).GetFertility(chunk, index);
+                        //if (cell.Block.GetFertility(cell) > 0)
+                        if (fert > 0)
                             yield return local;
                     }
                 }

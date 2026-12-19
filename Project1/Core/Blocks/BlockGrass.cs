@@ -83,11 +83,20 @@ class BlockGrass : Block
         yield return MaterialDefOf.Human;
     }
     
-    internal override float GetFertility(Cell cell)
+    //internal override float GetFertility(MapBase map, IntVec3 global)
+    //{
+    //    var data = map.GetBlockData(global);
+    //    if (data > 0) // if there are flowers grown, dont grow anything else (return fertility = 0)
+    //        return 0;
+    //    return base.GetFertility(map, global);
+    //}
+
+    internal override float GetFertility(Chunk chunk, int index)
     {
-        if (cell.BlockData > 0) // if there are flowers grown, dont grow anything else (return fertility = 0)
+        var data = chunk.GetBlockData(index);
+        if (data > 0) // if there are flowers grown, dont grow anything else (return fertility = 0)
             return 0;
-        return base.GetFertility(cell);
+        return base.GetFertility(chunk, index);
     }
    
     public override void/*MyVertex[]*/ Draw(Chunk chunk, IntVec3 global, Camera camera, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)

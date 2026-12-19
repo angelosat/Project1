@@ -115,10 +115,12 @@ namespace Project1.Core.Towns.Terrain
             for (int z = MapBase.MaxHeight - 1; z > 0; z--)
             {
                 var local = new IntVec3(coords.X, coords.Y, z);
-                var cell = chunk.GetLocalCell(local);
-                if (cell.Block == BlockDefOf.Air.Block)
+                var index = local.ToCellIndex();
+                //var cell = chunk.GetLocalCell(local);
+                var block = chunk.GetBlockDef(index);
+                if (block == BlockDefOf.Air)
                     continue;
-                if (cell.Block.GetFertility(cell) > 0)
+                if (block.Block.GetFertility(this.Map, local.ToGlobal(chunk)) > 0)
                     return z;
                 else
                     break;

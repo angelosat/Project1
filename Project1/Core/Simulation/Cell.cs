@@ -215,7 +215,7 @@ public class Cell : Inspectable, ISlottable
         get => (byte)this.Data[_luminance];
         set => this.Data[_luminance] = value;
     }
-    public float Fertility => this.Block.GetFertility(this);
+    //public float Fertility => this.Block.GetFertility(this);
 
     public bool IsSolid()
     {
@@ -224,10 +224,10 @@ public class Cell : Inspectable, ISlottable
     }
    
 
-    internal IEnumerable<IntVec3> GetInteractionSpotLocal(MapBase map, IntVec3 global)
-    {
-        return this.Block.GetInteractionSpotsLocal(map, global, this.Orientation);
-    }
+    //internal IEnumerable<IntVec3> GetInteractionSpotLocal(MapBase map, IntVec3 global)
+    //{
+    //    return this.Block.GetInteractionSpotsLocal(map, global, this.Orientation);
+    //}
     internal IEnumerable<IntVec3> GetInteractionSpots(MapBase map, IntVec3 global)
     {
         return this.Block.GetInteractionSpots(this, map, global);
@@ -240,9 +240,9 @@ public class Cell : Inspectable, ISlottable
 
     internal virtual IEnumerable<Control> GetSelectionInfo()
     {
-        //container.AddControls(new BarNew(() => HitPointsMax, () => this.HitPoints) { Color = Color.CornflowerBlue, Format = "Hit Points: {0} / {1}" });
-        yield return new BarNew(() => HitPointsMax, () => this.HitPoints) { Color = Color.CornflowerBlue, Format = "Hit Points: {0} / {1}" };
-        yield return new GroupBox().AddControlsLineWrap(new LabelNew(this.Block.BlockDef), new LabelNew(this.Material));
+        throw new NotImplementedException();
+        //yield return new BarNew(() => HitPointsMax, () => this.HitPoints) { Color = Color.CornflowerBlue, Format = "Hit Points: {0} / {1}" };
+        //yield return new GroupBox().AddControlsLineWrap(new LabelNew(this.Block.BlockDef), new LabelNew(this.Material));
     }
     internal float GetBlockHeight(Vector3 vec3)
     {

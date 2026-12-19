@@ -135,7 +135,7 @@ sealed class BlockBed : Block
     public override AtlasDepthNormals.Node.Token GetToken(int cameraRotation, MapBase map, IntVec3 global)
     {
         //var origin = cell.Origin;
-        var origin = map.GetCellOrigin(global);
+        var origin = map.GetCellOriginOffset(global);
         var part = origin == IntVec3.Zero ? Part.Top : Part.Bottom;
         var orientation = map.GetCellOrientation(global);
         return this.Parts[(int)part][(orientation + cameraRotation) % 4];

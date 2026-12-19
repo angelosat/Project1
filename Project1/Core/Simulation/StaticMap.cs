@@ -153,13 +153,13 @@ public sealed class StaticMap : MapBase, ITooltippable
         while (this.RandomBlockUpdateQueue.Count != 0)
         {
             var global = this.RandomBlockUpdateQueue.Peek();
-            var cell = this.GetCell(global);
-            if (cell == null)
-            {
-                continue;
-            }
-
-            cell.Block.RandomBlockUpdate(this.Net, global, cell);
+            //var cell = this.GetCell(global);
+            //if (cell == null)
+            //{
+            //    continue;
+            //}
+            var block = this.GetBlockDef(global);
+            block.Block.RandomBlockUpdate(this.Net, global, null);// cell);
             this.RandomBlockUpdateQueue.Dequeue();
         }
     }

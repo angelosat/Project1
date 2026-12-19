@@ -592,6 +592,7 @@ public sealed class Chunk : Inspectable
         //this.GetLocalCell(local).BlockData = blockData;
         //this.InvalidateFinal(local);
     }
+  
     //internal void SetBlockData(CellId cellIndex, byte blockData)
     //{
     //    this.GetLocalCell(cellIndex).BlockData = blockData;

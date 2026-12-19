@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Entities;
+using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Towns.Services.Shops;
 using Project1.Framework;
@@ -54,12 +55,18 @@ class InteractionSwapItemLogic : InteractionLogic
 }
 class InteractionPlaceItemLogic : InteractionLogic
 {
+    //class Context : InteractionContext
+    //{
+    //    //Cell _cachedCell;
+    //    //internal Cell Cell => _cachedCell ??= this.Target.Map.GetCell(this.Target.Global.Below());
+    //    internal int CellIndex => this.Target.CellIndex.Value;
+    //    internal Chunk Chunk => field ??= this.Target.Chunk;
+    //}
     class Context : InteractionContext
     {
-        //Cell _cachedCell;
-        //internal Cell Cell => _cachedCell ??= this.Target.Map.GetCell(this.Target.Global.Below());
-        internal int CellIndex => this.Target.CellIndex.Value;
-        internal Chunk Chunk => field ??= this.Target.Chunk;
+        IntVec3 CellGlobal => this.Target.Global.ToCell().Below;
+        internal int CellIndex => this.CellGlobal.ToCellIndex();
+        internal Chunk Chunk => field ??= this.Target.Map.GetChunk(this.CellGlobal);
     }
     protected override InteractionContext CreateContextInt() => new Context();
     //public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Cell.IsSolid();

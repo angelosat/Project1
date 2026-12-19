@@ -1030,7 +1030,20 @@ out int cellIndex)
         }
         return false;
     }
-
+    internal IntVec3[] GetInteractionSpots(IntVec3 global)
+    {
+        TryGetAllInt(global, out var chunk, out var index);
+        var orientation = chunk.GetOrientation(index);
+        var block = chunk.GetBlockDef(index);
+        var spots = block.Block.GetInteractionSpots(global, orientation);
+        return [.. spots];
+    }
+    internal IntVec3[] GetFreeInteractionSpots(IntVec3 global, Actor actor)
+    {
+        var spots = this.GetInteractionSpots(global);
+        var freespots = spots.Where(s => actor.CanStandInNew(s));
+        return [.. freespots];
+    }
     //public bool Despawn(Entity obj)
     //{
     //    if (obj.Map != this)

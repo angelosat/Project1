@@ -108,8 +108,10 @@ sealed class InteractionSleepInBedLogic : InteractionLogic
         comp.OverrideRestingFrame(body.Def, new Keyframe(0, Vector2.Zero, 0));
         comp.OverrideRestingFrame(head.Def, new Keyframe(0, Vector2.Zero, 0));
 
-        var interactionSpots = Cell.GetFreeInteractionSpots(a.Map, t.Global, a);
-        if (interactionSpots.Any())
+        //var interactionSpots = Cell.GetFreeInteractionSpots(a.Map, t.Global, a);
+        var interactionSpots = a.Map.GetFreeInteractionSpots(t.Global, a);
+
+        if (interactionSpots.Length != 0)
             a.SetPosition(interactionSpots.First());
     }
 }

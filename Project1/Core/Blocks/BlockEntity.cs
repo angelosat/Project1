@@ -28,7 +28,8 @@ public class BlockEntity : Inspectable, ITransformAnchor, IDisposable, ISerializ
     public BlockDef Def { get; private set; }
     public bool Exists => this.Map is not null;
 
-    public IEnumerable<IntVec3> InteractionSpots => this.Map.GetCell(this.OriginGlobal).GetInteractionSpots(this.Map, this.OriginGlobal);
+    //public IEnumerable<IntVec3> InteractionSpots => this.Map.GetCell(this.OriginGlobal).GetInteractionSpots(this.Map, this.OriginGlobal);
+    public IEnumerable<IntVec3> InteractionSpots => this.Map.GetInteractionSpots(this.OriginGlobal);
     public IEnumerable<IntVec3> ReservedInteractionCells => this.InteractionSpots.SelectMany(ActorDefOf.Npc.OccupyingCellsStanding);
 
     public Vector3 Global => this.OriginGlobal;

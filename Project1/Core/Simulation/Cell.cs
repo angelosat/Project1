@@ -228,15 +228,15 @@ public class Cell : Inspectable, ISlottable
     //{
     //    return this.Block.GetInteractionSpotsLocal(map, global, this.Orientation);
     //}
-    internal IEnumerable<IntVec3> GetInteractionSpots(MapBase map, IntVec3 global)
-    {
-        return this.Block.GetInteractionSpots(this, map, global);
-    }
-    public static IEnumerable<IntVec3> GetFreeInteractionSpots(MapBase map, IntVec3 global, Actor actor)
-    {
-        var interactionSpots = map.GetCell(global).GetInteractionSpots(map, global);
-        return interactionSpots.Where(s => actor.CanStandInNew(s));
-    }
+    //internal IEnumerable<IntVec3> GetInteractionSpots(MapBase map, IntVec3 global)
+    //{
+    //    return this.Block.GetInteractionSpots(this, map, global);
+    //}
+    //public static IEnumerable<IntVec3> GetFreeInteractionSpots(MapBase map, IntVec3 global, Actor actor)
+    //{
+    //    var interactionSpots = map.GetCell(global).GetInteractionSpots(map, global);
+    //    return interactionSpots.Where(s => actor.CanStandInNew(s));
+    //}
 
     internal virtual IEnumerable<Control> GetSelectionInfo()
     {

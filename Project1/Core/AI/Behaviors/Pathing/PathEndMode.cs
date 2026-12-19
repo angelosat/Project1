@@ -37,9 +37,10 @@ namespace Project1.Core.AI.Behaviors.Pathing
         }
         class FinishModeInteractionSpot : PathEndMode
         {
-            public override bool IsFinish(Actor actor, IntVec3 g, IntVec3 c)
+            public override bool IsFinish(Actor actor, IntVec3 goal, IntVec3 current)
             {
-                return Cell.GetFreeInteractionSpots(actor.Map, g, actor).Contains(c);
+                //return Cell.GetFreeInteractionSpots(actor.Map, goal, actor).Contains(current);
+                return actor.Map.GetFreeInteractionSpots(goal, actor).Contains(current);
             }
         }
         class FinishModeOnGoalOrTouching : PathEndMode

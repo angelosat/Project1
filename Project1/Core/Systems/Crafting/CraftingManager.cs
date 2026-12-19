@@ -147,7 +147,6 @@ public sealed class CraftingManager : TownComp
     //    var ingredientsPerBone = allocations.Select(a => (a.Bone, a.Entity));
     //}
     internal override bool IsClaimedBySystem(Entity item)
-    //=> this.commitmentsByIngredients.ContainsKey(item.RefId);
     {
         if (this.commitmentsByIngredients.ContainsKey(item.RefId))
             return true;

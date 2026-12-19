@@ -103,8 +103,10 @@ public sealed class Chunk : Inspectable
     internal byte GetLuminance(CellId index)
         => (byte)new BitVector32(this.CellData[index])[_luminance];
 
+    //internal byte GetBlockData(CellId index)
+    //    => (byte)new BitVector32(this.CellData[index])[_blockData];
     internal byte GetBlockData(CellId index)
-        => (byte)new BitVector32(this.CellData[index])[_blockData];
+    => (byte)((this.CellData[index] >> _blockData.Offset) & _blockData.Mask);
 
     internal int GetDamage(CellId index)
         => new BitVector32(this.CellData[index])[_damage];
@@ -119,13 +121,15 @@ public sealed class Chunk : Inspectable
             data[_originz]);
     }
 
+    //internal bool IsOpaque(CellId cellIndex)
+    //{
+    //    var data = this.GetBlockData(cellIndex);
+    //    var block = this.GetBlock(cellIndex);
+    //    var isOpaque = block.IsOpaque(data);
+    //    return isOpaque;
+    //}
     internal bool IsOpaque(CellId cellIndex)
-    {
-        var data = this.GetBlockData(cellIndex);
-        var block = this.GetBlock(cellIndex);
-        var isOpaque = block.IsOpaque(data);
-        return isOpaque;
-    }
+    => this.GetBlock(cellIndex).IsOpaque(this.GetBlockData(cellIndex));
 
     internal int GetData(CellId index)
     => this.CellData[index];

@@ -76,6 +76,26 @@ public sealed class Chunk : Inspectable
         => this.SetCellValue(index, _valid, value ? 1 : 0);
     internal void SetOrigin(int index, IntVec3 origin)
     {
+        if (origin.X < -1 || origin.X > 1 ||
+            origin.Y < -1 || origin.Y > 1 ||
+            origin.Z < -1 || origin.Z > 1)
+            throw new ArgumentOutOfRangeException(nameof(origin));
+
+        var data = new BitVector32(this.CellData[index]);
+
+        if (data[_originx] == origin.X &&
+            data[_originy] == origin.Y &&
+            data[_originz] == origin.Z)
+            return;
+
+        data[_originx] = origin.X;
+        data[_originy] = origin.Y;
+        data[_originz] = origin.Z;
+
+        this.CellData[index] = data.Data;
+    }
+    internal void SetOriginOld(int index, IntVec3 origin)
+    {
         var data = new BitVector32(this.CellData[index]);
 
         if (data[_originx] == origin.X &&
@@ -122,15 +142,27 @@ public sealed class Chunk : Inspectable
     internal void SetHitPoints(int index, int value)
         => this.SetDamage(index, Cell.HitPointsMax - value);
 
+    private static int DecodeOriginOffset(int value)
+        => value == 3 ? -1 : value;
+    
     internal IntVec3 GetOriginOffset(int index)
     {
         var data = new BitVector32(this.CellData[index]);
 
         return new IntVec3(
-            data[_originx],
-            data[_originy],
-            data[_originz]);
+            DecodeOriginOffset(data[_originx]),
+            DecodeOriginOffset(data[_originy]),
+            DecodeOriginOffset(data[_originz]));
     }
+    //internal IntVec3 GetOriginOffset(int index)
+    //{
+    //    var data = new BitVector32(this.CellData[index]);
+
+    //    return new IntVec3(
+    //        data[_originx],
+    //        data[_originy],
+    //        data[_originz]);
+    //}
 
     internal IntVec3 GetOrigin(int index, IntVec3 current)
     {

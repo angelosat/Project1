@@ -95,12 +95,14 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
 
     public Room(MapBase map, IEnumerable<IntVec3> positions) : this(map)
     {
-        this.Interior = new();
-        this.Border = new();
+        this.Interior = [];
+        this.Border = [];
 
         foreach (var p in positions)
         {
-            if (map.GetCell(p).IsRoomBorder)
+
+            //if (map.GetCell(p).IsRoomBorder)
+            if (map.GetBlockDef(p).Block.IsRoomBorder)
                 this.AddEdge(p);
             else
                 this.AddPosition(p);

@@ -142,8 +142,10 @@ sealed class BlockBed : Block
     }
     public override void /*MyVertex[]*/ Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
-        var map = chunk.Map;
-        var origin = Cell.GetOrigin(map, global);// map.GetCell(global)
+        //var map = chunk.Map;
+        var index = global.ToCellIndex();
+        var origin = chunk.GetOrigin(index, global);
+        //var origin = Cell.GetOrigin(map, global);// map.GetCell(global)
         var part = origin == global ? Part.Top : Part.Bottom;
         var token = this.Parts[(int)part][(orientation + view.Rotation) % 4];
 

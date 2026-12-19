@@ -157,13 +157,14 @@ public sealed class BlockDoor : Block
     {
         var map = viewport.Map;
         base.GetTooltip(tooltip, viewport, global, face);
-        var cell = map.GetCell(global);
-        var data = cell.BlockData;
+        //var cell = map.GetCell(global);
+        //var data = cell.BlockData;
+        var data = viewport.Map.GetBlockData(global);
         var open = (data & 0x4) == 0x4;
 
-        Cell cell2 = map.GetCell(global);
-        bool lastOpen = (cell.BlockData & 0x4) == 0x4;
-        var locked = IsLocked(cell.BlockData);
+        //Cell cell2 = map.GetCell(global);
+        bool lastOpen = (data & 0x4) == 0x4;
+        var locked = IsLocked(data);
         tooltip.Controls.Add(new Label(open ? "Open" : "Closed") { Location = tooltip.Controls.BottomLeft });
         tooltip.Controls.Add(new Label(locked ? "Locked" : "Unlocked") { Location = tooltip.Controls.BottomLeft });
     }

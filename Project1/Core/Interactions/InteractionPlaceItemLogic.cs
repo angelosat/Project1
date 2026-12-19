@@ -36,13 +36,21 @@ sealed class InteractionPayTransaction : InteractionLogic
 }
 class InteractionSwapItemLogic : InteractionLogic
 {
+    //class Context : InteractionContext
+    //{
+    //    Cell _cachedCell;
+    //    internal Cell Cell => _cachedCell ??= this.Target.Map.GetCell(this.Target.Global.Below());
+    //}
     class Context : InteractionContext
     {
-        Cell _cachedCell;
-        internal Cell Cell => _cachedCell ??= this.Target.Map.GetCell(this.Target.Global.Below());
+        IntVec3 CellGlobal => this.Target.Global.ToCell().Below;
+        internal int CellIndex => this.CellGlobal.ToCellIndex();
+        internal Chunk Chunk => field ??= this.Target.Map.GetChunk(this.CellGlobal);
     }
     protected override InteractionContext CreateContextInt() => new Context();
-    public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Cell.IsSolid();
+    //public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Cell.IsSolid();
+    public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Chunk.IsSolid(((Context)ctx).CellIndex);
+
     public override bool CanFinish(InteractionContext ctx) => this.CanPerform(ctx);
     internal override void OnFinish(Interaction i)
     {
@@ -91,10 +99,16 @@ class InteractionDepositLogic : InteractionLogic
 {
     class Context : InteractionContext
     {
-        internal Cell Cell => field ??= this.Target.Map.GetCell(this.Target.Global.Below());
+        //internal Cell Cell => field ??= this.Target.Map.GetCell(this.Target.Global.Below());
+        IntVec3 CellGlobal => this.Target.Global.ToCell().Below;
+
+        internal int CellIndex => this.CellGlobal.ToCellIndex();
+        internal Chunk Chunk => field ??= this.Target.Map.GetChunk(this.CellGlobal);
     }
     protected override InteractionContext CreateContextInt() => new Context();
-    public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Cell.IsSolid();
+    //public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Cell.IsSolid();
+    public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Chunk.IsSolid(((Context)ctx).CellIndex);
+
     public override bool CanFinish(InteractionContext ctx) => this.CanPerform(ctx);
     internal override void OnFinish(Interaction i)
     {

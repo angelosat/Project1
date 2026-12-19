@@ -19,7 +19,8 @@ class PacketsMap
         var net = map.Net as Server;
         if (net is not Server server)
             throw new Exception();
-        map.SetCellData(global, data);
+        //map.SetCellData(global, data);
+        map.SetCellBlockData(global, data);
         net.BeginPacket(PacketSyncSetCellData)
             .Write(map.ID)
             .Write(global)
@@ -32,7 +33,8 @@ class PacketsMap
         var global = r.ReadIntVec3();
         var data = r.ReadByte();
         if (net is Client)
-            map.SetCellData(global, data);
+            //map.SetCellData(global, data);
+            map.SetCellBlockData(global, data);
         else
             SyncSetCellData(map, global, data);
     }

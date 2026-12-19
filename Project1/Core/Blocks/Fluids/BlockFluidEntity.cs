@@ -17,7 +17,7 @@ namespace Project1.Core
         {
             var map = this.Map;
             var current = global;
-            var cell = m.GetCell(global);
+            //var cell = m.GetCell(global);
             //var mat = cell.Material;
             var mat = map.GetMaterial(global, out var chunk, out var index);
             var visc = mat.Viscosity;

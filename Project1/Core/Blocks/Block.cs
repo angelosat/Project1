@@ -30,6 +30,8 @@ namespace Project1.Core.Blocks;
 [EnsureStaticCtorCall]
 public abstract partial class Block : Inspectable, ISlottable, ITooltippable
 {
+    public static IntVec3 FrontDefault = new(0, 1, 0);
+    public static IntVec3 GetFront(int orientation) => Coords.Rotate(FrontDefault, orientation);// GetFront(this.Orientation);
     public BlockDef BlockDef;
     public BlockComp.Spec[] BlockEntityCompSpecs;
     static Block()
@@ -293,7 +295,10 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     }
     public IEnumerable<IntVec3> GetChildren(MapBase map, IntVec3 originGlobal)
     {
-        return this.GetChildren(map.GetCell(originGlobal).Orientation).Select(l => originGlobal + l);
+        map.TryGetAllInt(originGlobal, out var chunk, out var index);
+        var orientation = chunk.GetOrientation(index);
+        return this.GetChildren(orientation).Select(l => originGlobal + l);
+        //return this.GetChildren(map.GetCell(originGlobal).Orientation).Select(l => originGlobal + l);
     }
     public IEnumerable<IntVec3> GetChildren(int ori)
     {
@@ -963,21 +968,29 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         return this.GetInteractionSpotsLocal().Select(s => global + Coords.Rotate(s, orientation));
     }
-    internal IEnumerable<IntVec3> GetInteractionSpots(Cell cell, MapBase map, IntVec3 global)
-    {
-        foreach (var p in this.GetInteractionSpotsLocal(map, global, cell.Orientation))
-            yield return p + global;
-    }
     internal IEnumerable<IntVec3> GetInteractionSpots(MapBase map, IntVec3 global)
     {
-        //var cell = map.GetCell(global);
-        if (!map.Contains(global))
+        //if (!map.Contains(global))
+        //    yield break;
+        if (!map.TryGetAllInt(global, out var chunk, out var index))
             yield break;
-        global = Cell.GetOrigin(map, global);
-        var cell = map.GetCell(global);
-        foreach (var p in this.GetInteractionSpotsLocal(map, global, cell.Orientation))
+        //global = Cell.GetOrigin(map, global);
+        var origin = chunk.GetOrigin(index, global);
+        map.TryGetAllInt(origin, out chunk, out index);
+        var orientation = chunk.GetOrientation(index);
+        foreach (var p in this.GetInteractionSpotsLocal(map, global, orientation))
             yield return p + global;
     }
+    //internal IEnumerable<IntVec3> GetInteractionSpots(MapBase map, IntVec3 global)
+    //{
+    //    //var cell = map.GetCell(global);
+    //    if (!map.Contains(global))
+    //        yield break;
+    //    global = Cell.GetOrigin(map, global);
+    //    var cell = map.GetCell(global);
+    //    foreach (var p in this.GetInteractionSpotsLocal(map, global, cell.Orientation))
+    //        yield return p + global;
+    //}
     internal IEnumerable<IntVec3> GetReservedInteractionCells(IntVec3 global, int orientation) => this.GetInteractionSpots(global, orientation).SelectMany(ActorDefOf.Npc.OccupyingCellsStanding);
     internal IEnumerable<IntVec3> GetReservedInteractionCells(MapBase map, IntVec3 global) => this.GetInteractionSpots(map, global).SelectMany(ActorDefOf.Npc.OccupyingCellsStanding);
 
@@ -1026,7 +1039,6 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         this.DrawInteractionSpots(sb, ctx, global);
         this.OnDrawSelected(sb, ctx, global);
     }
-
     internal void DrawInteractionSpots(MySpriteBatch sb, RenderContext ctx, IntVec3 global)
     {
         var map = ctx.Map;

@@ -55,7 +55,7 @@ namespace Project1.Core.Towns.Terrain
                 var y = global.Y;
                 var z = global.Z;
                 var index = global.ToCellIndex();
-                var cell = map.GetCell(x, y, z);
+                //var cell = map.GetCell(x, y, z);
                 //var fertility = cell.Fertility;
                 var block = this.Map.GetChunk(global).GetBlockDef(index);
                 var fertility = block.Block.GetFertility(this.Map, global);

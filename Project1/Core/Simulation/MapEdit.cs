@@ -109,8 +109,10 @@ namespace Project1.Core.Simulation
                 // blockentity gets precedent for which cells it occupies, so we dont have to further check for simple multicelled blocks
                 return;
             }
-            var cell = this.Map.GetCell(global);
-            var parts = cell.GetParts(global);
+            //var cell = this.Map.GetCell(global);
+            //var parts = cell.GetParts(global);
+            this.Map.TryGetAllInt(global, out var chunk, out var index);
+            var parts = chunk.GetParts(index, global);
             foreach (var p in parts)
                 this.Changes[p] = new SetBlockArgs(this.Map.ID, p, BlockDefOf.Air.Block, MaterialDefOf.Air, 0, 0, IntVec3.Zero);
         }

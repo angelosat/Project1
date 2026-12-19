@@ -799,9 +799,9 @@ public sealed class InteractionTarget : Inspectable, ITooltippable, IContextable
                 break;
 
             case TargetType.Cell:
-                //this.Cell.GetSelectionInfo(box);
-                foreach (var ctrl in this.Cell.GetSelectionInfo())
-                    yield return ctrl;
+                throw new NotImplementedException();
+                //foreach (var ctrl in this.Cell.GetSelectionInfo())
+                //    yield return ctrl;
                 break;
               
             case TargetType.BlockEntity:

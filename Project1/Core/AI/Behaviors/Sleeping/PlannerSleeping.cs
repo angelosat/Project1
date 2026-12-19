@@ -42,7 +42,7 @@ namespace Project1.Core.AI.Behaviors.Sleeping
                 var possibleBeds = actor.Map.BlockEntities.Where(e => e.HasComp<BlockBedComp>() && actor.CanReserve(e));
                 foreach (var bed in possibleBeds)
                 {
-                    var cell = map.GetCell(bed.OriginGlobal);
+                    //var cell = map.GetCell(bed.OriginGlobal);
                     //var interactionSpot = bed.OriginGlobal + cell.Block.GetInteractionSpotsLocal(map, bed.OriginGlobal, cell.Orientation).First();
                     return new Plan(PlanDefOf.SleepingOnBed, new InteractionTarget(map, bed.OriginGlobal)) { TargetB = new InteractionTarget(bed) };//, bed);
                 }

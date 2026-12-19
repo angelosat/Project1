@@ -594,16 +594,6 @@ public sealed class StaticMap : MapBase, ITooltippable
     public override byte GetSkyDarkness()
         => this.SkyDarkness;
     
-    //public override byte GetBlockData(IntVec3 global)
-    //    => this.TryGetCell(global, out Cell cell) ? cell.BlockData : (byte)0;
-    
-    public override byte SetBlockData(IntVec3 global, byte data = 0)
-    {
-        var cell = this.GetCell(global);
-        var old = cell.BlockData;
-        cell.BlockData = data;
-        return old;
-    }
     public override byte GetSunLight(IntVec3 global)
     {
         Chunk.TryGetSunlight(this, global, out byte sunlight);
@@ -747,37 +737,7 @@ public sealed class StaticMap : MapBase, ITooltippable
         sw.Stop();
         $"bucket light updated in {sw.ElapsedMilliseconds}ms".ToConsole();
     }
-    [Obsolete]
-    internal void InitializeLightOldSlow()
-    {
-        var sw = Stopwatch.StartNew();
-        var queued = new HashSet<IntVec3>();
-
-        for (int i = 0; i < Size.Blocks; i++)
-        {
-            for (int j = 0; j < Size.Blocks; j++)
-            {
-                var h = this.GetHeightmapValue(i, j);
-                var pos = new IntVec3(i, j, h + 1);
-
-                queued.Add(pos);
-
-                for (int k = 0; k < h; k++)
-                {
-                    var pos2 = new IntVec3(i, j, k);
-
-                    if (pos2.GetAdjacentHorLazy().Any(n =>
-                        this.GetCell(n) is Cell cell &&
-                        this.GetHeightmapValue(n.X, n.Y) < k &&
-                        !queued.Contains(n)))
-                        queued.Add(pos2);
-                }
-            }
-        }
-        sw.Stop();
-        $"light seeds: {queued.Count} collected in {sw.ElapsedMilliseconds}ms".ToConsole();
-        this.UpdateLight(queued);
-    }
+    
     internal void InitUndiscoveredAreas(Action<string, float> callback = null)
     {
         callback?.Invoke("Detecing undiscovered areas", 0);

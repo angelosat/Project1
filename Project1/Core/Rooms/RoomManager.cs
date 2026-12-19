@@ -390,9 +390,15 @@ public sealed class RoomManager : TownComp
         var adjRooms = adjGlobals.Select(this.GetRoomAt);
         var nrooms = adjRooms.OfType<Room>().Distinct().ToArray();
 
+        //if (adjGlobals.Any(g =>
+        //    this.Map.GetCell(g) is Cell cell &&
+        //    !cell.IsRoomBorder &&
+        //    this.GetRoomAt(g) is null))
         if (adjGlobals.Any(g =>
-            this.Map.GetCell(g) is Cell cell &&
-            !cell.IsRoomBorder &&
+            this.Map.TryGetAllInt(g, out var chunk, out var index) &&
+            //this.Map.GetCell(g) is Cell cell &&
+            //!cell.IsRoomBorder &&
+            chunk.GetBlockDef(index).Block.IsRoomBorder &&
             this.GetRoomAt(g) is null))
         {
             foreach (var room in nrooms)
@@ -464,18 +470,29 @@ public sealed class RoomManager : TownComp
             throw new Exception();
 
         newRooms = [];
+        map.TryGetAllInt(global, out var chunk, out var index);
 
-        if (!map.GetCell(global).IsRoomBorder)
+        //if (!map.GetCell(global).IsRoomBorder)
+        //    return false;
+
+        if (chunk.GetBlockDef(index).Block.IsRoomBorder)
             return false;
 
         room.RemovePosition(global);
 
-        foreach (var n in global.GetAdjacentLazy())
+        //foreach (var n in global.GetAdjacentLazy())
+        foreach(var offset in IntVec3.AdjacentIntVec3)
         {
-            if (!map.TryGetCell(n, out var cell))
+            var n = global + offset;
+
+            //if (!map.TryGetCell(n, out var cell))
+            //    continue;
+            if (!map.TryGetAllInt(n, out var nchunk, out var nindex))
                 continue;
 
-            if (cell.IsRoomBorder)
+            //if (cell.IsRoomBorder)
+            //    continue;
+            if (nchunk.GetBlockDef(nindex).Block.IsRoomBorder)
                 continue;
 
             // Check if the remaining interior is still connected.

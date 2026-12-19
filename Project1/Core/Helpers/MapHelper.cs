@@ -10,50 +10,41 @@ namespace Project1.Core.Helpers
 {
     static public class MapHelper
     {
-        static public IEnumerable<Vector3> FloodFill(this MapBase map, Vector3 begin)
-        {
-            var discovered = new HashSet<Vector3>();
-            var current = begin;
-            var cell = map.GetCell(current);
-            discovered.Add(current);
-            if (cell.IsRoomBorder)
-                throw new Exception();
-            var tohandle = new Queue<Vector3>();
-            tohandle.Enqueue(current);
-            yield return current;
-            while (tohandle.Any())
-            {
-                current = tohandle.Dequeue();
-                foreach (var n in current.GetAdjacentLazy())
-                {
-                    if (discovered.Contains(n))
-                        continue;
-                    if (map.TryGetCell(n, out var ncell))
-                    {
-                        yield return n;
-                        if (!ncell.IsRoomBorder)
-                        {
-                            tohandle.Enqueue(n);
-                            discovered.Add(n);
-                        }
-                    }
-                    else
-                    {
-
-                    }
-                }
-            }
-        }
-
-        //public static byte GetData(this Vector3 global, INetEndpoint net)
+        //static public IEnumerable<Vector3> FloodFill(this MapBase map, Vector3 begin)
         //{
-        //    return GetData(global, net.Map);
+        //    var discovered = new HashSet<Vector3>();
+        //    var current = begin;
+        //    var cell = map.GetCell(current);
+        //    discovered.Add(current);
+        //    if (cell.IsRoomBorder)
+        //        throw new Exception();
+        //    var tohandle = new Queue<Vector3>();
+        //    tohandle.Enqueue(current);
+        //    yield return current;
+        //    while (tohandle.Any())
+        //    {
+        //        current = tohandle.Dequeue();
+        //        foreach (var n in current.GetAdjacentLazy())
+        //        {
+        //            if (discovered.Contains(n))
+        //                continue;
+        //            if (map.TryGetCell(n, out var ncell))
+        //            {
+        //                yield return n;
+        //                if (!ncell.IsRoomBorder)
+        //                {
+        //                    tohandle.Enqueue(n);
+        //                    discovered.Add(n);
+        //                }
+        //            }
+        //            else
+        //            {
+
+        //            }
+        //        }
+        //    }
         //}
-        //public static byte GetData(this Vector3 global, MapBase map)
-        //{
-        //    return map.TryGetCell(global, out Cell cell) ? cell.BlockData : (byte)0;
-        //}
-       
+
         public static IntVec2 GetChunkCoords(this Vector3 global)
         {
             int chunkX = (int)Math.Floor(Math.Round(global.X) / Chunk.Size);

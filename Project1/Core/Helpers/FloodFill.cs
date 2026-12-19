@@ -8,35 +8,35 @@ namespace Project1.Core.Helpers;
 
 static public class FloodFill
 {
-    static public IEnumerable<IntVec3> BeginIncludeEdges(MapBase map, IntVec3 begin, Func<Cell, IntVec3, bool> condition)
-    {
-        var cell = map.GetCell(begin);
-        if (!condition(cell, begin))
-            throw new Exception();
-        yield return begin;
+    //static public IEnumerable<IntVec3> BeginIncludeEdges(MapBase map, IntVec3 begin, Func<Cell, IntVec3, bool> condition)
+    //{
+    //    var cell = map.GetCell(begin);
+    //    if (!condition(cell, begin))
+    //        throw new Exception();
+    //    yield return begin;
 
-        Queue<IntVec3> toHandle = new();
-        HashSet<IntVec3> handled = [begin];
-        toHandle.Enqueue(begin);
-        while (toHandle.Count != 0)
-        {
-            var current = toHandle.Dequeue();
-            //foreach (var n in current.GetAdjacentLazy())
-            //{
-            for (int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
-            {
-                var n = current + IntVec3.AdjacentIntVec3[i];
-                if (handled.Contains(n))
-                    continue;
-                handled.Add(n);
-                if (!map.TryGetCell(n, out var ncell))
-                    continue;
-                yield return n;
-                if (condition(ncell, n))
-                    toHandle.Enqueue(n);
-            }
-        }
-    }
+    //    Queue<IntVec3> toHandle = new();
+    //    HashSet<IntVec3> handled = [begin];
+    //    toHandle.Enqueue(begin);
+    //    while (toHandle.Count != 0)
+    //    {
+    //        var current = toHandle.Dequeue();
+    //        //foreach (var n in current.GetAdjacentLazy())
+    //        //{
+    //        for (int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
+    //        {
+    //            var n = current + IntVec3.AdjacentIntVec3[i];
+    //            if (handled.Contains(n))
+    //                continue;
+    //            handled.Add(n);
+    //            if (!map.TryGetCell(n, out var ncell))
+    //                continue;
+    //            yield return n;
+    //            if (condition(ncell, n))
+    //                toHandle.Enqueue(n);
+    //        }
+    //    }
+    //}
     public sealed class FloodFillResult
     {
         public readonly HashSet<IntVec3> Interior = new();
@@ -129,8 +129,9 @@ static public class FloodFill
                 if (!map.Contains(n))
                     continue;
 
-                var cell = map.GetCell(n);
-                if (!cell.IsRoomBorder)
+                //var cell = map.GetCell(n);
+                map.TryGetAllInt(n, out var chunk, out var index);
+                if (!chunk.GetBlockDef(index).Block.IsRoomBorder)
                 {
                     if (map.IsAboveHeightMap(n))
                         return null;

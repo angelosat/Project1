@@ -460,11 +460,7 @@ public abstract class MapBase : Inspectable
     {
         PacketsMap.SyncSetCellData(this, global, data);
     }
-    internal void SetCellData(Vector3 global, byte v)
-    {
-        this.GetCell(global).BlockData = v;
-        this.InvalidateCell(global);
-    }
+    
     public void RemoveBlock(IntVec3 vec, bool notify = true)
     {
         this.TryGetAllInt(vec, out var chunk, out var index);
@@ -553,16 +549,19 @@ public abstract class MapBase : Inspectable
 
     internal IntVec3 GetFrontOfBlock(IntVec3 global)
     {
-        var cell = this.GetCell(global);
-        return global + cell.Front;
+        //var cell = this.GetCell(global);
+        //return global + cell.Front;
+        var orientation = this.GetChunk(global).GetOrientation(global.ToCellIndex());
+        return Block.GetFront(orientation);
     }
 
     internal IntVec3 GetBehindOfBlock(IntVec3 global)
     {
-        var cell = this.GetCell(global);
-        return global + cell.Back;
+        return -this.GetFrontOfBlock(global);
+        //var cell = this.GetCell(global);
+        //return global + cell.Back;
     }
-    
+
     public bool TryGetBlockEntity(IntVec3 global, out BlockEntity entity)
     {
         entity = null;
@@ -636,12 +635,12 @@ public abstract class MapBase : Inspectable
         var g = chunk.GetGradientAt(x - chunk.Start.X, y - chunk.Start.Y, z);
         return g;
     }
-    public Cell GetCell(int x, int y, int z)
-    {
-        var chunk = this.GetChunk(x, y);
-        var cell = chunk[x - chunk.Start.X, y - chunk.Start.Y, z];
-        return cell;
-    }
+    //public Cell GetCell(int x, int y, int z)
+    //{
+    //    var chunk = this.GetChunk(x, y);
+    //    var cell = chunk[x - chunk.Start.X, y - chunk.Start.Y, z];
+    //    return cell;
+    //}
     public virtual Cell GetCell(Vector3 global)
     {
         var cell = global.ToCell();
@@ -1125,7 +1124,7 @@ out int cellIndex)
     public abstract byte GetSkyDarkness();
     public abstract byte GetSunLight(IntVec3 global);
     //public abstract byte GetBlockData(IntVec3 global);
-    public abstract byte SetBlockData(IntVec3 global, byte data = 0);
+    //public abstract byte SetBlockData(IntVec3 global, byte data = 0);
     public abstract void Validate();
     public virtual void Tick() { }
     public abstract SaveTag Save();

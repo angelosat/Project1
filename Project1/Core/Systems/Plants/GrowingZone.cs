@@ -106,7 +106,7 @@ namespace Project1.Core.Systems.Plants
             foreach (var pos in this.Cells)
             {
                 this.Town.Map.TryGetAllInt(pos.X, pos.Y, pos.Z, out var chunk, out var index);
-                var cell = this.Town.Map.GetCell(pos);
+                //var cell = this.Town.Map.GetCell(pos);
                 //var block = cell.Block;
                 var block = chunk.GetBlockDef(index);
                 //var cellData = cell.BlockData;

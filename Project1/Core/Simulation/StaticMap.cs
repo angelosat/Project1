@@ -800,7 +800,7 @@ public sealed class StaticMap : MapBase, ITooltippable
         {
             var n = global + offset;
             if (
-                this.TryGetAll(n, out var nChunk, out _, out CellId index) &&
+                this.TryGetAllInt(n.X, n.Y, n.Z, out var nChunk, out int index) &&
                 //nCell.Block == BlockDefOf.Air.Block &&
                 nChunk.GetBlockDef(index) == BlockDefOf.Air &&
                 //nCell.Discovered)

@@ -145,7 +145,8 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     {
         swCell.Start();
         //var block = chunk.GetBlock(local);
-        var cell = chunk.GetLocalCell(local, out var cellId);
+        var cell = chunk.GetLocalCell(local, out var _cellId);
+        var cellId = _cellId.Value;
         //var block = cell.Block;
         var block = chunk.GetBlock(cellId);
         if (block is BlockAir)
@@ -448,7 +449,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     }
 
     //static int LightCacheHits, LightCacheMisses;
-    public static LightToken GetFinalLight(MapView view, Chunk chunk, IntVec3 global, CellId cellId)
+    public static LightToken GetFinalLight(MapView view, Chunk chunk, IntVec3 global, int cellId)
     {
         if (chunk.TryGetCachedLight(cellId, out LightToken cached))
         {
@@ -1567,7 +1568,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             //var cellId = Chunk.GetCellIndex(cellVec);
             //var blockData = chunk.GetBlockData()
             //if (map.TryGetCell(globalcheck, out Cell cellShadow) && cellShadow.Block.IsSolid(cellShadow))
-            if (map.TryGetAll(cellCheck, out var chunk, out _, out CellId cellId) && chunk.IsSolid(cellId))
+            if (map.TryGetAllInt(cellCheck.X, cellCheck.Y, cellCheck.Z, out var chunk, out int cellId) && chunk.IsSolid(cellId))
             { 
                 var blockData = chunk.GetBlockData(cellId);
                 var block = chunk.GetBlock(cellId);

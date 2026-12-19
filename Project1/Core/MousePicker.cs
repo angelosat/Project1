@@ -240,7 +240,8 @@ internal sealed class MousePicker
             if (view.GetDrawDepthSimple(obj.CellIfSpawned.Value) > view.GetDrawDepthSimple(global)) // HACK
                 return;
 
-        if (!map.TryGetAll(global, out var chunk, out _, out CellId index))
+        var cellPos = global.ToCell();
+        if (!map.TryGetAllInt(cellPos.X, cellPos.Y, cellPos.Z, out var chunk, out int index))
             return;
 
         var uvCoords = new Vector2((point.X - rect.X) / zoom, (point.Y - rect.Y) / zoom);

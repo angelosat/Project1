@@ -102,7 +102,7 @@ public abstract class MapBase : Inspectable
         if (!this.TryGetChunk(global, out var chunk))
             return false;
 
-        var index = Chunk.GetCellIndex(global);
+        var index = Chunk.GetCellIndexInt(global);
         chunk.SetVariation(index, value);
         return true;
     }
@@ -112,7 +112,7 @@ public abstract class MapBase : Inspectable
         if (!this.TryGetChunk(global, out var chunk))
             return false;
 
-        var index = Chunk.GetCellIndex(global);
+        var index = Chunk.GetCellIndexInt(global);
         chunk.SetBlockData(index, value);
         return true;
     }
@@ -152,7 +152,7 @@ public abstract class MapBase : Inspectable
         if (!this.TryGetChunk(global, out var chunk))
             return false;
 
-        var index = Chunk.GetCellIndex(global);
+        var index = Chunk.GetCellIndexInt(global);
         chunk.SetOrigin(index, origin);
         return true;
     }
@@ -170,7 +170,7 @@ public abstract class MapBase : Inspectable
         if (!this.TryGetChunk(global, out var chunk))
             return false;
 
-        return chunk.GetDiscovered(Chunk.GetCellIndex(global));
+        return chunk.GetDiscovered(Chunk.GetCellIndexInt(global));
     }
 
     public int GetCellOrientation(IntVec3 global)
@@ -834,6 +834,33 @@ public abstract class MapBase : Inspectable
 
     public AdjacentCellEnumerator GetAdjacent(IntVec3 global)
         => new(this, global);
+    public bool TryGetAllInt(
+int x,
+int y,
+int z,
+out Chunk chunk,
+out int cellIndex)
+    {
+        if (z < 0 || z >= MaxHeight)
+        {
+            chunk = null;
+            cellIndex = default;
+            return false;
+        }
+
+        int chunkX = x >> 4;
+        int chunkY = y >> 4;
+
+        if (!this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk))
+        {
+            cellIndex = default;
+            return false;
+        }
+
+        cellIndex = (z << 8) | ((y & 15) << 4) | (x & 15);
+
+        return true;
+    }
 
     public bool TryGetAll(
     int x,
@@ -1414,7 +1441,7 @@ public abstract class MapBase : Inspectable
             //if (ncell is not null && !ncell.Block.HidingAdjacent)
             //    return true;
 
-            if (this.TryGetAll(n, out var nchunk, out var ncell, out CellId index) &&
+            if (this.TryGetAllInt(n.X, n.Y, n.Z, out var nchunk, out int index) &&
                 //!ncell.Block.HidingAdjacent)
                 !nchunk.GetBlock(index).HidingAdjacent)
                 return true;

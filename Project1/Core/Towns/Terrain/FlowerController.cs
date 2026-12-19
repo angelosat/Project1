@@ -130,7 +130,7 @@ namespace Project1.Core.Towns.Terrain
             for (int z = MapBase.MaxHeight - 1; z > 0; z--)
             {
                 var local = new IntVec3(coords.X, coords.Y, z);
-                var index = Chunk.GetCellIndex(local);
+                var index = Chunk.GetCellIndexInt(local);
                 //var cell = chunk.GetLocalCell(local, out var cellId);
                 //if (cell.Block == this.Grass)
                 if(chunk.GetBlock(index) == this.Grass)

@@ -37,7 +37,8 @@ public sealed class Chunk : Inspectable
     static readonly BitVector32.Section _originy = BitVector32.CreateSection(2, _originx); //2 bits // sum: 18bits
     static readonly BitVector32.Section _originz = BitVector32.CreateSection(2, _originy); //2 bits // sum: 20bits
     static readonly BitVector32.Section _damage = BitVector32.CreateSection(BlockHitPointsMax, _originz); //3 bits // sum: 23bits
-    private bool SetCellValue(CellId index, BitVector32.Section section, int value, bool invalidate = false)
+    //private bool SetCellValue(CellId index, BitVector32.Section section, int value, bool invalidate = false)
+    private bool SetCellValue(int index, BitVector32.Section section, int value, bool invalidate = false)
     {
         var data = new BitVector32(this.CellData[index]);
 
@@ -50,27 +51,29 @@ public sealed class Chunk : Inspectable
             this.InvalidateFinal(GetLocalFromIndex(index));
         return true;
     }
-    internal void SetOrientation(CellId index, int value)
+    internal void SetOrientation(int index, int value)
     => this.SetCellValue(index, _orientation, value);
 
-    internal void SetVariation(CellId index, int value)
+    internal void SetVariation(int index, int value)
         => this.SetCellValue(index, _variation, value);
 
     internal void SetLuminance(CellId index, byte value)
         => this.SetCellValue(index, _luminance, value);
 
-    internal void SetBlockData(CellId index, byte value)
+    internal void SetBlockData(int index, byte value)
         => this.SetCellValue(index, _blockData, value);
 
-    internal void SetDiscovered(CellId index, bool value, bool invalidate)
-        => this.SetCellValue(index, _discovered, value ? 1 : 0, invalidate);
+    //internal void SetDiscovered(CellId index, bool value, bool invalidate)
+    //    => this.SetCellValue(index, _discovered, value ? 1 : 0, invalidate);
+    internal void SetDiscovered(int index, bool value, bool invalidate)
+     => this.SetCellValue(index, _discovered, value ? 1 : 0, invalidate);
 
     internal void SetDamage(CellId index, int value)
         => this.SetCellValue(index, _damage, value);
 
     internal void SetValid(CellId index, bool value)
         => this.SetCellValue(index, _valid, value ? 1 : 0);
-    internal void SetOrigin(CellId index, IntVec3 origin)
+    internal void SetOrigin(int index, IntVec3 origin)
     {
         var data = new BitVector32(this.CellData[index]);
 
@@ -91,16 +94,16 @@ public sealed class Chunk : Inspectable
 
     //internal bool GetDiscovered(CellId index)
     //    => new BitVector32(this.CellData[index])[_discovered] == 1;
-    internal bool GetDiscovered(CellId index)
-    => (this.CellData[index] & _discoveredMask) != 0;
+    internal bool GetDiscovered(int index)
+        => (this.CellData[index] & _discoveredMask) != 0;
 
-    internal int GetOrientation(CellId index)
+    internal int GetOrientation(int index)
         => new BitVector32(this.CellData[index])[_orientation];
 
-    internal int GetVariation(CellId index)
+    internal int GetVariation(int index)
         => new BitVector32(this.CellData[index])[_variation];
 
-    internal byte GetLuminance(CellId index)
+    internal byte GetLuminance(int index)
         => (byte)new BitVector32(this.CellData[index])[_luminance];
 
     //internal byte GetBlockData(CellId index)
@@ -108,10 +111,10 @@ public sealed class Chunk : Inspectable
     internal byte GetBlockData(int index)
     => (byte)((this.CellData[index] >> _blockData.Offset) & _blockData.Mask);
 
-    internal int GetDamage(CellId index)
+    internal int GetDamage(int index)
         => new BitVector32(this.CellData[index])[_damage];
 
-    internal IntVec3 GetOrigin(CellId index)
+    internal IntVec3 GetOrigin(int index)
     {
         var data = new BitVector32(this.CellData[index]);
 
@@ -139,7 +142,7 @@ public sealed class Chunk : Inspectable
 
         return block.IsOpaque(blockData);
     }
-    internal int GetData(CellId index)
+    internal int GetData(int index)
     => this.CellData[index];
     //internal void SetValid(CellId index, bool value)
     //=> this.SetCellValue(index, _valid, value ? 1 : 0);
@@ -224,7 +227,7 @@ public sealed class Chunk : Inspectable
     HashSet<IntVec2> DirtyHeightmapColumns = [];
 
     //readonly Dictionary<IntVec3Local, LightToken> LightCache = [];
-    readonly Dictionary<CellId, LightToken> LightCache = [];
+    readonly Dictionary<int, LightToken> LightCache = [];
 
     public Vector2 bottomRight;
 
@@ -450,7 +453,7 @@ public sealed class Chunk : Inspectable
         return this.GetBlock(id).IsSolid(this.GetBlockData(id));
         //return this[local].IsSolid();
     }
-    internal bool IsSolid(CellId id)
+    internal bool IsSolid(int id)
         => this.GetBlock(id).IsSolid(this.GetBlockData(id));
     
     internal Chunk LoadFromTag(SaveTag chunktag)
@@ -508,7 +511,7 @@ public sealed class Chunk : Inspectable
             this.InvalidateFinal(local);
     }
 
-    internal void SetBlock(CellId cellIndex, BlockDef blockDef, bool invalidate = false)
+    internal void SetBlock(int cellIndex, BlockDef blockDef, bool invalidate = false)
     {
         this.BlockDefs[cellIndex] = blockDef;
         var local = GetLocalFromIndex(cellIndex);
@@ -551,7 +554,7 @@ public sealed class Chunk : Inspectable
     //    this.InvalidateFinal(local);
     //}
 
-    internal void WriteCell(CellId cellIndex, BlockDef block, MaterialDef material, int? variation, byte? blockdata, int? data)
+    internal void WriteCell(int cellIndex, BlockDef block, MaterialDef material, int? variation, byte? blockdata, int? data)
     {
         if (block is not null)
             this.SetBlock(cellIndex, block);
@@ -615,9 +618,9 @@ public sealed class Chunk : Inspectable
                 // Designations
                 if (isair && map.Town.ConstructionsManager.IsDesignatedConstruction(global))
                     renderer.DrawBlock(canvas, view, BlockDefOf.Designation.Block, this, local);
-
+                var index = Chunk.GetCellIndexInt(local);
                 //var ismysterious = renderer.MysteriousBlocks && map.IsUndiscovered(global);
-                var ismysterious = renderer.MysteriousBlocks && !this.GetDiscovered(Chunk.GetCellIndex(local));
+                var ismysterious = renderer.MysteriousBlocks && !this.GetDiscovered(index);
 
                 // Frontmost cells
                 if (global.X == frontCells.x || global.Y == frontCells.y)
@@ -823,7 +826,7 @@ public sealed class Chunk : Inspectable
     //    slice.Cover = topCover;
     //    slice.FrontCover = frontCover;
     //}
-    public void CacheLight(CellId cellId, LightToken token)
+    public void CacheLight(int cellId, LightToken token)
     {
         this.LightCache[cellId] = token;
     }
@@ -964,7 +967,7 @@ public sealed class Chunk : Inspectable
     }
 
 
-    public IEnumerable<(Cell cell, CellId index)> GetAllCellsWithIndex()
+    public IEnumerable<(Cell cell, int index)> GetAllCellsWithIndex()
     {
         for (int i = 0; i < this.Cells.Length; i++)
         {
@@ -981,7 +984,7 @@ public sealed class Chunk : Inspectable
     public byte GetBlockLight(IntVec3Local local)
     => this.GetBlockLight(local.X, local.Y, local.Z);
 
-    public byte GetBlockLight(CellId cellIndex)
+    public byte GetBlockLight(int cellIndex)
         => this.BlockLight[cellIndex];
 
     public byte GetBlockLight(PositionQuery pos)
@@ -1032,6 +1035,9 @@ public sealed class Chunk : Inspectable
     public static CellId GetCellIndex(IntVec3 global)
             //=> (global.Z << 8) | ((global.Y & 15) << 4) | (global.X & 15);
             => GetCellIndex(global.X, global.Y, global.Z);
+    public static int GetCellIndexInt(IntVec3 global)
+          //=> (global.Z << 8) | ((global.Y & 15) << 4) | (global.X & 15);
+          => GetCellIndex(global.X, global.Y, global.Z);
 
     public static int GetCellIndex(IntVec3Local local)
         => GetCellIndex(local.X, local.Y, local.Z);
@@ -1055,7 +1061,11 @@ public sealed class Chunk : Inspectable
         cellId = GetCellIndex(local);
         return this.Cells[cellId];
     }
-
+    internal Cell GetLocalCellInt(IntVec3Local local, out int cellId)
+    {
+        cellId = GetCellIndex(local);
+        return this.Cells[cellId];
+    }
     public Cell GetLocalCell(IntVec3 global)
     {
         int index = (global.Z << 8)
@@ -1080,8 +1090,9 @@ public sealed class Chunk : Inspectable
         cellId = GetCellIndex(x, y, z);
         return this.Cells[cellId];
     }
-    public static IntVec3Local GetLocalFromIndex(CellId index)
+    public static IntVec3Local GetLocalFromIndex(int index)
         => new(index % Size, (index / Size) % Size, index / (SizeSquared));
+
     public IntVec3 GetRandomCellInOrder(int index)
     {
         if (index >= this.Cells.Length)
@@ -1359,7 +1370,7 @@ public sealed class Chunk : Inspectable
     //{
     //    return this.LightCache.TryGetValue(local, out token);
     //}
-    public bool TryGetCachedLight(CellId cellId, out LightToken token)
+    public bool TryGetCachedLight(int cellId, out LightToken token)
     {
         return this.LightCache.TryGetValue(cellId, out token);
     }

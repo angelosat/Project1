@@ -59,7 +59,7 @@ class PerlinWormGenerator : Terraformer
             if (c is null)
                 continue;
             var chunk = map.GetChunk(current);
-            var cellId = Chunk.GetCellIndex(current);
+            var cellId = Chunk.GetCellIndexInt(current);
             var block = chunk.GetBlockDef(cellId);
             //if (c.Block == BlockDefOf.Air.Block ||
             //    c.Block == BlockDefOf.Fluid.Block

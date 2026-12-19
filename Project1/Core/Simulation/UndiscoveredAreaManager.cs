@@ -38,7 +38,8 @@ class UndiscoveredAreaManager
     public static void FloodFill(MapBase map, IntVec3 begin, bool value, bool invalidate)
     {
         var current = begin;
-        if (!map.TryGetAll(current, out var chunk, out var cell, out CellId index))
+        //if (!map.TryGetAll(current, out var chunk, out var cell, out CellId index))
+        if (!map.TryGetAllInt(current.X, current.Y, current.Z, out var chunk, out int index))
             return;
 
         if (chunk.GetDiscovered(index) == value)
@@ -62,7 +63,7 @@ class UndiscoveredAreaManager
             {
                 var n = current + offset;
 
-                if (!map.TryGetAll(n, out var nchunk, out var ncell, out CellId nindex))
+                if (!map.TryGetAllInt(n.X, n.Y, n.Z, out var nchunk, out int nindex))
                     continue;
 
                 if (nchunk.GetDiscovered(nindex))
@@ -113,9 +114,12 @@ class UndiscoveredAreaManager
             if (!map.GetCellDiscovered(global))
                     return;
         foreach (var n in global.GetNeighbors())
-            if (map.TryGetCell(n, out var nc) && 
-                //!nc.Discovered)
-                map.GetCellDiscovered(n))
+            //if (map.TryGetCell(n, out var nc) && 
+            //    map.GetCellDiscovered(n))
+            //    FloodFill(map, n, true, invalidate: true);
+            if (map.TryGetAllInt(n.X, n.Y, n.Z, out var chunk, out int index) &&
+                //map.GetCellDiscovered(n))
+                chunk.GetDiscovered(index))
                 FloodFill(map, n, true, invalidate: true);
     }
 }

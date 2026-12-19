@@ -44,9 +44,8 @@ public sealed class LightingEngineBucket(MapBase map)
     {
         foreach (var seed in seeds)
         {
-            if (!this.Map.TryGetAll(seed, out Chunk chunk, out CellId cellIndex))
+            if (!this.Map.TryGetAllInt(seed.X, seed.Y, seed.Z, out var chunk, out int index))
                 continue;
-            var index = cellIndex.Value;
             //var blockData = chunk.GetBlockData(cellIndex);
             //if (cell.Opaque)
             //if (chunk.GetBlock(cellIndex).IsOpaque(blockData))
@@ -89,12 +88,12 @@ public sealed class LightingEngineBucket(MapBase map)
                     int y = baseY + offset.Y;
                     int z = baseZ + offset.Z;
 
-                    if (!this.Map.TryGetAll(
+                    if (!this.Map.TryGetAllInt(
                         x,
                         y,
                         z,
-                        out var chunk,
-                        out CellId cellIndex))
+                        out var nchunk,
+                        out int nindex))
                         continue;
                     //foreach (var offset in IntVec3.AdjacentIntVec3)
                     //{
@@ -105,11 +104,10 @@ public sealed class LightingEngineBucket(MapBase map)
                     //    out Chunk chunk,
                     //    out CellId cellIndex))
                     //    continue;
-                    var nindex = cellIndex.Value;
                     //if (cell.Opaque)
-                    if (chunk.IsOpaque(nindex))
+                    if (nchunk.IsOpaque(nindex))
                         continue;
-                    int candidate = chunk.IsAboveHeightMap(
+                    int candidate = nchunk.IsAboveHeightMap(
     x & 15,
     y & 15,
     z)
@@ -125,17 +123,17 @@ public sealed class LightingEngineBucket(MapBase map)
                     if (candidate == 0)
                         continue;
 
-                    byte current = chunk.GetSkylight(nindex);
+                    byte current = nchunk.GetSkylight(nindex);
 
                     if (candidate <= current)
                         continue;
 
-                    chunk.SetSkylightRaw(nindex, (byte)candidate);
+                    nchunk.SetSkylightRaw(nindex, (byte)candidate);
 
                     //this.Buckets[candidate].Enqueue(
                     //    new LightNode(chunk, cellIndex, global));
                     this.Buckets[candidate].Enqueue(
-    new LightNode(chunk, nindex, new IntVec3(x, y, z)));
+    new LightNode(nchunk, nindex, new IntVec3(x, y, z)));
                 }
             }
         }

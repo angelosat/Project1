@@ -244,11 +244,11 @@ public class Cell : Inspectable, ISlottable
         //yield return new BarNew(() => HitPointsMax, () => this.HitPoints) { Color = Color.CornflowerBlue, Format = "Hit Points: {0} / {1}" };
         //yield return new GroupBox().AddControlsLineWrap(new LabelNew(this.Block.BlockDef), new LabelNew(this.Material));
     }
-    internal float GetBlockHeight(Vector3 vec3)
-    {
-        var offset = vec3.ToBlock();
-        return this.Block.GetHeight(this.BlockData, offset.X, offset.Y);
-    }
+    //internal float GetBlockHeight(Vector3 vec3)
+    //{
+    //    var offset = vec3.ToBlock();
+    //    return this.Block.GetHeight(this.BlockData, offset.X, offset.Y);
+    //}
 
     public IEnumerable<Control> GetTooltipControls()
     {

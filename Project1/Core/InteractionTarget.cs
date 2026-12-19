@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 #nullable enable
 
@@ -117,6 +118,8 @@ public sealed class InteractionTarget : Inspectable, ITooltippable, IContextable
             this._resolvedMap = value;
         }
     }
+    public int? CellIndex => field ??= this.Global.ToCell().ToCellIndex();
+    public Chunk Chunk => field ??= (this.Type == TargetType.Cell ? this.Map.GetChunk(this.Global.ToCell()) : throw new Exception());
     public BlockEntity BlockEntity;
     Entity? _resolvedEntity;
     public Entity? Entity => this._resolvedEntity ??= this.World?.Resolve(this.EntityID);

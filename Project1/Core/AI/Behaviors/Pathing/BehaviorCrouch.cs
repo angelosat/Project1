@@ -3,7 +3,9 @@ using System.Linq;
 using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Core.Blocks;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Helpers;
 using Project1.Framework;
+using Project1.Framework.Helpers;
 
 namespace Project1.Core.AI.Behaviors.Pathing
 {
@@ -36,13 +38,18 @@ namespace Project1.Core.AI.Behaviors.Pathing
                 var footprintCorners = parent.GetBoundingBox(nextStep).GetCorners().Where(c => c.Z == parentGlobal.Z);
                 foreach (var corner in footprintCorners)
                 {
-                    var cell = parent.Map.GetCell(corner);
-                    if (cell == null)
+                    //var cell = parent.Map.GetCell(corner);
+                    //if (cell == null)
+                    //    continue;
+                    var cellCoords = corner.ToCell();
+                    if (!parent.Map.TryGetAllInt(cellCoords, out var chunk, out var index))
                         continue;
-                    var isNextBlockSolid = cell.IsSolid();
-                    var isAboveNextBlockSolid = parent.Map.IsSolid(corner.Above());
-                    float nextBlockHeight = Block.GetBlockHeight(map, corner);
-                    var cellCoords = (IntVec3)corner;
+                    //var isNextBlockSolid = cell.IsSolid();
+                    var isNextBlockSolid = chunk.IsSolid(index);
+                    //var isAboveNextBlockSolid = parent.Map.IsSolid(corner.Above());
+                    var isAboveNextBlockSolid = chunk.IsSolid(cellCoords.Above.ToCellIndex());
+                    //float nextBlockHeight = Block.GetBlockHeight(map, corner);
+                    float nextBlockHeight = chunk.GetBlockHeight(index, corner.ToBlock());
                     //var heightDifference = (cell.Z + nextBlockHeight) - parentGlobal.Z;
                     var heightDifference = (cellCoords.Z + nextBlockHeight) - parentGlobal.Z;
                     if (!isNextBlockSolid && isAboveNextBlockSolid)

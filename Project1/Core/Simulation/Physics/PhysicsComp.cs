@@ -219,12 +219,13 @@ public class PhysicsComp : EntityComp
         var underfeetBlockCoords = underfeet.ToBlock();
         //var underfeetCell = map.GetCell(underfeet);
         var underfeetCell = underfeet.ToCell();
-        var chunk = map.GetChunk(underfeetCell);
+        //var chunk = map.GetChunk(underfeetCell);
+        map.TryGetAllInt(underfeetCell, out var chunk, out var index);
         //var underfeetBlock = underfeetCell.Block;
         var underfeetBlock = chunk.GetBlockDef(underfeetCell);
         if (underfeetBlock != BlockDefOf.Air)
         {
-            var data = chunk.GetBlockData(underfeetCell);
+            var data = chunk.GetBlockData(index);
             //blocktransform = underfeetCell.Block.GetVelocityTransform(underfeetCell.BlockData, underfeetBlockCoords);
             blocktransform = underfeetBlock.Block.GetVelocityTransform(data, underfeetBlockCoords);
         }
@@ -370,7 +371,14 @@ public class PhysicsComp : EntityComp
 
                     float blockheightbelow = 0;
                     //blockheightbelow = corners.Max(c => Block.GetBlockHeight(map, c));
-                    blockheightbelow = corners.Max(c => map.GetCell(c)?.GetBlockHeight(c) ?? 0);
+                    //blockheightbelow = corners.Max(c => map.GetCell(c)?.GetBlockHeight(c) ?? 0);
+                    blockheightbelow = corners.Max(c =>
+                    {
+                        return 
+                            map.TryGetAllInt(c.ToCell(), out var chunk, out var index)
+                            ? chunk.GetBlockHeight(index, c.ToBlock()) 
+                            : 0;
+                    });
                     return (int)next.Z + blockheightbelow;
                 }
             }

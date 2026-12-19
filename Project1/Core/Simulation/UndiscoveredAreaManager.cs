@@ -43,7 +43,8 @@ class UndiscoveredAreaManager
             return;
 
         if (chunk.GetDiscovered(index) == value)
-            throw new Exception();
+            //throw new Exception();
+            return;
 
         chunk.SetDiscovered(index, value, invalidate);
 

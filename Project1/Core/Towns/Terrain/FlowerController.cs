@@ -78,7 +78,7 @@ namespace Project1.Core.Towns.Terrain
                 // Only spawn if no adjacent flowers
                 if (global.GetAdjacentCubeLazy().Any(c => map.Contains(c) && map.Query(c).Cell.BlockData > 0))
                     return;
-                this.Chunk.SetBlockData(global, BlockGrass.GetRandomFlower(map));
+                this.Chunk.SetBlockData(global, BlockGrass.GetRandomFlower(map), invalidate: true);
             }
             else
             {
@@ -109,7 +109,7 @@ namespace Project1.Core.Towns.Terrain
                     return;
 
                 var selectedGlobal = candidates.SelectRandom(map.Random);
-                this.Chunk.SetBlockData(selectedGlobal, flowerData);
+                this.Chunk.SetBlockData(selectedGlobal, flowerData, invalidate: true);
             }
         }
 

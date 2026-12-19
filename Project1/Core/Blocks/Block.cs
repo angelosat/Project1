@@ -156,7 +156,7 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     internal virtual IEnumerable<Control> GetTooltipControls(MapView viewport, IntVec3 global, IntVec3 face)
     {
         var map = viewport.Map;
-        var cell = map.GetCell(global);
+        //var cell = map.GetCell(global);
         var chunk = map.GetChunk(global);
         var isMysterious = viewport.Settings.MysteriousBlocks && map.IsUndiscovered(global);
         yield return new LabelNew(isMysterious ? "Mysterious!" : this.LabelReadable);
@@ -183,7 +183,8 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         yield return new Label("BlockData: " + datastring + " (" + data.ToString() + ")");
         //yield return new Label("Variation: " + cell.Variation.ToString());
         yield return new Label("Variation: " + map.GetCellVariation(global).ToString());
-        yield return new Label("Orientation: " + cell.Orientation.ToString());
+        var orientation = chunk.GetOrientation(index);
+        yield return new Label("Orientation: " + orientation.ToString());
         //tooltip.Controls.Add(new Label("Face light: " + map.GetSunLight(global + face)) { Location = tooltip.Controls.BottomLeft });
         var light = map.GetLight(global + face, out var skylight, out var blocklight);
         yield return new Label($"Face sunlight: {skylight}");

@@ -56,11 +56,14 @@ class InteractionPlaceItemLogic : InteractionLogic
 {
     class Context : InteractionContext
     {
-        Cell _cachedCell;
-        internal Cell Cell => _cachedCell ??= this.Target.Map.GetCell(this.Target.Global.Below());
+        //Cell _cachedCell;
+        //internal Cell Cell => _cachedCell ??= this.Target.Map.GetCell(this.Target.Global.Below());
+        internal int CellIndex => this.Target.CellIndex.Value;
+        internal Chunk Chunk => field ??= this.Target.Chunk;
     }
     protected override InteractionContext CreateContextInt() => new Context();
-    public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Cell.IsSolid();
+    //public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Cell.IsSolid();
+    public override bool CanPerform(InteractionContext ctx) => ((Context)ctx).Chunk.IsSolid(((Context)ctx).CellIndex);
     public override bool CanFinish(InteractionContext ctx) => this.CanPerform(ctx);
     internal override void OnFinish(Interaction i)
     {

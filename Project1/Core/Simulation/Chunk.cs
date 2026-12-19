@@ -154,6 +154,13 @@ public sealed class Chunk : Inspectable
         return block.Block.GetChildren(orientation).Select(v => v + source);
     }
 
+    public float GetBlockHeight(int index, Vector3 blockCoords)
+    {
+        var block = this.GetBlockDef(index);
+        var data = this.GetBlockData(index);
+        return block.Block.GetHeight(data, blockCoords.X, blockCoords.Y);
+    }
+
     //internal bool IsOpaque(CellId cellIndex)
     //{
     //    var data = this.GetBlockData(cellIndex);
@@ -316,6 +323,7 @@ public sealed class Chunk : Inspectable
         this.Controllers.Add(new FloraController(this));
         this.Controllers.Add(new FlowerController(this));
         this.Controllers.Add(new GrassController(this));
+        Array.Fill(this.Materials, MaterialDefOf.Air);
     }
 
     Chunk(Vector2 pos)
@@ -492,7 +500,8 @@ public sealed class Chunk : Inspectable
     internal Block GetBlock(int cellIndex)
         => this.GetBlockDef(cellIndex).Block;
     //internal byte GetBlockData(CellId cellIndex) => this.Cells[cellIndex].BlockData;
-    internal byte GetBlockData(IntVec3Local local) => this.Cells[GetCellIndex(local)].BlockData;
+    //internal byte GetBlockData(IntVec3Local local) => this.Cells[GetCellIndex(local)].BlockData;
+    internal byte GetBlockData(IntVec3Local local) => this.GetBlockData(local.ToCellIndex());
     internal IBlockHealth GetBlockToken(IntVec3Local local) => this.BlockDamageSystem.GetBlockHealth(local);
 
     //internal int GetData(CellId cellIndex) => this.Cells[cellIndex].Data.Data;
@@ -574,10 +583,14 @@ public sealed class Chunk : Inspectable
         if (invalidate)
             this.InvalidateFinal(local);
     }
-    internal void SetBlockData(IntVec3Local local, byte blockData)
+    internal void SetBlockData(IntVec3Local local, byte blockData, bool invalidate = false)
     {
-        this.GetLocalCell(local).BlockData = blockData;
-        this.InvalidateFinal(local);
+        this.SetBlockData(local.ToCellIndex(), blockData);
+        if(invalidate)
+            this.InvalidateFinal(local);
+
+        //this.GetLocalCell(local).BlockData = blockData;
+        //this.InvalidateFinal(local);
     }
     //internal void SetBlockData(CellId cellIndex, byte blockData)
     //{

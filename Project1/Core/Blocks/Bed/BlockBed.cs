@@ -86,14 +86,14 @@ sealed class BlockBed : Block
     {
         return (data & 0x6) >> 1;
     }
-    public static void GetState(Cell cell, out Part part, out int orientation)
-    {
-        GetState(cell.BlockData, out part, out orientation);
-    }
-    public static void GetState(MapBase map, Vector3 global, out Part part, out int orientation)
-    {
-        GetState(map.GetCell(global), out part, out orientation);
-    }
+    //public static void GetState(Cell cell, out Part part, out int orientation)
+    //{
+    //    GetState(cell.BlockData, out part, out orientation);
+    //}
+    //public static void GetState(MapBase map, Vector3 global, out Part part, out int orientation)
+    //{
+    //    GetState(map.GetCell(global), out part, out orientation);
+    //}
     public static byte GetData(Part part, int orientation)
     {
         byte data = 0;

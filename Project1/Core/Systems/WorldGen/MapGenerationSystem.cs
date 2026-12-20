@@ -61,6 +61,7 @@ internal static class MapGenerationSystem
                     //coords.Z,
                     gradient[i]);
             }
+            chunk.UpdateHeightMap();
         }
         //chunk.UpdateHeightMap();
     }
@@ -120,9 +121,9 @@ internal static class MapGenerationSystem
                     //var cached = gradCache[chunk];
                     var cached = context.GradientCache[chunk];
                     //chunk.InitCells3(m, cached);
-                    swHeightmap.Start();
-                    chunk.UpdateHeightMap();
-                    swHeightmap.Stop();
+                    //swHeightmap.Start();
+                    //chunk.UpdateHeightMap();
+                    //swHeightmap.Stop();
                     swInit.Start();
                     InitializeChunk(context, chunk, m, cached);
                     swInit.Stop();
@@ -134,7 +135,6 @@ internal static class MapGenerationSystem
                 m.Generate(context, map);
                 swGenerate.Stop();
                 //swTotal.Stop();
-                $"{m} initialized in {swInit.ElapsedMilliseconds} ms".ToConsole();
                 $"{m} initialized in {swInit.ElapsedMilliseconds} ms".ToConsole();
                 $"{m} finalized in {swFinalize.ElapsedMilliseconds} ms".ToConsole();
                 $"{m} map-wide post-process in {swGenerate.ElapsedMilliseconds} ms".ToConsole();

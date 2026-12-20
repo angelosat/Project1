@@ -65,9 +65,9 @@ namespace Project1.Core.Networking
             var cell = r.ReadIntVec3();
             var resDef = r.ReadDef<ResourceDef>();
             var delta = r.ReadInt32();
-            map
-                .Query(cell).BlockEntity.GetComp<BlockResourcesComp>()
-                .SetValue(resDef, delta);
+            var blockentity = map.GetBlockEntity(cell);
+            blockentity.GetComp<BlockResourcesComp>()
+                       .SetValue(resDef, delta);
         }
         private static void SendResourceDelta(ResourceDeltaAppliedEvent e)
         {
@@ -105,9 +105,9 @@ namespace Project1.Core.Networking
             var cell = r.ReadIntVec3();
             var resDef = r.ReadDef<ResourceDef>();
             var delta = r.ReadInt32();
-            map
-                .Query(cell).BlockEntity.GetComp<BlockResourcesComp>()
-                .ApplyDelta(resDef, delta);
+            var blockentity = map.GetBlockEntity(cell);
+            blockentity.GetComp<BlockResourcesComp>()
+                       .ApplyDelta(resDef, delta);
         }
     }
 }

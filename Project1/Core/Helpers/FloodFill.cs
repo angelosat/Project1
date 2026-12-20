@@ -51,6 +51,67 @@ static public class FloodFill
     public static FloodFillResult FloodFillRegion(
         MapBase map,
         IntVec3 begin,
+        Func<Chunk, int, bool> isInterior)
+    {
+        var result = new FloodFillResult();
+
+        if (!map.TryGetAllInt(begin, out var chunk, out var index))
+            return result;
+
+        //if (!isInterior(startCell, begin))
+        if (!isInterior(chunk, index))
+                return result;
+
+        Queue<IntVec3> q = new();
+        q.Enqueue(begin);
+        result.Handled.Add(begin);
+        result.Interior.Add(begin);
+
+        while (q.Count > 0)
+        {
+            var current = q.Dequeue();
+
+            //foreach (var n in current.GetAdjacentLazy())
+            //{
+            for (int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
+            {
+                var n = current + IntVec3.AdjacentIntVec3[i];
+                if (!result.Handled.Add(n))
+                    continue;
+
+                // Outside map → invalid room
+                //if (!map.TryGetCell(n, out var ncell))
+                if (!map.TryGetAllInt(n, out var nChunk, out var nIndex))
+                {
+                    result.TouchedMapEdge = true;
+                    continue;
+                }
+
+                // Above height map → outdoors leak
+                if (map.IsAboveHeightMap(n))
+                {
+                    result.TouchedAboveHeight = true;
+                    continue;
+                }
+
+                //if (isInterior(ncell, n))
+                if (isInterior(nChunk, nIndex))
+                    {
+                    result.Interior.Add(n);
+                    q.Enqueue(n);
+                }
+                //else
+                //{
+                //    result.Edges.Add(n);
+                //}
+            }
+        }
+
+        return result;
+    }
+    public static FloodFillResult FloodFillRegion(
+        MapBase map,
+        IntVec3 begin,
         Func<Cell, IntVec3, bool> isInterior)
     {
         var result = new FloodFillResult();

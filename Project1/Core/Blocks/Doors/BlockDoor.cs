@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Construction;
 using Project1.Core.Graphics;
+using Project1.Core.Helpers;
 using Project1.Core.Legacy.Crafting;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
@@ -188,17 +189,20 @@ public sealed class BlockDoor : Block
         var chunk = map.GetChunk(global);
         foreach (var g in children)
         {
-            var cell = map.GetCell(g);
-            if (map.GetBlock(g) is not BlockDoor)
+            //var cell = map.GetCell(g);
+            var index = g.ToCellIndex();
+            var block = chunk.GetBlockDef(index);
+            if (block != BlockDefOf.Door)
                 throw new Exception();
-            var data = cell.BlockData;
+            //var data = cell.BlockData;
+            var data = chunk.GetBlockData(index);
             bool lastOpen = IsOpen(data);
             var open = !lastOpen;
             if (open)
-                cell.BlockData |= MaskOpen;
+                data |= MaskOpen;
             else
-                cell.BlockData ^= MaskOpen;
-
+                data ^= MaskOpen;
+            chunk.SetBlockData(index, data);
             //chunk.InvalidateSlice(g.Z); // this is called in invalidatecell right?
             chunk.InvalidateCell(g); // to update light
             $"[{map.Net}] door at {g} {(open ? "opened" : "closed")}".ToConsole();

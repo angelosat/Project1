@@ -491,17 +491,6 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
 
     public virtual bool IsValidPosition(MapBase map, IntVec3 global, int orientation) { return true; }
 
-    [Obsolete($"use {nameof(MapBase.SetBlock)}")]
-    public static void Place(Block block, MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
-    {
-        block.OnPlaced(map, global, material, data, variation, orientation, false);// notify);
-        var children = block.GetChildrenWithSource(global, orientation);
-        foreach (var (child, source) in children)
-            map.GetCell(child).Origin = source;
-
-        if (notify)
-            map.NotifyBlocksChanged(children.Select(c => c.global));
-    }
     
     internal virtual void GetPlacementPlan(MapBase map, IntVec3 global, int orientation, List<(IntVec3 global, byte data)> cellMutations, out BlockEntity entity)
     {

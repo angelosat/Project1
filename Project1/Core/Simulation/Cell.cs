@@ -142,27 +142,7 @@ public class Cell : Inspectable, ISlottable
         }
     }
 
-    public static IntVec3 GetOrigin(MapBase map, IntVec3 current)
-    {
-        var source = map.GetCell(current).Origin;
-        var handled = new HashSet<IntVec3>() { current };
-        while (source != IntVec3.Zero)
-        {
-            current += source;
-            if (handled.Contains(current))
-                throw new Exception("loop detected in cell sources");
-            handled.Add(current);
-            source = map.GetCell(current).Origin;
-        }
-        return current;
-    }
-
-    public IEnumerable<IntVec3> GetParts(IntVec3 global)
-    {
-        return this.Block.GetChildren(this.Orientation).Select(v => v + global);
-    }
-
-    //public Block Block = BlockDefOf.Air.Block; // 4 bytes
+    
     public Block Block
     {
         get => field;

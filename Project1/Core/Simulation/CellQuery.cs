@@ -8,7 +8,7 @@ namespace Project1.Core.Simulation
     public readonly struct CellQuery
     {
         private readonly Chunk _chunk;
-        private readonly CellId _cellIndex;
+        private readonly int _cellIndex;
         public readonly IntVec3 GetGlobal() => this.GetLocal().ToGlobal(this._chunk);
         public readonly IntVec3Local GetLocal() => Chunk.GetLocalFromIndex(this._cellIndex);
         //public readonly IntVec3Local Local;

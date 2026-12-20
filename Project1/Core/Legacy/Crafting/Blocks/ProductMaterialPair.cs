@@ -5,6 +5,7 @@ using Project1.Framework.Serialization;
 using Project1.Framework;
 using Project1.Core.Systems.Tools;
 using Project1.Core.Systems.Materials;
+using System.Diagnostics;
 
 namespace Project1.Core.Legacy.Crafting.Blocks
 {
@@ -54,10 +55,11 @@ namespace Project1.Core.Legacy.Crafting.Blocks
         }
         public void Place(MapBase map, IntVec3 global)
         {
+            throw new UnreachableException();
             var block = this.Block;
             var ori = this.Orientation;
             var mat = this.Material ?? MaterialDefOf.Air;
-            Block.Place(block, map, global, mat, this.Data, 0, ori, true);
+            //Block.Place(block, map, global, mat, this.Data, 0, ori, true);
         }
 
         internal void Save(SaveTag tag, string name)

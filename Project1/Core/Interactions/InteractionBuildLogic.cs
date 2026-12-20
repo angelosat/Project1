@@ -54,8 +54,7 @@ namespace Project1.Core.Interactions
             var args = comp.Args;
 
             MapEdit.Paint(MapEditContext.Simulation, map, [origin], args.BlockDef.Block, args.Material, 0, 0, args.Orientation);
-
-            if(map.Query(origin).BlockEntity is BlockEntity newBuilding)
+            if(map.GetBlockEntity(origin) is BlockEntity newBuilding)
                 newBuilding.GetComp<BlockBuildingComp>().SetIngredient(args.Refinement, args.Amount);
 
             //var edit = new MapEdit(map, MapEditContext.Simulation);

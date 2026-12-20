@@ -336,7 +336,7 @@ public sealed class InteractionTarget : Inspectable, ITooltippable, IContextable
         this.SlotID = slot.ID;
     }
 
-    public Cell Cell => this.Map.GetCell(this.Global);
+    //public Cell Cell => this.Map.GetCell(this.Global);
 
     public InteractionTarget Write(BinaryWriter w)
     {

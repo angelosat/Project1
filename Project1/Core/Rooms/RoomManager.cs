@@ -329,19 +329,19 @@ public sealed class RoomManager : TownComp
                 if (enclosed)
                     enclosedComponents++;
 
-                if (enclosed && roomsCreated < 20)
-                {
-                    int currentChunkIndex = component[0] / chunkVolume;
-                    int currentCellIndex = component[0] % chunkVolume;
-                    var startChunk = chunks[currentChunkIndex].Value;
+                //if (enclosed && roomsCreated < 20)
+                //{
+                //    //int currentChunkIndex = component[0] / chunkVolume;
+                //    //int currentCellIndex = component[0] % chunkVolume;
+                //    //var startChunk = chunks[currentChunkIndex].Value;
 
-                    var start = new IntVec3(
-                        startChunk.Start.X + (currentCellIndex & 15),
-                        startChunk.Start.Y + ((currentCellIndex >> 4) & 15),
-                        currentCellIndex >> 8);
+                //    //var start = new IntVec3(
+                //    //    startChunk.Start.X + (currentCellIndex & 15),
+                //    //    startChunk.Start.Y + ((currentCellIndex >> 4) & 15),
+                //    //    currentCellIndex >> 8);
 
-                    //$"[RoomScanDense] ENCLOSED Start: {start}, Interior: {component.Count}".ToConsole();
-                }
+                //    //$"[RoomScanDense] ENCLOSED Start: {start}, Interior: {component.Count}".ToConsole();
+                //}
                 
                 if (touchedMapEdge || touchedAboveHeight)
                     continue;
@@ -438,20 +438,24 @@ public sealed class RoomManager : TownComp
         }
     }
 
-    private Room TryCreateRoom(IntVec3 origin)
+    private Room? TryCreateRoom(IntVec3 origin)
     {
         var map = this.Map;
 
-        if (map.GetCell(origin) is not Cell cell)
+        //if (map.GetCell(origin) is not Cell cell)
+        //    return null;
+        if (!map.TryGetAllInt(origin, out var chunk, out var index))
             return null;
 
-        if (cell.IsRoomBorder || map.IsAboveHeightMap(origin))
+        var block = chunk.GetBlockDef(index);
+        if (block.Block.IsRoomBorder || map.IsAboveHeightMap(origin))
             return null;
 
         var result = FloodFill.FloodFillRegion(
             map,
             origin,
-            (cell, pos) => !cell.IsRoomBorder);
+            //(cell, pos) => !cell.IsRoomBorder);
+            (chunk, index) => !chunk.GetBlockDef(index).Block.IsRoomBorder);
 
         if (!result.IsEnclosed || !result.Interior.Contains(origin))
             return null;

@@ -29,7 +29,9 @@ namespace Project1.Core.Blocks
 
         public void Apply(MapBase map, Vector3 global)
         {
-            map.GetCell(global).BlockData = this.Data;
+            //map.GetCell(global).BlockData = this.Data;
+            map.TryGetAllInt(global, out var chunk, out var index);
+            chunk.SetBlockData(index, this.Data);
         }
         public void Apply(ref byte blockdata)
         {

@@ -8,34 +8,32 @@ using System.Collections.Generic;
 
 namespace Project1.Core.Simulation
 {
+    public record struct CellView(Chunk Chunk, int Index);
     public record MapQuery(MapBase Map, IntVec3 Global)
     {
         //readonly IntVec3Local Local = Global.ToLocal();
-        readonly CellId CellIndex = Chunk.GetCellIndex(Global);
+        readonly int CellIndex = Global.ToCellIndex();
         readonly Chunk Chunk = Map.GetChunk(Global);
         public Block Block => this.Chunk.GetBlock(this.CellIndex);
         public MaterialDef Material => this.Chunk.GetMaterial(this.CellIndex);
-        [Obsolete]
-        public Cell GetCell() => this.Map.GetCell(this.Global);
+   
         public IEnumerable<Entity> GetEntities() => this.Map.GetEntitiesAt(this.Global);
         
         public BlockEntity GetBlockEntity() => this.Map.GetBlockEntity(this.Global);
         public IEnumerable<(IntVec3 cell, byte data)> GetBlockFootprint()
         {
-            var cell = this.GetCell();
-            return cell.Block.GetFootprint(this.Map, this.Global, cell.Orientation);
+            //var cell = this.GetCell();
+            var block = this.Chunk.GetBlockDef(this.CellIndex);
+            var orientation = this.Chunk.GetOrientation(this.CellIndex);
+            return block.Block.GetFootprint(this.Map, this.Global, orientation);
         }
         public CellQuery CellQuery => new(this.Chunk, this.Global);
-        public MapQuerySnapshot ToSnapshot() 
-            => !this.Map.Contains(this.Global) ? 
-            default : 
-            new([.. this.GetEntities()], this.GetCell(), this.GetBlockEntity());
     }
     public record struct MapQuerySnapshot(List<Entity> Entities, Cell Cell, BlockEntity BlockEntity) { }
 
-    public record struct CellPositionData(IntVec3 Global)
-    {
-        public IntVec3Local Local = Global.ToLocal();
-        public CellId Index = Chunk.GetCellIndex(Global);
-    }
+    //public record struct CellPositionData(IntVec3 Global)
+    //{
+    //    public IntVec3Local Local = Global.ToLocal();
+    //    public CellId Index = Chunk.GetCellIndex(Global);
+    //}
 }

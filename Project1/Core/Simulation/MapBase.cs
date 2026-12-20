@@ -635,19 +635,14 @@ public abstract class MapBase : Inspectable
         var g = chunk.GetGradientAt(x - chunk.Start.X, y - chunk.Start.Y, z);
         return g;
     }
-    //public Cell GetCell(int x, int y, int z)
+   
+    //public virtual Cell GetCell(Vector3 global)
     //{
-    //    var chunk = this.GetChunk(x, y);
-    //    var cell = chunk[x - chunk.Start.X, y - chunk.Start.Y, z];
-    //    return cell;
+    //    var cell = global.ToCell();
+    //    if (this.TryGetChunk(cell, out var chunk))
+    //        return chunk[cell.X - chunk.Start.X, cell.Y - chunk.Start.Y, cell.Z];
+    //    return null;
     //}
-    public virtual Cell GetCell(Vector3 global)
-    {
-        var cell = global.ToCell();
-        if (this.TryGetChunk(cell, out var chunk))
-            return chunk[cell.X - chunk.Start.X, cell.Y - chunk.Start.Y, cell.Z];
-        return null;
-    }
     public Chunk GetChunk(Vector3 global)
     {
         if (this.TryGetChunk(global, out var chunk))
@@ -1568,12 +1563,6 @@ out int cellIndex)
             }
         var cellTargets = cube.Except(excluded).Select(c => new InteractionTarget(this, c));
         return [.. allTargets.Union(cellTargets)];
-    }
-
-    public MapQuerySnapshot Query(IntVec3 global)
-    {
-        var query = new MapQuery(this, global);
-        return query.ToSnapshot();
     }
     
     internal void EntityChangedCell(Entity entity, IntVec3 lastCell, IntVec3 nextCell)

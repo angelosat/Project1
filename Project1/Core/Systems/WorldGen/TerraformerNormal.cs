@@ -11,15 +11,18 @@ class TerraformerNormal : Terraformer
 
     readonly TerraformerProperty SoilDepthProp = new("Soil layer depth", .02f, 0, 1, .01f, "##0%"); // .5f;
 
+    internal override bool HasCellInitialization => true;
+
     public override IEnumerable<TerraformerProperty> GetAdjustableParameters()
     {
         yield return GroundAirThresholdProp;// = new TerraformerProperty("Ground ratio", this.GroundRatio, 0, 1, .01f, "##0%");
         yield return SoilDepthProp;// new TerraformerProperty("Soil thickness", this.SoilThickness, 0, 1, .01f, "##0%");
     }
 
-    public override void Initialize(MapGenerationContext context, Chunk chunk, int cell, int x, int y, int z, double gradient)
+    public override void Initialize(MapGenerationContext context, Chunk chunk, int cell, double gradient)
     {
         //var cellId = Chunk.GetCellIndex(x - chunk.Start.X, y - chunk.Start.Y, z);
+        var z = CellId.GetZ(cell);
         if (z == 0)
         {
             //c.Block = BlockDefOf.Stone.Block;

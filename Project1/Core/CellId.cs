@@ -21,6 +21,10 @@ public readonly record struct CellId(int Value)
             chunk.Start.X + (index & 15),
             chunk.Start.Y + ((index >> 4) & 15),
             index >> 8);
+
+    public static int GetZ(int index)
+        => index >> 8;
+
     //=> new(
     //    chunk.Start.X + index % Chunk.Size,
     //    chunk.Start.Y + index / Chunk.Size % Chunk.Size,

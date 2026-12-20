@@ -28,25 +28,25 @@ public abstract class Terraformer : ISaveable, ISerializable
         .AddColumn("reset", 16, m => IconButton.CreateSmall(Icon.Replace, m.ResetValue).ShowOnParentFocus(true).SetHoverText("Reset to default"));
 
     public TerraformerDef Def;
-
+    internal virtual bool HasCellInitialization => false;
     static Terraformer() { }
 
-    protected static int GetRandom(int seed, int min, int max)
-    {
-        var random = new Random(seed);
-        var r = random.NextDouble();
-        var val = min + (int)Math.Floor((max - min) * r);
-        return val;
-    }
+    //protected static int GetRandom(int seed, int min, int max)
+    //{
+    //    var random = new Random(seed);
+    //    var r = random.NextDouble();
+    //    var val = min + (int)Math.Floor((max - min) * r);
+    //    return val;
+    //}
 
-    protected static int GetRandom(byte[] seedArray, int x, int y, int z, int min, int max)
-    {
-        var seed = Generator.Perlin3D(x, y, z, 16, seedArray);
-        var random = new Random(seed.GetHashCode());
-        var r = random.NextDouble();
-        var val = min + (int)Math.Floor((max - min) * r);
-        return val;
-    }
+    //protected static int GetRandom(byte[] seedArray, int x, int y, int z, int min, int max)
+    //{
+    //    var seed = Generator.Perlin3D(x, y, z, 16, seedArray);
+    //    var random = new Random(seed.GetHashCode());
+    //    var r = random.NextDouble();
+    //    var val = min + (int)Math.Floor((max - min) * r);
+    //    return val;
+    //}
 
     protected virtual void LoadExtra(SaveTag tag) { }
 
@@ -72,7 +72,7 @@ public abstract class Terraformer : ISaveable, ISerializable
         box.AddControlsVertically(GuiTable);
         return box;
     }
-    public virtual void Initialize(MapGenerationContext context, Chunk chunk, int cell, int x, int y, int z, double g) { }
+    public virtual void Initialize(MapGenerationContext context, Chunk chunk, int cell, double g) { }
 
     public virtual void PrepareContext(MapGenerationContext context) { }
 

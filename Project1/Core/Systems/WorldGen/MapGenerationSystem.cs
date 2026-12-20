@@ -42,26 +42,27 @@ internal static class MapGenerationSystem
     }
     private static void InitializeChunk(
         MapGenerationContext context,
-    Chunk chunk,
-    Terraformer terraformer,
-    double[] gradient)
+        Chunk chunk,
+        Terraformer terraformer,
+        double[] gradient)
     {
-        for (int i = 0; i < Chunk.Volume; i++)
+        if (terraformer.HasCellInitialization)
         {
-            //var cell = chunk.Cells[i];
-            var coords = Chunk.GetLocalFromIndex(i);
+            for (int i = 0; i < Chunk.Volume; i++)
+            {
+                var coords = Chunk.GetLocalFromIndex(i);
 
-            terraformer.Initialize(
-                context,
-                chunk,
-                i,
-                chunk.Start.X + coords.X,
-                chunk.Start.Y + coords.Y,
-                coords.Z,
-                gradient[i]);
+                terraformer.Initialize(
+                    context,
+                    chunk,
+                    i,
+                    //chunk.Start.X + coords.X,
+                    //chunk.Start.Y + coords.Y,
+                    //coords.Z,
+                    gradient[i]);
+            }
         }
-
-        chunk.UpdateHeightMap();
+        //chunk.UpdateHeightMap();
     }
     public static IEnumerable<(string Label, Action Action)> GetGenerationTasks(StaticMap map)
     {
@@ -98,27 +99,64 @@ internal static class MapGenerationSystem
             $"chunks initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
         }
         );
-
+        var swInit = new Stopwatch();
+        var swHeightmap = new Stopwatch();
+        var swFinalize = new Stopwatch();
+        var swGenerate = new Stopwatch();
+        //var swTotal = new Stopwatch();
         foreach (var m in mutatorlist)
         {
+
             yield return ("Applying " + m.Def.LabelReadable, () =>
             {
                 watch.Restart();
+                swHeightmap.Reset();
+                swInit.Reset();
+                swFinalize.Reset();
+                swGenerate.Reset();
+                //swTotal.Restart();
                 foreach (var chunk in map.ActiveChunks.Values)
                 {
                     //var cached = gradCache[chunk];
                     var cached = context.GradientCache[chunk];
                     //chunk.InitCells3(m, cached);
+                    swHeightmap.Start();
+                    chunk.UpdateHeightMap();
+                    swHeightmap.Stop();
+                    swInit.Start();
                     InitializeChunk(context, chunk, m, cached);
+                    swInit.Stop();
+                    swFinalize.Start();
                     m.Finally(context, chunk);
+                    swFinalize.Stop();
                 }
+                swGenerate.Start();
                 m.Generate(context, map);
-                watch.Stop();
+                swGenerate.Stop();
+                //swTotal.Stop();
+                $"{m} initialized in {swInit.ElapsedMilliseconds} ms".ToConsole();
+                $"{m} initialized in {swInit.ElapsedMilliseconds} ms".ToConsole();
+                $"{m} finalized in {swFinalize.ElapsedMilliseconds} ms".ToConsole();
+                $"{m} map-wide post-process in {swGenerate.ElapsedMilliseconds} ms".ToConsole();
+                //$"{m} finished in {swTotal.ElapsedMilliseconds} ms".ToConsole();
 
+                watch.Stop();
                 $"{m} finished in {watch.ElapsedMilliseconds} ms".ToConsole();
             }
             );
+
         }
+        yield return ("Updating heightmap", () =>
+        {
+            watch.Restart();
+            foreach(var chunk in map.ActiveChunks.Values)
+            {
+                chunk.FlushDirtyHeightmapColumns();
+            }
+            watch.Stop();
+            $"dirty heightmap columns flushed in {watch.ElapsedMilliseconds} ms".ToConsole();
+        }
+        );
 
         yield return ("Post processing chunks???", () =>
         {

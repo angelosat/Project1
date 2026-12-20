@@ -21,8 +21,9 @@ namespace Project1.Core.Systems.WorldGen
         {
             this.LandLevel = MapBase.MaxHeight / 2;
         }
-        public override void Initialize(MapGenerationContext context, Chunk chunk, int cell, int x, int y, int z, double g)
+        public override void Initialize(MapGenerationContext context, Chunk chunk, int cell, double g)
         {
+            var z = CellId.GetZ(cell);
             if (z > this.LandLevel)
             {
                 chunk.SetBlock(cell, BlockDefOf.Air);

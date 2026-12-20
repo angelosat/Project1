@@ -41,12 +41,12 @@ class PerlinWormGenerator : Terraformer
                     seedBytes,
                     seedBytes2);
                 foreach (var segment in worm.GetBoxes())
-                    this.Carve(map, segment);
+                    Carve(map, segment);
             }
         }
     }
 
-    void Carve(MapBase map, BoundingBox bbox)
+    static void Carve(MapBase map, BoundingBox bbox)
     {
         foreach (var current in bbox.GetBox()) // TODO optimize without an enumerable
         {
@@ -60,7 +60,8 @@ class PerlinWormGenerator : Terraformer
                  block == BlockDefOf.Fluid
                  )
                 continue;
-            chunk.SetBlock(index, BlockDefOf.Air);
+            //chunk.SetBlock(index, BlockDefOf.Air);
+            MapMutationSystem.RemoveBlock(chunk, index);
         }
     }
 

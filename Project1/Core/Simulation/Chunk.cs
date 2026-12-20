@@ -1653,6 +1653,27 @@ public sealed class Chunk : Inspectable
             this.UpdateHeightMapColumnWithLightSmart(pos.X, pos.Y);
         this.DirtyHeightmapColumns.Clear();
     }
+    public static int FlushedColumnsCount;
+    public void FlushDirtyHeightmapColumns()
+    {
+        if (this.DirtyHeightmapColumns.Count == 0)
+            return;
+        FlushedColumnsCount = this.DirtyHeightmapColumns.Count;
+        foreach (var pos in this.DirtyHeightmapColumns)
+            this.UpdateHeightMapColumn(pos.X, pos.Y, false);
+
+        this.DirtyHeightmapColumns.Clear();
+        $"chunk:{this.MapCoords} flushed {FlushedColumnsCount} dirty heightmap columns".ToConsole();
+    }
+    public void InvalidateHeightmapIfTopmost(int x, int y, int z)
+    {
+        if (this.GetHeightMap(x, y) == z)
+            this.MarkHeightmapDirty(x, y);
+    }
+    public void MarkHeightmapDirty(int localx, int localy)
+    {
+        this.DirtyHeightmapColumns.Add(new IntVec2(localx, localy));
+    }
 
     public void Tick()
     {

@@ -58,7 +58,7 @@ public sealed class Chunk : Inspectable
     internal void SetVariation(int index, int value)
         => this.SetCellValue(index, _variation, value);
 
-    internal void SetLuminance(CellId index, byte value)
+    internal void SetLuminance(int index, byte value)
         => this.SetCellValue(index, _luminance, value);
 
     internal void SetBlockData(int index, byte value)
@@ -74,6 +74,13 @@ public sealed class Chunk : Inspectable
 
     internal void SetValid(CellId index, bool value)
         => this.SetCellValue(index, _valid, value ? 1 : 0);
+
+    private static int EncodeOriginOffset(int value)
+    => value == -1 ? 3 : value;
+
+    private static int DecodeOriginOffset(int value)
+        => value == 3 ? -1 : value;
+
     internal void SetOrigin(int index, IntVec3 origin)
     {
         if (origin.X < -1 || origin.X > 1 ||
@@ -81,40 +88,35 @@ public sealed class Chunk : Inspectable
             origin.Z < -1 || origin.Z > 1)
             throw new ArgumentOutOfRangeException(nameof(origin));
 
-        var data = new BitVector32(this.CellData[index]);
+        int data = this.CellData[index];
 
-        if (data[_originx] == origin.X &&
-            data[_originy] == origin.Y &&
-            data[_originz] == origin.Z)
+        if (((data >> _originx.Offset) & _originx.Mask) == EncodeOriginOffset(origin.X) &&
+            ((data >> _originy.Offset) & _originy.Mask) == EncodeOriginOffset(origin.Y) &&
+            ((data >> _originz.Offset) & _originz.Mask) == EncodeOriginOffset(origin.Z))
             return;
 
-        data[_originx] = origin.X;
-        data[_originy] = origin.Y;
-        data[_originz] = origin.Z;
+        var bits = new BitVector32(data);
+        bits[_originx] = origin.X;
+        bits[_originy] = origin.Y;
+        bits[_originz] = origin.Z;
 
-        this.CellData[index] = data.Data;
+        this.CellData[index] = bits.Data;
     }
-    internal void SetOriginOld(int index, IntVec3 origin)
+
+    internal IntVec3 GetOriginOffset(int index)
     {
-        var data = new BitVector32(this.CellData[index]);
+        int data = this.CellData[index];
 
-        if (data[_originx] == origin.X &&
-            data[_originy] == origin.Y &&
-            data[_originz] == origin.Z)
-            return;
-
-        data[_originx] = origin.X;
-        data[_originy] = origin.Y;
-        data[_originz] = origin.Z;
-
-        this.CellData[index] = data.Data;
-        //this.InvalidateFinal(GetLocalFromIndex(index));
+        return new IntVec3(
+            DecodeOriginOffset((data >> _originx.Offset) & _originx.Mask),
+            DecodeOriginOffset((data >> _originy.Offset) & _originy.Mask),
+            DecodeOriginOffset((data >> _originz.Offset) & _originz.Mask));
     }
-    internal bool GetValid(CellId index)
-    => new BitVector32(this.CellData[index])[_valid] == 1;
 
-    //internal bool GetDiscovered(CellId index)
-    //    => new BitVector32(this.CellData[index])[_discovered] == 1;
+
+    internal bool GetValid(CellId index)
+        => new BitVector32(this.CellData[index])[_valid] == 1;
+
     internal bool GetDiscovered(int index)
         => (this.CellData[index] & _discoveredMask) != 0;
 
@@ -127,8 +129,6 @@ public sealed class Chunk : Inspectable
     internal byte GetLuminance(int index)
         => (byte)new BitVector32(this.CellData[index])[_luminance];
 
-    //internal byte GetBlockData(CellId index)
-    //    => (byte)new BitVector32(this.CellData[index])[_blockData];
     internal byte GetBlockData(int index)
     => (byte)((this.CellData[index] >> _blockData.Offset) & _blockData.Mask);
 
@@ -142,18 +142,7 @@ public sealed class Chunk : Inspectable
     internal void SetHitPoints(int index, int value)
         => this.SetDamage(index, Cell.HitPointsMax - value);
 
-    private static int DecodeOriginOffset(int value)
-        => value == 3 ? -1 : value;
     
-    internal IntVec3 GetOriginOffset(int index)
-    {
-        var data = new BitVector32(this.CellData[index]);
-
-        return new IntVec3(
-            DecodeOriginOffset(data[_originx]),
-            DecodeOriginOffset(data[_originy]),
-            DecodeOriginOffset(data[_originz]));
-    }
     //internal IntVec3 GetOriginOffset(int index)
     //{
     //    var data = new BitVector32(this.CellData[index]);
@@ -1258,8 +1247,7 @@ public sealed class Chunk : Inspectable
         //int n = 0;
         for (int n = 0; n < Volume; n++)
         {
-            //byte light = (byte)((this.Light[n].Sky << 4) + this.Light[n++].Block);
-            byte light = (byte)((this.SkyLight[n] << 4) + this.BlockLight[n++]);
+            byte light = (byte)((this.SkyLight[n] << 4) + this.BlockLight[n]);
             lightTag.Add(new SaveTag(SaveTag.Types.Byte, "", light));
         }
 

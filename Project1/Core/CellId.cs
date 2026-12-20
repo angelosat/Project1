@@ -17,11 +17,13 @@ public readonly record struct CellId(int Value)
     public IntVec3 GetGlobal(Chunk chunk) => Local.ToGlobal(chunk);
 
     public static IntVec3 ToGlobal(int index, Chunk chunk)
-        => new(
-            chunk.Start.X + index % Chunk.Size,
-            chunk.Start.Y + index / Chunk.Size % Chunk.Size,
-            index / Chunk.SizeSquared);
-    //chunk.Start.X + index / Chunk.SizeSquared, 
-    //        chunk.Start.Y + index / Chunk.Size % Chunk.Size, 
-    //        index % Chunk.Size);
+        => new (
+            chunk.Start.X + (index & 15),
+            chunk.Start.Y + ((index >> 4) & 15),
+            index >> 8);
+    //=> new(
+    //    chunk.Start.X + index % Chunk.Size,
+    //    chunk.Start.Y + index / Chunk.Size % Chunk.Size,
+    //    index / Chunk.SizeSquared);
+
 }

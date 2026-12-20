@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Project1.Core.Systems.WorldGen;
 
@@ -100,43 +101,44 @@ internal static class MapGenerationSystem
             $"chunks initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
         }
         );
-        var swInit = new Stopwatch();
-        var swHeightmap = new Stopwatch();
-        var swFinalize = new Stopwatch();
+        //var swInit = new Stopwatch();
+        //var swHeightmap = new Stopwatch();
+        //var swFinalize = new Stopwatch();
         var swGenerate = new Stopwatch();
-        //var swTotal = new Stopwatch();
         foreach (var m in mutatorlist)
         {
 
             yield return ("Applying " + m.Def.LabelReadable, () =>
             {
                 watch.Restart();
-                swHeightmap.Reset();
-                swInit.Reset();
-                swFinalize.Reset();
+                //swHeightmap.Reset();
+                //swInit.Reset();
+                //swFinalize.Reset();
                 swGenerate.Reset();
                 //swTotal.Restart();
-                foreach (var chunk in map.ActiveChunks.Values)
+                Parallel.ForEach(map.ActiveChunks.Values, chunk =>
                 {
-                    //var cached = gradCache[chunk];
                     var cached = context.GradientCache[chunk];
-                    //chunk.InitCells3(m, cached);
-                    //swHeightmap.Start();
-                    //chunk.UpdateHeightMap();
-                    //swHeightmap.Stop();
-                    swInit.Start();
                     InitializeChunk(context, chunk, m, cached);
-                    swInit.Stop();
-                    swFinalize.Start();
                     m.Finally(context, chunk);
-                    swFinalize.Stop();
-                }
+                });
+                //foreach (var chunk in map.ActiveChunks.Values)
+                //{
+                    
+                //    var cached = context.GradientCache[chunk];
+                //    swInit.Start();
+                //    InitializeChunk(context, chunk, m, cached);
+                //    swInit.Stop();
+                //    swFinalize.Start();
+                //    m.Finally(context, chunk);
+                //    swFinalize.Stop();
+                //}
                 swGenerate.Start();
                 m.Generate(context, map);
                 swGenerate.Stop();
                 //swTotal.Stop();
-                $"{m} initialized in {swInit.ElapsedMilliseconds} ms".ToConsole();
-                $"{m} finalized in {swFinalize.ElapsedMilliseconds} ms".ToConsole();
+                //$"{m} initialized in {swInit.ElapsedMilliseconds} ms".ToConsole();
+                //$"{m} finalized in {swFinalize.ElapsedMilliseconds} ms".ToConsole();
                 $"{m} map-wide post-process in {swGenerate.ElapsedMilliseconds} ms".ToConsole();
                 //$"{m} finished in {swTotal.ElapsedMilliseconds} ms".ToConsole();
 

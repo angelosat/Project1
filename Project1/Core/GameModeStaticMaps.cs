@@ -12,6 +12,7 @@ using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -143,11 +144,37 @@ sealed class GameModeStaticMaps : GameMode
                 var first = pl.PendingChunks.First();
                 pl.PendingChunks.Remove(first.Key);
                 pl.SentChunks.Add(first.Key);
-
                 PacketChunk.Send(server, first.Key.map, first.Value, pl);
             }
         }
     }
+    //private void SendPendingChunks(Server server)
+    //{
+    //    foreach (var pl in server.Players.GetList())
+    //    {
+    //        if (pl.SentChunks.Count > 0)
+    //            continue;
+
+    //        if (pl.PendingChunks.Count == 0)
+    //            continue;
+    //        var first = pl.PendingChunks.First();
+    //        var pending = pl.PendingChunks;
+    //        var batch = pending.Take(3).ToArray();
+
+    //        var chunkData = new List<byte[]>(batch.Length);
+
+    //        foreach (var item in batch)
+    //        {
+    //            pl.SentChunks.Add(item.Key);
+    //            pending.Remove(item.Key);
+    //            chunkData.Add(item.Value);
+    //        }
+
+    //        PacketChunk.Send(server, first.Key.map, chunkData, pl);
+
+    //        //("sending " + batch.Length + " chunks").ToConsole();
+    //    }
+    //}
     //private void SendPendingChunks(Server server)
     //{
     //    foreach (var pl in server.Players?.GetList())

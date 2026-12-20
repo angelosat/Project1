@@ -742,7 +742,7 @@ public sealed class Client : NetEndpoint
     public HashSet<(MapId mapid, Vector2 chunkCoords)> ChunkRequestsNew = new();
     private ulong lasttickreceived;
 
-    public void ReceiveChunk(MapId mapid, Chunk chunk)
+    public void ChunkReceived(MapId mapid, Chunk chunk)
     {
         this.ChunkRequestsNew.Remove((mapid, chunk.MapCoords));
 

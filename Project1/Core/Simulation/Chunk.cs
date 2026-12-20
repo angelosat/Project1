@@ -15,6 +15,7 @@ using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
@@ -276,7 +277,8 @@ public sealed class Chunk : Inspectable
 
     readonly BlockDamageSystem BlockDamageSystem;
 
-    readonly Dictionary<IntVec3, BlockEntity> BlockEntitiesByPosition = [];
+    readonly Dictionary<IntVec3, BlockEntity> BlockEntitiesByOrigin = [];
+    readonly Dictionary<IntVec3, IntVec3> BlockEntitiesByPosition = [];
 
     readonly HashSet<PositionQuery> CellsToValidate = [];
 
@@ -948,7 +950,7 @@ public sealed class Chunk : Inspectable
     {
         foreach (var obj in this.Entities)
             obj.DrawInterface(sb, viewport);
-        foreach (var blockentity in this.BlockEntitiesByPosition)
+        foreach (var blockentity in this.BlockEntitiesByOrigin)
             blockentity.Value.DrawUI(sb, viewport, blockentity.Key.ToGlobal(this));
         this.DrawBlockTokens(sb, viewport);
     }
@@ -1042,12 +1044,19 @@ public sealed class Chunk : Inspectable
         }
     }
 
+    //public IEnumerable<(IntVec3Local local, BlockEntity entity)> GetBlockEntitiesByPosition()
+    //{
+    //    foreach (var be in this.BlockEntitiesByOrigin)
+    //        yield return (be.Key, be.Value);
+    //}
     public IEnumerable<(IntVec3Local local, BlockEntity entity)> GetBlockEntitiesByPosition()
     {
         foreach (var be in this.BlockEntitiesByPosition)
-            yield return (be.Key, be.Value);
+        {
+            if (this.TryGetBlockEntity(be.Key, out var entity))
+                yield return (be.Key, entity);
+        }
     }
-
     public byte GetBlockLight(IntVec3Local local)
     => this.GetBlockLight(local.X, local.Y, local.Z);
 
@@ -1280,10 +1289,20 @@ public sealed class Chunk : Inspectable
         return chunktag;
     }
 
+    //public void SetBlockEntity(BlockEntity entity, IntVec3 local)
+    //{
+    //    entity.Map = this.Map;
+    //    this.BlockEntitiesByPosition[local] = entity;
+    //}
     public void SetBlockEntity(BlockEntity entity, IntVec3 local)
     {
         entity.Map = this.Map;
-        this.BlockEntitiesByPosition[local] = entity;
+
+        var origin = entity.OriginGlobal;
+        this.BlockEntitiesByPosition[local] = origin;
+
+        if (this.Contains(origin))
+            this.BlockEntitiesByOrigin[origin] = entity;
     }
     public void SetBlockLight(IntVec3Local local, byte value)
     {
@@ -1346,15 +1365,22 @@ public sealed class Chunk : Inspectable
         return text.Remove(text.Length - 1);
     }
 
+    //public bool TryGetBlockEntity(IntVec3 local, out BlockEntity entity)
+    //{
+    //    return this.BlockEntitiesByOrigin.TryGetValue(local, out entity);
+    //}
     public bool TryGetBlockEntity(IntVec3 local, out BlockEntity entity)
     {
-        return this.BlockEntitiesByPosition.TryGetValue(local, out entity);
-    }
+        entity = null;
 
-    //public bool TryGetCachedLight(IntVec3Local local, out LightToken token)
-    //{
-    //    return this.LightCache.TryGetValue(local, out token);
-    //}
+        if (!this.BlockEntitiesByPosition.TryGetValue(local, out var origin))
+            return false;
+
+        if (!this.Map.TryGetChunk(origin, out var ownerChunk))
+            return false;
+
+        return ownerChunk.BlockEntitiesByOrigin.TryGetValue(origin, out entity);
+    }
     public bool TryGetCachedLight(int cellId, out LightToken token)
     {
         return this.LightCache.TryGetValue(cellId, out token);
@@ -1403,16 +1429,35 @@ public sealed class Chunk : Inspectable
         sunlight = chunk.GetSkylight(x, y, global.Z);
         return true;
     }
+    //public bool TryRemoveBlockEntity(IntVec3 local, out BlockEntity entity)
+    //{
+    //    if (this.BlockEntitiesByOrigin.TryGetValue(local, out entity))
+    //    {
+    //        foreach (var cell in entity.CellsOccupied)
+    //            this.BlockEntitiesByOrigin.Remove(cell.ToLocal());
+    //    }
+    //    return entity is not null;
+    //}
     public bool TryRemoveBlockEntity(IntVec3 local, out BlockEntity entity)
     {
-        if (this.BlockEntitiesByPosition.TryGetValue(local, out entity))
-        {
-            foreach (var cell in entity.CellsOccupied)
-                this.BlockEntitiesByPosition.Remove(cell.ToLocal());
-        }
-        return entity is not null;
-    }
+        entity = null;
 
+        if (!this.BlockEntitiesByPosition.TryGetValue(local, out var origin))
+            return false;
+
+        if (!this.Map.TryGetChunk(origin, out var ownerChunk))
+            return false;
+
+        if (!ownerChunk.BlockEntitiesByOrigin.TryGetValue(origin, out entity))
+            return false;
+
+        this.BlockEntitiesByPosition.Remove(local);
+
+        if (local.ToGlobal(this) == origin)
+            ownerChunk.BlockEntitiesByOrigin.Remove(origin);
+
+        return true;
+    }
     public void UpdateHeightMap()
     {
         for (int j = 0; j < Size; j++)
@@ -1564,7 +1609,9 @@ public sealed class Chunk : Inspectable
         //$"[chunk:{this.MapCoords}] {slicesBuilt} slices built in {sw.ElapsedMilliseconds} ms".ToConsole();
     }
 
-    public IEnumerable<BlockEntity> BlockEntities => this.BlockEntitiesByPosition.Values.Distinct();
+    //public IEnumerable<BlockEntity> BlockEntities => this.BlockEntitiesByOrigin.Values.Distinct();
+    public IEnumerable<BlockEntity> BlockEntities =>
+        this.BlockEntitiesByOrigin.Values;
 
     static public IEnumerable<IntVec2> Columns
     {
@@ -1692,12 +1739,16 @@ public sealed class Chunk : Inspectable
     void TickBlockTokens()
         => this.BlockDamageSystem.Tick();
 
+    //private void TickBlockEntities()
+    //{
+    //    foreach (var blockentity in this.BlockEntitiesByOrigin.ToList())
+    //        blockentity.Value.Tick(this.Map, blockentity.Key.ToGlobal(this));
+    //}
     private void TickBlockEntities()
     {
-        foreach (var blockentity in this.BlockEntitiesByPosition.ToList())
-            blockentity.Value.Tick(this.Map, blockentity.Key.ToGlobal(this));
+        foreach (var blockentity in this.BlockEntitiesByOrigin.Values.ToList())
+            blockentity.Tick(this.Map, blockentity.OriginGlobal);
     }
-
     private void TickEntities()
     {
         var objectList = this.Entities.ToArray();
@@ -1765,18 +1816,35 @@ public sealed class Chunk : Inspectable
         return directory + GetFilename(this.MapCoords);
     }
 
-    private Dictionary<BlockEntity, List<IntVec3>> GetDistinctBlockEntities()
+    //private Dictionary<BlockEntity, List<IntVec3>> GetDistinctBlockEntities()
+    //{
+    //    var distinct = new Dictionary<BlockEntity, List<IntVec3>>();
+    //    foreach (var ent in this.BlockEntitiesByOrigin)
+    //    {
+    //        if (!distinct.TryGetValue(ent.Value, out var existing))
+    //        {
+    //            existing = new List<IntVec3>();
+    //            distinct.Add(ent.Value, existing);
+    //        }
+    //        existing.Add(ent.Key);
+    //    }
+    //    return distinct;
+    //}
+    private Dictionary<IntVec3, List<IntVec3>> GetDistinctBlockEntities()
     {
-        var distinct = new Dictionary<BlockEntity, List<IntVec3>>();
-        foreach (var ent in this.BlockEntitiesByPosition)
+        var distinct = new Dictionary<IntVec3, List<IntVec3>>();
+
+        foreach (var (local, origin) in this.BlockEntitiesByPosition)
         {
-            if (!distinct.TryGetValue(ent.Value, out var existing))
+            if (!distinct.TryGetValue(origin, out var positions))
             {
-                existing = new List<IntVec3>();
-                distinct.Add(ent.Value, existing);
+                positions = [];
+                distinct.Add(origin, positions);
             }
-            existing.Add(ent.Key);
+
+            positions.Add(local);
         }
+
         return distinct;
     }
 
@@ -1800,116 +1868,230 @@ public sealed class Chunk : Inspectable
         }
         return chunk;
     }
-
     private SaveTag SaveBlockEntitiesDistinct()
     {
         var blockEntitiesTag = new SaveTag(SaveTag.Types.List, "BlockEntities", SaveTag.Types.Compound);
         var distinct = this.GetDistinctBlockEntities();
+
         foreach (var ent in distinct)
         {
             var tag = new SaveTag(SaveTag.Types.Compound, "");
-            var origin = ent.Key.OriginGlobal;
+            var origin = ent.Key;
+
             origin.Save(tag, "OriginGlobal");
 
-            if (this.Contains(origin)) // ONLY SAVE BLOCKENTITY IF THE ORIGIN IS IN THIS CHUNK
+            if (this.Contains(origin))
             {
-                var entitysavetag = ent.Key.Save("Entity");
-                if (entitysavetag is not null)
-                    tag.Add(entitysavetag);
+                if (this.BlockEntitiesByOrigin.TryGetValue(origin, out var entity))
+                {
+                    var entitySaveTag = entity.Save("Entity");
+                    if (entitySaveTag is not null)
+                        tag.Add(entitySaveTag);
+                }
             }
             else
-                tag.Add(ent.Value.Save("PositionsLocal")); // all local positions where the entity is occupying (NOT INCLUDING POSITIONS IN NEIGHBORING CHUNKS)
-            blockEntitiesTag.Add(tag); // the block entity is saved ONCE in the chunk the origin is contained, and all occupied cells are saved with it (global positions)
-                                       // secondary blockentity positions save only the global origin position and retrieve the blockentity on chunk load,
-                                       // or if the origin chunk hasn't loaded yet, when it loads it registers the blockentity using the saved occupiedcells in the blockentity class
+            {
+                tag.Add(ent.Value.Save("PositionsLocal"));
+            }
+
+            blockEntitiesTag.Add(tag);
         }
+
         return blockEntitiesTag;
     }
+    //private SaveTag SaveBlockEntitiesDistinct()
+    //{
+    //    var blockEntitiesTag = new SaveTag(SaveTag.Types.List, "BlockEntities", SaveTag.Types.Compound);
+    //    var distinct = this.GetDistinctBlockEntities();
+    //    foreach (var ent in distinct)
+    //    {
+    //        var tag = new SaveTag(SaveTag.Types.Compound, "");
+    //        var origin = ent.Key.OriginGlobal;
+    //        origin.Save(tag, "OriginGlobal");
 
+    //        if (this.Contains(origin)) // ONLY SAVE BLOCKENTITY IF THE ORIGIN IS IN THIS CHUNK
+    //        {
+    //            var entitysavetag = ent.Key.Save("Entity");
+    //            if (entitysavetag is not null)
+    //                tag.Add(entitysavetag);
+    //        }
+    //        else
+    //            tag.Add(ent.Value.Save("PositionsLocal")); // all local positions where the entity is occupying (NOT INCLUDING POSITIONS IN NEIGHBORING CHUNKS)
+    //        blockEntitiesTag.Add(tag); // the block entity is saved ONCE in the chunk the origin is contained, and all occupied cells are saved with it (global positions)
+    //                                   // secondary blockentity positions save only the global origin position and retrieve the blockentity on chunk load,
+    //                                   // or if the origin chunk hasn't loaded yet, when it loads it registers the blockentity using the saved occupiedcells in the blockentity class
+    //    }
+    //    return blockEntitiesTag;
+    //}
     private void LoadBlockEntitiesDistinct(SaveTag chunktag)
     {
-        if (chunktag.TryGetTag("BlockEntities", out var blentitiesjTag))
-            foreach (SaveTag tag in blentitiesjTag.Value as List<SaveTag>)
+        if (chunktag.TryGetTag("BlockEntities", out var blockEntitiesTag))
+        {
+            foreach (SaveTag tag in blockEntitiesTag.Value as List<SaveTag>)
             {
                 var origin = tag.LoadIntVec3("OriginGlobal");
 
                 if (this.Contains(origin))
                 {
                     var entity = BlockEntity.Create(tag["Entity"]);
+                    entity.Map = this.Map;
+
+                    this.BlockEntitiesByOrigin[origin] = entity;
 
                     foreach (var global in entity.CellsOccupied)
                     {
                         if (this.Contains(global))
-                            this.SetBlockEntity(entity, global.ToLocal()); // TODO add chunk in map before finishing loading??
-                        else
-                        {
-                            if (this.Map.TryGetChunk(global, out var nchunk))
-                                nchunk.SetBlockEntity(entity, global.ToLocal());
-                        }
+                            this.BlockEntitiesByPosition[global.ToLocal()] = origin;
                     }
                 }
                 else
                 {
                     var positions = tag["PositionsLocal"].LoadListVector3();
 
-                    if (this.Map.TryGetBlockEntity(origin, out var entity))
-                    {
-                        foreach (var local in positions)
-                            this.BlockEntitiesByPosition[local] = entity;
-                    }
+                    foreach (var local in positions)
+                        this.BlockEntitiesByPosition[local] = origin;
                 }
-            }
-    }
-
-    private void WriteBlockEntitiesDistinct(IDataWriter w)
-    {
-        var distinct = this.GetDistinctBlockEntities();
-        w.Write(distinct.Count);
-        foreach (var ent in distinct)
-        {
-            var entity = ent.Key;
-            w.Write(entity.OriginGlobal);
-            if (this.Contains(entity.OriginGlobal))
-            {
-                ent.Key.Write(w);
-            }
-            else
-            {
-                w.Write(ent.Value); // if this chunk doesnt contain the blockentity origin, only write the local cells that the blockentity appears in
             }
         }
     }
+    //private void LoadBlockEntitiesDistinct(SaveTag chunktag)
+    //{
+    //    if (chunktag.TryGetTag("BlockEntities", out var blentitiesjTag))
+    //        foreach (SaveTag tag in blentitiesjTag.Value as List<SaveTag>)
+    //        {
+    //            var origin = tag.LoadIntVec3("OriginGlobal");
 
+    //            if (this.Contains(origin))
+    //            {
+    //                var entity = BlockEntity.Create(tag["Entity"]);
+
+    //                foreach (var global in entity.CellsOccupied)
+    //                {
+    //                    if (this.Contains(global))
+    //                        this.SetBlockEntity(entity, global.ToLocal()); // TODO add chunk in map before finishing loading??
+    //                    else
+    //                    {
+    //                        if (this.Map.TryGetChunk(global, out var nchunk))
+    //                            nchunk.SetBlockEntity(entity, global.ToLocal());
+    //                    }
+    //                }
+    //            }
+    //            else
+    //            {
+    //                var positions = tag["PositionsLocal"].LoadListVector3();
+
+    //                if (this.Map.TryGetBlockEntity(origin, out var entity))
+    //                {
+    //                    foreach (var local in positions)
+    //                        this.BlockEntitiesByOrigin[local] = entity;
+    //                }
+    //            }
+    //        }
+    //}
+
+    //private void WriteBlockEntitiesDistinct(IDataWriter w)
+    //{
+    //    var distinct = this.GetDistinctBlockEntities();
+    //    w.Write(distinct.Count);
+    //    foreach (var ent in distinct)
+    //    {
+    //        var entity = ent.Key;
+    //        w.Write(entity.OriginGlobal);
+    //        if (this.Contains(entity.OriginGlobal))
+    //        {
+    //            ent.Key.Write(w);
+    //        }
+    //        else
+    //        {
+    //            w.Write(ent.Value); // if this chunk doesnt contain the blockentity origin, only write the local cells that the blockentity appears in
+    //        }
+    //    }
+    //}
+    private void WriteBlockEntitiesDistinct(IDataWriter w)
+    {
+        var distinct = this.GetDistinctBlockEntities();
+
+        w.Write(distinct.Count);
+
+        foreach (var ent in distinct)
+        {
+            var origin = ent.Key;
+            w.Write(origin);
+
+            if (this.Contains(origin))
+            {
+                if (!this.BlockEntitiesByOrigin.TryGetValue(origin, out var entity))
+                    throw new InvalidOperationException(
+                        $"Block entity at {origin} is missing from its owning chunk.");
+
+                entity.Write(w);
+            }
+            else
+            {
+                w.Write(ent.Value);
+            }
+        }
+    }
     private void ReadBlockEntitiesDistinct(IDataReader r)
     {
         int blockEntityCount = r.ReadInt32();
+
         for (int i = 0; i < blockEntityCount; i++)
         {
             var originGlobal = r.ReadIntVec3();
+
             if (this.Contains(originGlobal))
             {
                 var entity = BlockEntity.Create(r);
+                entity.Map = this.Map;
+
+                this.BlockEntitiesByOrigin[originGlobal] = entity;
+
                 foreach (var global in entity.CellsOccupied)
                 {
                     if (this.Contains(global))
-                        this.SetBlockEntity(entity, global.ToLocal());
-                    else
-                    {
-                        if (this.Map.TryGetChunk(global, out var nchunk))
-                            nchunk.SetBlockEntity(entity, global.ToLocal());
-                    }
+                        this.BlockEntitiesByPosition[global.ToLocal()] = originGlobal;
                 }
             }
             else
             {
                 var positionsLocal = r.ReadListIntVec3();
 
-                if (this.Map.TryGetBlockEntity(originGlobal, out var entity))
-                    foreach (var local in positionsLocal)
-                        this.BlockEntitiesByPosition[local] = entity;
+                foreach (var local in positionsLocal)
+                    this.BlockEntitiesByPosition[local] = originGlobal;
             }
         }
     }
+    //private void ReadBlockEntitiesDistinct(IDataReader r)
+    //{
+    //    int blockEntityCount = r.ReadInt32();
+    //    for (int i = 0; i < blockEntityCount; i++)
+    //    {
+    //        var originGlobal = r.ReadIntVec3();
+    //        if (this.Contains(originGlobal))
+    //        {
+    //            var entity = BlockEntity.Create(r);
+    //            foreach (var global in entity.CellsOccupied)
+    //            {
+    //                if (this.Contains(global))
+    //                    this.SetBlockEntity(entity, global.ToLocal());
+    //                else
+    //                {
+    //                    if (this.Map.TryGetChunk(global, out var nchunk))
+    //                        nchunk.SetBlockEntity(entity, global.ToLocal());
+    //                }
+    //            }
+    //        }
+    //        else
+    //        {
+    //            var positionsLocal = r.ReadListIntVec3();
+
+    //            if (this.Map.TryGetBlockEntity(originGlobal, out var entity))
+    //                foreach (var local in positionsLocal)
+    //                    this.BlockEntitiesByOrigin[local] = entity;
+    //        }
+    //    }
+    //}
 
     public static void Compress(Stream stream, string filename)
     {

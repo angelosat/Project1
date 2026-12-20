@@ -533,7 +533,8 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         this.NewDraw(viewport, gd, a, scene, toolManager, ui);
     }
     Effect Shader;
-    EffectTechnique TechniqueBlockHighlight => this.Shader.Techniques["BlockHighlight"];
+    //EffectTechnique TechniqueBlockHighlight => this.Shader.Techniques["BlockHighlight"];
+    EffectTechnique TechniqueBlockHighlight => Effect.Techniques["BlockHighlight"];
 
     public RenderContext View { get; private set; }
 
@@ -1147,9 +1148,9 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         if (!positions.Any())
             return;
         sb.Flush();
-        var fx = this.Shader;
-        fx.CurrentTechnique = this.TechniqueBlockHighlight;// fx.Techniques["BlockHighlight"];
-        fx.CurrentTechnique.Passes["Pass1"].Apply();
+
+        Effect.CurrentTechnique = Effect.Techniques["BlockHighlight"];
+        Effect.CurrentTechnique.Passes["Pass1"].Apply();
         sprite.Atlas.Begin(Effect);
         foreach (var pos in positions)
             this.DrawGridBlock(sb, sprite, col, pos);

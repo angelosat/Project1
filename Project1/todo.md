@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- selection tabs
 - find why and whether i need cells to be invalidated on game load. validation calls the old lighting engine so put a break point in its handle method
 - change the lighting cache to also use cell indices instead of a intvec3local dictionary
 - chat/debug window

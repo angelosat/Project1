@@ -263,8 +263,8 @@ public abstract class ToolBlockBuild : ToolManagement, INamed
         }
         public Args(IDataReader r)
         {
-            this.MapId = r.ReadMapId();
             this.ToolDef = r.ReadDef<BuildToolDef>();
+            this.MapId = r.ReadMapId();
             this.Begin = r.ReadIntVec3();
             this.End = r.ReadIntVec3();
             this.Removing = r.ReadBoolean();

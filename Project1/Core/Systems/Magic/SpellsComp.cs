@@ -42,7 +42,7 @@ public class SpellsComp : EntityComp
     internal void TriggerCooldown(SpellDef spell, SimulationTick finishTick)
         => this.Runtimes[spell].Cooldown = finishTick;
 
-    public override EntityCompDef CompDef => EntityCompDefOf.Abilities;
+    public override EntityCompDef CompDef => EntityCompDefOf.Spells;
 
     public override string Name => "Spellbook";
 

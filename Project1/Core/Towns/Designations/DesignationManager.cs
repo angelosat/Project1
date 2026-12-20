@@ -361,8 +361,7 @@ public sealed class DesignationManager : TownComp
             cellsTag.Add(des.Value.ToList().Save(des.Key.Name));
         var entitiesTag = new SaveTag(SaveTag.Types.Compound, "Entities");
         foreach (var des in this.EntityDesignations)
-            //entitiesTag.Add(des.Value.Select(e => e.RefId).ToList().Save(des.Key.Name));
-            tag.Save(des.Key.Name, des.Value.Select(e => e.RefId).ToArray());
+            entitiesTag.Save(des.Key.Name, des.Value.Select(e => e.RefId).ToArray());
         tag.Add(cellsTag);
         tag.Add(entitiesTag);
     }
@@ -372,9 +371,6 @@ public sealed class DesignationManager : TownComp
         {
             foreach (var des in this.CellDesignations)
             {
-                //var array = cellsTag.LoadArrayIntVec3(des.Key.Name);
-                //foreach (var i in array)
-                //    this.CellDesignations[des.Key].Add(i);
                 if(cellsTag.TryLoadArrayIntVec3(des.Key.Name, out var array))
                     foreach (var i in array)
                         this.CellDesignations[des.Key].Add(i);

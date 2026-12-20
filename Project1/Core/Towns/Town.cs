@@ -301,7 +301,7 @@ public sealed class Town : Inspectable, IDutyProvider
     {
         var agentsTag = new SaveTag(SaveTag.Types.List, "Agents", SaveTag.Types.Int);
         foreach (var a in this.Members)
-            agentsTag.Add(new SaveTag(SaveTag.Types.Int, "", a.RefId));
+            agentsTag.Add(new SaveTag(SaveTag.Types.Int, "", (int)a.RefId));
         tag.Add(agentsTag);
     }
 

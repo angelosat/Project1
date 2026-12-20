@@ -1,4 +1,5 @@
-﻿using Project1.Framework;
+﻿using Project1.Core.Systems.Magic;
+using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;

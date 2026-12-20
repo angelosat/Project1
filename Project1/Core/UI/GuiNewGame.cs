@@ -173,13 +173,11 @@ class GuiNewGame : GroupBox
         string localHost = "127.0.0.1";
         UIConnecting.Create(localHost);
         Server.Start();
-        //map.ResolveReferences();
         foreach (var actor in actors)
             EntitySystem.Register(actor, world);
-        map.AddStartingActors(actors);
-
         foreach (var a in actors)
             map.Town.AddMember(a);
+        map.SpawnStartingActors(actors);
 
         Server.Instance.SetWorld(world);
         Server.Instance.AddMap(map);

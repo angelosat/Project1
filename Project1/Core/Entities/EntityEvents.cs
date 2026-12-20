@@ -8,7 +8,7 @@ namespace Project1.Core.Entities;
 
 internal record struct EntityStackChangedEvent(Entity Entity) : IEventPayload { }
 //internal record struct EntityStackIncreased(Entity Entity, int Amount) : IEventPayload { }
-internal record struct EntityRegisteredEvent(Entity Entity, bool Immediate = false) : IEventPayload { }
+internal record struct EntityRegisteredEvent(Entity Entity) : IEventPayload { }
 internal record struct EntityDisposedEvent(Entity Entity) : IEventPayload { }
 internal record struct EntityDisposedNewEvent(StaticWorld World, EntityRefId EntityId) : IWorldEvent { }
 internal record struct EntitySpawnedEvent(MapBase Map, Entity Entity, bool Immediate = false) : IEventPayload { }

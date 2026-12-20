@@ -62,7 +62,10 @@ internal static class EventReplicationSystem
 
         Registry.WorldEventHooksServer.Register<T>(e =>
         {
-            if (e.World.Net.IsClient)
+            var net = e.World.Net;
+            if (net is null)
+                return;
+            if (net.IsClient)
                 throw new InvalidOperationException();
 
             var mode = usesInterface

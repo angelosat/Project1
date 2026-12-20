@@ -45,7 +45,7 @@ public sealed class TownReputationComp : TownComp, IGuiNew
         var entry = new ActorReputationEntry(actor, this.Town.Map.World.CurrentTick);
         this._table.Add(actor.RefId, entry);
         this.Added?.Invoke([entry]);
-        if (actor.Net.IsServer)
+        //if (actor.Net.IsServer)
             ReputationSystem.RequestDelta(actor, this.World.Random.Next(-100, 100));
     }
 

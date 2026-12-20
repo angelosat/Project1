@@ -792,7 +792,7 @@ public sealed class StaticMap : MapBase, ITooltippable
     //    var z = this.GetHeightmapValue(x, y);
     //    this.Camera.CenterOn(new Vector3(x, y, z), true);
     //}
-    internal void AddStartingActors(Actor[] actors)
+    internal void SpawnStartingActors(Actor[] actors)
     {
         var x = this.Size.Blocks / 2;
         var y = x;

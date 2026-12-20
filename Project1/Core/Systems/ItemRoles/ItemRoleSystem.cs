@@ -1,9 +1,12 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Inventory;
+using Project1.Core.Towns.Services.Shops;
 using Project1.Framework;
 using System;
 using System.Collections.Generic;
+using System.Data;
 
 namespace Project1.Core.Systems.ItemRoles;
 
@@ -15,6 +18,8 @@ public static class ItemRoleSystem
         Registry.WorldRegister<ItemPrefsDeltaEventNew>(OnItemPrefsDelta);
         Registry.Register<InventoryItemAddedNewEvent>(OnInventoryItemAdded);
         Registry.Register<EntityDisposedNewEvent>(OnEntityDisposed);
+        //Registry.Register<EntityRegisteredEvent>(OnEntityRegistered);
+        Registry.WorldEventHooksServer.Register<EntityRegisteredNewEvent>(OnEntityRegistered);
     }
 
     static ItemEvalNew EvaluateNew(Actor actor, Entity item)
@@ -33,6 +38,18 @@ public static class ItemRoleSystem
         }
 
         return new ItemEvalNew(item.RefId, [.. results]);
+    }
+
+    private static void OnEntityRegistered(EntityRegisteredNewEvent e)
+    {
+        // TODO immediately scan inventory
+        var entity = e.World.Resolve(e.EntityId);
+        if (entity is not Actor actor)
+            return;
+        var invItems = actor.Inventory.Items;
+        var manager = actor.AI.State.ItemPreferences;
+        foreach (var item in invItems)
+            manager.TryCommitNew(item);
     }
 
     private static void OnEntityDisposed(EntityDisposedNewEvent e)
@@ -80,6 +97,23 @@ public static class ItemRoleSystem
 
         return EvaluateNew(actor, item);
     }
+
+    //static void Evaluate(Actor actor, Entity item)
+    //{
+    //    var preferences = actor.AI.State.ItemPreferences;
+
+    //    if (item.Map is null) // item has despawned since being enqueued for evaluation
+    //        return;
+    //    if (item.OwnerId != EntityRefId.Null)
+    //        return;
+    //    if (item.IsForSale)
+    //        return;
+    //    var result = ItemRoleSystem.GetOrEvaluateAndRegisterNew(actor, item);
+    //    if (actor.Map.Town.IsClaimedBySystem(item))
+    //        return;
+    //    //preferences.TryPreCommitNew(item, result);
+    //    preferences.TryAddToWishlist(item, result);
+    //}
 
     extension(Actor actor)
     {

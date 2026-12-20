@@ -129,6 +129,8 @@ public class StaticWorld : WorldBase
     public StaticWorld(string name, List<Terraformer> mutators)
        : this()
     {
+        Registry.WorldEventHooksServer.HookTo(this.Events);
+
         if (name.IsNullEmptyOrWhiteSpace())
             throw new ArgumentNullException();
         this.Name = name;

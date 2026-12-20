@@ -474,12 +474,17 @@ public sealed class Town : Inspectable, IDutyProvider
         foreach (var comp in this.TownComponents)
             comp.Scan(entity);
     }
-    public void Scan((Chunk chunk, Cell cell, CellId id) index)
+    public void Scan((Chunk chunk, int index) key)
     {
         //if (index.cell.Block.BlockDef == BlockDefOf.Waypoint)
-        if (index.chunk.GetBlockDef(index.id) == BlockDefOf.Waypoint)
-                this.Waypoint = index.id.GetGlobal(index.chunk);
+        if (key.chunk.GetBlockDef(key.index) == BlockDefOf.Waypoint)
+        {
+            //this.Waypoint = index.id.GetGlobal(index.chunk);
+            //var local = new CellId(key.index).Local;
+            //var global = local.ToGlobal(key.chunk);
+            this.Waypoint = CellId.ToGlobal(key.index, key.chunk);
+        }
         foreach (var comp in this.TownComponents)
-            comp.Scan(index);
+            comp.Scan(key);
     }
 }

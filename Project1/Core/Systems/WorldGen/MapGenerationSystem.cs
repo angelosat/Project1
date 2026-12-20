@@ -46,15 +46,15 @@ internal static class MapGenerationSystem
     Terraformer terraformer,
     double[] gradient)
     {
-        for (int i = 0; i < chunk.Cells.Length; i++)
+        for (int i = 0; i < Chunk.Volume; i++)
         {
-            var cell = chunk.Cells[i];
+            //var cell = chunk.Cells[i];
             var coords = Chunk.GetLocalFromIndex(i);
 
             terraformer.Initialize(
                 context,
                 chunk,
-                cell,
+                i,
                 chunk.Start.X + coords.X,
                 chunk.Start.Y + coords.Y,
                 coords.Z,

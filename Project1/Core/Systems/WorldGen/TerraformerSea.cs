@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace Project1.Core.Systems.WorldGen;
 
-class TerraformerSea : Terraformer
+sealed class TerraformerSea : Terraformer
 {
     readonly TerraformerProperty SeaLevelProp = new("Sea Level", MapBase.MaxHeight / 2 - 1, 0, MapBase.MaxHeight - 1, 1);
 
@@ -35,10 +35,9 @@ class TerraformerSea : Terraformer
         var sandThickness = .01f;
         var landThreshold = context.GroundAirThreshold;// landTerraformer.GroundAirThreshold;
         var sandThreshold = landThreshold - sandThickness;
-        for (int cellId = 0; cellId < chunk.Cells.Length; cellId++)
+        for (int cellId = 0; cellId < Chunk.Volume; cellId++)
         {
             var cellCoords = Chunk.GetLocalFromIndex(cellId);
-            var c = chunk.Cells[cellId];
             var z = cellCoords.Z;
             float zNormal = z / (float)MapBase.MaxHeight - 0.5f;
             if (z > this.SeaLevel)
@@ -47,12 +46,9 @@ class TerraformerSea : Terraformer
             {
                 var blockdef = chunk.GetBlockDef(cellId);
 
-                //if (c.Block == BlockDefOf.Air.Block)
                 if (blockdef == BlockDefOf.Air)
                 {
-                    //c.Block = BlockDefOf.Fluid.Block;
                     chunk.SetBlock(cellId, BlockDefOf.Fluid);
-                    //c.Material = MaterialDefOf.Water;
                     chunk.SetMaterial(cellId, MaterialDefOf.Water);
                     continue;
                 }
@@ -60,14 +56,10 @@ class TerraformerSea : Terraformer
             else
             {
                 var blockdef = chunk.GetBlockDef(cellId);
-                //if (c.Block == BlockDefOf.Air.Block)
                 if (blockdef == BlockDefOf.Air)
                 {
-                    //c.Block = BlockDefOf.Fluid.Block;
                     chunk.SetBlock(cellId, BlockDefOf.Fluid);
-                    //c.Material = MaterialDefOf.Water;
                     chunk.SetMaterial(cellId, MaterialDefOf.Water);
-                    //c.BlockData = BlockFluid.GetData(1);
                     chunk.SetBlockData(cellId, BlockFluid.GetData(1));
                     continue;
                 }
@@ -75,16 +67,13 @@ class TerraformerSea : Terraformer
             if (z == 0)
                 continue;
             var material = chunk.GetMaterial(cellId);
-            //if (c.Material != MaterialDefOf.Soil)
             if (material != MaterialDefOf.Soil)
                 continue;
             var gradients = context.GradientCache[chunk];
             var soilGradient = zNormal + gradients[cellId];
             if (sandThreshold <= soilGradient && soilGradient < landThreshold)
             {
-                //c.Block = BlockDefOf.Sand.Block;
                 chunk.SetBlock(cellId, BlockDefOf.Sand);
-                //c.Material = MaterialDefOf.Sand;
                 chunk.SetMaterial(cellId, MaterialDefOf.Sand);
             }
         }

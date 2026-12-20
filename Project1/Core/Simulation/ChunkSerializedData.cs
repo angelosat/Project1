@@ -48,8 +48,8 @@ namespace Project1.Core.Simulation
         // Stateless singleton or on-demand; all methods just take Chunk
         ChunkSnapshot BuildSnapshot(Chunk chunk)
         {
-            var cells = chunk.Cells;
-            int length = cells.Length;
+            //var cells = chunk.Cells;
+            int length = Chunk.Volume;// cells.Length;
 
             // --- Run tracking ---
             int airRunStart = -1;
@@ -71,7 +71,7 @@ namespace Project1.Core.Simulation
 
             for (int i = 0; i < length; i++)
             {
-                var cell = cells[i];
+                //var cell = cells[i];
 
                 // --- Air run ---
                 //if (cell.Block == BlockDefOf.Air.Block)
@@ -476,7 +476,7 @@ namespace Project1.Core.Simulation
 
         private void ApplySnapshot(Chunk chunk, ChunkSnapshot snapshot)
         {
-            var cells = chunk.Cells;
+            //var cells = chunk.Cells;
 
             // --- Apply air runs ---
             foreach (var run in snapshot.AirRuns)
@@ -498,8 +498,8 @@ namespace Project1.Core.Simulation
             {
                 for (int i = 0; i < run.Cells.Length; i++)
                 {
-                    var cell = cells[run.StartIndex + i];
-                    cell.Data = run.Cells[i];
+                    //var cell = cells[run.StartIndex + i];
+                    //cell.Data = run.Cells[i];
                     chunk.CellData[run.StartIndex + i] = run.Cells[i].Data;
                     // BlockDef and MaterialDef will be filled below
                 }

@@ -21,17 +21,16 @@ namespace Project1.Core.Systems.WorldGen
         {
             this.LandLevel = MapBase.MaxHeight / 2;
         }
-        public override void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double g)
+        public override void Initialize(MapGenerationContext context, Chunk chunk, int cell, int x, int y, int z, double g)
         {
-            var index = Chunk.GetCellIndex(x, y, z);
             if (z > this.LandLevel)
             {
-                chunk.SetBlock(index, BlockDefOf.Air);
+                chunk.SetBlock(cell, BlockDefOf.Air);
                 //c.Block = BlockDefOf.Air.Block;
                 return;
             }
-            chunk.SetBlock(index, context.Map.World.DefaultBlock.BlockDef);
-            chunk.SetMaterial(index, context.Map.World.DefaultBlock.BlockDef.DefaultMaterial);
+            chunk.SetBlock(cell, context.Map.World.DefaultBlock.BlockDef);
+            chunk.SetMaterial(cell, context.Map.World.DefaultBlock.BlockDef.DefaultMaterial);
             //c.Block = chunk.Map.World.DefaultBlock;
             //c.Material = c.Block.DefaultMaterial;
         }

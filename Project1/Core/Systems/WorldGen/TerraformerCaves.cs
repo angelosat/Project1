@@ -20,33 +20,34 @@ namespace Project1.Core.Systems.WorldGen
         
         static public Stopwatch Watch = new();
 
-        public override void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double g)
+        public override void Initialize(MapGenerationContext context, Chunk chunk, int cell, int x, int y, int z, double g)
         {
-            Watch.Start();
-            if (z == 0)
-                return;
-            if (c.Block == BlockDefOf.Air.Block ||
-                c.Block == BlockDefOf.Fluid.Block ||
-                c.Block == BlockDefOf.Sand.Block)
-                return;
+            throw new UnreachableException();
+            //Watch.Start();
+            //if (z == 0)
+            //    return;
+            //if (c.Block == BlockDefOf.Air.Block ||
+            //    c.Block == BlockDefOf.Fluid.Block ||
+            //    c.Block == BlockDefOf.Sand.Block)
+            //    return;
 
+            ////double ridged = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed);
+            ////double ridged2 = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed2);
+
+            ////if (ridged > -this.Threshold && ridged < this.Threshold && ridged2 > -this.Threshold && ridged2 < this.Threshold)
+            ////    if (z > 0)
+            ////        c.Block = BlockDefOf.Air.Block;
             //double ridged = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed);
+
+            //if (ridged <= -this.Threshold || ridged >= this.Threshold)
+            //    return;
+
             //double ridged2 = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed2);
-
-            //if (ridged > -this.Threshold && ridged < this.Threshold && ridged2 > -this.Threshold && ridged2 < this.Threshold)
-            //    if (z > 0)
-            //        c.Block = BlockDefOf.Air.Block;
-            double ridged = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed);
-
-            if (ridged <= -this.Threshold || ridged >= this.Threshold)
-                return;
-
-            double ridged2 = Generator.Perlin3D(x, y, z, this.CaveFrequency, this.RidgedSeed2);
-            var index = Chunk.GetCellIndex(x, y, z);
-            if (ridged2 > -this.Threshold && ridged2 < this.Threshold)
-                //c.Block = BlockDefOf.Air.Block;
-                chunk.SetBlock(index, BlockDefOf.Air);
-            Watch.Stop();
+            //var index = Chunk.GetCellIndex(x, y, z);
+            //if (ridged2 > -this.Threshold && ridged2 < this.Threshold)
+            //    //c.Block = BlockDefOf.Air.Block;
+            //    chunk.SetBlock(index, BlockDefOf.Air);
+            //Watch.Stop();
         }
 
         public override Terraformer SetWorld(WorldBase w)

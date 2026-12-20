@@ -29,7 +29,6 @@ using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Collections.Specialized;
 using System.Linq;
 
 namespace Project1.Core.Simulation;
@@ -408,24 +407,21 @@ public abstract class MapBase : Inspectable
             Log.Warning(error);
         return result;
     }
-    public IEnumerable<Cell> GetAllCells()
-    {
-        foreach (var ch in this.ActiveChunks.Values)
-            foreach (var c in ch.Cells)
-                yield return c;
-    }
+
     public IEnumerable<(Chunk chunk, int index)> GetAllPositions()
     {
         foreach (var ch in this.ActiveChunks.Values)
             for(int i = 0; i<Chunk.Volume; i++)
                 yield return (ch, i);
     }
-    public IEnumerable<(Chunk chunk, Cell cell, CellId id)> GetAllCellsWithIndex()
+
+    public IEnumerable<(Chunk chunk, int id)> GetAllCellsWithIndex()
     {
         foreach (var ch in this.ActiveChunks.Values)
-            foreach (var (cell, index) in ch.GetAllCellsWithIndex())
-                yield return (ch, cell, index);
+            for (int i = 0; i < Chunk.Volume; i++)
+                yield return (ch, i);
     }
+
     internal void ResolveReferences()
     {
         this.World.ResolveReferences();
@@ -671,10 +667,7 @@ public abstract class MapBase : Inspectable
                     list.Add(ch);
         return list;
     }
-    public bool TryGetCell(Vector3 global, out Cell cell)
-    {
-        return this.TryGetAll(global, out _, out cell);
-    }
+   
     public bool TryGetChunk(Vector3 global, out Chunk chunk)
     {
         if (global.Z < 0 || global.Z >= MaxHeight)
@@ -716,30 +709,7 @@ public abstract class MapBase : Inspectable
         => (chunkX << 16) | (chunkY & 0xFFFF);
     public static int GetChunkKey(IntVec2 chunkXY)
         => GetChunkKey(chunkXY.X, chunkXY.Y);
-    //public override bool TryGetAll(int gx, int gy, int gz, out Chunk chunk, out Cell cell, out int lx, out int ly)
-    //{
-    //    if (gz > MaxHeight - 1 || gz < 0)
-    //    {
-    //        lx = 0;
-    //        ly = 0;
-    //        chunk = null;
-    //        cell = null;
-    //        return false;
-    //    }
-    //    if (this.TryGetChunk(gx, gy, out chunk))
-    //    {
-    //        lx = gx - (int)chunk.Start.X;
-    //        ly = gy - (int)chunk.Start.Y;
-    //        cell = chunk[Chunk.GetCellIndex(lx, ly, gz)];
-    //        return true;
-    //    }
-    //    lx = 0;
-    //    ly = 0;
-    //    chunk = null;
-    //    cell = null;
-    //    return false;
-    //}
-    //public abstract bool TryGetAll(int gx, int gy, int gz, out Chunk chunk, out Cell cell, out int lx, out int ly);
+    
     public bool TryQueryPosition(IntVec3 global, out PositionQuery query)
     {
         if (global.Z < 0 || global.Z >= MaxHeight)
@@ -763,94 +733,38 @@ public abstract class MapBase : Inspectable
 
         int index = (localZ << 8) | (localY << 4) | localX;
 
-        var cell = chunk.Cells[index];
+        //var cell = chunk.Cells[index];
 
         query = new PositionQuery
         {
             Chunk = chunk,
             CellIndex = index,
             Global = global,
-            Cell = cell,
+            //Cell = cell,
             Local = new(localX, localY, localZ)
         };
 
         return true;
     }
-    public bool TryQueryPositionOld(IntVec3 global, out PositionQuery query)
-    {
-        var chunk = this.GetChunk(global);
-        if(chunk is null)
-        {
-            query = default;
-            return false;
-        }
-        var local = global.ToLocal();
-        var index = Chunk.GetCellIndex(local);
-        var cell = chunk.GetLocalCell(index);
-        query = new() { Chunk = chunk, CellIndex = index, Global = global, Local = local, Cell = cell };//, GlobalCellId = global.Id };
-        return true;
-    }
+   
     public PositionQuery QueryPosition(IntVec3 global)
     {
         var chunk = this.GetChunk(global);
         var local = global.ToLocal();
         var index = Chunk.GetCellIndex(local);
-        var cell = chunk.GetLocalCell(index);
-        return new() { Chunk = chunk, CellIndex = index, Global = global, Local = local, Cell = cell, GlobalCellId = global.Id };
+        //var cell = chunk.GetLocalCell(index);
+        return new() { Chunk = chunk, CellIndex = index, Global = global, Local = local, /*Cell = cell, */GlobalCellId = global.Index };
     }
-    public bool TryGetAll(IntVec3 global, out Chunk chunk, out Cell cell, out IntVec3Local local)
-    {
-        //var z = global.Z;
-        //if (z > MaxHeight - 1 || z < 0)
-        //{
-        //    local = default;
-        //    chunk = null;
-        //    cell = null;
-        //    return false;
-        //}
-        if (this.TryGetChunk(global, out chunk))
-        {
-            //lx = gx - (int)chunk.Start.X;
-            //ly = gy - (int)chunk.Start.Y;
-            local = global.ToLocal();
-            //cell = chunk[Chunk.GetCellIndex(lx, ly, gz)];
-            cell = chunk.GetLocalCell(global);//
-            return true;
-        }
-        local = default;
-        chunk = null;
-        cell = null;
-        return false;
-    }
-    public bool TryGetAll(Vector3 global, out Chunk chunk, out Cell cell)
-    {
-        cell = null;
-        chunk = null;
-        var rounded = global.ToCell();
-        if (rounded.Z < 0 || rounded.Z > this.World.MaxHeight - 1)
-            return false;
-        int chunkX = (int)Math.Floor((float)rounded.X / Chunk.Size);
-        int chunkY = (int)Math.Floor((float)rounded.Y / Chunk.Size);
-        if (this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk))
-        {
-            cell = chunk[(int)(rounded.X - chunk.Start.X), (int)(rounded.Y - chunk.Start.Y), (int)rounded.Z];
-            return true;
-        }
-        return false;
-    }
-
-    public AdjacentCellEnumerator GetAdjacent(IntVec3 global)
-        => new(this, global);
 
     public bool TryGetAllInt(IntVec3 global, out Chunk chunk, out int index)
         => this.TryGetAllInt(global.X, global.Y, global.Z, out chunk, out index);
 
     public bool TryGetAllInt(
-int x,
-int y,
-int z,
-out Chunk chunk,
-out int cellIndex)
+        int x,
+        int y,
+        int z,
+        out Chunk chunk,
+        out int cellIndex)
     {
         if (z < 0 || z >= MaxHeight)
         {
@@ -918,65 +832,7 @@ out int cellIndex)
 
         return true;
     }
-
-    public bool TryGetAll(
-        IntVec3 global,
-        out Chunk chunk,
-        out Cell cell,
-        out CellId cellIndex)
-    {
-        if (global.Z < 0 || global.Z >= MaxHeight)
-        {
-            chunk = null;
-            cell = null;
-            cellIndex = default;
-            return false;
-        }
-
-        int chunkX = global.X >> 4;
-        int chunkY = global.Y >> 4;
-
-        if (!this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk))
-        {
-            cell = null;
-            cellIndex = default;
-            return false;
-        }
-
-        //cellIndex = (global.Z << 8)
-        //          | ((global.Y & 15) << 4)
-        //          | (global.X & 15);
-
-        //cell = chunk.Cells[cellIndex];
-        cell = chunk.GetLocalCell(global, out cellIndex);
-
-        return true;
-    }
-    public bool TryGetAll(
-        IntVec3 global,
-        out Chunk chunk,
-        out Cell cell)
-        => this.TryGetAll(global, out chunk, out cell, out CellId _);
-    //{
-    //    if (global.Z < 0 || global.Z >= MaxHeight)
-    //    {
-    //        chunk = null;
-    //        cell = null;
-    //        return false;
-    //    }
-
-    //    int chunkX = global.X >> 4;
-    //    int chunkY = global.Y >> 4;
-
-    //    if (!this.ActiveChunks.TryGetValue(GetChunkKey(chunkX, chunkY), out chunk))
-    //    {
-    //        cell = null;
-    //        return false;
-    //    }
-
-    //    cell = chunk.GetLocalCell(global, out _);
-    //    return true;
-    //}
+   
     internal bool IsStandableIn(Vector3 global)
     {
         var pos = global.Below();
@@ -1578,8 +1434,8 @@ out int cellIndex)
 public record struct PositionQuery
 {
     public Chunk Chunk;
-    public Cell Cell;
-    public CellId CellIndex;
+    //public Cell Cell;
+    public int CellIndex;
     public IntVec3 Global;
     public IntVec3Local Local;
     public GlobalCellId GlobalCellId;

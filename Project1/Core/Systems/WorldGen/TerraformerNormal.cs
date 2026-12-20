@@ -17,13 +17,13 @@ class TerraformerNormal : Terraformer
         yield return SoilDepthProp;// new TerraformerProperty("Soil thickness", this.SoilThickness, 0, 1, .01f, "##0%");
     }
 
-    public override void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double gradient)
+    public override void Initialize(MapGenerationContext context, Chunk chunk, int cell, int x, int y, int z, double gradient)
     {
-        var cellId = Chunk.GetCellIndex(x - chunk.Start.X, y - chunk.Start.Y, z);
+        //var cellId = Chunk.GetCellIndex(x - chunk.Start.X, y - chunk.Start.Y, z);
         if (z == 0)
         {
             //c.Block = BlockDefOf.Stone.Block;
-            chunk.SetBlock(cellId, BlockDefOf.Stone);
+            chunk.SetBlock(cell, BlockDefOf.Stone);
             return;
         }
         var maxZ = (float)MapBase.MaxHeight;
@@ -35,10 +35,10 @@ class TerraformerNormal : Terraformer
         if (gradientRock < context.GroundAirThreshold)
         {
             //c.Block = BlockDefOf.Cobblestone.Block;
-            chunk.SetBlock(cellId, BlockDefOf.Cobblestone);
+            chunk.SetBlock(cell, BlockDefOf.Cobblestone);
 
             //c.Material = MaterialDefOf.Stone;
-            chunk.SetMaterial(cellId, MaterialDefOf.Stone);
+            chunk.SetMaterial(cell, MaterialDefOf.Stone);
             return;
         }
 
@@ -46,11 +46,11 @@ class TerraformerNormal : Terraformer
         {
             //c.Variation = (byte)context.BlockVariationRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
             var variation = (byte)context.BlockVariationRandomizer.Next(BlockDefOf.Soil.Block.Variations.Count);
-            chunk.SetVariation(cellId, variation);
+            chunk.SetVariation(cell, variation);
             //c.Block = BlockDefOf.Soil.Block;
-            chunk.SetBlock(cellId, BlockDefOf.Soil);
+            chunk.SetBlock(cell, BlockDefOf.Soil);
             //c.Material = MaterialDefOf.Soil;
-            chunk.SetMaterial(cellId, MaterialDefOf.Soil);
+            chunk.SetMaterial(cell, MaterialDefOf.Soil);
             return;
         }
         return;

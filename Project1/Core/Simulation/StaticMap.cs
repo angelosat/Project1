@@ -458,6 +458,7 @@ public sealed class StaticMap : MapBase, ITooltippable
         this.Town.Write(w);
         this.UndiscoveredAreaManager.Write(w);
     }
+
     public static StaticMap ReadData(NetEndpoint net, IDataReader r)
     {
         var id = r.ReadMapId();
@@ -466,8 +467,8 @@ public sealed class StaticMap : MapBase, ITooltippable
         var map = new StaticMap(net.World as StaticWorld, name)
         {
             Coordinates = new Vector2(r.ReadSingle(), r.ReadSingle()),
+            ID = id
         };
-        map.ID = id;
         var size = r.ReadString();
         map.Size = MapSize.AllSizes.First(foo => foo.Name == size);
         map.Town.Read(r);
@@ -477,20 +478,21 @@ public sealed class StaticMap : MapBase, ITooltippable
     
     public override bool SetBlockLuminance(IntVec3 global, byte luminance)
     {
-        if (!this.TryGetAll(global, out var chunk, out Cell cell))
+        if (!this.TryGetAllInt(global, out var chunk, out int cell))
             return false;
 
-        if (cell.Luminance == luminance)
+        if (chunk.GetLuminance(cell) == luminance)
             return true;
 
-        cell.Luminance = luminance;
+        chunk.SetLuminance(cell, luminance);
         this.InvalidateCell(global);
         return true;
     }
     
     public override void InvalidateCell(IntVec3 global)
     {
-        if (!this.TryGetAll(global, out Chunk chunk, out Cell cell))
+        //if (!this.TryGetAll(global, out Chunk chunk, out Cell cell))
+        if (!this.TryGetChunk(global, out var chunk))
             return;
         chunk.InvalidateCell(global);
     }

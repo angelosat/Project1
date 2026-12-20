@@ -300,10 +300,7 @@ public sealed class Chunk : Inspectable
 
     public Vector2 bottomRight;
 
-
     public Canvas Canvas;
-    [InspectorHidden]
-    public Cell[] Cells;
 
     [InspectorHidden]
     public BlockDef[] BlockDefs = new BlockDef[Volume];
@@ -345,10 +342,6 @@ public sealed class Chunk : Inspectable
 
     Chunk()
     {
-        this.Cells = new Cell[Chunk.Size * Chunk.Size * MapBase.MaxHeight];
-        //this.HeightMap = new int[Size][];
-        //for (int i = 0; i < Size; i++)
-        //    this.HeightMap[i] = new int[Size];
         for (int i = 0; i < MapBase.MaxHeight; i++)
             this.Slices[i] = new Slice();
         this.BlockDamageSystem = new(this);
@@ -421,7 +414,7 @@ public sealed class Chunk : Inspectable
     {
         var global = local.ToGlobal(this);
         var index = Chunk.GetCellIndex(local);
-        return new() { Local = local, Chunk = this, Cell = this.GetLocalCell(index), CellIndex = index, Global = global, GlobalCellId = global.Id };
+        return new() { Local = local, Chunk = this, /*Cell = this.GetLocalCell(index),*/ CellIndex = index, Global = global, GlobalCellId = global.Index };
     }
 
     private (int x, int y) UpdateFrontmostXY(Camera cam)
@@ -633,7 +626,8 @@ public sealed class Chunk : Inspectable
     //}
     internal void SetData(CellId cellIndex, int data)
     {
-        this.Cells[cellIndex].Data = new(data);
+        //this.Cells[cellIndex].Data = new(data);
+        this.CellData[cellIndex] = data;
         var local = GetLocalFromIndex(cellIndex);
         this.InvalidateFinal(local);
     }
@@ -1059,15 +1053,6 @@ public sealed class Chunk : Inspectable
         }
     }
 
-
-    public IEnumerable<(Cell cell, int index)> GetAllCellsWithIndex()
-    {
-        for (int i = 0; i < this.Cells.Length; i++)
-        {
-            yield return (this.Cells[i], i);
-        }
-    }
-
     public IEnumerable<(IntVec3Local local, BlockEntity entity)> GetBlockEntitiesByPosition()
     {
         foreach (var be in this.BlockEntitiesByPosition)
@@ -1080,9 +1065,6 @@ public sealed class Chunk : Inspectable
     public byte GetBlockLight(int cellIndex)
         => this.BlockLight[cellIndex];
 
-    public byte GetBlockLight(PositionQuery pos)
-        => this.BlockLight[pos.CellIndex];
-
     public byte GetBlockLight(int x, int y, int z)
         => this.BlockLight[GetCellIndex(x, y, z)];
 
@@ -1090,9 +1072,7 @@ public sealed class Chunk : Inspectable
         => this.GetSkylight(local.X, local.Y, local.Z);
 
     public byte GetSkylight(int cellIndex)
-    {
-        return this.SkyLight[cellIndex];
-    }
+        => this.SkyLight[cellIndex];
 
     public byte GetSkylight(int x, int y, int z)
     {
@@ -1102,116 +1082,38 @@ public sealed class Chunk : Inspectable
         return this.SkyLight[GetCellIndex(x, y, z)];
     }
 
-
-    //public byte GetBlockLight(IntVec3Local local)
-    //    => this.GetBlockLight(local.X, local.Y, local.Z);
-
-    //public byte GetBlockLight(CellId cellIndex)
-    //    => this.Light[cellIndex].Block;
-    //public byte GetBlockLight(PositionQuery pos)
-    // => this.Light[pos.CellIndex].Block;
-
-    //public byte GetBlockLight(int x, int y, int z)
-    //    => this.Light[GetCellIndex(x, y, z)].Block;
-
     private static int GetHeightMapIndex(int x, int y)
        => (y << 4) | x;
 
     internal int GetHeightMap(int x, int y)
         => this.HeightMap[GetHeightMapIndex(x, y)];
-    //=> this.HeightMap[x][y];
 
     private void SetHeightMap(int x, int y, int value)
         => this.HeightMap[GetHeightMapIndex(x, y)] = value;
-    //=> this.HeightMap[x][y] = value;
 
     public static CellId GetCellIndex(IntVec3 global)
-            //=> (global.Z << 8) | ((global.Y & 15) << 4) | (global.X & 15);
-            => GetCellIndex(global.X, global.Y, global.Z);
+        => GetCellIndex(global.X, global.Y, global.Z);
     public static int GetCellIndexInt(IntVec3 global)
-          //=> (global.Z << 8) | ((global.Y & 15) << 4) | (global.X & 15);
-          => GetCellIndex(global.X, global.Y, global.Z);
+        => GetCellIndex(global.X, global.Y, global.Z);
 
     public static int GetCellIndex(IntVec3Local local)
         => GetCellIndex(local.X, local.Y, local.Z);
 
-    //public static int GetCellIndex(int x, int y, int z)
-    //    => (z << 8) | (y << 4) | x;// (z * Size + y) * Size + x;
     public static int GetCellIndex(int x, int y, int z)
         => (z << 8) | ((y & 15) << 4) | (x & 15);
 
-    public static int GetCellIndex(float x, float y, float z)
-        => GetCellIndex((int)Math.Round(x), (int)Math.Round(y), (int)Math.Round(z));
-
-    public Cell GetLocalCell(CellId cellIndex)
-      => this.Cells[cellIndex];
-
-    public Cell GetLocalCell(IntVec3Local local)
-        => this.Cells[GetCellIndex(local)];
-
-    internal Cell GetLocalCell(IntVec3Local local, out CellId cellId)
-    {
-        cellId = GetCellIndex(local);
-        return this.Cells[cellId];
-    }
-    internal Cell GetLocalCellInt(IntVec3Local local, out int cellId)
-    {
-        cellId = GetCellIndex(local);
-        return this.Cells[cellId];
-    }
-    public Cell GetLocalCell(IntVec3 global)
-    {
-        int index = (global.Z << 8)
-                  | ((global.Y & 15) << 4)
-                  | (global.X & 15);
-
-        return this.Cells[index];
-    }
-    public Cell GetLocalCell(IntVec3 global, out CellId cellId)
-    {
-        cellId = (global.Z << 8)
-                  | ((global.Y & 15) << 4)
-                  | (global.X & 15);
-
-        return this.Cells[cellId];
-    }
-    public Cell GetLocalCell(int x, int y, int z)
-        => this.Cells[GetCellIndex(x, y, z)];
-
-    public Cell GetLocalCell(int x, int y, int z, out CellId cellId)
-    {
-        cellId = GetCellIndex(x, y, z);
-        return this.Cells[cellId];
-    }
     public static IntVec3Local GetLocalFromIndex(int index)
         => new(index % Size, (index / Size) % Size, index / (SizeSquared));
 
     public IntVec3 GetRandomCellInOrder(int index)
     {
-        if (index >= this.Cells.Length)
+        if (index >= Volume)
             throw new Exception();
         return this.RandomOrderedCells[index];
     }
 
-    //public byte GetSkylight(IntVec3Local local)
-    //    => this.GetSkylight(local.X, local.Y, local.Z);
-
-    //public byte GetSkylight(CellId cellIndex)
-    //   => this.Light[cellIndex].Sky;
-
-    //public byte GetSkylight(int x, int y, int z)
-    //{
-    //    if (z >= this.Map.GetMaxHeight())
-    //        return 15;
-    //    var index = GetCellIndex(x, y, z);
-    //    var token = this.Light[index];
-    //    return token.Sky;
-    //}
-
-    public float GetSkylightPercentage(IntVec3Local local)
-        => this.GetSkylight(local) / 15f;
     public float GetSkylightPercentage(int index)
-    => this.GetSkylight(index) / 15f;
+        => this.GetSkylight(index) / 15f;
 
     public void Invalidate()
     {
@@ -1336,7 +1238,7 @@ public sealed class Chunk : Inspectable
 
     public SaveTag SaveToTag()
     {
-        string.Format("saving chunk {0}", this.MapCoords).ToConsole();
+        $"saving chunk {this.MapCoords}".ToConsole();
 
         var chunktag = new SaveTag(SaveTag.Types.Compound, "Chunk");
 
@@ -1350,18 +1252,19 @@ public sealed class Chunk : Inspectable
         serializer.Serialize(this, chunktag);
 
         sw.Stop();
-        string.Format("cells saved in {0} ms", sw.ElapsedMilliseconds).ToConsole();
+        $"cells saved in {sw.ElapsedMilliseconds} ms".ToConsole();
 
         sw.Restart();
-        int n = 0;
-        foreach (Cell cell in this.Cells)
+        //int n = 0;
+        for (int n = 0; n < Volume; n++)
         {
             //byte light = (byte)((this.Light[n].Sky << 4) + this.Light[n++].Block);
             byte light = (byte)((this.SkyLight[n] << 4) + this.BlockLight[n++]);
             lightTag.Add(new SaveTag(SaveTag.Types.Byte, "", light));
         }
+
         sw.Stop();
-        string.Format("light saved in {0} ms", sw.ElapsedMilliseconds).ToConsole();
+        $"light saved in {sw.ElapsedMilliseconds} ms".ToConsole();
 
         //sw.Restart();
         //for (int j = 0; j < Size; j++)
@@ -1385,7 +1288,7 @@ public sealed class Chunk : Inspectable
         chunktag.Save("Entities", entityRefIds);
         chunktag.Add(blockEntitiesTag);
         chunktag.Add(this.RandomOrderedCells.Save("RandomOrderedCells"));
-        string.Format("saved chunk {0}", this.MapCoords).ToConsole();
+        $"saved chunk {this.MapCoords}".ToConsole();
         return chunktag;
     }
 
@@ -1709,58 +1612,12 @@ public sealed class Chunk : Inspectable
     public Chunk InitCells()
     {
         Array.Fill(this.BlockDefs, BlockDefOf.Air);
-
-        int n = 0;
-        for (int z = 0; z < MapBase.MaxHeight; z++)
-            for (int j = 0; j < Size; j++)
-                for (int i = 0; i < Size; i++)
-                    this.Cells[n++] = new();
-
         return this;
     }
     #endregion
 
 
     #region Public Properties
-    [InspectorHidden]
-    public Cell this[int localx, int localy, int localz]
-    {
-        get
-        {
-            if (localx < 0 || localx > Chunk.Size - 1 || localy < 0 || localy > Chunk.Size - 1 || localz < 0 || localz > MapBase.MaxHeight - 1)
-                return null;
-
-            int ind = GetCellIndex(localx, localy, localz);
-            var cell = this.Cells[ind];
-            return cell;
-        }
-    }
-    [InspectorHidden]
-    public Cell this[float localx, float localy, float localz]
-    {
-        get
-        {
-            if (localx < 0 || localx > Chunk.Size - 1 || localy < 0 || localy > Chunk.Size - 1 || localz < 0 || localz > MapBase.MaxHeight - 1)
-                return null;
-
-            int ind = GetCellIndex(localx, localy, localz);
-            return this.Cells[ind];
-        }
-    }
-    [InspectorHidden]
-    public Cell this[IntVec3 localCoords]
-    {
-        get
-        {
-            if (!localCoords.IsWithinChunkBounds())
-                return null;
-
-            return this.Cells[GetCellIndex(localCoords)];
-        }
-    }
-    [InspectorHidden]
-    public Cell this[int cellIndex] => this.Cells[cellIndex];
-
     public IntVec2 MapCoords
     {
         get => new(this.X, this.Y);

@@ -72,7 +72,7 @@ public abstract class Terraformer : ISaveable, ISerializable
         box.AddControlsVertically(GuiTable);
         return box;
     }
-    public virtual void Initialize(MapGenerationContext context, Chunk chunk, Cell c, int x, int y, int z, double g) { }
+    public virtual void Initialize(MapGenerationContext context, Chunk chunk, int cell, int x, int y, int z, double g) { }
 
     public virtual void PrepareContext(MapGenerationContext context) { }
 

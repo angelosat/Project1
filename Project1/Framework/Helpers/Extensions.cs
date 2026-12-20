@@ -1,12 +1,10 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Simulation;
-using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-//using System.Threading;
 using System.Xml.Linq;
 
 namespace Project1.Framework.Helpers
@@ -15,7 +13,7 @@ namespace Project1.Framework.Helpers
     {
         extension(IntVec3 global)
         {
-            public GlobalCellId Id => new(global);
+            public GlobalCellId Index => new(global);
         }
 
         extension(TimeSpan span)

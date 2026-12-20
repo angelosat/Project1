@@ -39,14 +39,15 @@ namespace Project1.Core.Towns
 
         private void Initialize()
         { 
-            foreach(var (chunk, cell, id) in this.Map.GetAllCellsWithIndex())
+            foreach(var (chunk, id) in this.Map.GetAllCellsWithIndex())
             {
                 //if (cell.Block.BlockDef.Furniture is not FurnitureDef fd)
                 if (chunk.GetBlockDef(id).Furniture is not FurnitureDef fd)
                         continue;
-                this.Add(fd, id.Local.ToGlobal(chunk)); // TODO optimize
+                this.Add(fd, CellId.ToGlobal(id, chunk)); // TODO optimize
             }
         }
+
         void Add(FurnitureDef def, IntVec3 cell)
         {
             if (!this._cache.TryGetValue(def, out var list))

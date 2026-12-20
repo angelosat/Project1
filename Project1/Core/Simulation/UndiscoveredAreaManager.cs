@@ -110,17 +110,12 @@ class UndiscoveredAreaManager
 
     private void Handle(MapBase map, IntVec3 global)
     {
-        if (map.TryGetCell(global, out var gc))
-            //if (!gc.Discovered)
-            if (!map.GetCellDiscovered(global))
+        if (map.TryGetAllInt(global, out var chunk, out var cell))
+            if (!chunk.GetDiscovered(cell))
                     return;
         foreach (var n in global.GetNeighbors())
-            //if (map.TryGetCell(n, out var nc) && 
-            //    map.GetCellDiscovered(n))
-            //    FloodFill(map, n, true, invalidate: true);
-            if (map.TryGetAllInt(n.X, n.Y, n.Z, out var chunk, out int index) &&
-                //map.GetCellDiscovered(n))
-                chunk.GetDiscovered(index))
+            if (map.TryGetAllInt(n, out var nchunk, out int ncell) &&
+                nchunk.GetDiscovered(ncell))
                 FloodFill(map, n, true, invalidate: true);
     }
 }

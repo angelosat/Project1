@@ -118,8 +118,7 @@ public sealed class RoomManager : TownComp
             var result = FloodFill.FloodFillRegion(
                 this.Map,
                 start,
-                //(cell, pos) => !cell.IsRoomBorder);
-                (cell, pos) => !this.Map.GetBlock(pos).IsRoomBorder);
+                (chunk, cell) => !chunk.GetBlockDef(cell).Block.IsRoomBorder);
             if (!result.IsEnclosed ||
                 result.Interior.Count == 0 ||
                 !result.Interior.Contains(start))
@@ -148,32 +147,21 @@ public sealed class RoomManager : TownComp
         int diagnosticCount = 0;
         foreach (var chunk in map.ActiveChunks.Values)
         {
-            for (int i = 0; i < chunk.Cells.Length; i++)
+            for (int i = 0; i < Chunk.Volume; i++)
             {
-                var cell = chunk.Cells[i];
+                //var cell = chunk.Cells[i];
                 var local = Chunk.GetLocalFromIndex(i);
                 var global = local.ToGlobal(chunk);
                 if (handled.Contains(global))
                     continue;
-                if (cell.IsRoomBorder)
+                var block = chunk.GetBlockDef(i).Block;
+                if(block.IsRoomBorder)
+                //if (cell.IsRoomBorder)
                     continue;
 
-                var result = FloodFill.FloodFillRegion(map, global, (cell, pos) => !cell.IsRoomBorder);
-                if (global == new IntVec3(12, 16, 60))
-                {
-                    foreach (var offset in IntVec3.AdjacentIntVec3)
-                    {
-                        var n = global + offset;
-                        bool exists = map.TryGetCell(n, out var neighborCell);
-
-                        bool aboveHeight = exists && map.IsAboveHeightMap(n);
-                        bool roomBorder = exists && neighborCell.IsRoomBorder;
-
-                        ($"[RoomScan] Neighbor: {n}, Exists: {exists}, " +
-                        $"Handled: {result.Handled.Contains(n)}, " +
-                        $"AboveHeight: {aboveHeight}, RoomBorder: {roomBorder}").ToConsole();
-                    }
-                }
+                //var result = FloodFill.FloodFillRegion(map, global, (cell, pos) => !cell.IsRoomBorder);
+                var result = FloodFill.FloodFillRegion(map, global, (chunk, index) => !chunk.GetBlockDef(index).Block.IsRoomBorder);
+                
                 // Always mark handled
                 handled.UnionWith(result.Handled);
                 if (!result.IsEnclosed)
@@ -229,12 +217,11 @@ public sealed class RoomManager : TownComp
         {
             var chunk = chunks[chunkIndex].Value;
 
-            for (int i = 0; i < chunk.Cells.Length; i++)
+            for (int i = 0; i < Chunk.Volume; i++)
             {
                 if (visited[chunkIndex][i] != 0)
                     continue;
 
-                var cell = chunk.Cells[i];
 
                 //if (cell.IsRoomBorder)
                 if (chunk.GetBlock(i).IsRoomBorder)
@@ -306,7 +293,7 @@ public sealed class RoomManager : TownComp
                         visited[neighborChunkIndex][neighborCellIndex] = 1;
 
                         var neighborChunk = chunks[neighborChunkIndex].Value;
-                        var neighborCell = neighborChunk.Cells[neighborCellIndex];
+                        //var neighborCell = neighborChunk.Cells[neighborCellIndex];
 
                         if (neighborChunk.IsAboveHeightMap(localX, localY, nz))
                         {
@@ -685,7 +672,7 @@ public sealed class RoomManager : TownComp
         var result = FloodFill.FloodFillRegion(
             this.Map,
             anchor,
-            (cell, pos) => !cell.IsRoomBorder);
+            (chunk, cell) => !chunk.GetBlockDef(cell).Block.IsRoomBorder);
 
         if (!result.IsEnclosed)
         {

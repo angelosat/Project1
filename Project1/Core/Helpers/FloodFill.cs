@@ -109,64 +109,6 @@ static public class FloodFill
 
         return result;
     }
-    public static FloodFillResult FloodFillRegion(
-        MapBase map,
-        IntVec3 begin,
-        Func<Cell, IntVec3, bool> isInterior)
-    {
-        var result = new FloodFillResult();
-
-        if (!map.TryGetCell(begin, out var startCell))
-            return result;
-
-        if (!isInterior(startCell, begin))
-            return result;
-
-        Queue<IntVec3> q = new();
-        q.Enqueue(begin);
-        result.Handled.Add(begin);
-        result.Interior.Add(begin);
-
-        while (q.Count > 0)
-        {
-            var current = q.Dequeue();
-
-            //foreach (var n in current.GetAdjacentLazy())
-            //{
-            for (int i = 0; i < IntVec3.AdjacentIntVec3.Length; i++)
-            {
-                var n = current + IntVec3.AdjacentIntVec3[i];
-                if (!result.Handled.Add(n))
-                    continue;
-
-                // Outside map → invalid room
-                if (!map.TryGetCell(n, out var ncell))
-                {
-                    result.TouchedMapEdge = true;
-                    continue;
-                }
-
-                // Above height map → outdoors leak
-                if (map.IsAboveHeightMap(n))
-                {
-                    result.TouchedAboveHeight = true;
-                    continue;
-                }
-
-                if (isInterior(ncell, n))
-                {
-                    result.Interior.Add(n);
-                    q.Enqueue(n);
-                }
-                //else
-                //{
-                //    result.Edges.Add(n);
-                //}
-            }
-        }
-
-        return result;
-    }
     static public HashSet<IntVec3> BeginExclusiveAsList(MapBase map, IntVec3 global)
     {
         var area = new HashSet<IntVec3>

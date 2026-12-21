@@ -80,7 +80,6 @@ public class StaticWorld : WorldBase
             this.LifeCycle
             );
 
-        Registry.WorldEventHooksServer.HookTo(this.Events);
 
 
         this.Events.Post(new WorldInitializingEvent(this));

@@ -1,4 +1,5 @@
-﻿using Project1.Core.Blocks;
+﻿using Microsoft.Xna.Framework;
+using Project1.Core.Blocks;
 using Project1.Core.Blocks.Construction;
 using Project1.Core.Entities;
 using Project1.Core.Loot;
@@ -22,6 +23,7 @@ namespace Project1.Core.Simulation
                 var mat = map.GetMaterial(global, out _, out _);
                 var entity = EntityFactory.Create(breakProductProfile, null, mat);// cell.Material);
                 map.Events.Post(new LootDropEvent([entity], map, global));
+                LootSystem.PopLoot([entity], map, global, Vector3.Zero);
             }
             //MapEdit
             //    .Begin(map, MapEditContext.Simulation)

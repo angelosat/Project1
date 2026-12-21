@@ -67,7 +67,7 @@ public sealed class Chunk : Inspectable
 
     //internal void SetDiscovered(CellId index, bool value, bool invalidate)
     //    => this.SetCellValue(index, _discovered, value ? 1 : 0, invalidate);
-    internal void SetDiscovered(int index, bool value, bool invalidate)
+    internal void SetDiscovered(int index, bool value, bool invalidate = false)
      => this.SetCellValue(index, _discovered, value ? 1 : 0, invalidate);
 
     internal void SetDamage(CellId index, int value)
@@ -691,6 +691,8 @@ public sealed class Chunk : Inspectable
                 var local = new IntVec3(i, j, z);
                 var block = this.GetBlock(local);
                 var global = local.ToGlobal(this);
+                if (global == new IntVec3(14, 17, 62))
+                    "asdasd".ToConsole();
                 var isair = block == BlockDefOf.Air.Block;
 
                 // Designations

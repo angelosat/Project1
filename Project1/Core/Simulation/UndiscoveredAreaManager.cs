@@ -46,7 +46,7 @@ class UndiscoveredAreaManager
             //throw new Exception();
             return;
 
-        chunk.SetDiscovered(index, value, invalidate);
+        chunk.SetDiscovered(index, value);//, invalidate);
 
         if (invalidate)
             chunk.InvalidateSlice(current.Z);
@@ -70,7 +70,7 @@ class UndiscoveredAreaManager
                 if (nchunk.GetDiscovered(nindex))
                     continue;
 
-                nchunk.SetDiscovered(nindex, true, invalidate);
+                nchunk.SetDiscovered(nindex, true);//, invalidate);
 
                 if (invalidate)
                     nchunk.InvalidateSlice(n.Z);
@@ -81,6 +81,53 @@ class UndiscoveredAreaManager
             }
         }
     }
+
+    static void Reveal(MapBase map, IntVec3 origin)
+        => FloodFill(map, origin, true, true);
+    //{
+    //    var current = origin;
+    //    //if (!map.TryGetAll(current, out var chunk, out var cell, out CellId index))
+    //    if (!map.TryGetAllInt(current.X, current.Y, current.Z, out var chunk, out int index))
+    //        return;
+
+    //    if (chunk.GetDiscovered(index))
+    //        throw new Exception();
+
+    //    chunk.SetDiscovered(index, true);//, true);
+
+    //    //if (invalidate)
+    //        chunk.InvalidateSlice(current.Z);
+
+    //    //if (cell.Block != BlockDefOf.Air.Block)
+    //    if (chunk.GetBlockDef(index) != BlockDefOf.Air)
+    //        return;
+
+    //    var tohandle = new Queue<IntVec3>();
+    //    tohandle.Enqueue(current);
+    //    while (tohandle.Count != 0)
+    //    {
+    //        current = tohandle.Dequeue();
+    //        foreach (var offset in IntVec3.AdjacentIntVec3)
+    //        {
+    //            var n = current + offset;
+
+    //            if (!map.TryGetAllInt(n.X, n.Y, n.Z, out var nchunk, out int nindex))
+    //                continue;
+
+    //            if (nchunk.GetDiscovered(nindex))
+    //                continue;
+
+    //            nchunk.SetDiscovered(nindex, true);//, true);
+
+    //            //if (invalidate)
+    //            nchunk.InvalidateSlice(n.Z);
+
+    //            //if (!ncell.IsRoomBorder)
+    //            if (!nchunk.GetBlock(nindex).IsRoomBorder)
+    //                tohandle.Enqueue(n);
+    //        }
+    //    }
+    //}
 
     public void Write(IDataWriter w)
     {
@@ -115,7 +162,7 @@ class UndiscoveredAreaManager
                     return;
         foreach (var n in global.GetNeighbors())
             if (map.TryGetAllInt(n, out var nchunk, out int ncell) &&
-                nchunk.GetDiscovered(ncell))
-                FloodFill(map, n, true, invalidate: true);
+                !nchunk.GetDiscovered(ncell))
+                Reveal(map, n);
     }
 }

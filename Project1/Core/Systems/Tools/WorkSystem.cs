@@ -56,7 +56,9 @@ public static class WorkSystem
         else
         {
             var profile = mainHand.Profile as GearProfileDef;
-            var power = mainHand.ToolComponent.IntrinsicStats[StatDefOf.ItemPower];
+            //var power = mainHand.ToolComponent.IntrinsicStats[StatDefOf.ItemPower];
+            var power = mainHand.ToolComponent.GetAttribute(GearAttributeDefOf.Damage);
+
             foreach (var (capability, mod) in profile.ToolUsesModifiers)
             {
                 var final = power * mod;

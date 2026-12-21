@@ -520,13 +520,14 @@ public abstract class MapBase : Inspectable
             //cell.Origin = args.Source;
             //cell.Damage = 0; // reset damage when block changes?
 
-            chunk.SetBlock(cell, blockDef);
+            chunk.SetBlock(cell, blockDef, true);
             chunk.SetMaterial(cell, args.Material);
             chunk.SetBlockData(cell, args.Data);
             chunk.SetOrientation(cell, args.Orientation);
             chunk.SetOrigin(cell, args.Source);
             chunk.SetDamage(cell, 0);
-            this.SetCellVariation(global, 0);
+            chunk.SetVariation(cell, 0);
+            //this.SetCellVariation(global, 0);
 
             args.Block.OnPlaced(new CellQuery(this, global));
 

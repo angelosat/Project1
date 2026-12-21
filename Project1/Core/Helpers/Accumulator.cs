@@ -82,6 +82,14 @@ public sealed class AccumulatorWithRate : ISaveableNewNew<AccumulatorWithRate>, 
     public void Add(float delta)
       => this._inner += delta;
 
+
+    public int AddAndFlush(float delta)
+    {
+        this.Add(delta);
+        return this.Flush();
+    }
+
+
     public SaveTag Save(string name = "")
     {
         var tag = new SaveTag(SaveTag.Types.Compound, name);

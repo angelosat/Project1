@@ -110,8 +110,7 @@ public sealed class ResourceRuntime : IProgressBar, ISaveableNewNew<ResourceRunt
     public void ApplyDelta(float delta)
     {
         //this.ResourceDef.Worker.ApplyDelta(this, delta);
-        this.ApplyAccumulatorDelta(delta);
-        var flush = this.Accumulator.Flush();
+        var flush = this.Accumulator.AddAndFlush(delta);
         if (flush != 0)
             this.ResourceDef.Worker.ApplyDelta(this, flush);
         if (delta < 0)

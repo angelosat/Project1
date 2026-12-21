@@ -100,7 +100,7 @@ public sealed class StaticMap : MapBase, ITooltippable
         this.SimulationSystems.Add(new BehaviorSystem(this));
         this.SimulationSystems.Add(new FallDamageSystem(this));
         this.SimulationSystems.Add(new SupportSystem(this));
-        this.SimulationSystems.Add(new LootSystem(this));
+        //this.SimulationSystems.Add(new LootSystem(this));
         this.SimulationSystems.Add(new PlantLifeCycleSystem(this));
 
         this.Collisions = new CollisionSystem(this);

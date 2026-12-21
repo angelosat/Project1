@@ -5,6 +5,7 @@ using Project1.Core.Entities;
 using Project1.Framework.Serialization;
 using Project1.Framework;
 using Project1.Core.Systems.Inventory;
+using Project1.Core.Loot;
 
 namespace Project1.Core
 {
@@ -30,7 +31,8 @@ namespace Project1.Core
             {
                 foreach(var slot in this.Container.GetNonEmpty())
                 {
-                    map.Net.PopLoot(slot.Object, global, Vector3.Zero);
+                    //map.Net.PopLoot(slot.Object, global, Vector3.Zero);
+                    LootSystem.PopLoot([(Entity)slot.Object], map, global, Vector3.Zero);
                 }
             }
             protected override void AddSaveData(SaveTag tag)

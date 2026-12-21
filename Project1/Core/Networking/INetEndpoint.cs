@@ -23,8 +23,8 @@ public interface INetEndpoint
     PlayerData GetPlayer();
     bool DisposeObject(Entity obj);
     bool DisposeObject(int netID);
-    void PopLoot(GameObject loot, Vector3 startPosition, Vector3 startVelocity);
-    void PopLoot(LootTable table, Vector3 startPosition, Vector3 startVelocity);
+    //void PopLoot(GameObject loot, Vector3 startPosition, Vector3 startVelocity);
+    //void PopLoot(LootTable table, Vector3 startPosition, Vector3 startVelocity);
     void EventOccured(int eventTypeId, params object[] p);
     IDataWriter BeginPacketNew(ReliabilityType rType, int pType);
     void SetSpeed(int playerID, int speed);

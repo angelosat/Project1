@@ -486,7 +486,10 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
         var material = map.GetChunk(global).GetMaterial(index);
         var scraps = RawMaterialDefOf.Scraps;
         var materialQuantity = this.Ingredient.Amount;
-        actor.Net.PopLoot(new LootTable(new LootWrapper(a => scraps.CreateFrom(material), 1, materialQuantity, scraps.StackCapacity / 2, scraps.StackCapacity)), global, Vector3.Zero);
+        var item = scraps.CreateFrom(material);
+        //actor.Net.PopLoot(new LootTable(new LootWrapper(a => scraps.CreateFrom(material), 1, materialQuantity, scraps.StackCapacity / 2, scraps.StackCapacity)), global, Vector3.Zero);
+        LootSystem.PopLoot([item], actor.Map, global, Vector3.Zero);
+
     }
 
     public virtual bool IsValidPosition(MapBase map, IntVec3 global, int orientation) { return true; }
@@ -535,8 +538,9 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         var net = map.Net;
         var item = this.BreakProduct;
-        if(item is not null)
-            net.PopLoot(ItemFactory.CreateFrom(item, map.GetMaterial(global, out _, out _)).SetStackSize(item.StackCapacity), global, Vector3.Zero);
+        //if(item is not null)
+        //    net.PopLoot(ItemFactory.CreateFrom(item, map.GetMaterial(global, out _, out _)).SetStackSize(item.StackCapacity), global, Vector3.Zero);
+        LootSystem.PopLoot([ItemFactory.CreateFrom(item, map.GetMaterial(global, out _, out _))], map, global, Vector3.Zero);
         map.RemoveBlock(global);
     }
     public virtual void Break(MapBase map, IntVec3 global)

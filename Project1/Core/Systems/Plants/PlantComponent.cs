@@ -215,26 +215,26 @@ public sealed class PlantComponent : EntityComp<PlantComponent.Spec>
         this.Owner.Map.Events.Post(new PlantHarvestedEvent(this.Owner));
         return true;
     }
-    internal override void OnKill()
-    {
-        var owner = this.Owner;
-        var plantdef = this.Species;
-        var yield = (int)(this.GrowthBody.Percentage * plantdef.MaxYieldCutDown);
-        if (plantdef.ChoppingProduct != null && yield > 0)
-        {
-            var product = MaterialSystem.Create(MaterialRefinementDefOf.Logs, owner.Body.Material);
-            product.SetStackSize(yield);
-            owner.Map.Events.Post(new LootDropEvent([product], this.Owner.Map, this.Owner.Global, this.Owner.Velocity));
+    //internal override void OnKill()
+    //{
+    //    var owner = this.Owner;
+    //    var plantdef = this.Species;
+    //    var yield = (int)(this.GrowthBody.Percentage * plantdef.MaxYieldCutDown);
+    //    if (plantdef.ChoppingProduct != null && yield > 0)
+    //    {
+    //        var product = MaterialSystem.Create(MaterialRefinementDefOf.Logs, owner.Body.Material);
+    //        product.SetStackSize(yield);
+    //        owner.Map.Events.Post(new LootDropEvent([product], this.Owner.Map, this.Owner.Global, this.Owner.Velocity));
 
-            /// if the plant doesnt produce fruit, then the only seed source is by cutting the plant itself
-            if (!this.ProducesFruit)
-            {
-                var seeds = PlantSystem.Create(this.Species, PlantStageDefOf.Seed);
-                seeds.SetStackSize(1);
-                owner.Map.Events.Post(new LootDropEvent([seeds], this.Owner.Map, this.Owner.Global, this.Owner.Velocity));
-            }
-        }
-    }
+    //        /// if the plant doesnt produce fruit, then the only seed source is by cutting the plant itself
+    //        if (!this.ProducesFruit)
+    //        {
+    //            var seeds = PlantSystem.Create(this.Species, PlantStageDefOf.Seed);
+    //            seeds.SetStackSize(1);
+    //            owner.Map.Events.Post(new LootDropEvent([seeds], this.Owner.Map, this.Owner.Global, this.Owner.Velocity));
+    //        }
+    //    }
+    //}
    
     public void ResetGrowth(GameObject parent)
     {

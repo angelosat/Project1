@@ -11,6 +11,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Project1.Framework.Serialization;
 using Project1.Framework;
+using Project1.Core.Loot;
+using System.Linq;
 
 namespace Project1.Core
 {
@@ -79,7 +81,8 @@ namespace Project1.Core
             {
                 foreach (var i in this.Contents)
                 {
-                    map.Net.PopLoot(i, global, Vector3.Zero);
+                    //map.Net.PopLoot(i, global, Vector3.Zero);
+                    LootSystem.PopLoot(this.Contents.Cast<Entity>(), map, global, Vector3.Zero);
                 }
             }
 

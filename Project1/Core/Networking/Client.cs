@@ -814,11 +814,7 @@ public sealed class Client : NetEndpoint
     public override void Enqueue(PacketType packetType, byte[] payload, ReliabilityType sendType)
     { }
 
-    public override void PopLoot(GameObject loot, Vector3 startPosition, Vector3 startVelocity)
-    { }
-
-    public override void PopLoot(LootTable table, Vector3 startPosition, Vector3 startVelocity)
-    { }
+ 
 
     public override PlayerData GetPlayer(int id)
     {

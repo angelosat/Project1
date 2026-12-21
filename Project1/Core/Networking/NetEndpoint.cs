@@ -76,8 +76,8 @@ public abstract partial class NetEndpoint : INetEndpoint
     public abstract PlayerData GetPlayer();
     public abstract IEnumerable<PlayerData> GetPlayers();
     public virtual bool LogStateChange(Entity entity) => false;
-    public abstract void PopLoot(GameObject loot, Vector3 startPosition, Vector3 startVelocity);
-    public abstract void PopLoot(LootTable table, Vector3 startPosition, Vector3 startVelocity);
+    //public abstract void PopLoot(GameObject loot, Vector3 startPosition, Vector3 startVelocity);
+    //public abstract void PopLoot(LootTable table, Vector3 startPosition, Vector3 startVelocity);
     public abstract void SetSpeed(int playerID, int speed);
     public abstract bool TryGetNetworkObject(int netID, out Entity obj);
     public abstract void Report(string text);

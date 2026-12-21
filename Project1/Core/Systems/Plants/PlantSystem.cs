@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Graphics;
+using Project1.Core.Loot;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Resources;
@@ -26,8 +27,31 @@ public static class PlantSystem
         var entity = e.World.Resolve(e.EntityId);
         if (entity.PlantComp is not PlantComponent comp)
             return;
+        OnKill(comp);
         EntitySystem.Despawn(entity);
         EntitySystem.Dispose(entity);
+    }
+
+    static void OnKill(PlantComponent comp)
+    {
+        var owner = comp.Owner;
+        var plantdef = comp.Species;
+        var yield = (int)(comp.GrowthBody.Percentage * plantdef.MaxYieldCutDown);
+        if (plantdef.ChoppingProduct != null && yield > 0)
+        {
+            var product = MaterialSystem.Create(MaterialRefinementDefOf.Logs, owner.Body.Material);
+            product.SetStackSize(yield);
+            LootSystem.PopLoot([product], owner.Map, owner.Global, owner.Velocity);
+            //owner.Map.Events.Post(new LootDropEvent([product], owner.Map, owner.Global, owner.Velocity));
+
+            /// if the plant doesnt produce fruit, then the only seed source is by cutting the plant itself
+            if (!comp.ProducesFruit)
+            {
+                var seeds = PlantSystem.Create(plantdef, PlantStageDefOf.Seed);
+                seeds.SetStackSize(1);
+                owner.Map.Events.Post(new LootDropEvent([seeds], owner.Map, owner.Global, owner.Velocity));
+            }
+        }
     }
 
     static public Entity CreateSeeds(PlantSpeciesDef species)

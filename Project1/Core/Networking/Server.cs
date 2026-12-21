@@ -739,18 +739,18 @@ public class Server : NetEndpoint
     {
         return this.EntitiesChangedSinceLastSnapshot.Add(entity);// this.World.Entities[netID]);
     }
-
-    public override void PopLoot(LootTable table, Vector3 startPosition, Vector3 startVelocity)
-    {
-        foreach (var obj in table.GenerateLoot(Random))
-            this.PopLoot(obj, startPosition, startVelocity);
-    }
     public RandomThreaded GetRandom() => Random;
-    public override void PopLoot(GameObject obj, Vector3 startPosition, Vector3 startVelocity)
-    {
-        obj.Global = startPosition;
-        obj.Velocity = LootSystem.RandomPopVelocity(Random);
-    }
+
+    //public override void PopLoot(LootTable table, Vector3 startPosition, Vector3 startVelocity)
+    //{
+    //    foreach (var obj in table.GenerateLoot(Random))
+    //        this.PopLoot(obj, startPosition, startVelocity);
+    //}
+    //public override void PopLoot(GameObject obj, Vector3 startPosition, Vector3 startVelocity)
+    //{
+    //    obj.Global = startPosition;
+    //    obj.Velocity = LootSystem.RandomPopVelocity(Random);
+    //}
 
     internal bool UnloadWorld()
     {

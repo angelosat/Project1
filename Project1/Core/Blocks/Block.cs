@@ -538,7 +538,7 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         var net = map.Net;
         var item = this.BreakProduct;
-        //if(item is not null)
+        if(item is not null)
         //    net.PopLoot(ItemFactory.CreateFrom(item, map.GetMaterial(global, out _, out _)).SetStackSize(item.StackCapacity), global, Vector3.Zero);
         LootSystem.PopLoot([ItemFactory.CreateFrom(item, map.GetMaterial(global, out _, out _))], map, global, Vector3.Zero);
         map.RemoveBlock(global);

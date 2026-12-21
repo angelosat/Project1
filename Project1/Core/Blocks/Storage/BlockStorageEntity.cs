@@ -79,11 +79,7 @@ namespace Project1.Core
             }
             public override void OnRemoved(MapBase map, IntVec3 global)
             {
-                foreach (var i in this.Contents)
-                {
-                    //map.Net.PopLoot(i, global, Vector3.Zero);
-                    LootSystem.PopLoot(this.Contents.Cast<Entity>(), map, global, Vector3.Zero);
-                }
+                LootSystem.PopLoot(this.Contents.Cast<Entity>(), map, global, Vector3.Zero);
             }
 
             protected override void AddSaveData(SaveTag save)

@@ -13,6 +13,8 @@ public static class LootSystem
 {
     internal static void PopLoot(IEnumerable<Entity> items, MapBase map, Vector3 global, Vector3 initialVelocity)
     {
+        if (map.Net.IsClient)
+            return;
         var r = map.World.Random;
         foreach (var item in items)
         {

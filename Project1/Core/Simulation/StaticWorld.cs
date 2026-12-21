@@ -79,10 +79,6 @@ public class StaticWorld : WorldBase
             this.Actions,
             this.LifeCycle
             );
-
-
-
-        this.Events.Post(new WorldInitializingEvent(this));
     }
 
     public StaticWorld(SaveTag save)

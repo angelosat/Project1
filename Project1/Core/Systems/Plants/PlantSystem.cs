@@ -25,6 +25,8 @@ public static class PlantSystem
     private static void OnResourceDepleted(ResourceDepletedEvent e)
     {
         var entity = e.World.Resolve(e.EntityId);
+        if (e.Resource != ResourceDefOf.HitPoints)
+            return;
         if (entity.PlantComp is not PlantComponent comp)
             return;
         OnKill(comp);
@@ -49,7 +51,8 @@ public static class PlantSystem
             {
                 var seeds = PlantSystem.Create(plantdef, PlantStageDefOf.Seed);
                 seeds.SetStackSize(1);
-                owner.Map.Events.Post(new LootDropEvent([seeds], owner.Map, owner.Global, owner.Velocity));
+                //owner.Map.Events.Post(new LootDropEvent([seeds], owner.Map, owner.Global, owner.Velocity));
+                LootSystem.PopLoot([seeds], owner.Map, owner.Global, owner.Velocity);
             }
         }
     }

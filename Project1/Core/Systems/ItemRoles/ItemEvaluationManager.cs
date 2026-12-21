@@ -5,34 +5,49 @@ using Project1.Core.Simulation;
 using Project1.Framework;
 using System.Collections.Generic;
 
-#nullable enable
-
 namespace Project1.Core.Systems.ItemRoles;
 
 internal sealed class ItemEvaluationManager : EventOwner
 {
-    public Actor Actor;
-
-    protected override StaticWorld World => field ??= (StaticWorld)this.Actor.World;
-    protected override MapBase Map => this.Actor.Map;
-
-    Entity Resolve(EntityRefId id)
-        => this.Actor.World.Resolve(id);
-
-    internal bool IsScanning => this.PendingItemQueue.Count > 0;
 
     readonly Queue<EntityRefId> PendingItemQueue = [];
 
     readonly HashSet<EntityRefId> QueuedItems = [];
-
-    internal override EventHandlerDeclarations MapEventHandlers => field ??= new(
-        new EventRegistration<EntitySpawnedEvent>(OnEntitySpawned)
-        );
+    public Actor Actor;
 
     public ItemEvaluationManager(Actor actor)
     {
         this.Actor = actor;
     }
+
+    private void OnEntitySpawned(EntitySpawnedEvent e)
+    {
+        this.TryEnqueue(e.Entity);
+    }
+
+    Entity Resolve(EntityRefId id)
+        => this.Actor.World.Resolve(id);
+
+    private void ScanMap()
+    {
+        foreach (var i in this.Map.Entities)
+            this.TryEnqueue(i);
+    }
+
+    protected override void OnAttachedToMapInt()
+    {
+        this.ScanMap();
+    }
+
+    protected override void OnDespawnInt(MapBase oldMap)
+    {
+        this.PendingItemQueue.Clear();
+        this.QueuedItems.Clear();
+    }
+
+    protected override MapBase Map => this.Actor.Map;
+
+    protected override StaticWorld World => field ??= (StaticWorld)this.Actor.World;
 
     internal bool TryEnqueue(Entity item)
     {
@@ -54,6 +69,12 @@ internal sealed class ItemEvaluationManager : EventOwner
         return true;
     }
 
+    internal bool IsScanning => this.PendingItemQueue.Count > 0;
+
+    internal override EventHandlerDeclarations MapEventHandlers => field ??= new(
+        new EventRegistration<EntitySpawnedEvent>(OnEntitySpawned)
+        );
+
     public Entity? Dequeue()
     {
         if (this.PendingItemQueue.Count == 0)
@@ -62,40 +83,5 @@ internal sealed class ItemEvaluationManager : EventOwner
         this.QueuedItems.Remove(refId);
         var entity = this.Resolve(refId);
         return entity;
-    }
-
-    protected override void OnAttachedToMapInt()
-    {
-        this.ScanMap();
-    }
-
-    private void ScanMap()
-    {
-        foreach (var i in this.Map.Entities)
-            this.TryEnqueue(i);
-    }
-
-    private void OnEntitySpawned(EntitySpawnedEvent e)
-    {
-        this.TryEnqueue(e.Entity);
-    }
-
-    protected override void OnDespawnInt(MapBase oldMap)
-    {
-        this.PendingItemQueue.Clear();
-        this.QueuedItems.Clear();
-    }
-    protected override void OnAttachedToWorldInt()
-    {
-        this.InitialInventoryScan();
-    }
-
-    private void InitialInventoryScan()
-    {
-        if (this.Actor.Net?.IsClient ?? true)
-            return;
-        var items = this.Actor.Inventory.GetItems();
-        foreach (var item in items)
-            this.TryEnqueue(item);
     }
 }

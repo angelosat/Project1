@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Lifecycle;
@@ -79,6 +80,9 @@ public class StaticWorld : WorldBase
             this.LifeCycle
             );
 
+        Registry.WorldEventHooksServer.HookTo(this.Events);
+
+
         this.Events.Post(new WorldInitializingEvent(this));
     }
 
@@ -129,7 +133,6 @@ public class StaticWorld : WorldBase
     public StaticWorld(string name, List<Terraformer> mutators)
        : this()
     {
-        Registry.WorldEventHooksServer.HookTo(this.Events);
 
         if (name.IsNullEmptyOrWhiteSpace())
             throw new ArgumentNullException();
@@ -322,3 +325,5 @@ public class StaticWorld : WorldBase
     public StaticMap Map => this.Maps.First() as StaticMap;
     public override PopulationManager Population => this.PopulationManager;
 }
+
+internal record struct WorldLoadedEvent(StaticWorld World) : IWorldEvent;

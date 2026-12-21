@@ -57,6 +57,7 @@ static class SaveFileManager
            () => map.Init());
         DialogLoading.Start(() =>
         {
+            item.World.Events.Post(new WorldLoadedEvent(item.World));
             string localHost = "127.0.0.1";
             UIConnecting.Create(localHost);
             Server.Instance.SetWorld(item.World);

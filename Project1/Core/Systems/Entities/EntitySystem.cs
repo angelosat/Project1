@@ -34,7 +34,10 @@ internal static class EntitySystem
         entity.OnDespawn(map);
         if (!map.Remove(entity))
             throw new Exception();
-        e.World.Events.Post(new EntityDespawnedNewEvent(entity));
+
+        // post before setting map to null so handlers can retrieve it and perform cleanup
+        e.World.Events.Post(new EntityDespawnedNewEvent(entity)); 
+
         entity.Map = null;
     }
 

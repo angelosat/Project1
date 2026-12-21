@@ -78,7 +78,7 @@ public partial class SkillRuntime : Inspectable, ITooltippable, ISaveableNewNew<
         this.LvlProgress.SetValue(remaining);
         actor.Net.ConsoleBox.Write(Log.Entry.Notification(actor, " has reached Level ", this.Level," in ", this, "!"));
         actor.World.Events.Post(new SkillAdjustedEvent(actor as Actor, this));
-        actor.World.Events.Post(new SkillLevelUpEvent(actor as Actor, this));
+        actor.World.Events.Post(new SkillLevelUpEvent(actor as Actor, this.Def));
     }
     internal enum SkillXpAwardResult { XpGain, LevelUp }
     internal SkillXpAwardResult AwardInt(int v)
@@ -115,7 +115,7 @@ public partial class SkillRuntime : Inspectable, ITooltippable, ISaveableNewNew<
         this.LvlProgress.SetValue(xp);
         actor.World.Events.Post(new SkillAdjustedEvent(actor as Actor, this));
         if (this.Level != oldLevel)
-            actor.World.Events.Post(new SkillLevelUpEvent(actor as Actor, this));
+            actor.World.Events.Post(new SkillLevelUpEvent(actor as Actor, this.Def));
     }
 
     public void SetLevel(int level)
@@ -125,7 +125,7 @@ public partial class SkillRuntime : Inspectable, ITooltippable, ISaveableNewNew<
         this.Level = level;
         actor.World?.Events.Post(new SkillAdjustedEvent(actor as Actor, this));
         if (this.Level != oldLevel)
-            actor.World?.Events.Post(new SkillLevelUpEvent(actor as Actor, this));
+            actor.World?.Events.Post(new SkillLevelUpEvent(actor as Actor, this.Def));
     }
 
     public Control GetListControlGui()

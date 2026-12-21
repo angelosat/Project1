@@ -7,6 +7,7 @@ using Project1.Core.Screens;
 using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -288,7 +289,8 @@ public sealed class Interaction : Inspectable
         if (skill is not null)
         {
             if (this.Def.SkillIncrease == SkillIncreaseType.OnWorkApplied)
-                actor.Skills.Increase(skill, work);
+                //actor.Skills.Increase(skill, work);
+                SkillSystem.SkillUp(actor, skill, work);
 
             var energyConsumption = this.GetEnergyConsumption(work, actor.Skills[skill].Level);
 
@@ -303,8 +305,8 @@ public sealed class Interaction : Inspectable
 
         if (skill is not null && this.Def.SkillIncrease == SkillIncreaseType.OnFinish)
         {
-            //throw new NotImplementedException();
-            actor.Skills.Increase(skill, (int)this.TotalWorkApplied);
+            //actor.Skills.Increase(skill, (int)this.TotalWorkApplied);
+            SkillSystem.SkillUp(actor, skill, (int)this.TotalWorkApplied);
         }
     }
 

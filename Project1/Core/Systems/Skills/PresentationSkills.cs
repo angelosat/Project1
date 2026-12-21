@@ -16,7 +16,7 @@ internal sealed class PresentationSkills : IPresentationWorker
         var actor = e.Actor;
         if (!actor.IsSpawned)
             return;
-        var skill = e.Actor.Skills[e.Skill.Def];
+        var skill = e.Actor.Skills[e.Skill];
         FloatingText.Create(actor.Map, actor.Global, $"{skill.SkillDef.LabelReadable} increased!", ft => ft.Font = UIManager.FontBold);
     }
 }

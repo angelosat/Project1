@@ -55,7 +55,7 @@ internal sealed class WorldActionWorker_HarvestResource : WorldActionWorker
         var item = MaterialSystem.Create(selectedRef, selectedMat, 1);
         InventorySystem.Give(actor, item, out var stack);
         actor.World.Events.Post(new ActorLootedItemEvent((StaticWorld)actor.World, actor.RefId, stack.RefId));
-        SkillsSystem.SkillUp(actor, skill, 10);
+        SkillSystem.SkillUp(actor, skill, 10);
     }
 
     internal override string GetStatusText(WorldActionRuntime runtime)

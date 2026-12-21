@@ -18,9 +18,9 @@ sealed class Thought_SkillUp : ThoughtSource<ActorSkillUpEvent>
 }
 
 [EnsureStaticCtorCall]
-internal static class SkillsSystem
+internal static class SkillSystem
 {
-    static SkillsSystem()
+    static SkillSystem()
     {
         Registry.WorldRegister<ActorSkillUpEvent>(OnActorSkillUp);
     }
@@ -31,7 +31,9 @@ internal static class SkillsSystem
         var actor = world.Resolve<Actor>(e.ActorId);
         var skill = e.Skill;
         var xp = e.Xp;
-        actor.Skills.ApplyXpInt(skill, xp);
+        var result = actor.Skills.ApplyXpInt(skill, xp);
+        if (result == SkillRuntime.SkillXpAwardResult.LevelUp)
+            actor.World.Events.Post(new SkillLevelUpEvent(actor, skill));
     }
 
     internal static void SkillUp(Actor actor, SkillDef skill, int xp)

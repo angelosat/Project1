@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Systems.Plants;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Skills;
 using Project1.Core.Towns.Designations;
 using System;
 
@@ -13,6 +14,7 @@ namespace Project1.Core.Interactions
             PlantComponent _plantComp;
             public PlantComponent PlantComp => this._plantComp ??= this.Target.Object.GetComponent<PlantComponent>();
             public override float ProgressBarPercentage => 1 - this.HitPoints.Percentage;
+            public override SkillDef? Skill => SkillDefOf.Plantcutting;
         }
         protected override InteractionContext CreateContextInt() => new Context();
         public override bool CanPerform(InteractionContext ctx) => CanPerform((Context)ctx);

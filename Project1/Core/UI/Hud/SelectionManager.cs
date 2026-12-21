@@ -11,6 +11,7 @@ using Project1.Core.Networking;
 using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Towns.Designations;
 using Project1.Core.Towns.Zones;
 using Project1.Framework;
@@ -54,7 +55,8 @@ public sealed class SelectionManager
     public void Bind(NetEndpoint net)
     {
         var map = net.MainView.Map;//.Map;
-        map.Events.ListenTo<EntityDespawnedEvent>(OnEntityDespawned);
+        //map.Events.ListenTo<EntityDespawnedEvent>(OnEntityDespawned);
+        map.World.Events.ListenTo<EntityDespawnedNewEvent>(OnEntityDespawned);
         map.Events.ListenTo<BlockEntityRemovedEvent>(OnBlockEntityRemoved);
         map.Events.ListenTo<BlockEntityUpdatedEvent>(OnBlockEntityUpdated);
 
@@ -132,6 +134,23 @@ public sealed class SelectionManager
     {
         if (this.Selectable is CellSelection cell && e.Positions.Contains(cell.Global))
             this.Unselect();
+    }
+    private void OnEntityDespawned(EntityDespawnedNewEvent e)
+    {
+        if (this.Selectable == e.Entity)
+            this.Unselect();
+        else
+        {
+            if (this.MultipleSelected.FirstOrDefault(t => t == e.Entity) is ISelectable t)
+                this.MultipleSelected.Remove(t);
+            if (this.MultipleSelected.Count == 0)
+            {
+                this.PanelInfo.Hide();
+                this.BoxTabs.Hide();
+                this.BoxIcons.Hide();
+                this.BoxOrderButtons.Hide();
+            }
+        }
     }
     private void OnEntityDespawned(EntityDespawnedEvent e)
     {

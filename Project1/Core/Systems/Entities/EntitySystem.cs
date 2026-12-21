@@ -4,6 +4,7 @@ using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Framework;
+using Project1.Framework.Events;
 using Project1.Framework.Serialization;
 using System;
 
@@ -33,6 +34,7 @@ internal static class EntitySystem
         entity.OnDespawn(map);
         if (!map.Remove(entity))
             throw new Exception();
+        e.World.Events.Post(new EntityDespawnedNewEvent(entity));
         entity.Map = null;
     }
 
@@ -317,3 +319,4 @@ internal record struct EntitySpawningDebugEvent(StaticWorld World,
 }
 
 internal record struct EntitySpawnedNewEvent(StaticWorld World, EntityRefId EntityId) : IWorldEvent;
+internal record struct EntityDespawnedNewEvent(Entity Entity) : IEventPayload;

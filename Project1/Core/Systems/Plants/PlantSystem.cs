@@ -1,18 +1,33 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Graphics;
+using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Resources;
+using Project1.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Project1.Core.Systems.Plants;
 
-public sealed class PlantSystem
+[EnsureStaticCtorCall]
+public static class PlantSystem
 {
     static Dictionary<MaterialDef, PlantSpeciesDef> _matsToSpecies = [];
     static PlantSystem()
     {
         _matsToSpecies = Def.Get<PlantSpeciesDef>().Where(s=>s.FruitMaterial is not null).ToDictionary(s => s.FruitMaterial);
+
+        Registry.WorldEventHooksServer.Register<ResourceDepletedEvent>(OnResourceDepleted);
+    }
+
+    private static void OnResourceDepleted(ResourceDepletedEvent e)
+    {
+        var entity = e.World.Resolve(e.EntityId);
+        if (entity.PlantComp is not PlantComponent comp)
+            return;
+        EntitySystem.Despawn(entity);
+        EntitySystem.Dispose(entity);
     }
 
     static public Entity CreateSeeds(PlantSpeciesDef species)
@@ -81,4 +96,8 @@ public sealed class PlantSystem
         return Create(req.Context as PlantSpeciesDef, req.Stage as PlantStageDef);
     }
 
+    extension(Entity item)
+    {
+        public PlantComponent PlantComp => item.GetComponent<PlantComponent>();
+    }
 }

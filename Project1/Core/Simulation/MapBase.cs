@@ -501,6 +501,7 @@ public abstract class MapBase : Inspectable
         var cellTargets = cube.Except(excluded).Select(c => new InteractionTarget(this, c));
         return [.. allTargets.Union(cellTargets)];
     }
+
     internal void SetBlockInternal(Dictionary<IntVec3, SetBlockArgs> changes)
     {
         HashSet<(int x, int y)> heightMapChanges = [];
@@ -510,15 +511,8 @@ public abstract class MapBase : Inspectable
                 throw new Exception();
 
             this.TryGetAllInt(global.X, global.Y, global.Z, out var chunk, out int cell);
-            //var cell = this.GetCell(global);
             var blockDef = args.Block.BlockDef;
-            //cell.Block = args.Block;
-            //cell.Material = args.Material;
-            //cell.Variation = 0;
-            //cell.BlockData = args.Data;
-            //cell.Orientation = args.Orientation;
-            //cell.Origin = args.Source;
-            //cell.Damage = 0; // reset damage when block changes?
+
 
             chunk.SetBlock(cell, blockDef, true);
             chunk.SetMaterial(cell, args.Material);
@@ -527,7 +521,6 @@ public abstract class MapBase : Inspectable
             chunk.SetOrigin(cell, args.Source);
             chunk.SetDamage(cell, 0);
             chunk.SetVariation(cell, 0);
-            //this.SetCellVariation(global, 0);
 
             args.Block.OnPlaced(new CellQuery(this, global));
 

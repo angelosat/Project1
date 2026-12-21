@@ -691,8 +691,6 @@ public sealed class Chunk : Inspectable
                 var local = new IntVec3(i, j, z);
                 var block = this.GetBlock(local);
                 var global = local.ToGlobal(this);
-                if (global == new IntVec3(14, 17, 62))
-                    "asdasd".ToConsole();
                 var isair = block == BlockDefOf.Air.Block;
 
                 // Designations
@@ -1187,6 +1185,7 @@ public sealed class Chunk : Inspectable
 
     public void InvalidateSlice(int z)
         => this.InvalidateSlice((byte)z);
+
     public bool IsAboveHeightMap(int x, int y, int z)
         => z > this.GetHeightMap(x, y);
           //=> z > this.HeightMap[(y << 4) | x];

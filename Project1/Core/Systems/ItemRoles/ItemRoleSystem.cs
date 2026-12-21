@@ -42,7 +42,7 @@ public static class ItemRoleSystem
 
     private static void OnEntityRegistered(EntityRegisteredNewEvent e)
     {
-        // TODO immediately scan inventory
+        // Immediately scan and commit inventory
         var entity = e.World.Resolve(e.EntityId);
         if (entity is not Actor actor)
             return;

@@ -42,10 +42,14 @@ internal static class ReputationSystem
 
     public static void RequestDelta(Actor actor, int delta)
     {
+        if (actor.Net?.IsClient ?? true)
+            return;
         var map = actor.Map;
         if (actor.IsTownMember)
             throw new InvalidOperationException();
-        map.World.Events.Post(new TownReputationDeltaEvent((StaticWorld)map.World, actor.RefId, delta));
+        var e = new TownReputationDeltaEvent((StaticWorld)map.World, actor.RefId, delta);
+   
+        map.World.Events.Post(e);
     }
 
     extension(Actor actor)

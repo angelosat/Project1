@@ -56,7 +56,6 @@ internal sealed class EntityRegistry : IEnumerable<Entity>, INotifyCollectionCha
 
         entity.World = this.World;
         entity.OnAttachedToWorld();
-        this.World.Events.Post(new EntityRegisteredEvent(entity));
 
         return true;
     }

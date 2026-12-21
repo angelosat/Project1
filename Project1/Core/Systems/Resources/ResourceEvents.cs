@@ -14,7 +14,7 @@ internal record struct ResourceDeltaAppliedEvent(Entity Entity, ResourceDef Def,
 internal record struct ResourceDeltaApplicationNewEvent(StaticWorld World,
                                                         EntityRefId TargetId,
                                                         ResourceDef Def,
-                                                        int Delta,
+                                                        float Delta,
                                                         EntityRefId SourceId)
     : IWorldEvent, ISerializableNewNew<ResourceDeltaApplicationNewEvent>
 {
@@ -23,11 +23,11 @@ internal record struct ResourceDeltaApplicationNewEvent(StaticWorld World,
         {
             TargetId = r.ReadEntityRefId(),
             Def = r.ReadDef<ResourceDef>(),
-            Delta = r.ReadInt32(),
+            Delta = r.ReadSingle(),
             SourceId = r.ReadEntityRefId(),
         };
 
-    public IDataWriter Write(IDataWriter w)
+    public readonly IDataWriter Write(IDataWriter w)
         => w.Write(this.TargetId)
             .Write(this.Def)
             .Write(this.Delta)

@@ -68,6 +68,7 @@ public class ActorDnaDefOf
             GearSlotDefOf.Hands,
             GearSlotDefOf.Legs ],
         Traits = [
+            TraitDefOf.Diligence,
             TraitDefOf.Focus,
             TraitDefOf.Temperament,
             TraitDefOf.Caution,

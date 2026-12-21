@@ -292,11 +292,12 @@ public sealed class Interaction : Inspectable
                 //actor.Skills.Increase(skill, work);
                 SkillSystem.SkillUp(actor, skill, work);
 
-            var energyConsumption = this.GetEnergyConsumption(work, actor.Skills[skill].Level);
+            var energyConsumption = this.GetEnergyConsumption();// work, actor.Skills[skill].Level);
 
             // "transfer" energy from stamina to strength
             actor.Attributes.ApplyDelta(AttributeDefOf.Strength, energyConsumption);
-            actor.Resources.ApplyAccumulatorDelta(ResourceDefOf.Stamina, -energyConsumption);
+            //actor.Resources.ApplyAccumulatorDelta(ResourceDefOf.Stamina, -energyConsumption);
+            ResourcesSystem.RequestApplyDelta(actor, ResourceDefOf.Stamina, -energyConsumption, null);
         }
         // i moved the multiplication with the stamina threshold to inside the workspeed stat formula
 
@@ -388,12 +389,12 @@ public sealed class Interaction : Inspectable
         speed = toolspeed;
     }
     
-    float GetEnergyConsumption(float workAmount, int skillLevel)
+    float GetEnergyConsumption()//float workAmount, int skillLevel)
     {
         var toolWeight = this.Actor[GearSlotDefOf.Mainhand]?.TotalWeight ?? 1;
         var strength = this.Actor[AttributeDefOf.Strength];
         var fromToolWeight = //10 * 
-            toolWeight / strength;
+            toolWeight / (toolWeight + strength);
         return fromToolWeight;
     }
 

@@ -50,7 +50,7 @@ public sealed class ResourcesComp : EntityComp
         res.ApplyAccumulatorRateDelta(delta);
     }
 
-    internal void ApplyDelta(ResourceDef def, int delta)
+    internal void ApplyDelta(ResourceDef def, float delta)
     {
         var res = this.Resources[def];
         res.ApplyDelta(delta);

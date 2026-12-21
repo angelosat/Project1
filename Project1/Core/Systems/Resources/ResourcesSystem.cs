@@ -38,9 +38,10 @@ internal static class ResourcesSystem
     {
     }
 
-    internal static void RequestApplyDelta(Entity target, ResourceDef resourceDef, int delta, Entity? source)
-        => target.World.Events.Post(new ResourceDeltaApplicationNewEvent((StaticWorld)target.World, target.RefId, resourceDef, delta, source?.RefId ?? EntityRefId.Null));
+    //internal static void RequestApplyDelta(Entity target, ResourceDef resourceDef, int delta, Entity? source)
+    //    => target.World.Events.Post(new ResourceDeltaApplicationNewEvent((StaticWorld)target.World, target.RefId, resourceDef, delta, source?.RefId ?? EntityRefId.Null));
 
     internal static void RequestApplyDelta(Entity target, ResourceDef resourceDef, float delta, Entity? source)
-        => RequestApplyDelta(target, resourceDef, (int)MathF.Round(delta, MidpointRounding.AwayFromZero), source);
+        => target.World.Events.Post(new ResourceDeltaApplicationNewEvent((StaticWorld)target.World, target.RefId, resourceDef, delta, source?.RefId ?? EntityRefId.Null));
+        //=> RequestApplyDelta(target, resourceDef, (int)MathF.Round(delta, MidpointRounding.AwayFromZero), source);
 }

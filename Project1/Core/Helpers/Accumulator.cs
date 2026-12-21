@@ -65,10 +65,20 @@ public sealed class AccumulatorWithRate : ISaveableNewNew<AccumulatorWithRate>, 
     public void Tick(out int whole)
     {
         this.Add(this.Rate);
-        whole = (int)this._inner;
+        //whole = (int)this._inner;
+        //if (whole != 0)
+        //    this._inner -= whole;
+        whole = this.Flush();
+    }
+
+    public int Flush()
+    {
+        var whole = (int)this._inner;
         if (whole != 0)
             this._inner -= whole;
+        return whole;
     }
+
     public void Add(float delta)
       => this._inner += delta;
 

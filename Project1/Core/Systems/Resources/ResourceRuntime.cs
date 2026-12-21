@@ -107,9 +107,13 @@ public sealed class ResourceRuntime : IProgressBar, ISaveableNewNew<ResourceRunt
         }
         this.ResourceDef.Worker.Tick(this);
     }
-    public void ApplyDelta(int delta)
+    public void ApplyDelta(float delta)
     {
-        this.ResourceDef.Worker.ApplyDelta(this, delta);
+        //this.ResourceDef.Worker.ApplyDelta(this, delta);
+        this.ApplyAccumulatorDelta(delta);
+        var flush = this.Accumulator.Flush();
+        if (flush != 0)
+            this.ResourceDef.Worker.ApplyDelta(this, flush);
         if (delta < 0)
             this.RechargingDelay.Value = 0;
     }

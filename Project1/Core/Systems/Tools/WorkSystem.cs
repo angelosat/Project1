@@ -32,7 +32,7 @@ public static class WorkSystem
             return unarmedStatValue;
         }
         var profile = mainHand.Profile as GearProfileDef;
-        var power = mainHand.ToolComponent.IntrinsicStats[StatDefOf.ItemPower];
+        var power = mainHand.ToolComponent.GetAttribute(GearAttributeDefOf.Damage);
         var itemMod = profile.ToolUsesModifiers.GetValueOrDefault(capability);
         var actorMod = actor[StatDefOf.WorkEffectiveness, capability];
         var final = power * itemMod * actorMod;

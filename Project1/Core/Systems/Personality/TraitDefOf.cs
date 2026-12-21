@@ -20,6 +20,11 @@ public class TraitDefOf
         NameNegative = "Distracted",
         NamePositive = "Focused"
     };
+    static public readonly TraitDef Diligence = new("Diligence")
+    {
+        NameNegative = "Lazy",
+        NamePositive = "Diligent"
+    };
     //static public readonly TraitDef Composure = new TraitDef("Composure")
     static public readonly TraitDef Temperament = new("Composure")
     {

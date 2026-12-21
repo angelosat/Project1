@@ -1,4 +1,6 @@
-﻿namespace Project1.Core.Interactions
+﻿using Project1.Core.Systems.Inventory;
+
+namespace Project1.Core.Interactions
 {
     class InteractionHaulLogic : InteractionLogic
     {
@@ -18,7 +20,8 @@
                 return;
             var target = i.Context.Target;
             var count = i.Context.Count;
-            actor.Inventory.HaulNew(target.Entity, count);
+            //actor.Inventory.HaulNew(target.Entity, count);
+            InventorySystem.Carry(actor, target.Entity, count);
         }
     }
 }

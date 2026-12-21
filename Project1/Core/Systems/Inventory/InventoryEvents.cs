@@ -1,12 +1,15 @@
 ﻿using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Events;
+using Project1.Core.Simulation;
 using Project1.Framework.Events;
 using Project1.Framework.Serialization;
 using System;
 
 namespace Project1.Core.Systems.Inventory;
 
+internal record struct SlotUpdatedNewEvent(GameObjectSlot Slot) : IEventPayload;
 internal sealed class SlotUpdatedEvent : IEventPayload
 {
     public readonly SlotIndex SlotIndex;

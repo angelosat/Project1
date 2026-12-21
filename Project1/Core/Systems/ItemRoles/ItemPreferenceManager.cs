@@ -136,7 +136,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
     private void RemoveFromWishlist(Entity item)
         => this.RemoveFromWishlist(item.RefId);
 
-    private void RemoveFromWishlist(EntityRefId itemId)
+    internal void RemoveFromWishlist(EntityRefId itemId)
     {
         if (!this.WishlistByItem.TryGetValue(itemId, out var list))
             return;

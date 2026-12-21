@@ -16,9 +16,15 @@ internal static class InventorySystem
 {
     static InventorySystem()
     {
+        //Registry.WorldRegister<ActorCarriedItemEvent>(OnActorCarryingItem);
         Registry.WorldRegister<InventoryAddItemEvent>(OnInventoryAddItem);
         Registry.WorldRegister<InventoryRemoveItemEvent>(OnInventoryRemoveItem);
     }
+
+    //private static void OnActorCarryingItem(ActorCarriedItemEvent @event)
+    //{
+    //    throw new NotImplementedException();
+    //}
 
     private static void OnInventoryAddItem(InventoryAddItemEvent e)
     {
@@ -64,6 +70,49 @@ internal static class InventorySystem
     //    destinationStack = item;
     //}
 
+    internal static void Carry(Actor actor, Entity target, int amount)
+    {
+        Entity finalItem;
+        if (target == actor.Hauled)
+            throw new Exception();
+
+        if (!target.IsHaulable)
+            throw new Exception();
+        if (amount == 0)
+            throw new Exception("Amount must be specified");
+        if (amount < 0)
+            amount = target.StackSize;
+        if (amount > target.StackSize)
+            throw new Exception("Cannot take more than stack size");
+        if (amount < target.StackSize)
+        {
+            finalItem = target.Split(amount); // this creates a new entity
+            // TODO: dont create a new entity when extracting from the target stack to merge with the currently carried stack
+        }
+        else
+            finalItem = target;
+
+        // if currently hauling something else, it must be made sure that it's of the same type so we can increase its stacksize. otherwise there has been a bug earlier
+        if (actor.Inventory.HaulSlot.Object is not GameObject existing)
+        {
+            actor.Inventory.HaulSlot.Assign(finalItem, out var _);
+            //actor.Map.Events.Post(new ActorHaulingNewItemEvent(actor, target));
+            //actor.World.Events.Post(new ActorCarriedItemEvent((StaticWorld)actor.World, actor.RefId, target.RefId));
+            return;
+        }
+
+        if (!existing.CanAbsorb(finalItem))
+            throw new Exception();
+
+        // if the amount specified to haul will make the existing hauled item exceed the stackmax, there's been a bug
+        if (existing.StackSize + amount > existing.StackMax)
+            throw new Exception();
+
+        EntitySystem.TransferStack(finalItem, (Entity)existing, amount);
+        //actor.Map.Events.Post(new ActorHaulingNewItemEvent(actor, target));
+        //actor.World.Events.Post(new ItemCarriedEvent((StaticWorld)actor.World, actor.RefId));
+    }
+
     internal static void Give(Actor actor, Entity item, out Entity destinationStack)
     {
         var container = actor.Inventory.Contents;
@@ -95,7 +144,39 @@ internal static class InventorySystem
 }
 
 internal record struct InventoryItemAddedNewEvent(StaticWorld World, EntityRefId ActorId, EntityRefId ItemId) : IWorldEvent;
+
+//[NetworkReplicate]
+internal record struct ActorCarriedItemEvent(StaticWorld World, EntityRefId ActorId, EntityRefId ItemId)
+    : IWorldEvent, ISerializableNewNew<ActorCarriedItemEvent>
+{
+    public static ActorCarriedItemEvent Create(IDataReader r)
+        => new()
+        {
+            ActorId = r.ReadEntityRefId(),
+            ItemId = r.ReadEntityRefId()
+        };
+
+    public readonly IDataWriter Write(IDataWriter w)
+        => w.Write(this.ActorId)
+            .Write(this.ItemId);
+}
 //internal record struct InventoryItemAddedNewEvent(EntityRefId ActorId, EntityRefId ItemId) : IEventPayload;
+
+[NetworkReplicate]
+internal record struct ActorPickingUpItemEvent(StaticWorld World, EntityRefId ActorId, EntityRefId ItemId)
+    : IWorldEvent, ISerializableNewNew<ActorPickingUpItemEvent>
+{
+    public static ActorPickingUpItemEvent Create(IDataReader r)
+        => new()
+        {
+            ActorId = r.ReadEntityRefId(),
+            ItemId = r.ReadEntityRefId()
+        };
+
+    public readonly IDataWriter Write(IDataWriter w)
+        => w.Write(this.ActorId)
+            .Write(this.ItemId);
+}
 
 [NetworkReplicate]
 internal record struct InventoryAddItemEvent(StaticWorld World, EntityRefId ActorId, EntityRefId ItemId)

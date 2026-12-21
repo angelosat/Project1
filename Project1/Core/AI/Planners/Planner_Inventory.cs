@@ -2,7 +2,9 @@
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.ItemRoles;
+using System;
 using System.Linq;
 
 namespace Project1.Core.AI.Planners;
@@ -37,7 +39,9 @@ sealed class Planner_Inventory : Planner
         {
             //if (manager.IsUseful(carried))
             if (manager.Keep(carried))
-                    return new Plan(PlanDefOf.StoreInInventory) { Continuation = PlanContinuationPolicy.Yield };
+            {
+                return new Plan(PlanDefOf.StoreInInventory) { Continuation = PlanContinuationPolicy.Yield };
+            }
             else // else fallback to next planner
                 return null;
         }
@@ -65,6 +69,8 @@ sealed class Planner_Inventory : Planner
         var wished = manager.GetWished();
         foreach (var item in wished)
         {
+            if (item.Slot != null)
+                throw new InvalidOperationException($"{item} already in slot owned by {item.Slot.Owner}");
             if (!actor.CanReachAndReserve(item))
                 continue;
 

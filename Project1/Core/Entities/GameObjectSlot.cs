@@ -153,7 +153,10 @@ public class GameObjectSlot : ITooltippable, IUpdatable
         }
         this.Object = item;
         if (item != prevItem)
+        {
             this.Owner.World.Events.Post(new SlotUpdatedEvent(this));
+            //this.Owner.World.Events.Post(new SlotUpdatedNewEvent(this));
+        }
     }
     /// <summary>
     /// 

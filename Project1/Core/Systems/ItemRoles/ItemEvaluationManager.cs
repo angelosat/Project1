@@ -20,10 +20,10 @@ internal sealed class ItemEvaluationManager : EventOwner
         this.Actor = actor;
     }
 
-    private void OnEntitySpawned(EntitySpawnedEvent e)
-    {
-        this.TryEnqueue(e.Entity);
-    }
+    //private void OnEntitySpawned(EntitySpawnedEvent e)
+    //{
+    //    this.TryEnqueue(e.Entity);
+    //}
 
     Entity Resolve(EntityRefId id)
         => this.Actor.World.Resolve(id);
@@ -71,9 +71,9 @@ internal sealed class ItemEvaluationManager : EventOwner
 
     internal bool IsScanning => this.PendingItemQueue.Count > 0;
 
-    internal override EventHandlerDeclarations MapEventHandlers => field ??= new(
-        new EventRegistration<EntitySpawnedEvent>(OnEntitySpawned)
-        );
+    //internal override EventHandlerDeclarations MapEventHandlers => field ??= new(
+    //    new EventRegistration<EntitySpawnedEvent>(OnEntitySpawned)
+    //    );
 
     public Entity? Dequeue()
     {

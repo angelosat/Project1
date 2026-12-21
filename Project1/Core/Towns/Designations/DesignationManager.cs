@@ -56,45 +56,15 @@ public sealed class DesignationManager : TownComp
         this.EntityDesignations = new(entityDesignationDefs.ToDictionary(d => d, d => new ObservableHashSet<Entity>()));
         this.BlockEntityDesignations = new(blockEntityDesignationDefs.ToDictionary(d => d, d => new ObservableHashSet<BlockEntity>()));
 
-        //this.Designations = new ReadOnlyDictionary<DesignationDef, ObservableHashSet<TargetArgs>>(desDefs.ToDictionary(d => d, d => new ObservableHashSet<TargetArgs>()));
-
         foreach (var d in desDefs)
         {
             if (d.TargetType == TargetType.Cell)
                 this.Renderers.Add(d, new(this.CellDesignations[d]));
         }
 
-        //foreach (var r in this.Designations.Values)
-        //    r.CollectionChanged += this.R_CollectionChanged;
-
         this.Town.Map.Events.ListenTo<CellsInvalidatedEvent>(this.OnBlocksChanged);
-        this.Town.Map.Events.ListenTo<EntityDespawnedEvent>(this.OnEntityDespawn);
     }
-    //private void R_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-    //{
-    //    if (Network.CurrentEndpoint != Ingame.Net)
-    //        return;
-
-    //    var removed = e.OldItems?.Cast<TargetArgs>() ?? [];
-    //    foreach (var target in removed)
-    //    {
-    //        if (target.Type == TargetType.Cell)
-    //        {
-    //            var pos = target.Global;
-    //            if (SelectionManager.SingleSelectedCell == pos)
-    //                SelectionManager.RemoveInfo(this.PendingDesignationLabel);
-    //        }
-    //    }
-
-    //    var added = e.NewItems?.Cast<TargetArgs>() ?? [];
-    //    foreach (var target in added)
-    //        if(target.Type == TargetType.Cell)
-    //        {
-    //            var pos = target.Global;
-    //            if (SelectionManager.SingleSelectedCell == pos)
-    //                SelectionManager.AddInfoNew(this.UpdatePendingDesignationLabel(this.Designations.First(d => d.Value.Contains(target)).Key));
-    //        }
-    //}
+   
     internal IEnumerable<InteractionTarget> GetDesignationTargets(DesignationDef desDef)
     {
         return desDef.TargetType switch
@@ -105,21 +75,7 @@ public sealed class DesignationManager : TownComp
             _ => throw new UnreachableException()
         };
     }
-    //internal ObservableHashSet<TargetArgs> GetDesignations(DesignationDef des)
-    //{
-    //    return this.Designations[des];
-    //}
-    //internal bool RemoveDesignation(DesignationDef des, TargetArgs target)
-    //{
-    //    var removed = this.Designations[des].Remove(target);
-    //    if (removed)
-    //        this.UpdateOrderButtons();
-    //    return removed;
-    //}
-    //internal bool RemoveDesignation(DesignationDef des, IntVec3 target)
-    //{
-    //    return this.RemoveDesignation(des, target.At(this.Map));
-    //}
+ 
     internal void Remove(IEnumerable<ISelectable> targets)
     {
         foreach (var item in targets)
@@ -149,7 +105,7 @@ public sealed class DesignationManager : TownComp
         if (!entities.Any())
             return;
         if (isRemoval)
-            this.RemoveEntities(entities);
+            this.RemoveEntitiesManual(entities);
         else
             this.AddEntities(def, entities, isRemoval);
     }
@@ -212,21 +168,7 @@ public sealed class DesignationManager : TownComp
                 des.Value.Remove(cell.Global);
         this.Map.Events.Post(new DesignationsChangedEvent(targets));
     }
-    //internal void AddBlockEntities(DesignationDef designation, IEnumerable<BlockEntity> targets, bool isRemoval)
-    //{
-    //    var removing = isRemoval && designation.IsManual;
-    //    var list = this.BlockEntityDesignations[designation];
-    //    if (removing)
-    //        foreach (var be in targets)
-    //            list.Remove(be);
-    //    else
-    //    {
-    //        foreach (var be in targets)
-    //            if (designation.Worker.IsValid(be))
-    //                list.Add(be);
-    //    }
-    //    this.Map.Events.Post(new DesignationsChangedEvent(targets));
-    //}
+    
     internal void AddCells(DesignationDef designation, IEnumerable<IntVec3> cells, bool isRemoval)
     {
         this.AddCells(designation, cells.Select(c => new CellSelection(this.Map, c) as ISelectable), isRemoval);
@@ -249,7 +191,16 @@ public sealed class DesignationManager : TownComp
         }
         this.Map.Events.Post(new DesignationsChangedEvent(targets));
     }
-    internal void RemoveEntities(IEnumerable<ISelectable> targets)
+    internal void RemoveEntities(IEnumerable<Entity> targets)
+    {
+        if (!targets.Any())
+            return;
+        foreach (var entity in targets)
+            foreach (var des in this.EntityDesignations)
+                des.Value.Remove(entity);
+        this.Map.Events.Post(new DesignationsChangedEvent(targets));
+    }
+    internal void RemoveEntitiesManual(IEnumerable<ISelectable> targets)
     {
         if (!targets.Any())
             return;
@@ -276,28 +227,7 @@ public sealed class DesignationManager : TownComp
         }
         this.Map.Events.Post(new DesignationsChangedEvent(targets));
     }
-    //internal void Add(DesignationDef designation, IEnumerable<TargetArgs> positions, bool isRemoval)
-    //{
-    //    if (designation is null)
-    //    {
-    //        foreach (var l in this.Designations.Where(d => d.Key.IsManual))
-    //            foreach (var p in positions)
-    //                l.Value.Remove(p);
-    //    }
-    //    else
-    //    {
-    //        var list = this.Designations[designation];
-    //        foreach (var pos in positions)
-    //        {
-    //            if (isRemoval && designation.IsManual)
-    //                list.Remove(pos);
-    //            else if (designation.IsValid(pos) || (pos.Type == TargetType.Cell && this.Map.IsUndiscovered(pos.Global)))
-    //                list.Add(pos);
-    //        }
-    //    }
-     
-    //    this.UpdateOrderButtons();
-    //}
+   
     internal bool IsDesignation(ISelectable target)
     {
         return target switch
@@ -349,11 +279,11 @@ public sealed class DesignationManager : TownComp
             }
         }
     }
-    void OnEntityDespawn(EntityDespawnedEvent obj)
-    {
-        foreach (var designations in this.EntityDesignations.Values)
-                designations.Remove(obj.Entity);
-    }
+    //void OnEntityDespawn(EntityDespawnedEvent obj)
+    //{
+    //    foreach (var designations in this.EntityDesignations.Values)
+    //            designations.Remove(obj.Entity);
+    //}
     protected override void SaveExtra(SaveTag tag)
     {
         var cellsTag = new SaveTag(SaveTag.Types.Compound, "Cells");
@@ -453,11 +383,7 @@ public sealed class DesignationManager : TownComp
         this.PendingDesignationLabel.AddControlsLineWrap(Label.ParseNewNew("Designation: ", des));
         return this.PendingDesignationLabel;
     }
-    //internal override void OnTargetSelected(IUISelection info, TargetArgs targetArgs)
-    //{
-    //    if (this.Designations.FirstOrDefault(d => d.Value.Contains(targetArgs)).Key is DesignationDef des)
-    //        info.AddInfo(this.UpdatePendingDesignationLabel(des));
-    //}
+ 
     public override void DrawUI(SpriteBatch sb, MapView view)
     {
         foreach(var entityDes in this.EntityDesignations)

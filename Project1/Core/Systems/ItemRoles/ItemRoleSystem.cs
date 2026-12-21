@@ -3,6 +3,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Inventory;
+using Project1.Core.Systems.Ownership;
 using Project1.Framework;
 using System;
 using System.Collections.Generic;
@@ -18,9 +19,45 @@ public static class ItemRoleSystem
         Registry.WorldRegister<ItemPrefsDeltaEventNew>(OnItemPrefsDelta);
         Registry.Register<InventoryItemAddedNewEvent>(OnInventoryItemAdded);
         Registry.Register<EntityDisposedNewEvent>(OnEntityDisposed);
+        //Registry.Register<ActorCarriedItemEvent>(OnActorCarriedItem);
+        Registry.Register<SlotUpdatedEvent>(OnSlotUpdated);
         Registry.WorldEventHooksServer.Register<EntityRegisteredNewEvent>(OnEntityRegistered);
         Registry.WorldEventHooksServer.Register<EntitySpawnedNewEvent>(OnEntitySpawned);
         Registry.WorldEventHooksServer.Register<WorldLoadedEvent>(OnWorldLoaded);
+    }
+
+    private static void OnSlotUpdated(SlotUpdatedEvent e)
+    {
+        var slot = e.Slot;
+
+        if (slot.Owner is not Actor actor)
+            return;
+
+        if (slot.Object is not Entity item)
+            return;
+
+        if (item.OwnerId == actor.RefId)
+            return;
+
+        if (!actor.AI.State.ItemPreferences.Keep(item))
+            return;
+
+        OwnershipSystem.Claim(actor, item);
+
+        foreach(var otherActor in actor.Map.Entities.OfType<Actor>().Except([actor]))
+            otherActor.AI.State.ItemPreferences.RemoveFromWishlist(item.RefId);
+    }
+
+    private static void OnActorCarriedItem(ActorCarriedItemEvent e)
+    {
+        if (e.World.Resolve(e.ActorId) is not Actor actor)
+            return;
+        var item = actor.Hauled;
+        if (item.RefId != e.ItemId)
+            throw new InvalidOperationException();
+        var manager = actor.AI.State.ItemPreferences;
+        if(manager.Keep(item))
+            OwnershipSystem.Claim(actor, item);
     }
 
     private static void OnWorldLoaded(WorldLoadedEvent e)
@@ -72,12 +109,23 @@ public static class ItemRoleSystem
 
     private static void OnEntitySpawned(EntitySpawnedNewEvent e)
     {
-        if (e.World.Resolve(e.EntityId) is not Actor actor)
-            return;
-        var manager = actor.AI.State.ItemEvaluation;
-        var map = actor.Map;
-        foreach (var i in map.Entities)
-            manager.TryEnqueue(i);
+        var entity = e.World.Resolve(e.EntityId);
+        var map = entity.Map;
+        if (entity is Actor actor)
+        {
+            var manager = actor.AI.State.ItemEvaluation;
+            foreach (var i in map.Entities)
+                manager.TryEnqueue(i);
+        }
+        else
+        {
+            var actors = map.Entities.OfType<Actor>();
+            foreach(var a in actors)
+            {
+                var manager = a.AI.State.ItemEvaluation;
+                manager.TryEnqueue(entity);
+            }
+        }
     }
 
     private static void OnInventoryItemAdded(InventoryItemAddedNewEvent e)

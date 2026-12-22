@@ -5,6 +5,7 @@ using Project1.Core.Networking.Simulation;
 using Project1.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Project1.Core.Simulation;
 
@@ -51,8 +52,13 @@ public static class MapMutationSystem
 
     public static void ApplyChanges(
         MapBase map,
-        Dictionary<IntVec3, SetBlockArgs> changes)
+        Dictionary<IntVec3, SetBlockArgs> changes,
+        IEnumerable<BlockEntity> entitiesAdded,
+        IEnumerable<BlockEntity> entitiesRemoved)
     {
+        var pendingRemovals = entitiesRemoved.ToHashSet();
+        HashSet<BlockEntity> removedEntities = [];
+
         HashSet<Chunk> chunksToValidate = [];
         //HashSet<(Chunk chunk, int lx, int ly)> heightMapChanges = [];
         var cellChanges = new List<CellChange>(changes.Count);
@@ -80,8 +86,14 @@ public static class MapMutationSystem
             if (blockChanged)
             {
                 snapshot.Block.Block.OnRemoved(chunk, cell);
-                if(map.GetBlockEntity(global) is BlockEntity entity)
+                //if(map.GetBlockEntity(global) is BlockEntity entity)
+                //    map.RemoveBlockEntityInternal(entity);
+                if (map.GetBlockEntity(global) is BlockEntity entity &&
+                    pendingRemovals.Contains(entity) &&
+                    removedEntities.Add(entity))
+                {
                     map.RemoveBlockEntityInternal(entity);
+                }
             }
 
             chunk.SetBlock(cell, blockDef);
@@ -132,6 +144,22 @@ public static class MapMutationSystem
         {
             chunk.Validate();
         }
+        foreach (var entity in pendingRemovals.Except(removedEntities))
+            map.RemoveBlockEntityInternal(entity);
 
+        foreach (var entity in entitiesAdded)
+            map.AddBlockEntityInternal(entity);
+    }
+
+    public static BlockEntity RemoveBlockEntity(MapBase map, IntVec3 global)
+    {
+        if (map.GetBlockEntity(global) is not BlockEntity entity)
+            return null;
+
+        var edit = MapEdit.Begin(map, MapEditContext.Simulation);
+        edit.Remove(entity);
+        edit.Flush();
+
+        return entity;
     }
 }

@@ -1004,18 +1004,14 @@ public abstract class MapBase : Inspectable
     {
         this.TryGetAllInt(vec, out var chunk, out var index);
         var global = chunk.GetOrigin(index, vec);
-        //var global = Cell.GetOrigin(this, vec);
-        //var cell = this.GetCell(global);
-        //var block = cell.Block;
-        var block = chunk.GetBlockDef(index);
-        var blockentity = this.GetBlockEntity(global);
-
-        //var parts = cell.GetParts(global);
+        //var block = chunk.GetBlockDef(index);
+        //var blockentity = this.GetBlockEntity(global);
+        var blockentity = MapMutationSystem.RemoveBlockEntity(this, global);
         var parts = chunk.GetParts(index, global);
         this.GetBlock(global).PreRemove(this, global); // preremove only center part or all parts?
         if (blockentity != null)
         {
-            this.RemoveBlockEntity(global);
+            //this.RemoveBlockEntity(global);
             blockentity.OnRemoved(this, global);
             blockentity.Dispose();
         }
@@ -1034,22 +1030,22 @@ public abstract class MapBase : Inspectable
             }
     }
 
-    public BlockEntity RemoveBlockEntity(IntVec3 global)
-    {
-        var chunk = this.GetChunk(global);
-        var local = global.ToLocal();
+    //public BlockEntity RemoveBlockEntity(IntVec3 global)
+    //{
+    //    var chunk = this.GetChunk(global);
+    //    var local = global.ToLocal();
 
-        if (chunk.TryRemoveBlockEntity(local, out var entity))
-        {
-            foreach (var cell in entity.CellsOccupied)
-                this.SetBlock(cell, BlockDefOf.Air);
-            entity.Map = null;
-            this.Events.Post(new BlockEntityRemovedEvent(entity));
-            return entity;
-        }
-        return null;
-        throw new Exception(); // for debugging
-    }
+    //    if (chunk.TryRemoveBlockEntity(local, out var entity))
+    //    {
+    //        foreach (var cell in entity.CellsOccupied)
+    //            this.SetBlock(cell, BlockDefOf.Air);
+    //        entity.Map = null;
+    //        this.Events.Post(new BlockEntityRemovedEvent(entity));
+    //        return entity;
+    //    }
+    //    return null;
+    //    throw new Exception(); // for debugging
+    //}
     public abstract SaveTag Save();
     public abstract void SetAmbientColor(Color color);
     //public virtual void SetBlock(SetBlockArgs args)

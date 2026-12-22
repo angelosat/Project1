@@ -26,7 +26,7 @@ class ToolDesignateZone : ToolZoningPositionsNew
     }
     void Perform(IntVec3 begin, int width, int height, bool isRemoval)
     {
-        var end = new IntVec3(begin.X + width, begin.Y + height, begin.Z);
+        var end = new IntVec3(begin.X + width - 1, begin.Y + height - 1, begin.Z);
         Ingame.Instance.Events.Post(new PlayerAddingZoneEvent(this.Def, this.EditingZone, Ingame.Net.MainView.Map.ID, begin, end, isRemoval));
     }
 

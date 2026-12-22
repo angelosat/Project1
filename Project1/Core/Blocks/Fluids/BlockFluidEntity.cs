@@ -46,7 +46,8 @@ namespace Project1.Core
                 }
             }
             /// remove entity after updating once, all flowing must complete in first update
-            this.Map.RemoveBlockEntity(global);
+            //this.Map.RemoveBlockEntity(global);
+            MapMutationSystem.RemoveBlockEntity(this.Map, global);
         }
     }
 }

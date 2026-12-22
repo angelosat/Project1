@@ -17,7 +17,7 @@ namespace Project1.Core.Simulation
         void RemoveEntity(BlockEntity entity);
     }
 
-    internal class MapEdit : ICellChangeRecorder
+    internal class MapEdit// : ICellChangeRecorder
     {
         readonly Dictionary<BlockEntity, List<IntVec3>> CellsToAttach = [];
         readonly Dictionary<IntVec3, SetBlockArgs> Changes = [];
@@ -39,21 +39,43 @@ namespace Project1.Core.Simulation
                 this.CellsToAttach[entity] = list = [];
             list.Add(global);
         }
+        //void Remove(IntVec3 global)
+        //{
+        //    if (this.Map.GetBlockEntity(global) is BlockEntity entity)
+        //    {
+        //        this.EntitiesRemoved.Add(entity);
+        //        foreach (var c in entity.CellsOccupied)
+        //            this.Changes[c] = new SetBlockArgs(this.Map.ID, c, BlockDefOf.Air, MaterialDefOf.Air, 0, 0, IntVec3.Zero);
+
+        //        // blockentity gets precedent for which cells it occupies, so we dont have to further check for simple multicelled blocks
+        //        return;
+        //    }
+        //    this.Map.TryGetAllInt(global, out var chunk, out var index);
+        //    var parts = chunk.GetParts(index, global);
+        //    foreach (var p in parts)
+        //        this.Changes[p] = new SetBlockArgs(this.Map.ID, p, BlockDefOf.Air, MaterialDefOf.Air, 0, 0, IntVec3.Zero);
+        //}
+
         void Remove(IntVec3 global)
         {
             if (this.Map.GetBlockEntity(global) is BlockEntity entity)
             {
-                this.EntitiesRemoved.Add(entity);
-                foreach (var c in entity.CellsOccupied)
-                    this.Changes[c] = new SetBlockArgs(this.Map.ID, c, BlockDefOf.Air, MaterialDefOf.Air, 0, 0, IntVec3.Zero);
-
-                // blockentity gets precedent for which cells it occupies, so we dont have to further check for simple multicelled blocks
+                this.Remove(entity);
                 return;
             }
+
             this.Map.TryGetAllInt(global, out var chunk, out var index);
             var parts = chunk.GetParts(index, global);
+
             foreach (var p in parts)
-                this.Changes[p] = new SetBlockArgs(this.Map.ID, p, BlockDefOf.Air, MaterialDefOf.Air, 0, 0, IntVec3.Zero);
+                this.Changes[p] = new SetBlockArgs(
+                    this.Map.ID,
+                    p,
+                    BlockDefOf.Air,
+                    MaterialDefOf.Air,
+                    0,
+                    0,
+                    IntVec3.Zero);
         }
 
         internal void Flush()
@@ -61,12 +83,16 @@ namespace Project1.Core.Simulation
             foreach (var (entity, cells) in this.CellsToAttach)
                 foreach (var cell in cells)
                     entity.Attach(cell);
-            MapMutationSystem.ApplyChanges(this.Map, this.Changes);
-
-            foreach (var entity in this.EntitiesRemoved)
-                this.Map.RemoveBlockEntityInternal(entity);
-            foreach (var entity in this.EntitiesAdded)
-                this.Map.AddBlockEntityInternal(entity);
+            //MapMutationSystem.ApplyChanges(this.Map, this.Changes);
+            MapMutationSystem.ApplyChanges(
+                this.Map,
+                this.Changes,
+                this.EntitiesAdded,
+                this.EntitiesRemoved);
+            //foreach (var entity in this.EntitiesRemoved)
+            //    this.Map.RemoveBlockEntityInternal(entity);
+            //foreach (var entity in this.EntitiesAdded)
+            //    this.Map.AddBlockEntityInternal(entity);
 
             // fire events
             this.Map.Events.Post(new BlocksChangedEvent(this.Map, this.Changes.Values));
@@ -76,6 +102,8 @@ namespace Project1.Core.Simulation
             foreach (var entity in this.EntitiesAdded)
                 this.Map.Events.Post(new BlockEntityAddedEvent(entity));
         }
+
+
 
         internal static void Modify(
             MapEditContext context,
@@ -176,7 +204,22 @@ namespace Project1.Core.Simulation
             this.Changes[global] = args;
         }
         public void AddEntity(BlockEntity entity) => this.EntitiesAdded.Add(entity);
-        public void RemoveEntity(BlockEntity entity) => this.EntitiesRemoved.Add(entity);
+        //public void RemoveEntity(BlockEntity entity) => this.EntitiesRemoved.Add(entity);
+
+        internal void Remove(BlockEntity entity)
+        {
+            this.EntitiesRemoved.Add(entity);
+
+            foreach (var cell in entity.CellsOccupied)
+                this.Changes[cell] = new SetBlockArgs(
+                    this.Map.ID,
+                    cell,
+                    BlockDefOf.Air,
+                    MaterialDefOf.Air,
+                    0,
+                    0,
+                    IntVec3.Zero);
+        }
         #endregion
 
     }

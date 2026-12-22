@@ -1006,9 +1006,9 @@ public abstract class MapBase : Inspectable
         var global = chunk.GetOrigin(index, vec);
         //var block = chunk.GetBlockDef(index);
         //var blockentity = this.GetBlockEntity(global);
+        this.GetBlock(global).PreRemove(this, global); // preremove only center part or all parts?
         var blockentity = MapEditSystem.RemoveBlockEntity(this, global);
         var parts = chunk.GetParts(index, global);
-        this.GetBlock(global).PreRemove(this, global); // preremove only center part or all parts?
         if (blockentity != null)
         {
             //this.RemoveBlockEntity(global);

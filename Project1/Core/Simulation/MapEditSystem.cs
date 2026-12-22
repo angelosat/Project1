@@ -22,9 +22,18 @@ public static class MapEditSystem
     {
         var map = e.World.Get(e.MapId);
         if (e.Type == MapEditType.Create)
-            MapEdit.Paint(e.Context, map, e.Targets, e.Block, e.Material, e.Data, e.Variation, e.Orientation);
+        {
+            var targetcells = e.Targets;
+            var op = new MapEdit(map, e.Context);
+            op.Paint(targetcells, e.Block, e.Material, /*data, variation, */e.Orientation);
+            op.Flush();
+        }
         else if (e.Type == MapEditType.Replace)
-            MapEdit.PaintWithOrigin(e.Context, map, e.Targets, e.Block, e.Material, e.Data, e.Variation, e.Orientation);
+        {
+            var op = new MapEdit(map, e.Context);
+            op.PaintWithOrigin(e.Targets, e.Block, e.Material, e.Data, e.Variation, e.Orientation);
+            op.Flush();
+        }
     }
 
     private static void OnMapEdit(MapEditEvent e)
@@ -39,7 +48,11 @@ public static class MapEditSystem
             op.Flush();
         }
         else if (e.Type == MapEditType.Replace)
-            MapEdit.PaintWithOrigin(e.Context, map, e.Targets, e.Block, e.Material, e.Data, e.Variation, e.Orientation);
+        {
+            var op = new MapEdit(map, e.Context);
+            op.PaintWithOrigin(e.Targets, e.Block, e.Material, e.Data, e.Variation, e.Orientation);
+            op.Flush();
+        }
     }
 
     public static void SetBlock(
@@ -224,5 +237,28 @@ public static class MapEditSystem
                                                    data,
                                                    variation,
                                                    orientation));
+    }
+
+    internal static void PaintWithOrigin(
+        MapEditContext context,
+        MapBase map,
+        HashSet<IntVec3> targets,
+        BlockDef block,
+        MaterialDef material,
+        byte data,
+        int variation,
+        int orientation)
+    {
+        map.World.Events.Post(new MapEditEvent(
+            (StaticWorld)map.World,
+            context,
+            MapEditType.Replace,
+            map.ID,
+            targets,
+            block,
+            material,
+            data,
+            variation,
+            orientation));
     }
 }

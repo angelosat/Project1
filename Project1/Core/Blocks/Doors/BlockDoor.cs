@@ -234,8 +234,7 @@ public sealed class BlockDoor : Block
             //chunk.SetBlockData(index, data);
             ////chunk.InvalidateSlice(g.Z); // this is called in invalidatecell right?
             //chunk.InvalidateCell(g); // to update light
-            MapEdit.Paint(MapEditContext.Simulation, map, [g], BlockDefOf.Door, material, data, chunk.GetVariation(index), chunk.GetOrientation(index));
-
+            MapEditSystem.Paint(MapEditContext.Simulation, map, [g], BlockDefOf.Door, material, data, chunk.GetVariation(index), chunk.GetOrientation(index));
             $"[{map.Net}] door at {g} {(open ? "opened" : "closed")}".ToConsole();
         }
 

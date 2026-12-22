@@ -48,8 +48,8 @@ internal static class PacketsMapEdit
         var variation = r.ReadInt32();
         var orientation = r.ReadInt32();
         if (type == MapEditType.Create)
-            MapEdit.Paint(context, map, targets, blockdef, materialdef, data, variation, orientation);
+            MapEditSystem.Paint(context, map, targets, blockdef, materialdef, data, variation, orientation);
         else if (type == MapEditType.Replace)
-            MapEdit.PaintWithOrigin(context, map, targets, blockdef, materialdef, data, variation, orientation);
+            MapEditSystem.PaintWithOrigin(context, map, targets, blockdef, materialdef, data, variation, orientation);
     }
 }

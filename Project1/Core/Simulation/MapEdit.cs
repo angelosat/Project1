@@ -170,20 +170,39 @@ namespace Project1.Core.Simulation
             //map.Events.Post(new MapEditEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation));
             map.World.Events.Post(new MapEditEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation));
         }
-        internal void PaintWithOrigin(HashSet<IntVec3> footprint, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
+        //internal void PaintWithOrigin(HashSet<IntVec3> footprint, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
+        //{
+        //    var origin = footprint.First();
+        //    foreach (var cell in footprint)
+        //        this.Changes[cell] = new SetBlockArgs(this.Map.ID, cell, block, material, data, orientation, origin - cell);
+        //}
+        internal void PaintWithOrigin(
+            HashSet<IntVec3> footprint,
+            BlockDef block,
+            MaterialDef material,
+            byte data,
+            int variation,
+            int orientation)
         {
             var origin = footprint.First();
-            foreach (var cell in footprint)
-                this.Changes[cell] = new SetBlockArgs(this.Map.ID, cell, block, material, data, orientation, origin - cell);
-        }
 
-        internal static void PaintWithOrigin(MapEditContext context, MapBase map, HashSet<IntVec3> targets, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
-        {
-            var op = new MapEdit(map, context);
-            op.PaintWithOrigin(targets, block, material, data, variation, orientation);
-            op.Flush();
-            map.Events.Post(new MapEditEvent((StaticWorld)map.World, context, MapEditType.Replace, map.ID, targets, block, material, data, variation, orientation));
+            foreach (var cell in footprint)
+                this.Changes[cell] = new SetBlockArgs(
+                    this.Map.ID,
+                    cell,
+                    block,
+                    material,
+                    data,
+                    orientation,
+                    origin - cell);
         }
+        //internal static void PaintWithOrigin(MapEditContext context, MapBase map, HashSet<IntVec3> targets, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
+        //{
+        //    var op = new MapEdit(map, context);
+        //    op.PaintWithOrigin(targets, block, material, data, variation, orientation);
+        //    op.Flush();
+        //    map.Events.Post(new MapEditEvent((StaticWorld)map.World, context, MapEditType.Replace, map.ID, targets, block, material, data, variation, orientation));
+        //}
 
         internal void ReplaceWithoutEntity(IntVec3 cell, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
         {

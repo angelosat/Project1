@@ -49,7 +49,7 @@ namespace Project1.Core
             EntitySystem.Register(plant, map.World);
             EntitySystem.Spawn(plant, map, global.Above, Vector3.Zero);
             var material = map.GetMaterial(global, out _, out _);
-            MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Soil, material, 0, 0, 0);
+            MapEditSystem.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Soil, material, 0, 0, 0);
             //map.Town.ZoneManager.GetZoneAt(global).MarkDirty();
             //obj.Consume(1);
             EntitySystem.ApplyStackDelta((Entity)obj, -1);

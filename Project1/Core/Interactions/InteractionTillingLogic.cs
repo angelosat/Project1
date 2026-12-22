@@ -25,7 +25,7 @@ namespace Project1.Core.Interactions
             var global = i.Target.Global;
             var material = map.GetMaterial(global, out _, out _);
             //MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Farmland.Block, map.GetCell(global).Material, 0, 0, 0);
-            MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Farmland, material, 0, 0, 0);
+            MapEditSystem.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Farmland, material, 0, 0, 0);
         }
         internal override int CalculateMax(InteractionContext ctx) => 5;//0;
         internal override void OnWorkAdded(Interaction i, int delta)

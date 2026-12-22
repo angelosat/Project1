@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace Project1.Framework.UI
 {
+    [Obsolete($"Use {nameof(ButtonFinal)}")]
     public class Button : ButtonBase
     {
         public float HAlign = .5f;

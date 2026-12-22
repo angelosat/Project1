@@ -25,7 +25,16 @@ class NpcLogUINewNew : SelectionBoundControl
     {
         if (selectable is not Actor actor)
             return;
+        if(this.Table is null)
+        {
+            var w = 200;
+            this.Table = new TableScrollableCompact<AILog.Entry>()
+                .AddColumn(null, "Time", timeWidth, (e) => new LabelNew(e.RealTimeStamp.ToString("HH:mm:ss")), 0)
+                .AddColumn(null, "Description", w, (e) => new GroupBox().AddControlsLineWrap(LabelNew.ParseNewNew(e.Text), w), 0);
+        }
+        this.ClearControls();
         this.Table.Bind(actor.AI.State.Log.Inner);
+        this.Controls.Add(this.Table);
     }
 
     public override void OnLayout(int availableWidth, int availableHeight)

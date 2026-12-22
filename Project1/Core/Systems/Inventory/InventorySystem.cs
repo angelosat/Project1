@@ -4,6 +4,7 @@ using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Entities;
+using Project1.Core.UI;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
@@ -16,6 +17,8 @@ internal static class InventorySystem
 {
     static InventorySystem()
     {
+        //yield return ("Gear", typeof(InventoryUI));
+        Registry.RegisterActorTab("Gear", typeof(InventoryUI));
         //Registry.WorldRegister<ActorCarriedItemEvent>(OnActorCarryingItem);
         Registry.WorldRegister<InventoryAddItemEvent>(OnInventoryAddItem);
         Registry.WorldRegister<InventoryRemoveItemEvent>(OnInventoryRemoveItem);

@@ -4,6 +4,7 @@ using System;
 
 namespace Project1.Framework.UI
 {
+    [Obsolete($"use {nameof(ButtonBaseNew)}")]
     public abstract class ButtonBase : Control
     {
         protected bool IsToggled;

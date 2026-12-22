@@ -6,7 +6,7 @@ using System.Reflection;
 
 namespace Project1.Core.UI.Settings;
 
-class SettingsWindow : Window
+sealed class SettingsWindow : Window
 {
     SettingsWindow()
     {

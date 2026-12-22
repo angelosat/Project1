@@ -438,6 +438,8 @@ public sealed class SelectionManager
     void InitTabs(ISelectable selectable)
     {
         var tabs = selectable.GetInspectorTabs();
+        this.AddTabAction("Details", () => UIManager.ToggleUnique<SelectionDetailsGui>(selectable));
+        return;
         foreach (var (label, type) in tabs)
             //this.AddTabAction(label, () => UIManager.ToggleSingleton(type, selectable)
             this.AddTabAction(label, () => UIManager.ToggleUnique(type, selectable, label)

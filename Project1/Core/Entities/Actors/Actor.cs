@@ -254,12 +254,14 @@ public sealed class Actor : Entity
         yield return ("Log", typeof(NpcLogUINewNew));
         yield return ("Skills", typeof(Skills_Gui));
         yield return ("Needs", typeof(NeedsMoodsUINew));
-        yield return ("Gear", typeof(InventoryUI));
+        //yield return ("Gear", typeof(InventoryUI));
         yield return ("Stats", typeof(StatsGuiNew));
         yield return ("Personality", typeof(PersonalityUI));
         yield return ("Relationships", typeof(RelationshipsCompGui));
         yield return ("Resources", typeof(ResourcesGui));
         yield return ("Effects", typeof(Gui_Effects));
+        foreach (var (label, type) in Registry.ActorTabs)
+            yield return (label, type);
     }
 
     public bool CanReach(GameObject obj)

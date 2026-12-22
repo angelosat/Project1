@@ -1052,10 +1052,10 @@ public abstract class MapBase : Inspectable
     }
     public abstract SaveTag Save();
     public abstract void SetAmbientColor(Color color);
-    public virtual void SetBlock(SetBlockArgs args)
-    {
-        /*return*/ this.SetBlock(args.Global, args.Block, args.Material, args.Data, args.Source, orientation: args.Orientation);
-    }
+    //public virtual void SetBlock(SetBlockArgs args)
+    //{
+    //    /*return*/ this.SetBlock(args.Global, args.Block, args.Material, args.Data, args.Source, orientation: args.Orientation);
+    //}
     public void SetBlock(IntVec3 global, BlockDef block)
     {
         /*return*/ this.SetBlock(global, block, block.DefaultMaterial, 0);

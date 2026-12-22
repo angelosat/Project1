@@ -38,8 +38,9 @@ namespace Project1.Core.Simulation
             foreach(var (entity, cells) in this.CellsToAttach)
                 foreach (var cell in cells)
                     entity.Attach(cell);
-            this.Map.SetBlockInternal(this.Changes);
-           
+            //this.Map.SetBlockInternal(this.Changes);
+            MapMutationSystem.ApplyChanges(this.Map, this.Changes);
+
             foreach (var entity in this.EntitiesRemoved)
                 this.Map.RemoveBlockEntityInternal(entity);
             foreach (var entity in this.EntitiesAdded)

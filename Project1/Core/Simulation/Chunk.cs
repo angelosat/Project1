@@ -615,10 +615,12 @@ public sealed class Chunk : Inspectable
     //    var local = GetLocalFromIndex(cellIndex);
     //    this.InvalidateFinal(local);
     //}
-    internal void SetData(CellId cellIndex, int data)
+    internal void SetData(CellId cellIndex, int data, bool invalidate = false)
     {
         //this.Cells[cellIndex].Data = new(data);
         this.CellData[cellIndex] = data;
+        if (!invalidate)
+            return;
         var local = GetLocalFromIndex(cellIndex);
         this.InvalidateFinal(local);
     }
@@ -1512,21 +1514,16 @@ public sealed class Chunk : Inspectable
     /// <param name="localy"></param>
     public void UpdateHeightMapColumnWithLightSmart(int localx, int localy)
     {
-        //this.UpdateHeightMapColumn(localx, localy);
-        //return;
         int z;
-        //Cell cell;
         z = MapBase.MaxHeight - 1;
         bool found = false;
         bool hit = false;
-        //var oldValue = this.HeightMap[localx][localy];
         var oldValue = this.GetHeightMap(localx, localy);
         int minVal = 0, maxVal = this.Map.GetMaxHeight();
-        List<PositionQuery> positionsForLightUpdate = new();
+        //List<PositionQuery> positionsForLightUpdate = new();
         while (z >= 0)
         {
             var index = Chunk.GetCellIndex(localx, localy, z);
-            //cell = this.GetLocalCell(localx, localy, z);
             if (!hit)
             {
                 var block = this.GetBlockDef(index);
@@ -1542,7 +1539,6 @@ public sealed class Chunk : Inspectable
                 {
                     found = true;
                     int newValue = z;
-                    //this.HeightMap[localx][localy] = newValue;
                     this.SetHeightMap(localx, localy, newValue);
                     if (newValue > oldValue)
                     {
@@ -1561,14 +1557,13 @@ public sealed class Chunk : Inspectable
             if (found && (minVal <= z && z <= maxVal)) // if a new heightmap value found, invalidate cells inbetween the old and the new one
             {
                 this.InvalidateCell(new IntVec3Local(localx, localy, z)); // why did i have this commented out? it caused slice meshes not getting updated light
-                positionsForLightUpdate.Add(this.QueryPosition(new IntVec3Local(localx, localy, z)));
+                //positionsForLightUpdate.Add(this.QueryPosition(new IntVec3Local(localx, localy, z)));
             }
             // todo need to call lighting engine for all cells that have been darkened
             z--;
         }
-        this.Map.LightingEngine.HandleImmediate(positionsForLightUpdate);
+        //this.Map.LightingEngine.HandleImmediate(positionsForLightUpdate);
         if (!found)
-            //this.HeightMap[localx][localy] = 0;
             this.SetHeightMap(localx, localy, 0);
     }
 

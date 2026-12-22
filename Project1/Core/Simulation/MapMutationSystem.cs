@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Blocks;
+using Project1.Core.Helpers;
 using Project1.Core.Networking.Simulation;
 using Project1.Framework;
 using System;
@@ -46,17 +47,21 @@ public static class MapMutationSystem
         MapBase map,
         Dictionary<IntVec3, SetBlockArgs> changes)
     {
-        HashSet<(int x, int y)> heightMapChanges = [];
+        HashSet<Chunk> chunksToValidate = [];
+        HashSet<(Chunk chunk, int lx, int ly)> heightMapChanges = [];
         foreach (var (global, args) in changes)
         {
             if (global.Z == 0)
                 throw new Exception();
 
             map.TryGetAllInt(global.X, global.Y, global.Z, out var chunk, out int cell);
+            chunksToValidate.Add(chunk);
             var blockDef = args.Block.BlockDef;
 
+            var previousBlock = chunk.GetBlockDef(cell);
+            var previousData = chunk.GetBlockData(cell);
 
-            chunk.SetBlock(cell, blockDef, true);
+            chunk.SetBlock(cell, blockDef);
             chunk.SetMaterial(cell, args.Material);
             chunk.SetBlockData(cell, args.Data);
             chunk.SetOrientation(cell, args.Orientation);
@@ -67,16 +72,26 @@ public static class MapMutationSystem
             args.Block.OnPlaced(new CellQuery(map, global));
 
             chunk.InvalidateCell(global);
-            chunk.InvalidateSlice(global.Z);
+            var local = Chunk.GetLocalFromIndex(cell);
+            bool wasOpaque = previousBlock.Block.IsOpaque(previousData);
+            bool willBeOpaque = blockDef.Block.IsOpaque(args.Data);
 
-            heightMapChanges.Add((global.X, global.Y));
+            int heightmap = chunk.GetHeightMap(local.X, local.Y);
+
+            if ((!wasOpaque && willBeOpaque && local.Z > heightmap) ||
+                (wasOpaque && !willBeOpaque && local.Z == heightmap))
+            {
+                heightMapChanges.Add((chunk, local.X, local.Y));
+            }
         }
 
-        foreach (var (x, y) in heightMapChanges)
+        foreach (var (chunk, lx, ly) in heightMapChanges)
         {
-            var chunk = map.GetChunk(x, y);
-            chunk.InvalidateHeightmap(x % Chunk.Size, y % Chunk.Size);
+            chunk.InvalidateHeightmap(lx, ly);
         }
-
+        foreach (var chunk in chunksToValidate)
+        {
+            chunk.Validate();
+        }
     }
 }

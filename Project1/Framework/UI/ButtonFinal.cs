@@ -14,32 +14,56 @@ namespace Project1.Framework.UI
             SpriteRight = new(5, 0, 4, 23);
         public static int DefaultHeight = 23;
         public override int Padding { get => SpriteLeft.Width; }
+        //public override int Height
+        //{
+        //    get
+        //    {
+        //        return DefaultHeight;
+        //    }
+        //    set
+        //    {
+        //        base.Height = value;
+        //    }
+        //}
         public override int Height
         {
-            get
-            {
-                return DefaultHeight;
-            }
-            set
-            {
-                base.Height = value;
-            }
+            get => this.BackgroundStyle.Left.Height;
+            set => base.Height = value;
         }
+        //public override int Width
+        //{
+        //    get
+        //    {
+        //        return base.Width;
+        //    }
+        //    set
+        //    {
+        //        if (this.AutoSize)
+        //            base.Width = System.Math.Max((int)this.Font.MeasureString(Text).X + SpriteLeft.Width + SpriteRight.Width + 2, value);
+        //        else
+        //            base.Width = value;
+        //    }
+        //}
         public override int Width
         {
-            get
-            {
-                return base.Width;
-            }
+            get => base.Width;
             set
             {
                 if (this.AutoSize)
-                    base.Width = System.Math.Max((int)this.Font.MeasureString(Text).X + SpriteLeft.Width + SpriteRight.Width + 2, value);
+                    base.Width = Math.Max(
+                        (int)this.Font.MeasureString(this.Text).X
+                            + this.BackgroundStyle.Left.Width
+                            + this.BackgroundStyle.Right.Width + 2,
+                        value);
                 else
                     base.Width = value;
             }
         }
-
+        public override void OnLayout(int availableWidth, int availableHeight)
+        {
+            this.Width = availableWidth;
+            this.Validate();
+        }
         public Color IdleColor = Color.White * 0.1f;
         Color _TexBackgroundColor;
         public Func<Color> TexBackgroundColorFunc;
@@ -95,12 +119,22 @@ namespace Project1.Framework.UI
                 return this.Color;
             return (this.MouseHover && this.Active) ? this.Color : IdleColor;
         }
+        //public ButtonFinal() : base()
+        //{
+        //    this.Color = Color.White * .5f;
+        //    TexBackgroundColorFunc = DefaultBackgroundColorFunc;
+        //    Height = UIManager.DefaultButtonHeight;
+        //    Text = "";
+        //    this.AutoSize = true;
+        //}
         public ButtonFinal() : base()
         {
             this.Color = Color.White * .5f;
-            TexBackgroundColorFunc = DefaultBackgroundColorFunc;
-            Height = UIManager.DefaultButtonHeight;
-            Text = "";
+            this.TexBackgroundColorFunc = DefaultBackgroundColorFunc;
+            //this.BackgroundStyle = BackgroundStyle.LargeButton;
+            this.BackgroundStyle = BackgroundStyle.ButtonMedium;
+            this.Height = this.BackgroundStyle.Left.Height;
+            this.Text = "";
             this.AutoSize = true;
         }
         public ButtonFinal(int width) : this("", width)
@@ -158,21 +192,54 @@ namespace Project1.Framework.UI
             ButtonFinal.Draw(sb, this, Vector2.Zero, 1);// (MouseHover || IsPressed) ? 1 : 0.5f);
         }
 
-        static public void Draw(SpriteBatch sb, ButtonFinal button, Vector2 location, float opacity = 1)
-        {
-            DrawSprite(sb, button, new Rectangle((int)location.X, (int)location.Y, button.Width, button.Height),
-                button.TexBackgroundColor,
-                opacity,
-                button.SprFx);
-            var halign = button.HAlign;
-            var actualwidth = button.Width - ButtonFinal.SpriteLeft.Width - ButtonFinal.SpriteRight.Width;
+        //static public void Draw(SpriteBatch sb, ButtonFinal button, Vector2 location, float opacity = 1)
+        //{
+        //    DrawSprite(sb, button, new Rectangle((int)location.X, (int)location.Y, button.Width, button.Height),
+        //        button.TexBackgroundColor,
+        //        opacity,
+        //        button.SprFx);
+        //    var halign = button.HAlign;
+        //    var actualwidth = button.Width - ButtonFinal.SpriteLeft.Width - ButtonFinal.SpriteRight.Width;
 
-            var pos = new Vector2(ButtonFinal.SpriteLeft.Width + actualwidth * halign, ButtonFinal.SpriteCenter.Height / 2 + (button.IsPushed ? 1 : 0));
+        //    var pos = new Vector2(ButtonFinal.SpriteLeft.Width + actualwidth * halign, ButtonFinal.SpriteCenter.Height / 2 + (button.IsPushed ? 1 : 0));
+
+        //    var origin = new Vector2(halign, .5f);
+        //    UIManager.DrawStringOutlined(sb, button.Text, pos, origin, button.TextColor, button.TextOutline, button.Font);
+        //}
+        static public void Draw(
+    SpriteBatch sb,
+    ButtonFinal button,
+    Vector2 location,
+    float opacity = 1)
+        {
+            var c = Color.Lerp(Color.Transparent, button.TexBackgroundColor, opacity);
+
+            button.BackgroundStyle.Draw(
+                sb,
+                button.Size,
+                c,
+                button.SprFx);
+
+            var halign = button.HAlign;
+            var actualwidth = button.Width
+                - button.BackgroundStyle.Left.Width
+                - button.BackgroundStyle.Right.Width;
+
+            var pos = new Vector2(
+                button.BackgroundStyle.Left.Width + actualwidth * halign,
+                button.BackgroundStyle.Center.Height / 2 + (button.IsPushed ? 1 : 0));
 
             var origin = new Vector2(halign, .5f);
-            UIManager.DrawStringOutlined(sb, button.Text, pos, origin, button.TextColor, button.TextOutline, button.Font);
-        }
 
+            UIManager.DrawStringOutlined(
+                sb,
+                button.Text,
+                pos,
+                origin,
+                button.TextColor,
+                button.TextOutline,
+                button.Font);
+        }
         static public void DrawSprite(SpriteBatch sb, ButtonFinal button, Rectangle destRect, Color color, float opacity, SpriteEffects sprFx)
         {
             SpriteEffects fx = button.Active ? sprFx : SpriteEffects.FlipVertically;

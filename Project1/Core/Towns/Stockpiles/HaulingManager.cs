@@ -102,6 +102,12 @@ public sealed class HaulingManager : MapComponent
         var tar = new StockpileHaulingTarget(s);
         this._allTargets.Add(tar);
     }
+    void Unregister(Stockpile s)
+    {
+        this._allStockpiles.Remove(s);
+        this._allStockpilesById.Remove(s.ID);
+        this._allTargets.RemoveWhere(t => t is StockpileHaulingTarget target && target.Stockpile == s);
+    }
     private void OnEntityExitedZone(EntityExitedZoneEvent e)
     {
         if (e.Zone is Stockpile stockpile)
@@ -131,10 +137,7 @@ public sealed class HaulingManager : MapComponent
         var zonemanager = this.Map.Town.ZoneManager;
         var stockpiles = zonemanager.GetZones<Stockpile>();
         foreach (var s in stockpiles)
-        {
             TryRegister(s);
-        }
-
     }
 
     internal override void Scan(BlockEntity be)
@@ -154,17 +157,19 @@ public sealed class HaulingManager : MapComponent
     {
         if (e.Zone is not Stockpile stockpile)
             return;
-        this._allStockpiles.Remove(stockpile);
-        this._allStockpilesById.Remove(stockpile.ID);
-        this.StockpileTargets.Remove(stockpile.ID);
+        //this._allStockpiles.Remove(stockpile);
+        //this._allStockpilesById.Remove(stockpile.ID);
+        //this.StockpileTargets.Remove(stockpile.ID);
+        this.Unregister(stockpile);
     }
     private void OnZoneCreated(ZoneCreatedEvent e)
     {
         if (e.Zone is not Stockpile stockpile)
             return;
-        this._allStockpiles.Add(stockpile);
-        this._allStockpilesById[stockpile.ID] = stockpile;
-        this.StockpileTargets.Add(stockpile.ID, new(stockpile));
+        this.TryRegister(stockpile);
+        //this._allStockpiles.Add(stockpile);
+        //this._allStockpilesById[stockpile.ID] = stockpile;
+        //this.StockpileTargets.Add(stockpile.ID, new(stockpile));
     }
     public override void Tick() { }
 }

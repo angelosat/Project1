@@ -66,9 +66,12 @@ namespace Project1.Framework.UI
             this.Panel_Buttons = new Panel(new Vector2(0, this.Panel_Text.Bottom)) { AutoSize = true };
             this.Panel_Buttons.ClientSize = new Rectangle(0, 0, this.Panel_Text.ClientSize.Width, ButtonFinal.DefaultHeight);
 
-            var Yes = new ButtonFinal(Vector2.Zero, width / 2, "Yes") { LeftClickAction = () => { this.Hide(); if (yesAction != null) yesAction(); } };
-            var No = new ButtonFinal(new Vector2(Yes.Right, 0), width / 2, "No") { LeftClickAction = () => { this.Hide(); if (noAction != null) noAction(); } };
-            this.Panel_Buttons.Controls.Add(Yes, No);
+            //var Yes = new ButtonFinal(Vector2.Zero, width / 2, "Yes") { LeftClickAction = () => { this.Hide(); if (yesAction != null) yesAction(); } };
+            //var No = new ButtonFinal(new Vector2(Yes.Right, 0), width / 2, "No") { LeftClickAction = () => { this.Hide(); if (noAction != null) noAction(); } };
+            var Yes = new ButtonFinal("Yes", width / 2) { LeftClickAction = () => { this.Hide(); if (yesAction != null) yesAction(); } };
+            var No = new ButtonFinal("No", width / 2) { LeftClickAction = () => { this.Hide(); if (noAction != null) noAction(); } };
+            //this.Panel_Buttons.Controls.Add(Yes, No);
+            this.Panel_Buttons.AddControlsHorizontally(Yes, No);
 
             this.Client.Controls.Add(this.Panel_Text, this.Panel_Buttons);
         }

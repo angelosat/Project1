@@ -346,8 +346,8 @@ public sealed class SpriteComp : EntityComp
     }
     internal override void SaveExtra(SaveTag tag)
     {
-        tag.Add(new SaveTag(SaveTag.Types.Int, "Variation", (int)Variation));
-        tag.Add(new SaveTag(SaveTag.Types.Int, "Orientation", (int)Orientation));
+        tag.Add(new SaveTag(SaveTag.Types.Int, "Variation", Variation));
+        tag.Add(new SaveTag(SaveTag.Types.Int, "Orientation", Orientation));
 
         if(this.BodyDef is not null)
             tag.Save("BodyDef", this.BodyDef);

@@ -32,8 +32,10 @@ namespace Project1.Core.UI
 
             this.Panel_Buttons = new Panel(this.Panel_Input.BottomLeft);
             this.Panel_Buttons.AutoSize = true;
-            this.Btn_Accept = new ButtonFinal(Vector2.Zero, 50, "Done") { LeftClickAction = () => callback(this.Txt_Input.Text) };
+            //this.Btn_Accept = new ButtonFinal(Vector2.Zero, 50, "Done") { LeftClickAction = () => callback(this.Txt_Input.Text) };
+            this.Btn_Accept = new ButtonFinal("Done", 50) { LeftClickAction = () => callback(this.Txt_Input.Text) };
             this.Btn_Cancel = new ButtonFinal(this.Btn_Accept.TopRight, 50, "Cancel");
+
             this.Panel_Buttons.Controls.Add(this.Btn_Accept);
 
             this.Panel_Buttons.Location = this.Panel_Input.BottomCenter;

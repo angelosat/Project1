@@ -10,13 +10,11 @@ namespace Project1.Core.Systems.Thoughts;
 [EnsureStaticCtorCall]
 internal static class ThoughtSystem
 {
-    static ThoughtSystem()
-    {
-        Registry.RegisterActorTab("Log", typeof(NpcLogUINewNew));
-    }
     static readonly List<IWorldEventHandler> WorldHandlers = [];
     static ThoughtSystem()
     {
+        Registry.RegisterActorTab("Log", typeof(NpcLogUINewNew));
+
         foreach (var t in Assembly.GetExecutingAssembly().GetTypes().Where(t => typeof(IWorldEventHandler).IsAssignableFrom(t) && !t.IsAbstract))
             WorldHandlers.Add(Activator.CreateInstance(t) as IWorldEventHandler);
         foreach (var w in WorldHandlers)

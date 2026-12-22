@@ -73,7 +73,7 @@ static class ItemDefOf
         Comps = [typeof(ConsumableComp), typeof(QualityComp)],
         CompDefs = [EntityCompDefOf.Consumable, QualitiesDefOf.Comp],
         Body = new Bone(BoneDefOf.Item, Sprite.Default) { DrawMaterialColor = true },
-        //DefaultSprite = Sprite.Default
+        DefaultBoneStruct = BoneStructureDefOf.Default,
     };
 
     static public readonly ItemDef Meat = new ItemDef("Meat", typeof(Entity))
@@ -84,7 +84,8 @@ static class ItemDefOf
         Comps = [typeof(ConsumableComp)],
         CompDefs = [EntityCompDefOf.Consumable],
         Body = new Bone(BoneDefOf.Item, Sprite.Default),
-        ProfileType = typeof(MaterialRefinementDef)
+        ProfileType = typeof(MaterialRefinementDef),
+        DefaultBoneStruct = BoneStructureDefOf.Default,
     };
 
 

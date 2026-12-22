@@ -21,14 +21,18 @@ namespace Project1.Core.Construction.Tools
             this.Panel.AutoSize = true;
             this.ClearControls();
 
-            var list = new ListBoxNoScroll<ConstructionDesignationArgs, ButtonFinal>(variant => CreateButton(block.Block, callback, variant))
+            //var list = new ListBoxNoScroll<ConstructionDesignationArgs, Button>(variant => CreateButton(block.Block, callback, variant))
+            //{
+            //    Spacing = 0
+            //};
+            var list = new ListBoxFinal<ConstructionDesignationArgs>(variant => CreateButton(block.Block, callback, variant))
             {
                 Spacing = 0
             };
             foreach (var group in variants)
                 list.AddItems(group);
-            list.Layout(50, 60);
-
+            //list.Layout(50, 60);
+            list.Layout(500, 600);
             var container = ScrollableBoxNewNewNew.FromContentsSize(160, UIManager.LargeButton.Height * 8, ScrollModes.Vertical);
             container.AddControls(list);
             this.Panel.AddControls(container);
@@ -38,8 +42,9 @@ namespace Project1.Core.Construction.Tools
                 this.Location = UIManager.MouseScaled;
         }
 
-        private ButtonFinal CreateButton(Block block, Action<ConstructionDesignationArgs> callback, ConstructionDesignationArgs variant)
+        private Control CreateButton(Block block, Action<ConstructionDesignationArgs> callback, ConstructionDesignationArgs variant)
         {
+            //return new LabelNew(block.BlockDef.LabelReadable);
             var btn = new ButtonFinal(160) { BackgroundStyle = BackgroundStyle.LargeButton };
             var padding = btn.BackgroundStyle.Left.Width;
             var picbox = new PictureBox(block.PaintIcon(0, variant.Material)) { MouseThrough = true, Location = new Vector2(padding, btn.Height / 2), Anchor = new Vector2(0, .5f) };

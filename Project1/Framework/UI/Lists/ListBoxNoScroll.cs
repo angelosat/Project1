@@ -149,6 +149,7 @@ public class ListBoxFinal<TObject> : GroupBox, IListSearchable<TObject>
         {
             item.AutoSize = false;
             item.OnLayout(this.maxWidth, this.Height);
+            //item.OnLayout(availableWidth, availableHeight);
         }
     }
     public ListBoxFinal<TObject> RemoveItems(params TObject[] items)

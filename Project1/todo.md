@@ -1,5 +1,7 @@
 # todo 2026
 ## urgent
+- migrate stockpile manager to static stockpilesystem
+- bones saving sprites by filename path
 - fix zoning inflated dimensions
 - fix bug when actor departs town
 - player connection notifications

@@ -77,8 +77,9 @@ public static class MapMutationSystem
             chunk.SetDamage(cell, 0);
             chunk.SetVariation(cell, 0);
 
-            var newData = CellData.CreateData(chunk.GetDiscovered(cell), args.Orientation, 0, chunk.GetLuminance(cell), 0, args.Data);
-            var current = new CellSnapshot(blockDef, args.Material, newData);
+            //var newData = CellData.CreateData(chunk.GetDiscovered(cell), args.Orientation, 0, chunk.GetLuminance(cell), 0, args.Data);
+            //var current = new CellSnapshot(blockDef, args.Material, newData);
+            var current = chunk.GetCellSnapshot(cell);
 
             var cellchange = new CellChange(global, snapshot, current);
             cellChanges.Add(cellchange);

@@ -46,7 +46,7 @@ public sealed class TownReputationComp : TownComp, IGuiNew
         this._table.Add(actor.RefId, entry);
         this.Added?.Invoke([entry]);
         //if (actor.Net.IsServer)
-            ReputationSystem.RequestDelta(actor, this.World.Random.Next(-100, 100));
+            ReputationSystem.RequestDelta(actor, this.World.Random?.Next(-100, 100) ?? 0); // HACK
     }
 
     private void HandleEntitySpawned(EntitySpawnedEvent e)

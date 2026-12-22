@@ -138,7 +138,7 @@ public sealed class BlockDoor : Block
     }
     public override bool IsSolid(byte blockData, Vector3 withinBlock)
     {
-        throw new NotImplementedException();
+        return this.IsSolid(blockData);
         //return this.IsSolid(cell);
     }
     public override float GetDensity(byte data, Vector3 global)

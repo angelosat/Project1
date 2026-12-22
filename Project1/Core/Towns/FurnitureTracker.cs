@@ -32,7 +32,7 @@ namespace Project1.Core.Towns
             foreach(var pos in e.Changes)
             {
                 this.Remove(pos.Global);
-                if (pos.Block.BlockDef.Furniture is FurnitureDef fd)
+                if (pos.Block.Furniture is FurnitureDef fd)
                     this.Add(fd, pos.Global);
             }
         }

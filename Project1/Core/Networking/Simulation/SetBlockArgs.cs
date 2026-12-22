@@ -6,7 +6,7 @@ using Project1.Framework.Serialization;
 
 namespace Project1.Core.Networking.Simulation;
 
-public record struct SetBlockArgs(MapId MapId, IntVec3 Global, Block Block, MaterialDef Material, byte Data, int Orientation, IntVec3 Source) : ISerializableNew<SetBlockArgs>
+public record struct SetBlockArgs(MapId MapId, IntVec3 Global, BlockDef Block, MaterialDef Material, byte Data, int Orientation, IntVec3 Source) : ISerializableNew<SetBlockArgs>
 {
     public static SetBlockArgs Create(IDataReader r)
     {
@@ -16,7 +16,7 @@ public record struct SetBlockArgs(MapId MapId, IntVec3 Global, Block Block, Mate
     {
         this.MapId = (MapId)r.ReadInt32();   
         this.Global = r.ReadIntVec3();
-        this.Block = r.ReadDef<BlockDef>().Block;
+        this.Block = r.ReadDef<BlockDef>();
         this.Material = r.ReadDef<MaterialDef>();
         this.Data = r.ReadByte();
         this.Orientation = r.ReadInt32();
@@ -29,7 +29,7 @@ public record struct SetBlockArgs(MapId MapId, IntVec3 Global, Block Block, Mate
         w
             .Write(this.MapId)
             .Write(this.Global)
-            .Write(this.Block.BlockDef)
+            .Write(this.Block)
             .Write(this.Material)
             .Write(this.Data)
             .Write(this.Orientation)

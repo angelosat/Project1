@@ -511,7 +511,7 @@ public abstract class MapBase : Inspectable
                 throw new Exception();
 
             this.TryGetAllInt(global.X, global.Y, global.Z, out var chunk, out int cell);
-            var blockDef = args.Block.BlockDef;
+            var blockDef = args.Block;
 
 
             chunk.SetBlock(cell, blockDef, true);
@@ -522,7 +522,7 @@ public abstract class MapBase : Inspectable
             chunk.SetDamage(cell, 0);
             chunk.SetVariation(cell, 0);
 
-            args.Block.OnPlaced(new CellQuery(this, global));
+            args.Block.Block.OnPlaced(new CellQuery(this, global));
 
             chunk.InvalidateCell(global);
             chunk.InvalidateSlice(global.Z);
@@ -1022,7 +1022,7 @@ public abstract class MapBase : Inspectable
         else
             foreach (var p in parts)
             {
-                this.SetBlock(p, BlockDefOf.Air.Block, MaterialDefOf.Air, 0, 0, 0, notify);
+                this.SetBlock(p, BlockDefOf.Air, MaterialDefOf.Air, 0, 0, 0, notify);
                 this.SetBlockLuminance(p, 0);
                 // reenable physics of entities resting on block
                 foreach (var entity in this.GetObjects(p - new IntVec3(1, 1, 0), p + new IntVec3(1, 1, 2)))
@@ -1058,13 +1058,13 @@ public abstract class MapBase : Inspectable
     }
     public void SetBlock(IntVec3 global, BlockDef block)
     {
-        /*return*/ this.SetBlock(global, block.Block, block.DefaultMaterial, 0);
+        /*return*/ this.SetBlock(global, block, block.DefaultMaterial, 0);
     }
-    public virtual void SetBlock(IntVec3 global, Block block, MaterialDef material, byte data, int variation = 0, int orientation = 0, bool raiseEvent = true)
+    public virtual void SetBlock(IntVec3 global, BlockDef block, MaterialDef material, byte data, int variation = 0, int orientation = 0, bool raiseEvent = true)
     {
         /*return*/ this.SetBlock(global, block, material, data, IntVec3.Zero, variation, orientation, raiseEvent);
     }
-    public virtual void SetBlock(IntVec3 global, Block block, MaterialDef material, byte data, IntVec3 source, int variation = 0, int orientation = 0, bool raiseEvent = true)
+    public virtual void SetBlock(IntVec3 global, BlockDef block, MaterialDef material, byte data, IntVec3 source, int variation = 0, int orientation = 0, bool raiseEvent = true)
     {
         if (global.Z == 0)
             return;// new PlaceBlockResult(null, null, false);
@@ -1076,27 +1076,27 @@ public abstract class MapBase : Inspectable
         //var chunk = this.GetChunk(global);
         //this.TryGetAllInt(global, out var chunk, out int index);
         var prevBlock = chunk.GetBlockDef(index);
-        if (prevBlock == BlockDefOf.Air && prevBlock == block.BlockDef) // if the cell is already air, dont do anything, ESPECIALLY DONT call notifyblockchanged
+        if (prevBlock == BlockDefOf.Air && prevBlock == block) // if the cell is already air, dont do anything, ESPECIALLY DONT call notifyblockchanged
             return;// new PlaceBlockResult(null, null/*cell*/, false);
-        var blockDef = block.BlockDef;
+        var blockDef = block;
         chunk.SetBlock(index, blockDef);
         chunk.SetMaterial(index, material);
         chunk.SetVariation(index, (byte)variation);
         chunk.SetBlockData(index, data);
         chunk.SetOrientation(index, orientation);
         chunk.SetOrigin(index, source);
-        if (block.TryLinkToAdjacentBlockEntity(this, global) is not BlockEntity entity)
+        if (block.Block.TryLinkToAdjacentBlockEntity(this, global) is not BlockEntity entity)
         {
-            entity = block.BlockDef.CreateEntity(global);
+            entity = block.CreateEntity(global);
             if (entity is not null)
                 this.AddBlockEntity(entity);
         }
         // todo: query block for multi-cell footprint
-        block.OnPlaced(this, global, material, data, variation, orientation);
+        block.Block.OnPlaced(this, global, material, data, variation, orientation);
 
-        this.SetBlockLuminance(global, block.Luminance);
+        this.SetBlockLuminance(global, block.Block.Luminance);
 
-        var children = block.GetChildrenWithSource(global, orientation);
+        var children = block.Block.GetChildrenWithSource(global, orientation);
 
         if (raiseEvent)
             this.NotifyBlocksChanged(children.Select(c => c.global));

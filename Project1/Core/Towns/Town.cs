@@ -203,7 +203,7 @@ public sealed class Town : Inspectable, IDutyProvider
     {
         foreach(var ee in e.Changes)
         {
-            if (ee.Block.BlockDef == BlockDefOf.Waypoint)
+            if (ee.Block == BlockDefOf.Waypoint)
                 this.Waypoint = ee.Global.Above;
             else if (this.Waypoint.HasValue && this.Waypoint.Value == ee.Global.Above)
                 this.Waypoint = null;

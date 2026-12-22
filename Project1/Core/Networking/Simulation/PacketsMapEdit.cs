@@ -26,7 +26,7 @@ internal static class PacketsMapEdit
         w.Write((int)e.Type);
         w.Write(e.Map.ID);
         w.Write(e.Targets);
-        w.Write(e.Block.BlockDef);
+        w.Write(e.Block);
         w.Write(e.Material);
         w.Write(e.Data);
         w.Write(e.Variation);
@@ -48,8 +48,8 @@ internal static class PacketsMapEdit
         var variation = r.ReadInt32();
         var orientation = r.ReadInt32();
         if (type == MapEditType.Create)
-            MapEdit.Paint(context, map, targets, blockdef.Block, materialdef, data, variation, orientation);
+            MapEdit.Paint(context, map, targets, blockdef, materialdef, data, variation, orientation);
         else if (type == MapEditType.Replace)
-            MapEdit.PaintWithOrigin(context, map, targets, blockdef.Block, materialdef, data, variation, orientation);
+            MapEdit.PaintWithOrigin(context, map, targets, blockdef, materialdef, data, variation, orientation);
     }
 }

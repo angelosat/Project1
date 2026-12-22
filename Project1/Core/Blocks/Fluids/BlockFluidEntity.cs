@@ -30,7 +30,7 @@ namespace Project1.Core
             if (belowBlock == BlockDefOf.Air.Block)
             {
                 //Block.Place(BlockDefOf.Fluid.Block, map, below, mat, 1, 0, 0);
-                this.Map.SetBlock(below, BlockDefOf.Fluid.Block, mat, 1);
+                this.Map.SetBlock(below, BlockDefOf.Fluid, mat, 1);
             }
             else
             {
@@ -42,7 +42,7 @@ namespace Project1.Core
                     if (nblock != BlockDefOf.Air.Block)
                         continue;
                     //Block.Place(BlockDefOf.Fluid.Block, map, n, mat, 0, 0, 0);
-                    this.Map.SetBlock(n, BlockDefOf.Fluid.Block, mat, 0);
+                    this.Map.SetBlock(n, BlockDefOf.Fluid, mat, 0);
                 }
             }
             /// remove entity after updating once, all flowing must complete in first update

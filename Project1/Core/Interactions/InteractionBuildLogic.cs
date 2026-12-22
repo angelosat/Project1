@@ -53,7 +53,7 @@ namespace Project1.Core.Interactions
             //map.RemoveBlockEntity(comp.Parent); // the entity is removed by mapedit
             var args = comp.Args;
 
-            MapEdit.Paint(MapEditContext.Simulation, map, [origin], args.BlockDef.Block, args.Material, 0, 0, args.Orientation);
+            MapEdit.Paint(MapEditContext.Simulation, map, [origin], args.BlockDef, args.Material, 0, 0, args.Orientation);
             if(map.GetBlockEntity(origin) is BlockEntity newBuilding)
                 newBuilding.GetComp<BlockBuildingComp>().SetIngredient(args.Refinement, args.Amount);
 

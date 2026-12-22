@@ -56,7 +56,7 @@ public static class MapMutationSystem
 
             map.TryGetAllInt(global.X, global.Y, global.Z, out var chunk, out int cell);
             chunksToValidate.Add(chunk);
-            var blockDef = args.Block.BlockDef;
+            var blockDef = args.Block;
 
             var previousBlock = chunk.GetBlockDef(cell);
             var previousData = chunk.GetBlockData(cell);
@@ -69,7 +69,7 @@ public static class MapMutationSystem
             chunk.SetDamage(cell, 0);
             chunk.SetVariation(cell, 0);
 
-            args.Block.OnPlaced(new CellQuery(map, global));
+            args.Block.Block.OnPlaced(new CellQuery(map, global));
 
             chunk.InvalidateCell(global);
             var local = Chunk.GetLocalFromIndex(cell);

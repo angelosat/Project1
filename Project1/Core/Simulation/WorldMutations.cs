@@ -29,7 +29,7 @@ namespace Project1.Core.Simulation
             //    .Begin(map, MapEditContext.Simulation)
             //    .Erase([global])
             //    .Flush();
-            MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Air.Block, MaterialDefOf.Air, 0, 0, 0);
+            MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Air, MaterialDefOf.Air, 0, 0, 0);
         }
         public static void DeconstructBlock(MapBase map, IntVec3 global)
         {
@@ -67,7 +67,7 @@ namespace Project1.Core.Simulation
             //    .Begin(map, MapEditContext.Simulation)
             //    .Erase([global])
             //    .Flush();
-            MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Air.Block, MaterialDefOf.Air, 0, 0, 0);
+            MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Air, MaterialDefOf.Air, 0, 0, 0);
 
         }
     }

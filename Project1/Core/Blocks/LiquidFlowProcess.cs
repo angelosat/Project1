@@ -52,7 +52,7 @@ namespace Project1.Core.Blocks
             var belowBlock = this.Map.GetBlock(below);
             if (belowBlock == BlockDefOf.Air.Block)
             {
-                this.Map.SetBlock(below, BlockDefOf.Fluid.Block, MaterialDefOf.Water, 1, Rand.Next(4));
+                this.Map.SetBlock(below, BlockDefOf.Fluid, MaterialDefOf.Water, 1, Rand.Next(4));
                 if (!this.Handled.Contains(below))
                     if (!this.ToHandle.Contains(below))
                         this.ToHandle.Enqueue(below);
@@ -65,10 +65,10 @@ namespace Project1.Core.Blocks
             var north = current - Vector3.UnitY;
             foreach (var n in new List<Vector3>() { east, south, west, north })
             {
-                var nblock = this.Map.GetBlock(n);
-                if (nblock != BlockDefOf.Air.Block)
+                var nblock = this.Map.GetBlockDef(n);
+                if (nblock != BlockDefOf.Air)
                     continue;
-                this.Map.SetBlock(n, BlockDefOf.Fluid.Block, MaterialDefOf.Water, 0, Rand.Next(4));
+                this.Map.SetBlock(n, BlockDefOf.Fluid, MaterialDefOf.Water, 0, Rand.Next(4));
                 FlowProcesses.Add(new LiquidFlowProcess(this.Map, this.Source, n));
             }
             return false;

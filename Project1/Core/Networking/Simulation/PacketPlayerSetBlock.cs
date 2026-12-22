@@ -40,7 +40,7 @@ namespace Project1.Core.Networking.Simulation
             var mapid = r.ReadMapId();
             var map = net.World.Get(mapid);
             var global = r.ReadIntVec3();
-            var block = r.ReadDef<BlockDef>().Block;
+            var block = r.ReadDef<BlockDef>();
             var material = Def.Get<MaterialDef>(r);
             var data = r.ReadByte();
             var variation = r.ReadInt32();
@@ -49,7 +49,7 @@ namespace Project1.Core.Networking.Simulation
             Perform(map, global, block, material, data, variation, orientation);
         }
 
-        private static void Perform(MapBase map, IntVec3 global, Block block, MaterialDef material, byte data, int variation, int orientation)
+        private static void Perform(MapBase map, IntVec3 global, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
         {
             if (!map.IsInBounds(global))
                 return;

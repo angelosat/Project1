@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Construction;
 using Project1.Core.Graphics;
@@ -10,6 +11,7 @@ using Project1.Core.Systems.Materials;
 using Project1.Framework;
 using Project1.Framework.Graphics;
 using Project1.Framework.UI;
+using SharpDX.Direct3D9;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -102,7 +104,7 @@ public sealed class BlockDoor : Block
             var g = global + new IntVec3(0, 0, i);
             positions[i] = g;
             byte _data = 0;// (byte)i;
-            map.SetBlock(g, this, material, _data, variation, orientation, false);
+            map.SetBlock(g, this.BlockDef, material, _data, variation, orientation, false);
         }
         if (notify)
             map.NotifyBlocksChanged(positions);
@@ -191,6 +193,7 @@ public sealed class BlockDoor : Block
         {
             //var cell = map.GetCell(g);
             var index = g.ToCellIndex();
+            var material = chunk.GetMaterial(index);
             var block = chunk.GetBlockDef(index);
             if (block != BlockDefOf.Door)
                 throw new Exception();
@@ -202,11 +205,14 @@ public sealed class BlockDoor : Block
                 data |= MaskOpen;
             else
                 data ^= MaskOpen;
-            chunk.SetBlockData(index, data);
-            //chunk.InvalidateSlice(g.Z); // this is called in invalidatecell right?
-            chunk.InvalidateCell(g); // to update light
+            //chunk.SetBlockData(index, data);
+            ////chunk.InvalidateSlice(g.Z); // this is called in invalidatecell right?
+            //chunk.InvalidateCell(g); // to update light
+            MapEdit.Paint(MapEditContext.Simulation, map, [g], BlockDefOf.Door, material, data, chunk.GetVariation(index), chunk.GetOrientation(index));
+
             $"[{map.Net}] door at {g} {(open ? "opened" : "closed")}".ToConsole();
         }
+
     }
     protected override Rectangle ParticleTextureRect => Orientations[0].Rectangle;
     //public override void Draw(MySpriteBatch sb, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float zoom, float depth, Cell cell)

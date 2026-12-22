@@ -1,13 +1,21 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Relationships;
+using Project1.Framework;
 using System;
 
 namespace Project1.Core.Systems.Factions;
 
+[EnsureStaticCtorCall]
 static class FactionsSystem
 {
+    static FactionsSystem()
+    {
+        Registry.RegisterActorTab("Relationships", typeof(RelationshipsCompGui));
+    }
+
     extension(Actor actor)
     {
-        public Faction Faction => actor.FactionId.HasValue ? actor.World.GetFaction(actor.FactionId.Value) : null;
+            public Faction Faction => actor.FactionId.HasValue ? actor.World.GetFaction(actor.FactionId.Value) : null;
     }
 
     static public bool AreEnemies(Actor first, Actor second)

@@ -3,6 +3,7 @@ using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Thoughts;
+using Project1.Core.UI;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 
@@ -22,6 +23,7 @@ internal static class SkillSystem
 {
     static SkillSystem()
     {
+        Registry.RegisterActorTab("Skills", typeof(Skills_Gui));
         Registry.WorldRegister<ActorSkillUpEvent>(OnActorSkillUp);
     }
 

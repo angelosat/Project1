@@ -13,6 +13,7 @@ public static class PersonalitySystem
 {
 	static PersonalitySystem()
 	{
+        Registry.RegisterActorTab("Personality", typeof(PersonalityUI));
         Registry.WorldRegister<PersonalityChangeEvent>(OnPersonalityChange);
 	}
 

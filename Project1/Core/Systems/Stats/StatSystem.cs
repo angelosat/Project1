@@ -2,6 +2,7 @@
 using Project1.Core.Entities.Stats;
 using Project1.Core.Entities.Stats.Resolvers;
 using Project1.Core.Interactions;
+using Project1.Core.Stats;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Tools;
@@ -38,6 +39,8 @@ public static class StatSystem
 
     static StatSystem()
     {
+        Registry.RegisterActorTab("Stats", typeof(StatsGuiNew));
+
         var tooldefs = Def.Get<ToolUseDef>();
         foreach (var def in tooldefs)
             if (def.Skill is not null)

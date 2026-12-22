@@ -10,6 +10,7 @@ internal static class ResourcesSystem
 {
     static ResourcesSystem()
     {
+        Registry.RegisterActorTab("Resources", typeof(ResourcesGui));
         Registry.WorldEventHooksServer.Register<ActorResourceDeltaEvent>(OnActorResourceDelta);
         Registry.WorldRegister<ResourceDeltaApplicationNewEvent>(OnResourceDeltaApplication);
     }

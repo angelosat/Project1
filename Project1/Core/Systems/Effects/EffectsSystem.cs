@@ -1,4 +1,5 @@
-﻿using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities;
+using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Framework;
 
@@ -9,6 +10,8 @@ static class EffectsSystem
 {
     static EffectsSystem()
     {
+        Registry.RegisterActorTab("Effects", typeof(Gui_Effects));
+
         Registry.WorldEventHooksClient.Register<ActorEffectAppliedNewNewEvent>(OnActorEffectAppliedNew);
         Registry.WorldEventHooksServer.Register<ActorEffectAppliedNewNewEvent>(OnActorEffectAppliedNew);
 

@@ -29,13 +29,13 @@ class InventoryUI : SelectionBoundControl
         colorsui = new GuiCharacterCustomization();
 
         customizationClient.AddControls(colorsui);
-        customizationClient.AddControlsBottomLeft(new Button("Apply", () => PacketEditAppearance.Send(actor, colorsui.Colors), customizationClient.Width));
+        customizationClient.AddControlsBottomLeft(new ButtonFinal("Apply", () => PacketEditAppearance.Send(actor, colorsui.Colors), customizationClient.Width));
 
         var uicolors = new Window($"Edit colors", customizationClient) { Movable = true, Closable = true };
 
         var boxbtns = new GroupBox();
-        var btncolors = new Button("Change colors", () => uicolors.SetLocation(UIManager.Mouse).Toggle(), 128);
-        var btnprefs = new Button("Item Preferences", () => actor.ItemPreferences.Gui.Toggle(), 128);
+        var btncolors = new ButtonFinal("Change colors", () => uicolors.SetLocation(UIManager.Mouse).Toggle(), 128);
+        var btnprefs = new ButtonFinal("Item Preferences", () => actor.ItemPreferences.Gui.Toggle(), 128);
         boxbtns.AddControlsVertically(btncolors, btnprefs);
 
         var gearStats = new GearStatsPanel();

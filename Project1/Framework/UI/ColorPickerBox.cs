@@ -19,7 +19,7 @@ namespace Project1.Framework.UI
         readonly ColorLightnessPicker LightnessPick;
         public Action<Color> ColorChangedFunc = c => { };
         public Action<Color> Callback = c => { };
-        readonly Button BtnOk, BtnCancel;
+        readonly ButtonFinal BtnOk, BtnCancel;
         readonly Panel PanelButtons, PanelHS, PanelV;
         Color DefaultColor;
         Action<Color> ColorSetter;
@@ -43,8 +43,8 @@ namespace Project1.Framework.UI
             this.PanelV.Controls.Add(this.LightnessPick);
 
             this.Controls.Add(this.PanelHS, this.PanelV);
-            this.BtnOk = new Button("Ok", ()=>this.TopLevelControl.Hide());
-            this.BtnCancel = new Button("Cancel") { LeftClickAction = () => { this.Reset(); this.TopLevelControl.Hide(); } };
+            this.BtnOk = new ButtonFinal("Ok", ()=>this.TopLevelControl.Hide());
+            this.BtnCancel = new ButtonFinal("Cancel") { LeftClickAction = () => { this.Reset(); this.TopLevelControl.Hide(); } };
             this.PanelButtons = new Panel() { AutoSize = true, Location = this.PanelHS.BottomLeft };
             this.PanelButtons.AddControlsHorizontally(this.BtnOk, this.BtnCancel);
             this.Controls.Add(this.PanelButtons);
@@ -92,7 +92,7 @@ namespace Project1.Framework.UI
         readonly ColorLightnessPicker LightnessPick;
         public Action<Color> ColorChangedFunc = c => { };
         public Action<Color> Callback = c => { };
-        readonly Button BtnOk, BtnCancel;
+        readonly ButtonFinal BtnOk, BtnCancel;
         readonly Panel PanelButtons, PanelHS, PanelV;
         internal Func<Color> CancelAction;
 
@@ -115,8 +115,8 @@ namespace Project1.Framework.UI
             this.PanelV.Controls.Add(this.LightnessPick);
 
             this.Controls.Add(this.PanelHS, this.PanelV);
-            this.BtnOk = new Button("Ok") { LeftClickAction = () => { this.Callback(this.LightnessPick.Selected.Multiply(this.ColorPick.Selected)); this.TopLevelControl.Hide(); } };
-            this.BtnCancel = new Button("Cancel") { LeftClickAction = () => { this.CancelAction?.Invoke(); this.TopLevelControl.Hide(); } };
+            this.BtnOk = new ButtonFinal("Ok") { LeftClickAction = () => { this.Callback(this.LightnessPick.Selected.Multiply(this.ColorPick.Selected)); this.TopLevelControl.Hide(); } };
+            this.BtnCancel = new ButtonFinal("Cancel") { LeftClickAction = () => { this.CancelAction?.Invoke(); this.TopLevelControl.Hide(); } };
             this.PanelButtons = new Panel() { AutoSize = true, Location = this.PanelHS.BottomLeft };
             this.PanelButtons.AddControlsHorizontally(this.BtnOk, this.BtnCancel);
             this.Controls.Add(this.PanelButtons);

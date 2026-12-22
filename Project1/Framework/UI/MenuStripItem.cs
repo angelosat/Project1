@@ -3,7 +3,7 @@ using Project1.Framework.UI;
 
 namespace Project1.Core.UI
 {
-    class MenuStripItem : Button
+    class MenuStripItem : ButtonFinal
     {
         public new MenuStrip Parent;
         public Panel Dropdown;

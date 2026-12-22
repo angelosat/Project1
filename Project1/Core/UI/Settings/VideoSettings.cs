@@ -322,8 +322,8 @@ class VideoSettingsConfirmation : Window
         var buttons = new GroupBox();
 
         buttons.AddControlsHorizontally(
-            new Button("Keep Changes", () => this.Complete(this._keepAction), 100),
-            new Button("Revert", () => this.Complete(this._revertAction), 100));
+            new ButtonFinal("Keep Changes", () => this.Complete(this._keepAction), 100),
+            new ButtonFinal("Revert", () => this.Complete(this._revertAction), 100));
 
         this.Client.AddControlsVertically(countdown, buttons);
     }

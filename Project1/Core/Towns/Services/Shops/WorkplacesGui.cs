@@ -28,7 +28,7 @@ class WorkplacesGui : GroupBox
 
         var shoplistcontainer = shoplist.MakeScrollable(-1, 200);
 
-        var btnNew = new Button("New", () => town.Map.Events.Post(new PlayerCreateShopEvent()));
+        var btnNew = new ButtonFinal("New", () => town.Map.Events.Post(new PlayerCreateShopEvent()));
         boxList.AddControlsVertically(shoplistcontainer, btnNew);
         this.AddControlsHorizontally(boxList);
     }

@@ -21,7 +21,7 @@ namespace Project1.Core.UI
             Panel editbox = null;
             ListBoxNoScroll<Actor, ButtonNew> actorsUI = null;
             actorsUI = new ListBoxNoScroll<Actor, ButtonNew>(btnInit);
-            var addactorbutton = new Button("Create", addActor, actorslistbox.Client.Width);
+            var addactorbutton = new ButtonFinal("Create", addActor, actorslistbox.Client.Width);
 
             actorslistbox.AddControlsVertically(addactorbutton, actorsUI);
 

@@ -10,7 +10,7 @@ internal sealed class CraftingOrder_Gui : GroupBox
     readonly ComboBoxNewNew<CraftingOrder.CraftMode> ModeCBox;
     CraftingOrder.CraftMode _modePredicted;
     int _amountPredicted;
-    readonly Button btnDetails;
+    readonly ButtonFinal btnDetails;
     readonly IconButton btnClose;
 
     public CraftingOrder_Gui(CraftingOrder order)
@@ -45,13 +45,13 @@ internal sealed class CraftingOrder_Gui : GroupBox
         btnClose.AnchorNew = Anchors.Right | Anchors.Top;
         this.AddControls(btnClose);
 
-        var btnMinus = new Button("-", Minus, Button.DefaultHeight) { Location = this.ModeCBox.TopRight };
-        var btnPlus = new Button("+", Plus, Button.DefaultHeight) { Location = btnMinus.TopRight };
+        var btnMinus = new ButtonFinal("-", Minus, ButtonFinal.DefaultHeight) { Location = this.ModeCBox.TopRight };
+        var btnPlus = new ButtonFinal("+", Plus, ButtonFinal.DefaultHeight) { Location = btnMinus.TopRight };
         this.LabelAmount = new Label(()=>this._amountPredicted.ToString()) { Location = btnPlus.TopRight };
 
         this.AddControls(btnMinus, btnPlus, this.LabelAmount);
 
-        this.btnDetails = new Button("Details", ToggleDetails);
+        this.btnDetails = new ButtonFinal("Details", ToggleDetails);
         this.btnDetails.AnchorNew = Anchors.Bottom | Anchors.Right;
         this.AddControls(btnDetails);
 

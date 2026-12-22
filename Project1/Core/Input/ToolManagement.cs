@@ -15,7 +15,7 @@ using Project1.Framework.UI;
 using System;
 using System.Linq;
 using System.Windows.Forms;
-using Button = Project1.Framework.UI.Button;
+using ButtonFinal = Project1.Framework.UI.ButtonFinal;
 using Control = Project1.Framework.UI.Control;
 using Panel = Project1.Framework.UI.Panel;
 
@@ -358,7 +358,7 @@ public class ToolManagement : DefaultTool
             UIForceTask.AddControlsBottomLeft(taskGivers
                 .Select(result =>
                 {
-                    return new Button(result.task.GetForceText(target))
+                    return new ButtonFinal(result.task.GetForceText(target))
                     {
                         LeftClickAction = () =>
                         {

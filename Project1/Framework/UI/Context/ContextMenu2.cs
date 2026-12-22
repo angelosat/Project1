@@ -5,7 +5,7 @@ namespace Project1.Core.UI
 {
     class ContextMenu2 : Panel
     {
-        ListBoxNoScroll<ContextAction, Button> Panel_List;
+        ListBoxNoScroll<ContextAction, ButtonFinal> Panel_List;
 
         static ContextMenu2 _Instance;
         public static ContextMenu2 Instance
@@ -21,9 +21,9 @@ namespace Project1.Core.UI
         ContextMenu2()
         {
             AutoSize = true;
-            Panel_List = new ListBoxNoScroll<ContextAction, Button>(act =>
+            Panel_List = new ListBoxNoScroll<ContextAction, ButtonFinal>(act =>
             {
-                var btn = new Button(act.Name(), delegate { });
+                var btn = new ButtonFinal(act.Name(), delegate { });
                 btn.Color = Color.White * 0.5f;
                 btn.IdleColor = Color.Transparent;
                 act.ControlInit(act, btn);

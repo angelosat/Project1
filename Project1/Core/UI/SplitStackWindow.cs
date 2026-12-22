@@ -14,7 +14,7 @@ namespace Project1.Core.UI
         Action<int> SplitAction;
         readonly Panel Panel_Input;
         readonly TextBox Txt_Amount;
-        readonly Button Btn_Split;
+        readonly ButtonFinal Btn_Split;
         public new GameObjectSlot Tag;
         GameObjectSlot Copy;
         SplitStackWindow()
@@ -35,7 +35,7 @@ namespace Project1.Core.UI
             this.Txt_Amount.TextEntered += new EventHandler<TextEventArgs>(this.Txt_Amount_TextEntered);
             this.Panel_Input.Controls.Add(this.Txt_Amount);
 
-            this.Btn_Split = new Button(new Vector2(0, this.Panel_Input.Bottom), width: this.Panel_Input.Width, label: "Split")
+            this.Btn_Split = new ButtonFinal(new Vector2(0, this.Panel_Input.Bottom), width: this.Panel_Input.Width, label: "Split")
             {
                 LeftClickAction = () => this.Split()
             };

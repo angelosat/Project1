@@ -8,14 +8,14 @@ namespace Project1.Core.UI;
 class EquipmentUI : ScrollableBoxNewNew
 {
     readonly Panel PanelList;
-    readonly ListBoxNoScroll<Entity, Button> GearList;
+    readonly ListBoxNoScroll<Entity, ButtonFinal> GearList;
     const int MaxRows = 8;
     Actor Actor;
     public EquipmentUI()
-        : base(200, Button.DefaultHeight * MaxRows)
+        : base(200, ButtonFinal.DefaultHeight * MaxRows)
     {
         this.PanelList = new Panel() { AutoSize = true };
-        this.GearList = new ListBoxNoScroll<Entity, Button>(o =>
+        this.GearList = new ListBoxNoScroll<Entity, ButtonFinal>(o =>
         {
             var btn = ButtonHelper.CreateFromItemCompact(o);
             btn.LeftClickAction = () => ContextMenuManager.PopUp(new ContextAction(() => "Unequip", () => PacketInventoryEquip.Send(this.Actor.Net, this.Actor.RefId, o.RefId)));

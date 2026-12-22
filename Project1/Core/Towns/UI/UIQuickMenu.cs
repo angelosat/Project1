@@ -18,7 +18,7 @@ namespace Project1.Core.Towns.UI
       
         internal void AddItems(IEnumerable<(Func<string>, Action)> actions)
         {
-            var w = Button.GetMaxWidth(actions.Select(i => i.Item1()));
+            var w = ButtonFinal.GetMaxWidth(actions.Select(i => i.Item1()));
             var row = 0;
             var x = 0;
             var y = 0;
@@ -26,7 +26,7 @@ namespace Project1.Core.Towns.UI
             var maxrows = Math.Ceiling(actions.Count() / 2f);
             foreach (var item in actions)
             {
-                var button = new Button(item.Item1, () => { item.Item2(); this.Hide(); }, w) { Location = new Vector2(x,y) };
+                var button = new ButtonFinal(item.Item1, () => { item.Item2(); this.Hide(); }, w) { Location = new Vector2(x,y) };
                 this.Client.AddControls(button);
 
                 row++;

@@ -37,8 +37,8 @@ static class Inspector
                 BtnBack,
                 BtnForward,
                 BtnRefresh,
-                new Button("Defs", () => ShowContainer(DefDirectory)),
-                new Button("Refs", () => ShowContainer(ObjectsDirectory))
+                new ButtonFinal("Defs", () => ShowContainer(DefDirectory)),
+                new ButtonFinal("Refs", () => ShowContainer(ObjectsDirectory))
                 );
             Container = new GroupBox();
             WindowHelp.AddControlsVertically(toolbar, Container);

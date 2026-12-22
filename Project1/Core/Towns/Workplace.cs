@@ -426,7 +426,7 @@ public abstract class Workplace : ISerializable, ISaveable
         Workplace tav = null;
         var table = new TableScrollableCompact<Actor>(true);
 
-        var btnworkers = new Button("Assign Workers", () =>
+        var btnworkers = new ButtonFinal("Assign Workers", () =>
         {
             CreateWorkersUI(tav).ToContextMenu("Assign workers").SnapToMouse().Toggle();
         });
@@ -554,7 +554,7 @@ public abstract class Workplace : ISerializable, ISaveable
             var listWorkersContext = this.ListAvailableWorkers.ToContextMenu("Assign workers");
 
             workersTab.AddControlsVertically(
-                new Button("Assign workers", () => listWorkersContext.SnapToMouse().Show(), this.TableJobRoles.Width),
+                new ButtonFinal("Assign workers", () => listWorkersContext.SnapToMouse().Show(), this.TableJobRoles.Width),
                 this.TableJobRoles);
             this.WorkersGui = GetWorkersUI();
 

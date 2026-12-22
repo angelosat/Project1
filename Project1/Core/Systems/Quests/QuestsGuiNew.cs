@@ -100,7 +100,7 @@ internal sealed class QuestsGuiNew : GroupBox
     readonly TownComp_Quests Comp;
     public QuestsGuiNew(TownComp_Quests comp)
     {
-        var btn = new Button("Create Quest", 100) { LeftClickAction = () => new CreateFetchQuestGui().ToWindow("Create Quest").Show() };
+        var btn = new ButtonFinal("Create Quest", 100) { LeftClickAction = () => new CreateFetchQuestGui().ToWindow("Create Quest").Show() };
         this.Comp = comp;
         comp.Added += OnQuestAdded;
         comp.Removed += OnQuestRemoved;

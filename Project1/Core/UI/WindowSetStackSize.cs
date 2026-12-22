@@ -12,7 +12,7 @@ namespace Project1.Core.UI
             this.AutoSize = true;
             this.Title = "Set stack size";
             this.TextBox = new TextBox(100) { Text = initial.ToString() };
-            var btnok = new Button("Done") { Location = this.TextBox.BottomLeft, LeftClickAction = Done };
+            var btnok = new ButtonFinal("Done") { Location = this.TextBox.BottomLeft, LeftClickAction = Done };
             this.Callback = callback;
             this.Client.AddControls(this.TextBox, btnok);
         }

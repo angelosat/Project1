@@ -22,7 +22,7 @@ namespace Project1.Core.UI
         {
             public InteractionTarget Target;
             public List<ContextActionBarAction> Actions = new List<ContextActionBarAction>();
-            public Action<Button> ControlInit = btn => { };
+            public Action<ButtonFinal> ControlInit = btn => { };
             public object[] Parameters;
             public ContextActionBarArgs(InteractionTarget target)
             {

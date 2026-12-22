@@ -144,13 +144,13 @@ public class StaticWorld : WorldBase
     {
         var box = new GroupBox();
         var winPop = new Lazy<Window>(() => new Window(this.PopulationManager.Gui) { Title = "Population", Movable = true, Closable = true });
-        var btnPop = new Button("Population").SetLeftClickAction(b => winPop.Value.Toggle());
+        var btnPop = new ButtonFinal("Population").SetLeftClickAction(b => winPop.Value.Toggle());
         box.AddControls(btnPop);
 
         foreach (var p in this.Comps.Select(c => c.GetGui()).Where(p => p.HasValue))
         {
             var win = new Lazy<Window>(() => new Window(p.Value.control) { Title = p.Value.label, Movable = true, Closable = true });
-            var btn = new Button(p.Value.label).SetLeftClickAction(b => win.Value.Toggle());
+            var btn = new ButtonFinal(p.Value.label).SetLeftClickAction(b => win.Value.Toggle());
             box.AddControlsBottomLeft(btn);
         }
         return box;

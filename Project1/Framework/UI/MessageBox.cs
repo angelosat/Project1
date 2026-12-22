@@ -39,9 +39,9 @@ namespace Project1.Framework.UI
             this.Panel_Text.ClientSize = new Rectangle(0, 0, width, System.Math.Max(label.Height, UIManager.SlotSprite.Height));
 
             this.Panel_Buttons = new Panel(new Vector2(0, this.Panel_Text.Bottom));
-            this.Panel_Buttons.ClientSize = new Rectangle(0, 0, this.Panel_Text.ClientSize.Width, Button.DefaultHeight);
+            this.Panel_Buttons.ClientSize = new Rectangle(0, 0, this.Panel_Text.ClientSize.Width, ButtonFinal.DefaultHeight);
 
-            Button btn = new Button(b1text, this.Panel_Buttons.ClientSize.Width) { LeftClickAction = b1action };
+            var btn = new ButtonFinal(b1text, this.Panel_Buttons.ClientSize.Width) { LeftClickAction = b1action };
 
             this.Panel_Buttons.Controls.Add(btn);
             this.Client.Controls.Add(this.Panel_Text, this.Panel_Buttons);
@@ -64,10 +64,10 @@ namespace Project1.Framework.UI
             this.Panel_Text.ClientSize = new Rectangle(0, 0, width, System.Math.Max(label.Height, UIManager.SlotSprite.Height));
 
             this.Panel_Buttons = new Panel(new Vector2(0, this.Panel_Text.Bottom)) { AutoSize = true };
-            this.Panel_Buttons.ClientSize = new Rectangle(0, 0, this.Panel_Text.ClientSize.Width, Button.DefaultHeight);
+            this.Panel_Buttons.ClientSize = new Rectangle(0, 0, this.Panel_Text.ClientSize.Width, ButtonFinal.DefaultHeight);
 
-            Button Yes = new Button(Vector2.Zero, width / 2, "Yes") { LeftClickAction = () => { this.Hide(); if (yesAction != null) yesAction(); } };
-            Button No = new Button(new Vector2(Yes.Right, 0), width / 2, "No") { LeftClickAction = () => { this.Hide(); if (noAction != null) noAction(); } };
+            var Yes = new ButtonFinal(Vector2.Zero, width / 2, "Yes") { LeftClickAction = () => { this.Hide(); if (yesAction != null) yesAction(); } };
+            var No = new ButtonFinal(new Vector2(Yes.Right, 0), width / 2, "No") { LeftClickAction = () => { this.Hide(); if (noAction != null) noAction(); } };
             this.Panel_Buttons.Controls.Add(Yes, No);
 
             this.Client.Controls.Add(this.Panel_Text, this.Panel_Buttons);
@@ -96,7 +96,7 @@ namespace Project1.Framework.UI
             var w = width / actions.Length;
             foreach (var action in actions)
             {
-                Button btn = new Button(action.Name(), w) { LeftClickAction = () => { action.Action(); this.Hide(); } };
+                var btn = new ButtonFinal(action.Name(), w) { LeftClickAction = () => { action.Action(); this.Hide(); } };
                 btn.Location = this.Panel_Buttons.Controls.TopRight;
                 this.Panel_Buttons.AddControlsTopRight(btn);
             }

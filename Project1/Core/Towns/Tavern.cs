@@ -253,9 +253,9 @@ namespace Project1.Core.Towns
                         break;
                 }
             };
-            var recipeListGui = new ListBoxNoScroll<Reaction, Button>(r =>
-                new Button(r.Name, () => Packets.SendAddMenuItem(tav.Town.Net, tav.Town.Net.GetPlayer(), tav, r))).HideOnAnyClick();
-            var btnAdd = new Button("Add menu item", () => recipeListGui.Toggle());
+            var recipeListGui = new ListBoxNoScroll<Reaction, ButtonFinal>(r =>
+                new ButtonFinal(r.Name, () => Packets.SendAddMenuItem(tav.Town.Net, tav.Town.Net.GetPlayer(), tav, r))).HideOnAnyClick();
+            var btnAdd = new ButtonFinal("Add menu item", () => recipeListGui.Toggle());
 
             ordersBox.AddControlsVertically(ordersTable, btnAdd);
             return ordersBox;

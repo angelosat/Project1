@@ -457,7 +457,7 @@ public sealed class SelectionManager
     void AddTabAction(string label, Action action, Color col)
     {
         //this.BoxTabs.AddControlsLineWrap([new Button(label) { LeftClickAction = action, BackgroundColor = col * .5f }], this.PanelInfo.Width);
-        this.BoxTabs.AddControlsLineWrap([new Button(label) { LeftClickAction = action, BackgroundColor = col * .5f }]);
+        this.BoxTabs.AddControlsLineWrap([new ButtonFinal(label) { LeftClickAction = action, BackgroundColor = col * .5f }]);
     }
     public void AddTabAction(string label, Action action)
     {

@@ -11,7 +11,7 @@ namespace Project1.Core.UI
     {
         readonly Label LabelText;
         readonly string Address;
-        readonly Button BtnBack;
+        readonly ButtonFinal BtnBack;
         Action Unsubscribe;
         public static UIConnecting Create(string address)
         {
@@ -27,7 +27,7 @@ namespace Project1.Core.UI
             this.LabelText = new Label($"Awaiting response from {address}") { AutoSize = true };
             this.LabelText.AnchorToParentCenter();
             this.AddControls(this.LabelText);
-            this.BtnBack = new Button("Back") { Location = new Vector2(this.ClientDimensions.X / 2, this.ClientDimensions.Y), Anchor = new Vector2(.5f, 1), LeftClickAction = () => this.Hide() };
+            this.BtnBack = new ButtonFinal("Back") { Location = new Vector2(this.ClientDimensions.X / 2, this.ClientDimensions.Y), Anchor = new Vector2(.5f, 1), LeftClickAction = () => this.Hide() };
             this.AnchorToScreenCenter();
             this.Unsubscribe = Client.Instance.Events.ListenTo<ServerDisconnectedEvent>(_ =>
             {

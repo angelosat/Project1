@@ -25,7 +25,7 @@ namespace Project1.Core.Rooms
                 new LabelNew(() => $"Interior: {currentRoom?.Interior.Count} cells").InvalidateOn(this.Notifications),
                 new LabelNew(() => $"Edges: {currentRoom?.Border.Count} cells").InvalidateOn(this.Notifications),
                 new LabelNew(() => $"Value: {currentRoom?.Value}").InvalidateOn(this.Notifications),
-                new Button("Refresh", refresh)
+                new ButtonFinal("Refresh", refresh)
                 );
         }
 

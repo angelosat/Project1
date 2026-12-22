@@ -126,7 +126,7 @@ namespace Project1.Framework.UI
         {
             Func<TObject, bool> selectedFilter = null;
 
-            return new GroupBox().AddControlsLineWrap(filters.Select(f => new Button(f.name, () => selectFilter(f.filter)) { IsToggledFunc = () => selectedFilter == f.filter }));
+            return new GroupBox().AddControlsLineWrap(filters.Select(f => new ButtonFinal(f.name, () => selectFilter(f.filter)) { IsToggledFunc = () => selectedFilter == f.filter }));
 
             void selectFilter(Func<TObject, bool> filter)
             {
@@ -251,7 +251,7 @@ namespace Project1.Framework.UI
         {
             Func<TObject, bool> selectedFilter = null;
 
-            return new GroupBox().AddControlsLineWrap(filters.Select(f => new Button(f.name, () => selectFilter(f.filter)) { IsToggledFunc = () => selectedFilter == f.filter }));
+            return new GroupBox().AddControlsLineWrap(filters.Select(f => new ButtonFinal(f.name, () => selectFilter(f.filter)) { IsToggledFunc = () => selectedFilter == f.filter }));
 
             void selectFilter(Func<TObject, bool> filter)
             {
@@ -378,7 +378,7 @@ namespace Project1.Framework.UI
         {
             Func<TObject, bool> selectedFilter = null;
 
-            return new GroupBox().AddControlsLineWrap(filters.Select(f => new Button(f.name, () => selectFilter(f.filter)) { IsToggledFunc = () => selectedFilter == f.filter }));
+            return new GroupBox().AddControlsLineWrap(filters.Select(f => new ButtonFinal(f.name, () => selectFilter(f.filter)) { IsToggledFunc = () => selectedFilter == f.filter }));
 
             void selectFilter(Func<TObject, bool> filter)
             {
@@ -500,7 +500,7 @@ namespace Project1.Framework.UI
         {
             Func<TObject, bool> selectedFilter = null;
 
-            return new GroupBox().AddControlsLineWrap(filters.Select(f => new Button(f.name, () => selectFilter(f.filter)) { IsToggledFunc = () => selectedFilter == f.filter }));
+            return new GroupBox().AddControlsLineWrap(filters.Select(f => new ButtonFinal(f.name, () => selectFilter(f.filter)) { IsToggledFunc = () => selectedFilter == f.filter }));
 
             void selectFilter(Func<TObject, bool> filter)
             {

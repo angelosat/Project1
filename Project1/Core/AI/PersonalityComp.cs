@@ -34,7 +34,7 @@ public class PersonalityComp : EntityComp, IGui
 
     static Control getFavoritesUI(PersonalityComp p, int width)
     {
-        var box = UIHelper.Wrap(p.Favorites.Select(m => new Button(m.LabelReadable) { TextColorFunc = () => m.Color }), width);
+        var box = UIHelper.Wrap(p.Favorites.Select(m => new ButtonFinal(m.LabelReadable) { TextColorFunc = () => m.Color }), width);
         return box.ToPanelLabeled("Favorite Materials");
     }
 

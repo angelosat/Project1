@@ -9,7 +9,7 @@ namespace Project1.Core
         public Func<string> Name;
         public Func<bool> Action;
         public Func<bool> Available = () => true;
-        public Action<ContextAction, Button> ControlInit = (act, btn) => { };
+        public Action<ContextAction, ButtonFinal> ControlInit = (act, btn) => { };
 
         public ContextAction(string name, Func<bool> action)
         {

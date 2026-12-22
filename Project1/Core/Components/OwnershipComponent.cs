@@ -68,7 +68,7 @@ namespace Project1.Core.Components
 
         internal override void GetManagementInterface(GameObject gameObject, Control box)
         {
-            var setOwnerBtn = new Button("Set Owner")
+            var setOwnerBtn = new ButtonFinal("Set Owner")
             {
                 LeftClickAction = () =>
                 {
@@ -114,13 +114,13 @@ namespace Project1.Core.Components
         //{
         //    info.AddInfo(new Label() { TextFunc = () => string.Format("Assigned to {0}", parent.Town.GetMembers().FirstOrDefault(a => a.GetPossesions().Contains(parent))?.Name ?? "none") });
         //}
-        readonly Button BtnOwner = new("Owner");
-        internal override IEnumerable<Button> GetTabs()
+        readonly ButtonFinal BtnOwner = new("Owner");
+        internal override IEnumerable<ButtonFinal> GetTabs()
         {
             //var parent = this.ItemOwner;
             //dimensions 200, 200, 
             if (ActorList is null)
-                ActorList = new ListBoxNoScroll<Actor, Button>(a => new Button(a?.Name ?? "none", () => PacketPlayerSetItemOwner.Send(Client.Instance, this.Owner.RefId, a?.RefId ?? -1)))
+                ActorList = new ListBoxNoScroll<Actor, ButtonFinal>(a => new ButtonFinal(a?.Name ?? "none", () => PacketPlayerSetItemOwner.Send(Client.Instance, this.Owner.RefId, a?.RefId ?? -1)))
                                                                    .AddItems(this.Owner.Map.Town.GetMembers().Prepend(null))
                                                                    .ToPanelLabeled("Select owner")
                                                                    .HideOnRightClick()
@@ -128,7 +128,7 @@ namespace Project1.Core.Components
                                                                    ;
 
 
-            yield return BtnOwner.SetLeftClickAction(() => ActorList.SetLocation(UIManager.Mouse).Toggle()) as Button;
+            yield return BtnOwner.SetLeftClickAction(() => ActorList.SetLocation(UIManager.Mouse).Toggle()) as ButtonFinal;
             //yield return ("Owner", () => ActorList.SetLocation(UIManager.Mouse).Toggle());
         }
     }

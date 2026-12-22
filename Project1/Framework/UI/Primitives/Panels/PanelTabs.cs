@@ -18,17 +18,17 @@ namespace Project1.Framework.UI
             this.PanelClient = new Panel(new Rectangle(0, 0, w, h - this.BoxTabs.Height)) { Location = this.BoxTabs.BottomLeft };
             this.AddControls(this.BoxTabs, this.PanelClient);
         }
-        public PanelTabs AddTab(string label, GroupBox tab, out Button btn)
+        public PanelTabs AddTab(string label, GroupBox tab, out ButtonFinal btn)
         {
-            btn = new Button(label) { Tag = tab, LeftClickAction = () => ShowTab(tab) };
+            btn = new ButtonFinal(label) { Tag = tab, LeftClickAction = () => ShowTab(tab) };
             this.BoxTabs.AddControlsTopRight(btn);
             return this;
         }
         public PanelTabs AddTab(string label, GroupBox tab)
         {
-            return this.AddTab(label, tab, out Button btn);
+            return this.AddTab(label, tab, out ButtonFinal btn);
         }
-        public PanelTabs RemoveTab(Button btn)
+        public PanelTabs RemoveTab(ButtonFinal btn)
         {
             this.BoxTabs.RemoveControls(btn);
             this.BoxTabs.AlignLeftToRight();

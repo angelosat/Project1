@@ -90,7 +90,7 @@ public abstract class EntityComp : EventOwner
     internal virtual GroupBox GetDetailedGui() => null;
     internal virtual void OnMapLoaded(GameObject parent) { }
     internal virtual void GetQuickButtons(SelectionManager info, GameObject parent) { }
-    internal virtual IEnumerable<Button> GetTabs() { yield break; }
+    internal virtual IEnumerable<ButtonFinal> GetTabs() { yield break; }
     internal virtual IEnumerable<Control> GetInspectorControls() { yield break; }
     internal virtual void SyncWrite(IDataWriter w) { }
     internal virtual void SyncRead(GameObject parent, IDataReader r) { }

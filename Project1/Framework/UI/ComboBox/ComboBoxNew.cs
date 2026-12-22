@@ -8,7 +8,7 @@ using System;
 namespace Project1.Core.UI
 {
     [Obsolete]
-    class ComboBoxNew<T> : Button where T : ILabeled// INamed
+    class ComboBoxNew<T> : ButtonFinal where T : ILabeled// INamed
     {
         public enum OpenOrientation { Below, Above }
         public OpenOrientation Orientation = OpenOrientation.Below;

@@ -66,15 +66,15 @@ namespace Project1.Core
 
         public static Window CreateContextSubMenu(string title, IEnumerable<(string, Action)> items)
         {
-            var box = new ListBoxNoScroll<(string, Action), Button>(createButton, 0).AddItems(items);
+            var box = new ListBoxNoScroll<(string, Action), ButtonFinal>(createButton, 0).AddItems(items);
             box.BackgroundColor = Microsoft.Xna.Framework.Color.Black * .5f;
             var win = box.ToWindow(title);//.Transparent();
             win.Location = UIManager.MouseScaled;// Controller.Instance.MouseLocation;
             return win;
 
-            static Button createButton((string label, Action action) item)
+            static ButtonFinal createButton((string label, Action action) item)
             {
-                var btn = new Button(item.label, item.action, 96);
+                var btn = new ButtonFinal(item.label, item.action, 96);
                 //btn.IsToggledFunc = () => ToolManager.Instance.ActiveTool is ToolDigging tool && btn.Tag == tool.DesignationDef;
                 return btn;
             }

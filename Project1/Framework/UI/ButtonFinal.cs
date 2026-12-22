@@ -129,7 +129,9 @@ namespace Project1.Framework.UI
         public ButtonFinal(string text, int width = 0)
             : this()
         {
-            Text = text;
+            //Text = text;
+            this.TextFunc = () => text;
+
             if (width > 0)
                 this.AutoSize = false;
             this.Width = System.Math.Max(this.Width, width);

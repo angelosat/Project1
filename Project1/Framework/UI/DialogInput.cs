@@ -11,7 +11,7 @@ namespace Project1.Core.UI
     {
         readonly Panel Panel_Input, Panel_Buttons;
         readonly TextBox Txt_Input;
-        readonly Button Btn_Accept, Btn_Cancel;
+        readonly ButtonFinal Btn_Accept, Btn_Cancel;
         public string Input => this.Txt_Input.Text;
 
         public DialogInput(string title, Action<string> callback, int maxlength = int.MaxValue, string initialText = "")
@@ -32,8 +32,8 @@ namespace Project1.Core.UI
 
             this.Panel_Buttons = new Panel(this.Panel_Input.BottomLeft);
             this.Panel_Buttons.AutoSize = true;
-            this.Btn_Accept = new Button(Vector2.Zero, 50, "Done") { LeftClickAction = () => callback(this.Txt_Input.Text) };
-            this.Btn_Cancel = new Button(this.Btn_Accept.TopRight, 50, "Cancel");
+            this.Btn_Accept = new ButtonFinal(Vector2.Zero, 50, "Done") { LeftClickAction = () => callback(this.Txt_Input.Text) };
+            this.Btn_Cancel = new ButtonFinal(this.Btn_Accept.TopRight, 50, "Cancel");
             this.Panel_Buttons.Controls.Add(this.Btn_Accept);
 
             this.Panel_Buttons.Location = this.Panel_Input.BottomCenter;
@@ -60,8 +60,8 @@ namespace Project1.Core.UI
 
             this.Panel_Buttons = new Panel(this.Panel_Input.BottomLeft);
             this.Panel_Buttons.AutoSize = true;
-            this.Btn_Accept = new Button(Vector2.Zero, 50, "Done") { LeftClickAction = () => callback(this) };
-            this.Btn_Cancel = new Button(this.Btn_Accept.TopRight, 50, "Cancel");
+            this.Btn_Accept = new ButtonFinal(Vector2.Zero, 50, "Done") { LeftClickAction = () => callback(this) };
+            this.Btn_Cancel = new ButtonFinal(this.Btn_Accept.TopRight, 50, "Cancel");
             this.Panel_Buttons.Controls.Add(this.Btn_Accept);
 
             this.Panel_Buttons.Location = this.Panel_Input.BottomCenter;
@@ -92,8 +92,8 @@ namespace Project1.Core.UI
 
             txt_Input.BackgroundStyle = BackgroundStyle.TickBox;
 
-            var Btn_Accept = new Button(Vector2.Zero, GUIWidth, "Done") { LeftClickAction = () => NewMethod(callback, validator, txt_Input.Text) };
-            var Btn_Cancel = new Button(Btn_Accept.TopRight, 50, "Cancel");
+            var Btn_Accept = new ButtonFinal(Vector2.Zero, GUIWidth, "Done") { LeftClickAction = () => NewMethod(callback, validator, txt_Input.Text) };
+            var Btn_Cancel = new ButtonFinal(Btn_Accept.TopRight, 50, "Cancel");
 
             box.AddControlsVertically(
                 txt_Input.ToPanel(),

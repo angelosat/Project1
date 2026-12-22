@@ -77,7 +77,7 @@ namespace Project1.Core.Towns
         internal virtual void Tick()
         {
         }
-        internal virtual IEnumerable<Button> GetTabs(ISelectable selected) { yield break; }
+        internal virtual IEnumerable<ButtonFinal> GetTabs(ISelectable selected) { yield break; }
         
         internal virtual void OnTooltipCreated(Control tooltip, InteractionTarget targetArgs) { }
         internal virtual IEnumerable<Control> GetTooltipControls(InteractionTarget targetArgs) { yield break; }

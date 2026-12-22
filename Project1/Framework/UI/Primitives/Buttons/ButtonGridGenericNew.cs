@@ -14,14 +14,14 @@ namespace Project1.Core.UI
         {
 
         }
-        public ButtonGridGenericNew(IEnumerable<TagType> items, Action<TagType, Button> btnInit)
+        public ButtonGridGenericNew(IEnumerable<TagType> items, Action<TagType, ButtonFinal> btnInit)
         {
             this.AddItems(items, btnInit);
         }
 
-        internal ButtonGridGenericNew<TagType> AddItems(IEnumerable<TagType> items, Action<TagType, Button> btnInit)
+        internal ButtonGridGenericNew<TagType> AddItems(IEnumerable<TagType> items, Action<TagType, ButtonFinal> btnInit)
         {
-            var w = Button.GetMaxWidth(items.Select(i => i.LabelReadable));
+            var w = ButtonFinal.GetMaxWidth(items.Select(i => i.LabelReadable));
             var row = 0;
             var x = 0;
             var y = 0;
@@ -29,7 +29,7 @@ namespace Project1.Core.UI
             var maxrows = Math.Ceiling(items.Count() / 2f);
             foreach (var item in items)
             {
-                var button = new Button(item.LabelReadable, w) { Location = new Vector2(x, y)};
+                var button = new ButtonFinal(item.LabelReadable, w) { Location = new Vector2(x, y)};
                 btnInit(item, button);
                 var prevAction = button.LeftClickAction;
                 button.LeftClickAction = () =>

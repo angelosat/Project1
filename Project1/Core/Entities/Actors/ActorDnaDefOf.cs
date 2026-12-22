@@ -49,7 +49,7 @@ public class ActorDnaDefOf
             SkillDefOf.Social,
             SkillDefOf.Exploration,
             AlchemyDefOf.Skill,
-            //SkillDefOf.Melee,
+            SkillDefOf.DisarmTraps,
             SkillDefOf.Unarmed,
             SkillDefOf.Swords,
             SkillDefOf.Daggers,

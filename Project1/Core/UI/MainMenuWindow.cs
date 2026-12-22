@@ -13,11 +13,11 @@ namespace Project1.Core.UI
         {
             this.AutoSize = true;
             this.Closable = false;
-            var newgame = new Button("Play", this.Newgame, 100);
-            var load = new Button("Load", this.Load, 100);
-            var online = new Button("Multiplayer", this.Online, 100);
-            var settings = new Button("Settings", this.Settings, 100);
-            var quit = new Button("Quit", this.Quit, 100);
+            var newgame = new ButtonFinal("Play", this.Newgame, 100);
+            var load = new ButtonFinal("Load", this.Load, 100);
+            var online = new ButtonFinal("Multiplayer", this.Online, 100);
+            var settings = new ButtonFinal("Settings", this.Settings, 100);
+            var quit = new ButtonFinal("Quit", this.Quit, 100);
 
             this.Client.AddControlsVertically(newgame, load, online, settings, quit);
 

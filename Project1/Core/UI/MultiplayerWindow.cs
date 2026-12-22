@@ -40,7 +40,7 @@ namespace Project1.Core.UI
             int btnWidth = 200;
             this.AutoSize = true;
             string hover() => !this.CheckName() ? "Invalid name" : "";
-            var joinButton = new Button("Join game", connect, btnWidth)
+            var joinButton = new ButtonFinal("Join game", connect, btnWidth)
             {
                 HoverFunc = hover
             };

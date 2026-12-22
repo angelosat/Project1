@@ -32,7 +32,7 @@ sealed class GameModeStaticMaps : GameMode
 
     public override void OnIngameMenuCreated(IngameMenu menu)
     {
-        var btn_save = new Button("Save", width: menu.PanelButtons.ClientSize.Width) { LeftClickAction = IngameSave };
+        var btn_save = new ButtonFinal("Save", width: menu.PanelButtons.ClientSize.Width) { LeftClickAction = IngameSave };
         menu.PanelButtons.Controls.Insert(0, btn_save);
         menu.PanelButtons.AlignVertically();
         menu.SizeToControl(menu.PanelButtons);
@@ -47,12 +47,12 @@ sealed class GameModeStaticMaps : GameMode
         DialogInput getSaveName = null;
         ScrollableBoxNewNew groupBox = null;
         var box = new GroupBox();
-        var overwriteBtnWidth = Button.GetWidth(UIManager.Font, "Overwrite");
+        var overwriteBtnWidth = ButtonFinal.GetWidth(UIManager.Font, "Overwrite");
         var table = new Table<FileInfo>();
         table
             .AddColumn("filename", 256, f => new Label(Path.GetFileNameWithoutExtension(f.Name)))
             .AddColumn("datetime", 160, f => new Label(f.CreationTime.ToString("R")))
-            .AddColumn("overwrite", overwriteBtnWidth, f => new Button("Overwrite") { LeftClickAction = () => saveNew(Path.GetFileNameWithoutExtension(f.Name)) }.ShowOnParentFocus(true))
+            .AddColumn("overwrite", overwriteBtnWidth, f => new ButtonFinal("Overwrite") { LeftClickAction = () => saveNew(Path.GetFileNameWithoutExtension(f.Name)) }.ShowOnParentFocus(true))
             .AddColumn("delete", 16, f => IconButton.CreateCloseButton().SetLeftClickAction(b => SaveFile.Delete(f, () => table.RemoveItem(f))).ShowOnParentFocus(true))
             ;
 
@@ -66,7 +66,7 @@ sealed class GameModeStaticMaps : GameMode
 
         box.AddControlsVertically(
             tablePanel, 
-            new Button("Create new save file", tablePanel.Width) { LeftClickAction = delegate { getSaveName.ShowDialog(); } });
+            new ButtonFinal("Create new save file", tablePanel.Width) { LeftClickAction = delegate { getSaveName.ShowDialog(); } });
 
         box.ToWindow("Save", true, false).ShowDialog();
 

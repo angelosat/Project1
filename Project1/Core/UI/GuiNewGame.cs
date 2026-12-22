@@ -39,9 +39,9 @@ class GuiNewGame : GroupBox
         Window winTerraformers = null;
         var terraformers = Terraformer.Defaults.Select(d => d.Create()).ToList();
         var btnbox = new GroupBox().AddControlsHorizontally(
-           new Button("Apply", apply),
-           new Button("Cancel", cancel),
-           new Button("Defaults", defaults));
+           new ButtonFinal("Apply", apply),
+           new ButtonFinal("Cancel", cancel),
+           new ButtonFinal("Defaults", defaults));
         var terraformersTable = Terraformer.GuiTable;
         terraformersTable.AddItems(terraformers.SelectMany(t => t.GetAdjustableParameters()));
         //winTerraformers = terraformers.Select(t => t.GetUI()).ToGroupBoxVertically().AddControlsBottomLeft(btnbox).ToPanel().ToWindow("Terraformers Properties", closable: false, movable: false);
@@ -52,15 +52,15 @@ class GuiNewGame : GroupBox
                 btnbox.ToPanel())//BackgroundStyle.TickBox, opacity: .5f))
             .ToWindow("Terraformers Properties", closable: false, movable: false);
 
-        var btnadvanced = new Button("Advanced", toggleAdvanced, guiname.Width);
+        var btnadvanced = new ButtonFinal("Advanced", toggleAdvanced, guiname.Width);
 
         tab_World.AddControlsVertically(1,
             guiname,
             comboSize,
             btnadvanced);
 
-        var btn_create = new Button("Create", openActorCreationGui);
-        var btn_cancel = new Button("Cancel", cancelAction);
+        var btn_create = new ButtonFinal("Create", openActorCreationGui);
+        var btn_cancel = new ButtonFinal("Cancel", cancelAction);
 
         this.AddControlsVertically(0, Alignment.Horizontal.Right,
             tab_World.ToPanel(),
@@ -72,12 +72,12 @@ class GuiNewGame : GroupBox
             var actorsCreateBox = new GroupBox();
             var actors = new List<Actor>();
             var actorsui = new GuiActorCreation(actors);
-            var btnstart = new Button("Start", () =>
+            var btnstart = new ButtonFinal("Start", () =>
             {
                 this.CreateMap(txtboxname.Text, selectedSize, terraformers, actors.ToArray());
                 actorsCreateBox.TopLevelControl.Hide();
             });
-            var btnback = new Button("Back", () => { actorsui.GetWindow().Hide(); this.GetWindow().Show(); });
+            var btnback = new ButtonFinal("Back", () => { actorsui.GetWindow().Hide(); this.GetWindow().Show(); });
             actorsCreateBox.AddControlsVertically(0, Alignment.Horizontal.Right,
                 actorsui,
                 UIHelper.Wrap(btnstart, btnback)

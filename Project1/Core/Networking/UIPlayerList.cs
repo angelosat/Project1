@@ -5,7 +5,7 @@ namespace Project1.Core.Networking
 {
     class UIPlayerList : GroupBox
     {
-        ListBoxNoScroll<PlayerData, Button> List_Players;
+        ListBoxNoScroll<PlayerData, ButtonFinal> List_Players;
         static readonly int DefaultWidth = 150;
         
         public UIPlayerList(NetEndpoint net)
@@ -13,9 +13,9 @@ namespace Project1.Core.Networking
             var pList = net.GetPlayers();
             this.HideAction = net.Events.ListenTo<PlayerConnectedEvent>(HandlePlayerConnected);
             this.AutoSize = true;
-            List_Players = new ListBoxNoScroll<PlayerData, Button>(foo =>
+            List_Players = new ListBoxNoScroll<PlayerData, ButtonFinal>(foo =>
             {
-                var ctrl = new Button(foo.Name, DefaultWidth)
+                var ctrl = new ButtonFinal(foo.Name, DefaultWidth)
                 {
                     TextColorFunc = () => foo.Color
                 };

@@ -43,7 +43,7 @@ class WorkstationGuiNew : SelectionBoundControl
     void Build(BlockWorkstationComp workstation)
     {
         this.Workstation = workstation;
-        var btnAddOrder = new Button("Add Order", this.OnAddOrderClick);
+        var btnAddOrder = new ButtonFinal("Add Order", this.OnAddOrderClick);
 
         this.PanelReactions = new Panel() { AutoSize = true };
         this.PanelReactions.HideOnAnyClick();

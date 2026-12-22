@@ -16,7 +16,7 @@ namespace Project1.Framework.UI
         ColorLightnessPicker LightnessPick;
         public Action<Color> ColorChangedFunc = c => { };
         public Action<Color> Callback = c => { };
-        Button BtnOk, BtnCancel;
+        ButtonFinal BtnOk, BtnCancel;
         Panel PanelButtons, PanelHS, PanelV;
 
         public ColorPickerWindow()
@@ -36,8 +36,8 @@ namespace Project1.Framework.UI
 
             this.Client.Controls.Add(this.PanelHS, this.PanelV);
             this.Closable = false;
-            this.BtnOk = new Button("Ok") { LeftClickAction = () => { this.Callback(this.LightnessPick.Selected.Multiply(this.ColorPick.Selected)); this.TopLevelControl.Hide(); } };
-            this.BtnCancel = new Button("Cancel") { LeftClickAction = () => this.TopLevelControl.Hide() };
+            this.BtnOk = new ButtonFinal("Ok") { LeftClickAction = () => { this.Callback(this.LightnessPick.Selected.Multiply(this.ColorPick.Selected)); this.TopLevelControl.Hide(); } };
+            this.BtnCancel = new ButtonFinal("Cancel") { LeftClickAction = () => this.TopLevelControl.Hide() };
             this.PanelButtons = new Panel() { AutoSize = true, Location = this.PanelHS.BottomLeft };
             this.PanelButtons.AddControlsHorizontally(this.BtnOk, this.BtnCancel);
             this.Client.Controls.Add(this.PanelButtons);

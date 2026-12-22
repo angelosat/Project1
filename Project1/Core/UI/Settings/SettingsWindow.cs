@@ -21,7 +21,7 @@ class SettingsWindow : Window
         var settingsTypes = Assembly.GetExecutingAssembly().GetTypes().Where(t => t.IsSubclassOf(typeof(GameSettings)));
         var allSettings = settingsTypes.Select(t => Activator.CreateInstance(t) as GameSettings).ToList(); // need to consolidate the ienumerable otherwise new instances are created when iterating
 
-        var tabs = UIHelper.Wrap(allSettings.Select(tab => new Button(tab.Gui.Name, () => selectTab(tab))), panel.Client.Width);
+        var tabs = UIHelper.Wrap(allSettings.Select(tab => new ButtonFinal(tab.Gui.Name, () => selectTab(tab))), panel.Client.Width);
 
         selectTab(allSettings.First());
 

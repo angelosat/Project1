@@ -76,7 +76,7 @@ namespace Project1.Core.Blocks
             EntitySystem.ApplyStackDelta(entity, -quantity);
             // solidify the designation into a construction block 
             var args = this.Args;
-            MapEdit.PaintWithOrigin(MapEditContext.Simulation, this.Map, this.Parent.CellsOccupied, BlockDefOf.Construction, args.Material, 0, 0, args.Orientation);
+            MapEditSystem.PaintWithOrigin(MapEditContext.Simulation, this.Map, this.Parent.CellsOccupied, BlockDefOf.Construction, args.Material, 0, 0, args.Orientation);
 
             this.ValidateReadiness();
             this.Map.Events.Post(new ConstructionUpdatedEvent(this));

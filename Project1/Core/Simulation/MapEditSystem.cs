@@ -202,15 +202,27 @@ public static class MapEditSystem
         //op.Paint(targetcells, block, material, /*data, variation, */orientation);
         //op.Flush();
         //map.Events.Post(new MapEditEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation));
-        IWorldEvent e = null;
         if(context == MapEditContext.Player)
-        {
-            e = new MapEditDebugEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation);
-        }
+            map.World.Events.Post(new MapEditDebugEvent((StaticWorld)map.World,
+                                                        context,
+                                                        MapEditType.Create,
+                                                        map.ID,
+                                                        [.. targets],
+                                                        block,
+                                                        material,
+                                                        data,
+                                                        variation,
+                                                        orientation));
         else if(context == MapEditContext.Simulation)
-        {
-            e = new MapEditEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation);
-        }
-        map.World.Events.Post(e);
+            map.World.Events.Post(new MapEditEvent((StaticWorld)map.World,
+                                                   context,
+                                                   MapEditType.Create,
+                                                   map.ID,
+                                                   [.. targets],
+                                                   block,
+                                                   material,
+                                                   data,
+                                                   variation,
+                                                   orientation));
     }
 }

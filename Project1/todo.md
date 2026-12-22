@@ -1,5 +1,7 @@
 # todo 2026
 ## urgent
+- fix zoning inflated dimensions
+- fix bug when actor departs town
 - player connection notifications
 - selection tabs
 - find why and whether i need cells to be invalidated on game load. validation calls the old lighting engine so put a break point in its handle method

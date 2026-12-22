@@ -416,13 +416,13 @@ public abstract class MapBase : Inspectable
         this.EntityTracker.OnEntityDespawned(obj);
         return true;
     }
-    internal void RemoveBlockEntityInternal(IntVec3 originGlobal)
-    {
-        var entity = this.GetBlockEntity(originGlobal);
-        if (entity.OriginGlobal != originGlobal)
-            throw new Exception();
-        this.RemoveBlockEntityInternal(entity);
-    }
+    //internal void RemoveBlockEntityInternal(IntVec3 originGlobal)
+    //{
+    //    var entity = this.GetBlockEntity(originGlobal);
+    //    if (entity.OriginGlobal != originGlobal)
+    //        throw new Exception();
+    //    this.RemoveBlockEntityInternal(entity);
+    //}
     internal void RemoveBlockEntityInternal(BlockEntity entity)
     {
         foreach (var global in entity.CellsOccupied)
@@ -1056,14 +1056,18 @@ public abstract class MapBase : Inspectable
     //{
     //    /*return*/ this.SetBlock(args.Global, args.Block, args.Material, args.Data, args.Source, orientation: args.Orientation);
     //}
+    [Obsolete]
     public void SetBlock(IntVec3 global, BlockDef block)
     {
         /*return*/ this.SetBlock(global, block, block.DefaultMaterial, 0);
     }
+    [Obsolete]
     public virtual void SetBlock(IntVec3 global, BlockDef block, MaterialDef material, byte data, int variation = 0, int orientation = 0, bool raiseEvent = true)
     {
         /*return*/ this.SetBlock(global, block, material, data, IntVec3.Zero, variation, orientation, raiseEvent);
     }
+
+    [Obsolete]
     public virtual void SetBlock(IntVec3 global, BlockDef block, MaterialDef material, byte data, IntVec3 source, int variation = 0, int orientation = 0, bool raiseEvent = true)
     {
         if (global.Z == 0)

@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Blocks;
+using Project1.Core.Entities;
 using Project1.Core.Helpers;
 using Project1.Core.Networking.Simulation;
 using Project1.Framework;
@@ -17,6 +18,8 @@ public static class MapMutationSystem
         var previousBlock = chunk.GetBlockDef(cell);
         var previousBlockData = chunk.GetBlockData(cell);
 
+        bool blockChanged = previousBlock != block;
+
         bool wasOpaque = previousBlock.Block.IsOpaque(previousBlockData);
         bool willBeOpaque = block.Block.IsOpaque(previousBlockData);
 
@@ -30,6 +33,9 @@ public static class MapMutationSystem
         }
 
         chunk.SetBlock(cell, block);
+
+        if (blockChanged)
+            chunk.SetLuminance(cell, block.Luminance);
     }
 
     public static void RemoveBlock(Chunk chunk, int cell)
@@ -69,6 +75,15 @@ public static class MapMutationSystem
             //var prevState = new CellSnapshot(prevBlock, prevMaterial, prevData, prevOrientation, prevOrigin);
             var snapshot = chunk.GetCellSnapshot(cell);
 
+            bool blockChanged = snapshot.Block != blockDef;
+
+            if (blockChanged)
+            {
+                snapshot.Block.Block.OnRemoved(chunk, cell);
+                if(map.GetBlockEntity(global) is BlockEntity entity)
+                    map.RemoveBlockEntityInternal(entity);
+            }
+
             chunk.SetBlock(cell, blockDef);
             chunk.SetMaterial(cell, args.Material);
             chunk.SetBlockData(cell, args.Data);
@@ -76,7 +91,13 @@ public static class MapMutationSystem
             chunk.SetOrigin(cell, args.Source);
             chunk.SetDamage(cell, 0);
             chunk.SetVariation(cell, 0);
+          
 
+            if (blockChanged)
+            {
+                blockDef.Block.OnPlaced(chunk, cell);
+                chunk.SetLuminance(cell, blockDef.Luminance);
+            }
             //var newData = CellData.CreateData(chunk.GetDiscovered(cell), args.Orientation, 0, chunk.GetLuminance(cell), 0, args.Data);
             //var current = new CellSnapshot(blockDef, args.Material, newData);
             var current = chunk.GetCellSnapshot(cell);

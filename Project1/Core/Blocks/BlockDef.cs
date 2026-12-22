@@ -21,6 +21,7 @@ namespace Project1.Core.Blocks
         public BlockCompDef[] Comps;
         internal MaterialDef DefaultMaterial;
         public FurnitureDef? Furniture;
+        public byte Luminance = 0;
 
         public T GetSpec<T>() where T: BlockComp.Spec
         {

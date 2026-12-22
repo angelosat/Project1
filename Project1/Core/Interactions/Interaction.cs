@@ -127,33 +127,7 @@ public sealed class Interaction : Inspectable
         //if(this.Actor.Net.IsServer) // test
             this.Def.Controller?.Tick(this);
     }
-    public void TickOld()
-    {
-        if (this.State == States.Finished)
-            return;
-        if (this.State == States.Finishing) // TODO: maybe check for failed state too?
-        {
-            if (this._cachedAnimation.State == AnimationStates.Removed)
-                this.State = States.Finished;
-            return;
-        }
-        if (this.State == States.Unstarted)
-        {
-            this.Start();
-            this.State = States.Running;
-            return; // give one tick buffer for insteractions that finish instantly to have a chance to be ticked on clients
-        }
-        if (this.Def.Controller?.IsFinished(this) ?? this.State == States.Finished) // TODO: maybe check for failed state too?
-        {
-            if (this.Actor.Net.IsServer)
-            {
-                this.Finish();
-                this.Actor.Map.Events.Post(new InteractionFinishedEvent(this.Actor));
-            }
-            return;
-        }
-        this.Def.Controller?.Tick(this);
-    }
+    
     [Obsolete]
     public void Interrupt(bool success)
     {
@@ -273,7 +247,6 @@ public sealed class Interaction : Inspectable
         //var amount = this.CalculateWorkAmount();
         this.CalculateWork(out var tool, out var work, out var speed);
         work = (int)WorkSystem.GetFinalWorkAmount(this.Actor, this.Def.ToolUse);
-
         if (this.WillFinish(work) && !this.CanFinish())
         {
             this.Fail();

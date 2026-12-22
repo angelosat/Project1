@@ -824,7 +824,9 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         return false;
     }
+    internal virtual void OnPlaced(Chunk chunk, int cell) { }
 
+    internal virtual void OnRemoved(Chunk chunk, int cell) { }
     public static float GetBlockHeight(MapBase map, Vector3 global)
     {
         /// check if cell exists?

@@ -15,7 +15,10 @@ namespace Project1.Core.Interactions
             var result = manager.IsValidTillingTarget(target.Global);
             return result;
         }
-
+        internal override void OnStart(Interaction i)
+        {
+            i.Progress.SetMax(5);
+        }
         internal override void OnFinish(Interaction i)
         {
             var map = i.Actor.Map;
@@ -24,7 +27,7 @@ namespace Project1.Core.Interactions
             //MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Farmland.Block, map.GetCell(global).Material, 0, 0, 0);
             MapEdit.Paint(MapEditContext.Simulation, map, [global], BlockDefOf.Farmland, material, 0, 0, 0);
         }
-        internal override int CalculateMax(InteractionContext ctx) => 50;
+        internal override int CalculateMax(InteractionContext ctx) => 5;//0;
         internal override void OnWorkAdded(Interaction i, int delta)
         {
             var target = i.Context.Target;

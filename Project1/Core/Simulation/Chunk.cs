@@ -20,7 +20,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using static Project1.Core.Blocks.Block;
+using System.Runtime.InteropServices.Marshalling;
 
 namespace Project1.Core.Simulation;
 
@@ -48,7 +48,6 @@ internal static class CellData
     internal static int GetVariation(int data)
         => ((data >> _variation.Offset) & _variation.Mask);
 
-
     internal static byte GetLuminance(int data)
         => (byte)((data >> _luminance.Offset) & _luminance.Mask);
 
@@ -57,6 +56,23 @@ internal static class CellData
 
     internal static int GetDamage(int data)
         => (byte)((data >> _damage.Offset) & _damage.Mask);
+
+    //internal static int Create(bool discovered, int orientation, int variation, byte luminance, int damage, byte blockdata)
+    //    =>
+
+    internal static int CreateData(bool discovered, int orientation, int variation, byte luminance, int damage, byte blockData)
+    {
+        var data = new BitVector32();
+
+        data[_discovered] = discovered ? 1 : 0;
+        data[_orientation] = orientation;
+        data[_variation] = variation;
+        data[_luminance] = luminance;
+        data[_damage] = damage;
+        data[_blockData] = blockData;
+
+        return data.Data;
+    }
 }
 
 public sealed class Chunk : Inspectable

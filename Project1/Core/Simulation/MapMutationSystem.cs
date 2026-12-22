@@ -48,7 +48,8 @@ public static class MapMutationSystem
         Dictionary<IntVec3, SetBlockArgs> changes)
     {
         HashSet<Chunk> chunksToValidate = [];
-        HashSet<(Chunk chunk, int lx, int ly)> heightMapChanges = [];
+        //HashSet<(Chunk chunk, int lx, int ly)> heightMapChanges = [];
+        var cellChanges = new List<CellChange>(changes.Count);
         foreach (var (global, args) in changes)
         {
             if (global.Z == 0)
@@ -76,30 +77,38 @@ public static class MapMutationSystem
             chunk.SetDamage(cell, 0);
             chunk.SetVariation(cell, 0);
 
+            var newData = CellData.CreateData(chunk.GetDiscovered(cell), args.Orientation, 0, chunk.GetLuminance(cell), 0, args.Data);
+            var current = new CellSnapshot(blockDef, args.Material, newData);
+
+            var cellchange = new CellChange(global, snapshot, current);
+            cellChanges.Add(cellchange);
             //args.Block.Block.OnPlaced(new CellQuery(map, global));
 
             chunk.InvalidateCell(global);
-            var local = Chunk.GetLocalFromIndex(cell);
-            bool wasOpaque = snapshot.Block.Block.IsOpaque(CellData.GetBlockData(snapshot.Data));
-            bool willBeOpaque = blockDef.Block.IsOpaque(args.Data);
 
-            int heightmap = chunk.GetHeightMap(local.X, local.Y);
+            //var local = Chunk.GetLocalFromIndex(cell);
+            //bool wasOpaque = snapshot.Block.Block.IsOpaque(CellData.GetBlockData(snapshot.Data));
+            //bool willBeOpaque = blockDef.Block.IsOpaque(args.Data);
 
-            if ((!wasOpaque && willBeOpaque && local.Z > heightmap) ||
-                (wasOpaque && !willBeOpaque && local.Z == heightmap))
-            {
-                heightMapChanges.Add((chunk, local.X, local.Y));
-            }
+            //int heightmap = chunk.GetHeightMap(local.X, local.Y);
+
+            //if ((!wasOpaque && willBeOpaque && local.Z > heightmap) ||
+            //    (wasOpaque && !willBeOpaque && local.Z == heightmap))
+            //{
+            //    heightMapChanges.Add((chunk, local.X, local.Y));
+            //}
         }
 
-        foreach (var (chunk, lx, ly) in heightMapChanges)
-        {
-            chunk.InvalidateHeightmap(lx, ly);
-        }
+        //foreach (var (chunk, lx, ly) in heightMapChanges)
+        //{
+        //    chunk.InvalidateHeightmap(lx, ly);
+        //}
 
         foreach (var chunk in chunksToValidate)
         {
             chunk.Validate();
         }
+
+        map.World.Events.Post(new CellsChangedEvent(map, cellChanges));
     }
 }

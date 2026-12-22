@@ -8,37 +8,36 @@ using Project1.Framework.Serialization;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Project1.Core.Simulation
+namespace Project1.Core.Simulation;
+
+internal record struct ChunksLoadedEvent : IEventPayload { }
+
+internal record struct CellsInvalidatedEvent(MapBase Map, IEnumerable<IntVec3> Positions) : IEventPayload { }
+
+internal record struct MapEditEvent(MapEditContext Context, MapEditType Type, MapBase Map, HashSet<IntVec3> Targets, BlockDef Block, MaterialDef Material, byte Data, int Variation, int Orientation) : IEventPayload { }
+
+[NetworkReplicate]
+internal record struct MapModifyEvent(
+    StaticWorld World,
+    MapEditContext Context,
+    MapId MapId,
+    HashSet<IntVec3> Targets,
+    byte Data) 
+    : IWorldEvent, ISerializableNewNew<MapModifyEvent>
 {
-    internal record struct ChunksLoadedEvent : IEventPayload { }
+    public static MapModifyEvent Create(IDataReader r)
+        => new() { 
+            Context = (MapEditContext)r.ReadInt32(),
+            MapId = r.ReadMapId(),
+            Targets = r.ReadListIntVec3().ToHashSet(),
+            Data = r.ReadByte()
+        };
 
-    internal record struct CellsInvalidatedEvent(MapBase Map, IEnumerable<IntVec3> Positions) : IEventPayload { }
-
-    internal record struct MapEditEvent(MapEditContext Context, MapEditType Type, MapBase Map, HashSet<IntVec3> Targets, BlockDef Block, MaterialDef Material, byte Data, int Variation, int Orientation) : IEventPayload { }
-
-    [NetworkReplicate]
-    internal record struct MapModifyEvent(
-        StaticWorld World,
-        MapEditContext Context,
-        MapId MapId,
-        HashSet<IntVec3> Targets,
-        byte Data) 
-        : IWorldEvent, ISerializableNewNew<MapModifyEvent>
-    {
-        public static MapModifyEvent Create(IDataReader r)
-            => new() { 
-                Context = (MapEditContext)r.ReadInt32(),
-                MapId = r.ReadMapId(),
-                Targets = r.ReadListIntVec3().ToHashSet(),
-                Data = r.ReadByte()
-            };
-
-        public readonly IDataWriter Write(IDataWriter w)
-            => w.Write((int)this.Context)
-                .Write(this.MapId)
-                .Write(this.Targets)
-                .Write(this.Data);
-    }
-
-    internal record struct CellEditEvent(CellQuery Edit) : IEventPayload { }
+    public readonly IDataWriter Write(IDataWriter w)
+        => w.Write((int)this.Context)
+            .Write(this.MapId)
+            .Write(this.Targets)
+            .Write(this.Data);
 }
+
+internal record struct CellEditEvent(CellQuery Edit) : IEventPayload { }

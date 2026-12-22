@@ -494,7 +494,7 @@ public sealed class StaticMap : MapBase, ITooltippable
         //if (!this.TryGetAll(global, out Chunk chunk, out Cell cell))
         if (!this.TryGetChunk(global, out var chunk))
             return;
-        chunk.InvalidateCell(global);
+        chunk.InvalidateCellAndLight(global);
     }
 
     public override void DrawWorld(MySpriteBatch mySB, MapView viewport)

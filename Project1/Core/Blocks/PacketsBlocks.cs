@@ -7,6 +7,7 @@ using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
 using System;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Project1.Core.Blocks;
@@ -151,6 +152,7 @@ internal static class PacketsBlocks
         var r = packet.PacketReader;
         var mapid = r.ReadMapId();
         var list = r.ReadList<SetBlockArgs>();
-        client.World.Get(mapid).SetBlockInternal(list.ToDictionary(a => a.Global, a => a));
+        throw new UnreachableException();
+        //client.World.Get(mapid).SetBlockInternal(list.ToDictionary(a => a.Global, a => a));
     }
 }

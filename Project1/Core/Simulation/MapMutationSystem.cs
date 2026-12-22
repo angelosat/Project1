@@ -85,7 +85,8 @@ public static class MapMutationSystem
             cellChanges.Add(cellchange);
             //args.Block.Block.OnPlaced(new CellQuery(map, global));
 
-            chunk.InvalidateCell(global);
+            //chunk.InvalidateCell(global);
+            chunk.InvalidateCellWithoutLight(Chunk.GetLocalFromIndex(cell));
 
             //var local = Chunk.GetLocalFromIndex(cell);
             //bool wasOpaque = snapshot.Block.Block.IsOpaque(CellData.GetBlockData(snapshot.Data));
@@ -104,12 +105,12 @@ public static class MapMutationSystem
         //{
         //    chunk.InvalidateHeightmap(lx, ly);
         //}
+        map.World.Events.Post(new CellsChangedEvent(map, cellChanges));
 
         foreach (var chunk in chunksToValidate)
         {
             chunk.Validate();
         }
 
-        map.World.Events.Post(new CellsChangedEvent(map, cellChanges));
     }
 }

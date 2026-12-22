@@ -502,41 +502,41 @@ public abstract class MapBase : Inspectable
         return [.. allTargets.Union(cellTargets)];
     }
 
-    internal void SetBlockInternal(Dictionary<IntVec3, SetBlockArgs> changes)
-    {
-        HashSet<(int x, int y)> heightMapChanges = [];
-        foreach (var (global, args) in changes)
-        {
-            if (global.Z == 0)
-                throw new Exception();
+    //internal void SetBlockInternal(Dictionary<IntVec3, SetBlockArgs> changes)
+    //{
+    //    HashSet<(int x, int y)> heightMapChanges = [];
+    //    foreach (var (global, args) in changes)
+    //    {
+    //        if (global.Z == 0)
+    //            throw new Exception();
 
-            this.TryGetAllInt(global.X, global.Y, global.Z, out var chunk, out int cell);
-            var blockDef = args.Block;
+    //        this.TryGetAllInt(global.X, global.Y, global.Z, out var chunk, out int cell);
+    //        var blockDef = args.Block;
 
 
-            chunk.SetBlock(cell, blockDef, true);
-            chunk.SetMaterial(cell, args.Material);
-            chunk.SetBlockData(cell, args.Data);
-            chunk.SetOrientation(cell, args.Orientation);
-            chunk.SetOrigin(cell, args.Source);
-            chunk.SetDamage(cell, 0);
-            chunk.SetVariation(cell, 0);
+    //        chunk.SetBlock(cell, blockDef, true);
+    //        chunk.SetMaterial(cell, args.Material);
+    //        chunk.SetBlockData(cell, args.Data);
+    //        chunk.SetOrientation(cell, args.Orientation);
+    //        chunk.SetOrigin(cell, args.Source);
+    //        chunk.SetDamage(cell, 0);
+    //        chunk.SetVariation(cell, 0);
 
-            //args.Block.Block.OnPlaced(new CellQuery(this, global));
+    //        //args.Block.Block.OnPlaced(new CellQuery(this, global));
 
-            chunk.InvalidateCell(global);
-            chunk.InvalidateSlice(global.Z);
+    //        chunk.InvalidateCellAndLight(global);
+    //        chunk.InvalidateSlice(global.Z);
 
-            heightMapChanges.Add((global.X, global.Y));
-        }
+    //        heightMapChanges.Add((global.X, global.Y));
+    //    }
 
-        foreach (var (x, y) in heightMapChanges)
-        {
-            var chunk = this.GetChunk(x, y);
-            chunk.InvalidateHeightmap(x % Chunk.Size, y % Chunk.Size);
-        }
+    //    foreach (var (x, y) in heightMapChanges)
+    //    {
+    //        var chunk = this.GetChunk(x, y);
+    //        chunk.InvalidateHeightmap(x % Chunk.Size, y % Chunk.Size);
+    //    }
 
-    }
+    //}
 
     internal void Spawn(Entity entity, Vector3 position, Vector3 velocity)
     {

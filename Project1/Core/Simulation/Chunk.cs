@@ -422,7 +422,7 @@ public sealed class Chunk : Inspectable
     }
     private void InvalidateFinal(IntVec3Local local)
     {
-        this.InvalidateCell(local);
+        this.InvalidateCellAndLight(local);
         this.InvalidateSlice(local.Z);
         this.Map.Events.Post(new CellsInvalidatedEvent(this.Map, [local.ToGlobal(this)]));
     }
@@ -716,7 +716,7 @@ public sealed class Chunk : Inspectable
         if (data.HasValue)
             this.SetData(cellIndex, data.Value);
         var local = Chunk.GetLocalFromIndex(cellIndex);
-        this.InvalidateCell(local);
+        this.InvalidateCellAndLight(local);
         this.InvalidateSlice(local.Z);
         this.Map.Events.Post(new CellsInvalidatedEvent(this.Map, [local.ToGlobal(this)]));
     }
@@ -1191,12 +1191,30 @@ public sealed class Chunk : Inspectable
         this.Valid = false;
     }
 
+    //public void InvalidateCell(IntVec3Local cell)
+    //{
+    //    this.BlockDamageSystem.Delete(cell);
+    //    var pos = this.QueryPosition(cell);
+    //    this.InvalidateLight(pos.Global);
+    //    this.CellsToValidate.Add(pos);
+    //}
+
     public void InvalidateCell(IntVec3Local cell)
     {
         this.BlockDamageSystem.Delete(cell);
-        var pos = this.QueryPosition(cell);
-        this.InvalidateLight(pos.Global);
-        this.CellsToValidate.Add(pos);
+        this.CellsToValidate.Add(this.QueryPosition(cell));
+    }
+
+    public void InvalidateCellWithoutLight(IntVec3Local cell)
+    {
+        this.BlockDamageSystem.Delete(cell);
+        this.CellsToValidate.Add(this.QueryPosition(cell));
+    }
+
+    public void InvalidateCellAndLight(IntVec3Local cell)
+    {
+        this.InvalidateCell(cell);
+        this.InvalidateLight(this.QueryPosition(cell).Global);
     }
 
     public void InvalidateEdges()
@@ -1567,7 +1585,7 @@ public sealed class Chunk : Inspectable
             }
             //this.SetSkylight(localx, localy, z, light);
             if (invalidate)
-                this.InvalidateCell(new IntVec3(localx, localy, z));
+                this.InvalidateCellAndLight(new IntVec3(localx, localy, z));
             z--;
         }
 
@@ -1625,7 +1643,7 @@ public sealed class Chunk : Inspectable
 
             if (found && (minVal <= z && z <= maxVal)) // if a new heightmap value found, invalidate cells inbetween the old and the new one
             {
-                this.InvalidateCell(new IntVec3Local(localx, localy, z)); // why did i have this commented out? it caused slice meshes not getting updated light
+                this.InvalidateCellAndLight(new IntVec3Local(localx, localy, z)); // why did i have this commented out? it caused slice meshes not getting updated light
                 //positionsForLightUpdate.Add(this.QueryPosition(new IntVec3Local(localx, localy, z)));
             }
             // todo need to call lighting engine for all cells that have been darkened

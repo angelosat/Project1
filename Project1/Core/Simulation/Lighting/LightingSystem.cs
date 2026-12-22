@@ -19,6 +19,9 @@ internal class LightingSystem
         foreach(var change in e.Changes)
         {
             map.TryGetAllInt(change.Position, out var chunk, out var cell);
+
+            chunk.InvalidateLight(change.Position);
+
             var local = Chunk.GetLocalFromIndex(cell);
             int heightmap = chunk.GetHeightMap(local.X, local.Y);
 

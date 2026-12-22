@@ -53,7 +53,8 @@ namespace Project1.Core.Networking.Simulation
         {
             if (!map.IsInBounds(global))
                 return;
-            MapEdit.Paint(MapEditContext.Player, map, [global], block, material, data, variation, orientation);
+            //MapEdit.Paint(MapEditContext.Player, map, [global], block, material, data, variation, orientation);
+            MapEditSystem.Paint(MapEditContext.Player, map, [global], block, material, data, variation, orientation);
         }
     }
 }

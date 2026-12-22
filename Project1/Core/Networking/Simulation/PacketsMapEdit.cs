@@ -13,8 +13,8 @@ internal static class PacketsMapEdit
     static readonly PacketId _pMapEdit;
     static PacketsMapEdit()
     {
-        _pMapEdit = Registry.PacketHandlers.Register(OnMapEdit);
-        Registry.MapEventHooksServer.Register<MapEditEvent>(HandleMapEditEvent);
+        //_pMapEdit = Registry.PacketHandlers.Register(OnMapEdit);
+        //Registry.MapEventHooksServer.Register<MapEditEvent>(HandleMapEditEvent);
     }
 
     private static void HandleMapEditEvent(MapEditEvent e)
@@ -24,7 +24,7 @@ internal static class PacketsMapEdit
             Server.Instance.BeginPacket(_pMapEdit);
         w.Write((int)e.Context);
         w.Write((int)e.Type);
-        w.Write(e.Map.ID);
+        w.Write(e.MapId);
         w.Write(e.Targets);
         w.Write(e.Block);
         w.Write(e.Material);

@@ -1,7 +1,7 @@
 ﻿using Project1.Core.Blocks;
-using Project1.Core.Entities;
-using Project1.Core.Helpers;
+using Project1.Core.Events;
 using Project1.Core.Networking.Simulation;
+using Project1.Core.Systems.Materials;
 using Project1.Framework;
 using System;
 using System.Collections.Generic;
@@ -9,8 +9,39 @@ using System.Linq;
 
 namespace Project1.Core.Simulation;
 
-public static class MapMutationSystem
+[EnsureStaticCtorCall]
+public static class MapEditSystem
 {
+    static MapEditSystem()
+    {
+        Registry.Register<MapEditEvent>(OnMapEdit);
+        Registry.Register<MapEditDebugEvent>(OnMapDebugEdit);
+    }
+
+    private static void OnMapDebugEdit(MapEditDebugEvent e)
+    {
+        var map = e.World.Get(e.MapId);
+        if (e.Type == MapEditType.Create)
+            MapEdit.Paint(e.Context, map, e.Targets, e.Block, e.Material, e.Data, e.Variation, e.Orientation);
+        else if (e.Type == MapEditType.Replace)
+            MapEdit.PaintWithOrigin(e.Context, map, e.Targets, e.Block, e.Material, e.Data, e.Variation, e.Orientation);
+    }
+
+    private static void OnMapEdit(MapEditEvent e)
+    {
+        var map = e.World.Get(e.MapId);
+        if (e.Type == MapEditType.Create)
+        {
+            //MapEdit.Paint(e.Context, map, e.Targets, e.Block, e.Material, e.Data, e.Variation, e.Orientation);
+            var targetcells = e.Targets;
+            var op = new MapEdit(map, e.Context);
+            op.Paint(targetcells, e.Block, e.Material, /*data, variation, */e.Orientation);
+            op.Flush();
+        }
+        else if (e.Type == MapEditType.Replace)
+            MapEdit.PaintWithOrigin(e.Context, map, e.Targets, e.Block, e.Material, e.Data, e.Variation, e.Orientation);
+    }
+
     public static void SetBlock(
         Chunk chunk,
         int cell,
@@ -161,5 +192,25 @@ public static class MapMutationSystem
         edit.Flush();
 
         return entity;
+    }
+
+    internal static void Paint(
+            MapEditContext context, MapBase map, IEnumerable<IntVec3> targets, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
+    {
+        //var targetcells = targets.ToArray();
+        //var op = new MapEdit(map, context);
+        //op.Paint(targetcells, block, material, /*data, variation, */orientation);
+        //op.Flush();
+        //map.Events.Post(new MapEditEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation));
+        IWorldEvent e = null;
+        if(context == MapEditContext.Player)
+        {
+            e = new MapEditDebugEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation);
+        }
+        else if(context == MapEditContext.Simulation)
+        {
+            e = new MapEditEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation);
+        }
+        map.World.Events.Post(e);
     }
 }

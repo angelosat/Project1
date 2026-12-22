@@ -84,7 +84,7 @@ namespace Project1.Core.Simulation
                 foreach (var cell in cells)
                     entity.Attach(cell);
             //MapMutationSystem.ApplyChanges(this.Map, this.Changes);
-            MapMutationSystem.ApplyChanges(
+            MapEditSystem.ApplyChanges(
                 this.Map,
                 this.Changes,
                 this.EntitiesAdded,
@@ -163,11 +163,12 @@ namespace Project1.Core.Simulation
         internal static void Paint(
             MapEditContext context, MapBase map, IEnumerable<IntVec3> targets, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
         {
-            var targetcells = targets.ToArray();
-            var op = new MapEdit(map, context);
-            op.Paint(targetcells, block, material, /*data, variation, */orientation);
-            op.Flush();
-            map.Events.Post(new MapEditEvent(context, MapEditType.Create, map, [.. targets], block, material, data, variation, orientation));
+            //var targetcells = targets.ToArray();
+            //var op = new MapEdit(map, context);
+            //op.Paint(targetcells, block, material, /*data, variation, */orientation);
+            //op.Flush();
+            //map.Events.Post(new MapEditEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation));
+            map.World.Events.Post(new MapEditEvent((StaticWorld)map.World, context, MapEditType.Create, map.ID, [.. targets], block, material, data, variation, orientation));
         }
         internal void PaintWithOrigin(HashSet<IntVec3> footprint, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
         {
@@ -181,7 +182,7 @@ namespace Project1.Core.Simulation
             var op = new MapEdit(map, context);
             op.PaintWithOrigin(targets, block, material, data, variation, orientation);
             op.Flush();
-            map.Events.Post(new MapEditEvent(context, MapEditType.Replace, map, targets, block, material, data, variation, orientation));
+            map.Events.Post(new MapEditEvent((StaticWorld)map.World, context, MapEditType.Replace, map.ID, targets, block, material, data, variation, orientation));
         }
 
         internal void ReplaceWithoutEntity(IntVec3 cell, BlockDef block, MaterialDef material, byte data, int variation, int orientation)

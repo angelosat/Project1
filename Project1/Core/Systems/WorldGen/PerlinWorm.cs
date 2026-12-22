@@ -61,7 +61,7 @@ class PerlinWormGenerator : Terraformer
                  )
                 continue;
             //chunk.SetBlock(index, BlockDefOf.Air);
-            MapMutationSystem.RemoveBlock(chunk, index);
+            MapEditSystem.RemoveBlock(chunk, index);
         }
     }
 

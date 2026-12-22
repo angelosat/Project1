@@ -1,8 +1,11 @@
 ﻿using Project1.Core.Blocks;
 using Project1.Core.Networking.Simulation;
+using Project1.Core.Simulation;
 using Project1.Core.Systems.Materials;
 using Project1.Framework;
+using Project1.Framework.Events;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 
 namespace Project1.Core.Simulation
@@ -26,26 +29,9 @@ namespace Project1.Core.Simulation
         public MapEdit(MapBase map, MapEditContext context)
         {
             this.Map = map;
-            this.Context = context;
+            //this.Context = context;
         }
 
-        void Place(IntVec3 global, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
-        {
-            var worker = block.Block;
-            var map = this.Map;
-            if (worker.TryLinkToAdjacentBlockEntity(map, global) is BlockEntity entity)
-            {
-                RecordAttachCellToEntity(global, entity);
-            }
-            else
-            {
-                entity = block.CreateEntity(global);
-                if (entity is not null)
-                    this.EntitiesAdded.Add(entity);
-            }
-            // todo: set source correctly
-            this.Changes[global] = new SetBlockArgs(this.Map.ID, global, block, material, data, orientation, IntVec3.Zero);
-        }
 
         private void RecordAttachCellToEntity(IntVec3 global, BlockEntity entity)
         {
@@ -64,26 +50,17 @@ namespace Project1.Core.Simulation
                 // blockentity gets precedent for which cells it occupies, so we dont have to further check for simple multicelled blocks
                 return;
             }
-            //var cell = this.Map.GetCell(global);
-            //var parts = cell.GetParts(global);
             this.Map.TryGetAllInt(global, out var chunk, out var index);
             var parts = chunk.GetParts(index, global);
             foreach (var p in parts)
                 this.Changes[p] = new SetBlockArgs(this.Map.ID, p, BlockDefOf.Air, MaterialDefOf.Air, 0, 0, IntVec3.Zero);
         }
 
-        //record struct MapEditFlushedEvent(MapBase Map, MapEditContext Context, IReadOnlyCollection<IntVec3> Targets, IReadOnlyCollection<SetBlockArgs> Args,  )
-        //internal MapEdit Erase(IEnumerable<IntVec3> targets)
-        //{
-        //    this.Paint(targets, BlockDefOf.Air.Block, null, 0);
-        //    return this;
-        //}
         internal void Flush()
         {
             foreach (var (entity, cells) in this.CellsToAttach)
                 foreach (var cell in cells)
                     entity.Attach(cell);
-            //this.Map.SetBlockInternal(this.Changes);
             MapMutationSystem.ApplyChanges(this.Map, this.Changes);
 
             foreach (var entity in this.EntitiesRemoved)
@@ -98,25 +75,22 @@ namespace Project1.Core.Simulation
                 this.Map.Events.Post(new BlockEntityRemovedEvent(entity));
             foreach (var entity in this.EntitiesAdded)
                 this.Map.Events.Post(new BlockEntityAddedEvent(entity));
-
-            //this.Map.Events.Post(new MapEditEvent(this.Context, MapEditType.Create, this.Map, [.. targets], block, material, data, variation, orientation));
-
         }
+
         internal static void Modify(
-        MapEditContext context,
-        MapBase map,
-        IEnumerable<IntVec3> targets,
-        MaterialDef? material = null,
-        byte? data = null)
+            MapEditContext context,
+            MapBase map,
+            IEnumerable<IntVec3> targets,
+            byte data)
         {
             var op = new MapEdit(map, context);
-            op.Modify(targets, material, data);
+            op.Modify(targets, data);
             op.Flush();
         }
+
         internal void Modify(
             IEnumerable<IntVec3> targets,
-            MaterialDef? material = null,
-            byte? data = null)
+            byte data)
         {
             foreach (var cell in targets)
             {
@@ -135,11 +109,7 @@ namespace Project1.Core.Simulation
                         chunk.GetOriginOffset(index));
                 }
 
-                this.Changes[cell] = args with
-                {
-                    Material = material ?? args.Material,
-                    Data = data ?? args.Data
-                };
+                this.Changes[cell] = args with { Data = data };
             }
         }
         internal void Paint(
@@ -149,7 +119,7 @@ namespace Project1.Core.Simulation
                 this.Remove(cell);
             foreach (var cell in targets)
             {
-                var cellmutations = new List<(IntVec3, byte)>();
+                //var cellmutations = new List<(IntVec3, byte)>();
                 var footprint = block.Block.GetFootprint(this.Map, cell, orientation);
                 var first = footprint.First();
                 var origin = first.global;
@@ -165,11 +135,11 @@ namespace Project1.Core.Simulation
         internal static void Paint(
             MapEditContext context, MapBase map, IEnumerable<IntVec3> targets, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
         {
+            var targetcells = targets.ToArray();
             var op = new MapEdit(map, context);
-            op.Paint(targets, block, material, /*data, variation, */orientation);
+            op.Paint(targetcells, block, material, /*data, variation, */orientation);
             op.Flush();
             map.Events.Post(new MapEditEvent(context, MapEditType.Create, map, [.. targets], block, material, data, variation, orientation));
-
         }
         internal void PaintWithOrigin(HashSet<IntVec3> footprint, BlockDef block, MaterialDef material, byte data, int variation, int orientation)
         {
@@ -214,3 +184,17 @@ namespace Project1.Core.Simulation
     internal enum MapEditContext { Simulation, Player }
     internal enum MapEditType { Create, Replace }
 }
+
+internal record struct CellSnapshot(
+    BlockDef Block,
+    MaterialDef Material,
+    int Data);
+
+internal record struct CellChange(
+    IntVec3 Position,
+    CellSnapshot Previous,
+    CellSnapshot Current);
+
+internal record struct CellsChangedEvent(
+    MapBase Map,
+    IEnumerable<CellChange> Changes) : IEventPayload;

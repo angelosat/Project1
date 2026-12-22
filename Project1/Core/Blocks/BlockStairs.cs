@@ -77,10 +77,10 @@ class BlockStairs : Block
         var o = (data + cameraRotation) % 4;
         return this.Parts[o];
     }
-    internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
-    {
-        base.OnPlaced(map, global, material, GetData(orientation), variation, orientation, notify);
-    }
+    //internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
+    //{
+    //    base.OnPlaced(map, global, material, GetData(orientation), variation, orientation, notify);
+    //}
     public override void Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
         if (this == BlockDefOf.Air.Block)

@@ -522,7 +522,7 @@ public abstract class MapBase : Inspectable
             chunk.SetDamage(cell, 0);
             chunk.SetVariation(cell, 0);
 
-            args.Block.Block.OnPlaced(new CellQuery(this, global));
+            //args.Block.Block.OnPlaced(new CellQuery(this, global));
 
             chunk.InvalidateCell(global);
             chunk.InvalidateSlice(global.Z);
@@ -1092,7 +1092,7 @@ public abstract class MapBase : Inspectable
                 this.AddBlockEntity(entity);
         }
         // todo: query block for multi-cell footprint
-        block.Block.OnPlaced(this, global, material, data, variation, orientation);
+        //block.Block.OnPlaced(this, global, material, data, variation, orientation);
 
         this.SetBlockLuminance(global, block.Block.Luminance);
 

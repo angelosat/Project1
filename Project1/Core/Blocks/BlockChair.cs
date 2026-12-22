@@ -24,10 +24,10 @@ sealed class BlockChair : Block
         this.BuildProperties.Category = ConstructionCategoryDefOf.Furniture;
         this.Ingredient = new Ingredient(amount: 4).IsBuildingMaterial();
     }
-    internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
-    {
-        base.OnPlaced(map, global, material, data, orientation, 0, notify);
-    }
+    //internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
+    //{
+    //    base.OnPlaced(map, global, material, data, orientation, 0, notify);
+    //}
     public override float GetHeight(float x, float y)
     {
         return 0.5f;

@@ -504,24 +504,7 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         yield return (global, 0);
     }
-    internal virtual void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
-    {
-        //map.SetBlock(global, this, material, data, variation, orientation, notify);
-        //var entity = this.GetBlockEntityOrNew(map, global, null);
-        //if (entity != null)
-        //{
-        //    map.AddBlockEntity(global, entity);
-        //    map.EventOccured(Message.Types.BlockEntityAdded, entity, global);
-        //}
-        //map.SetBlockLuminance(global, this.Luminance);
-
-        //var children = this.GetChildrenWithSource(global, orientation);
-        //foreach (var (child, source) in children)
-        //    map.GetCell(child).Origin = source;
-
-        //if (notify)
-        //    map.NotifyBlocksChanged(children.Select(c => c.global));
-    }
+    
 
     public void BlockBelowChanged(MapBase map, IntVec3 global)
     {
@@ -1060,7 +1043,6 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
 
     internal virtual (bool result, string error) IsAvailable(MapBase map) => (true, null);
 
-    internal virtual void OnPlaced(CellQuery cellQuery) { }
 
     public IEnumerable<Control> GetTooltipControls()
     {

@@ -58,8 +58,15 @@ public static class MapMutationSystem
             chunksToValidate.Add(chunk);
             var blockDef = args.Block;
 
-            var previousBlock = chunk.GetBlockDef(cell);
-            var previousData = chunk.GetBlockData(cell);
+            //var prevBlock = chunk.GetBlockDef(cell);
+            //var prevData = chunk.GetBlockData(cell);
+            //var prevMaterial = chunk.GetMaterial(cell);
+            //var prevVariation = chunk.GetVariation(cell);
+            //var prevOrientation = chunk.GetOrientation(cell);
+            //var prevDamage = chunk.GetDamage(cell);
+            //var prevOrigin = chunk.GetOriginOffset(cell);
+            //var prevState = new CellSnapshot(prevBlock, prevMaterial, prevData, prevOrientation, prevOrigin);
+            var snapshot = chunk.GetCellSnapshot(cell);
 
             chunk.SetBlock(cell, blockDef);
             chunk.SetMaterial(cell, args.Material);
@@ -69,11 +76,11 @@ public static class MapMutationSystem
             chunk.SetDamage(cell, 0);
             chunk.SetVariation(cell, 0);
 
-            args.Block.Block.OnPlaced(new CellQuery(map, global));
+            //args.Block.Block.OnPlaced(new CellQuery(map, global));
 
             chunk.InvalidateCell(global);
             var local = Chunk.GetLocalFromIndex(cell);
-            bool wasOpaque = previousBlock.Block.IsOpaque(previousData);
+            bool wasOpaque = snapshot.Block.Block.IsOpaque(CellData.GetBlockData(snapshot.Data));
             bool willBeOpaque = blockDef.Block.IsOpaque(args.Data);
 
             int heightmap = chunk.GetHeightMap(local.X, local.Y);
@@ -89,6 +96,7 @@ public static class MapMutationSystem
         {
             chunk.InvalidateHeightmap(lx, ly);
         }
+
         foreach (var chunk in chunksToValidate)
         {
             chunk.Validate();

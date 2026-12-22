@@ -500,7 +500,7 @@ namespace Project1.Core.Simulation
                 {
                     //var cell = cells[run.StartIndex + i];
                     //cell.Data = run.Cells[i];
-                    chunk.CellData[run.StartIndex + i] = run.Cells[i].Data;
+                    chunk.Data[run.StartIndex + i] = run.Cells[i].Data;
                     // BlockDef and MaterialDef will be filled below
                 }
             }

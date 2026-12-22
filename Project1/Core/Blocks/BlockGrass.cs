@@ -46,17 +46,17 @@ class BlockGrass : Block
         this.DrawMaterialColor = false;
     }
 
-    internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
-    {
-        var query = new MapQuery(map, global);
-        var cellquery = query.CellQuery;
-        cellquery.Variation = map.Random.Next(this.Variations.Count);
-    }
-    Random _rand = new();
-    internal override void OnPlaced(CellQuery cellQuery)
-    {
-        cellQuery.Variation = _rand.Next(this.Variations.Count);
-    }
+    //internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
+    //{
+    //    var query = new MapQuery(map, global);
+    //    var cellquery = query.CellQuery;
+    //    cellquery.Variation = map.Random.Next(this.Variations.Count);
+    //}
+    //Random _rand = new();
+    //internal override void OnPlaced(CellQuery cellQuery)
+    //{
+    //    cellQuery.Variation = _rand.Next(this.Variations.Count);
+    //}
     internal static void GrowRandomFlower(MapBase map, IntVec3 global)
     {
         var net = map.Net;

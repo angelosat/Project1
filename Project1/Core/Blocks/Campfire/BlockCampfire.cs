@@ -36,12 +36,12 @@ namespace Project1.Core
         //    return new BlockCampfireEntity(this.BlockDef, originGlobal);
         //}
 
-        internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
-        {
-            if (!map.GetBlock(global - IntVec3.UnitZ).Opaque)
-                return;
-            base.OnPlaced(map, global, material, data, variation, orientation, notify);
-        }
+        //internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
+        //{
+        //    if (!map.GetBlock(global - IntVec3.UnitZ).Opaque)
+        //        return;
+        //    base.OnPlaced(map, global, material, data, variation, orientation, notify);
+        //}
         public override bool IsRoomBorder => false;
         protected override void OnDeconstruct(GameObject actor, IntVec3 global)
         {

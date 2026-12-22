@@ -8,6 +8,7 @@ using Project1.Core.Systems.Materials;
 using Project1.Framework;
 using Project1.Framework.Graphics;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Project1.Core.Blocks;
@@ -61,12 +62,18 @@ class BlockWindow : Block
         return data;
     }
 
-    internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
+    //internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
+    //{
+    //    base.OnPlaced(map, global, material, GetData(0), variation, orientation);
+    //    base.OnPlaced(map, global + IntVec3.UnitZ, material, GetData(1), variation, orientation, notify);
+    //}
+
+    internal override IEnumerable<(IntVec3 global, byte data)> GetFootprint(MapBase map, IntVec3 global, int orientation)
     {
-        base.OnPlaced(map, global, material, GetData(0), variation, orientation);
-        base.OnPlaced(map, global + IntVec3.UnitZ, material, GetData(1), variation, orientation, notify);
+        yield return (global, GetData(0));
+        yield return (global + IntVec3.UnitZ, GetData(1));
     }
- 
+
     public override void DrawPreview(MySpriteBatch sb, IntVec3 global, MapView view, byte data, MaterialDef material, int variation = 0, int orientation = 0)
     {
         var orientationindex = (int)(orientation + view.Rotation) % 2;

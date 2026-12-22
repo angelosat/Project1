@@ -62,11 +62,11 @@ public sealed class BlockDoor : Block
         return ((data & MaskOpen) == MaskOpen, (data & MaskLocked) == MaskLocked);
     }
 
-    public static void Read(byte data, out bool locked, out bool open, out int part)
+    public static void Read(byte data, out bool locked, out bool open/*, out int part*/)
     {
         locked = IsLocked(data);
         open = IsOpen(data);
-        part = GetPart(data);
+        //part = GetPart(data);
     }
     public static bool IsLocked(byte data)
     {
@@ -82,10 +82,10 @@ public sealed class BlockDoor : Block
     /// <param name="data"></param>
     /// <returns></returns>
     /// 
-    public static int GetPart(byte data)
-    {
-        return data & 0x3;
-    }
+    //public static int GetPart(byte data)
+    //{
+    //    return data & 0x3;
+    //}
 
     public override bool IsOpaque(byte blockData)
     {
@@ -96,32 +96,32 @@ public sealed class BlockDoor : Block
     {
         return !IsLocked(blockData);
     }
-    internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
-    {
-        var positions = new IntVec3[2];
-        for (int i = 0; i < 2; i++)
-        {
-            var g = global + new IntVec3(0, 0, i);
-            positions[i] = g;
-            byte _data = 0;// (byte)i;
-            map.SetBlock(g, this.BlockDef, material, _data, variation, orientation, false);
-        }
-        if (notify)
-            map.NotifyBlocksChanged(positions);
+    //internal override void OnPlaced(MapBase map, IntVec3 global, MaterialDef material, byte data, int variation, int orientation, bool notify = true)
+    //{
+    //    var positions = new IntVec3[2];
+    //    for (int i = 0; i < 2; i++)
+    //    {
+    //        var g = global + new IntVec3(0, 0, i);
+    //        positions[i] = g;
+    //        byte _data = 0;// (byte)i;
+    //        map.SetBlock(g, this.BlockDef, material, _data, variation, orientation, false);
+    //    }
+    //    if (notify)
+    //        map.NotifyBlocksChanged(positions);
 
-        // DETECT HOUSE
-        // find which side is enterior by checking heightmap
-        var back = global - IntVec3.UnitY;
-        var front = global + IntVec3.UnitY;
-        var backHeightMap = map.GetHeightmapValue(back);
-        var frontHeightMap = map.GetHeightmapValue(front);
-        var backIsInside = back.Z < backHeightMap;
-        var frontIsInside = front.Z < frontHeightMap;
-        if (backIsInside)
-        {
-            //flood fill to find all enterior
-        }
-    }
+    //    // DETECT HOUSE
+    //    // find which side is enterior by checking heightmap
+    //    var back = global - IntVec3.UnitY;
+    //    var front = global + IntVec3.UnitY;
+    //    var backHeightMap = map.GetHeightmapValue(back);
+    //    var frontHeightMap = map.GetHeightmapValue(front);
+    //    var backIsInside = back.Z < backHeightMap;
+    //    var frontIsInside = front.Z < frontHeightMap;
+    //    if (backIsInside)
+    //    {
+    //        //flood fill to find all enterior
+    //    }
+    //}
 
     private static IntVec3 GetCenter(byte data)
     {
@@ -133,7 +133,7 @@ public sealed class BlockDoor : Block
 
     public override bool IsSolid(byte blockData)
     {
-        Read(blockData, out var locked, out var open, out var part);
+        Read(blockData, out var locked, out var open/*, out var part*/);
         return !open;
     }
     public override bool IsSolid(byte blockData, Vector3 withinBlock)
@@ -143,7 +143,7 @@ public sealed class BlockDoor : Block
     }
     public override float GetDensity(byte data, Vector3 global)
     {
-        Read(data, out var locked, out var open, out var part);
+        Read(data, out var locked, out var open/*, out var part*/);
         return open ? 0 : 1;
     }
 
@@ -186,6 +186,32 @@ public sealed class BlockDoor : Block
         yield return (global.Above, 0);
     }
     public static void Toggle(MapBase map, IntVec3 global)
+    {
+        var children = BlockDefOf.Door.Block.GetChildren(map, global).ToArray();
+
+        foreach (var g in children)
+        {
+            if (map.GetBlockDef(g) != BlockDefOf.Door)
+                throw new Exception();
+        }
+
+        var data = map.GetBlockData(global);
+        bool open = !IsOpen(data);
+
+        if (open)
+            data |= MaskOpen;
+        else
+            data ^= MaskOpen;
+
+        MapEdit.Modify(
+            MapEditContext.Simulation,
+            map,
+            children,
+            data: data);
+
+        $"[{map.Net}] door at {global} {(open ? "opened" : "closed")}".ToConsole();
+    }
+    public static void ToggleOld(MapBase map, IntVec3 global)
     {
         var children = BlockDefOf.Door.Block.GetChildren(map, global);
         var chunk = map.GetChunk(global);
@@ -230,7 +256,7 @@ public sealed class BlockDoor : Block
 
     public override void/*MyVertex[]*/ Draw(Canvas canvas, Chunk chunk, IntVec3 global, MapView view, Vector4 screenBounds, Vector4 sunlight, Vector4 blocklight, Color fog, Color tint, float depth, int variation, int orientation, byte data, MaterialDef mat)
     {
-        Read(data, out bool locked, out bool open, out int part);
+        Read(data, out bool locked, out bool open/*, out int part*/);
         int ori = orientation - view.Rotation + (open ? 1 : 0); // FASTER???
         if (ori < 0)
             ori += 4;

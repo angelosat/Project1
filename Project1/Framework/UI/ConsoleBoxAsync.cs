@@ -1,13 +1,15 @@
-﻿using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using Microsoft.Xna.Framework;
-using Project1.Framework;
-using Project1.Framework.UI;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Components;
 using Project1.Core.UI.Hud.Chat;
+using Project1.Framework;
 using Project1.Framework.Helpers;
+using Project1.Framework.UI;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
 using Size = System.Drawing.Size;
 
 namespace Project1.Core.UI
@@ -69,24 +71,28 @@ namespace Project1.Core.UI
 
                 this.AddControls(line); //add line after removing oldest one so that the box height doesn't increase?
                 this.AlignTopToBottom();
+                this.Client.AlignTopToBottom();
 
-                this.Client.ClientLocation.Y = this.Client.Bottom - this.Client.ClientSize.Height;
+                this.Client.Location.Y = this.Viewport.Height - this.Client.Height;
+
             }
         }
        
         public void Write(ConsoleEntry line)
         {
             this.Entries.Add(line.Text);
-            this.AddControls(line); //add line after removing oldest one so that the box height doesn't increase?
-            this.AlignTopToBottom();
-            this.Client.ClientLocation.Y = this.Client.Bottom - this.Client.ClientSize.Height;
+            this.Client.AddControls(line); //add line after removing oldest one so that the box height doesn't increase?
+            this.Client.AlignTopToBottom();
+            this.Client.Location.Y = this.Viewport.Height - this.Client.Height;
         }
         public void Write(Log.Entry entry)
         {
             this.Entries.Add(entry.ToString());
             this.AddControls(entry.GetGuiNew(this.Client.Width)); //add line after removing oldest one so that the box height doesn't increase?
             this.AlignTopToBottom();
-            this.Client.ClientLocation.Y = this.Client.Bottom - this.Client.ClientSize.Height;
+            this.Client.AlignTopToBottom();
+            this.Client.Location.Y = this.Viewport.Height - this.Client.Height;
+
         }
         public void Write(ConsoleMessageTypes type, Color c, string name, string text)
         {
@@ -101,7 +107,8 @@ namespace Project1.Core.UI
                 var line = new Label(this.Client.Controls.BottomLeft, text) { TextColorFunc = () => c };
 
                 this.AddControls(line);
-                this.Client.ClientLocation.Y = this.Client.Bottom - this.Client.ClientSize.Height;
+                this.Client.Location.Y = this.Viewport.ClientSize.Height - this.Client.ClientSize.Height;
+
             }
         }
         public void Write(Color c, string name, string text)
@@ -127,9 +134,9 @@ namespace Project1.Core.UI
                     this.TimeStamp = parsed;
             });
         }
+        public override void Draw(SpriteBatch sb, Rectangle viewport)
+        {
+            base.Draw(sb, viewport);
+        }
     }
-
-    //public class ScrollableBoxNewNew
-    //{
-    //}
 }

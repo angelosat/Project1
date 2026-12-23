@@ -143,7 +143,7 @@ namespace Project1.Core.UI.Hud.Chat
             var line = new ConsoleEntry(color, text);
             this.Console.Write(line);
 
-            this.Console.Client.ClientLocation.Y = this.Console.Client.Bottom - this.Console.Client.ClientSize.Height;
+            //this.Console.Client.ClientLocation.Y = this.Console.Client.Bottom - this.Console.Client.ClientSize.Height;
         }
         internal void StartTyping()
         {

@@ -55,7 +55,7 @@ public class PanelWithHorizontalTabs : GroupBox
             panelClientTabs = null;
         panelClientTabs = new ScrollableBoxNewNewNew(DefaultTabsListSize + ScrollbarV.DefaultWidth, h, ScrollModes.Vertical);
         //panelClientTabs.AddControls(this.TabsList);
-        this.PanelClient = new ScrollableBoxNewNewNew(w + ScrollbarV.DefaultWidth, h, ScrollModes.Vertical);
+        this.PanelClient = new ScrollableBoxNewNewNew(w + ScrollbarV.DefaultWidth, h, ScrollModes.Vertical) { Autoscroll = true };
         panel = new() { AutoSize = true };
         panelTabs = new() { AutoSize = true };
         panel.AddControls(this.PanelClient);

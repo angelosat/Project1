@@ -862,7 +862,7 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     //    set => this._clientLocation = value;
     //}
     public Vector2 ClientLocation = Vector2.Zero;
-
+ 
     //protected Rectangle _clientSize;
     //public virtual Rectangle ClientSize
     //{

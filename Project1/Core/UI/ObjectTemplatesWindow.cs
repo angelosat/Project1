@@ -19,7 +19,8 @@ namespace Project1.Core.UI
 
             var items = GameObject.Templates;
 
-            var list = new ListBoxNoScroll<int, LabelNew>(id =>
+            //var list = new ListBoxNoScroll<int, LabelNew>(id =>
+            var list = new ListBoxFinal<int>(id =>
             {
                 var obj = items[id];
                 return new LabelNew(obj.Name, () => ScreenManager.CurrentScreen.ToolManager.ActiveTool = new ObjectSpawnToolFromTemplate(obj, id));

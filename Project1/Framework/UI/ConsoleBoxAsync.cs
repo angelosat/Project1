@@ -14,7 +14,7 @@ namespace Project1.Core.UI
 {
     public enum ConsoleMessageTypes { Acks }
 
-    public class ConsoleBoxAsync : ScrollableBoxNewNew
+    public class ConsoleBoxAsync : ScrollableBoxNewNewNew
     {
         public readonly object Lock = new();
         public FilterType FilterType = FilterType.Exclude;

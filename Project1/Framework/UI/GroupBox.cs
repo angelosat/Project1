@@ -40,7 +40,9 @@ namespace Project1.Framework.UI
         }
         internal override void OnControlResized(Control control)
         {
-            this.ApplyAutoSize();
+            if (this.AutoSize)
+                this.ApplyAutoSize();
+            //this.ApplyAutoSize();
             this.Parent?.OnControlResized(this);
         }
        

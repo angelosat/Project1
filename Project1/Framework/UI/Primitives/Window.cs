@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
+using Size = System.Drawing.Size;
 
 namespace Project1.Framework.UI;
 
@@ -76,15 +77,21 @@ public class Window : Control
     //    this.Size = new(this.ClientSize.Width + 2 * UIManager.BorderPx, this.ClientSize.Height + 2 * UIManager.BorderPx + (int)UIManager.Font.MeasureString(this.Title).Y);
     //    base.OnClientSizeChanged();
     //}
-    protected override void OnClientSizeChanged()
-    {
-        int titleBarHeight = (int)UIManager.Font.MeasureString(this.Title).Y;
+    //protected override void OnClientSizeChanged()
+    //{
+    //    int border = UIManager.BorderPx;
 
-        this.Width = this.ClientSize.Width + 2 * UIManager.BorderPx;
-        this.Height = this.ClientSize.Height + 2 * UIManager.BorderPx + titleBarHeight;
+    //    this.Width = this.ClientSize.Width + 2 * border;
+    //    this.Height = this.ClientSize.Height + 2 * border;
 
-        base.OnClientSizeChanged();
-    }
+    //    base.OnClientSizeChanged();
+    //}
+    protected override Size NonClientSize =>
+    new(
+        UIManager.BorderPx * 2,
+        UIManager.BorderPx * 2);
+    protected override Vector2 ClientOffset =>
+        new(UIManager.BorderPx);
     protected virtual void OnClosed()
     {
     }
@@ -126,8 +133,9 @@ public class Window : Control
         this.ClientLocation = new Vector2(UIManager.BorderPx, UIManager.BorderPx);
         this.Client = new GroupBox() { 
             Name = "Window client area", 
+            AutoSize = true,
             MouseThrough = true,
-            Size = ClientSize,
+            //Size = ClientSize,
             Location = new Vector2(0, UIManager.DefaultLabelHeight),
             //BackgroundColor = Color.Black * .5f, 
         };
@@ -295,18 +303,6 @@ public class Window : Control
         this.MouseOffset = UIManager.MouseScaled - this.ScreenLocation;
     }
 
-    public override System.Drawing.Size GetPreferredSize()
-    {
-        int width = 0;
-        int height = 0;
-        foreach (var control in this.Client.Controls)
-        {
-            width = System.Math.Max(width, (int)control.TopLeft.X + control.Width - (int)control.Origin.X);
-            height = System.Math.Max(height, (int)control.TopLeft.Y + control.Height - (int)control.Origin.Y);
-        }
-        //return new Rectangle(0, 0, width, height + 2); //monogame hack
-        return new System.Drawing.Size(width, height + 2);//monogame hack
-    }
     public void AlignToMouse(Vector2 loc)
     {
         this.Location = UIManager.Mouse - this.ClientLocation - loc;

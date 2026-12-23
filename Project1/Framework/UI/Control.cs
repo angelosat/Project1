@@ -547,18 +547,26 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
         }
     }
     protected BackgroundStyle _BackgroundStyle;
+    //public virtual BackgroundStyle BackgroundStyle
+    //{
+    //    get => this._BackgroundStyle;
+    //    set
+    //    {
+    //        this._BackgroundStyle = value;
+    //        this.ClientLocation = new Vector2(this._BackgroundStyle.Padding);
+    //        this.Width = this.ClientSize.Width + 2 * this._BackgroundStyle.Padding;
+    //        this.Height = this.ClientSize.Height + this._BackgroundStyle.Padding * 2;
+    //    }
+    //}
     public virtual BackgroundStyle BackgroundStyle
     {
         get => this._BackgroundStyle;
         set
         {
             this._BackgroundStyle = value;
-            this.ClientLocation = new Vector2(this._BackgroundStyle.Padding);
-            this.Width = this.ClientSize.Width + 2 * this._BackgroundStyle.Padding;
-            this.Height = this.ClientSize.Height + this._BackgroundStyle.Padding * 2;
+            this.ApplyPadding();
         }
     }
-
     internal bool isPressed = false, Active = true;
 
     [Obsolete]
@@ -874,26 +882,71 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     //}
     protected Size _clientSize;
 
+    //public virtual Size ClientSize
+    //{
+    //    get => this._clientSize;
+    //    set
+    //    {
+    //        this._clientSize = value;
+
+    //        if (this.AutoSize)
+    //        {
+    //            int padding = this._BackgroundStyle?.Padding ?? 0;
+    //            this.Width = value.Width + 2 * padding;
+    //            this.Height = value.Height + 2 * padding;
+    //        }
+
+    //        this.Invalidate();
+    //        this.OnClientSizeChanged();
+    //    }
+    //}
+    //public virtual Rectangle ClientRectangle =>
+    //    new(0, 0, this.ClientSize.Width, this.ClientSize.Height);
+    //public virtual Size Size
+    //{
+    //    get => new(this.Width, this.Height);
+    //    set
+    //    {
+    //        this.Width = value.Width;
+    //        this.Height = value.Height;
+
+    //        int padding = this.BackgroundStyle?.Padding ?? 0;
+    //        this.ClientSize = new Size(
+    //            this.Width - 2 * padding,
+    //            this.Height - 2 * padding);
+    //    }
+    //}
+    //public virtual Size ClientSize
+    //{
+    //    get => this._clientSize;
+    //    set
+    //    {
+    //        int padding = this._BackgroundStyle?.Padding ?? 0;
+
+    //        this.SetBoundsCore(
+    //            value.Width + 2 * padding,
+    //            value.Height + 2 * padding);
+    //    }
+    //}
     public virtual Size ClientSize
     {
         get => this._clientSize;
-        set
-        {
-            this._clientSize = value;
+        set => this.SetClientSizeCore(value.Width, value.Height);
+    }
 
-            if (this.AutoSize)
-            {
-                int padding = this._BackgroundStyle?.Padding ?? 0;
-                this.Width = value.Width + 2 * padding;
-                this.Height = value.Height + 2 * padding;
-            }
-
-            this.Invalidate();
-            this.OnClientSizeChanged();
-        }
+    public virtual Size Size
+    {
+        get => new(this.Width, this.Height);
+        set => this.SetBoundsCore(value.Width, value.Height);
     }
     public virtual Rectangle ClientRectangle =>
         new(0, 0, this.ClientSize.Width, this.ClientSize.Height);
+
+    //public virtual Size Size
+    //{
+    //    get => new(this.Width, this.Height);
+    //    set => this.SetBoundsCore(value.Width, value.Height);
+    //}
     //public virtual Vector2 ClientDimensions
     //{
     //    get => new Vector2(this.ClientSize.Width, this.ClientSize.Height);
@@ -927,20 +980,80 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     //    get => new Vector2(this.ClientSize.Width, this.ClientSize.Height);
     //    set => this.ClientSize = new Rectangle(this._clientSize.X, this._clientSize.Y, (int)value.X, (int)value.Y);
     //}
-    public virtual Size Size
-    {
-        get => new(this.Width, this.Height);
-        set
-        {
-            this.Width = value.Width;
-            this.Height = value.Height;
 
-            int padding = this.BackgroundStyle?.Padding ?? 0;
-            this.ClientSize = new Size(
-                this.Width - 2 * padding,
-                this.Height - 2 * padding);
-        }
+
+    private int _width;
+    private int _height;
+
+    public override int Width
+    {
+        get => this._width;
+        set => this.SetBoundsCore(value, this._height);
     }
+
+    public override int Height
+    {
+        get => this._height;
+        set => this.SetBoundsCore(this._width, value);
+    }
+    protected virtual void SetBoundsCore(int width, int height)
+    {
+        var nonClientSize = this.NonClientSize;
+
+        width = Math.Max(0, width);
+        height = Math.Max(0, height);
+
+        var clientSize = new Size(
+            Math.Max(0, width - nonClientSize.Width),
+            Math.Max(0, height - nonClientSize.Height));
+
+        bool boundsChanged = this.Width != width || this.Height != height;
+        bool clientSizeChanged = this._clientSize != clientSize;
+
+        if (!boundsChanged && !clientSizeChanged)
+            return;
+
+        this._width = width;
+        this._height = height;
+        this._clientSize = clientSize;
+        this.ClientLocation = this.ClientOffset;
+
+        this.Invalidate();
+
+        if (clientSizeChanged)
+            this.OnClientSizeChanged();
+    }
+    //protected virtual void SetBoundsCore(int width, int height)
+    //{
+    //    int padding = this._BackgroundStyle?.Padding ?? 0;
+
+    //    width = Math.Max(0, width);
+    //    height = Math.Max(0, height);
+
+    //    var clientSize = new Size(
+    //        Math.Max(0, width - 2 * padding),
+    //        Math.Max(0, height - 2 * padding));
+
+    //    bool boundsChanged =
+    //        this._width != width ||
+    //        this._height != height;
+
+    //    bool clientSizeChanged =
+    //        this._clientSize != clientSize;
+
+    //    if (!boundsChanged && !clientSizeChanged)
+    //        return;
+
+    //    this._width = width;
+    //    this._height = height;
+    //    this._clientSize = clientSize;
+    //    this.ClientLocation = new Vector2(padding);
+
+    //    this.Invalidate();
+
+    //    if (clientSizeChanged)
+    //        this.OnClientSizeChanged();
+    //}
     //public virtual Rectangle Size
     //{
     //    get => new Rectangle(0, 0, this.Width, this.Height);
@@ -987,22 +1100,54 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
         this.ControlsChangedAction();
         //control.OnAttached();
     }
-
     public void ApplyPadding()
     {
-        if (this.BackgroundStyle != null)
-        {
-            this.ClientLocation = new Vector2(this.BackgroundStyle.Padding);
-            this.Width = this.ClientSize.Width + 2 * this.BackgroundStyle.Padding;
-            this.Height = this.ClientSize.Height + this.BackgroundStyle.Padding * 2;
-        }
-        //else if (this is not UI.Window) // HACK
-        //{
-        //    this.ClientLocation = new(this.Padding);
-        //    this.Width = this.ClientSize.Width + 2 * this.Padding;
-        //    this.Height = this.ClientSize.Height + 2 * this.Padding;
-        //}
+        int padding = this._BackgroundStyle?.Padding ?? 0;
+
+        this.SetBoundsCore(
+            this.ClientSize.Width + 2 * padding,
+            this.ClientSize.Height + 2 * padding);
     }
+    protected virtual Size NonClientSize
+    {
+        get
+        {
+            int padding = this._BackgroundStyle?.Padding ?? 0;
+            return new Size(padding * 2, padding * 2);
+        }
+    }
+
+    protected virtual Vector2 ClientOffset
+    {
+        get
+        {
+            int padding = this._BackgroundStyle?.Padding ?? 0;
+            return new Vector2(padding);
+        }
+    }
+    protected virtual void SetClientSizeCore(int width, int height)
+    {
+        var nonClientSize = this.NonClientSize;
+
+        this.SetBoundsCore(
+            width + nonClientSize.Width,
+            height + nonClientSize.Height);
+    }
+    //public void ApplyPadding()
+    //{
+    //    if (this.BackgroundStyle != null)
+    //    {
+    //        this.ClientLocation = new Vector2(this.BackgroundStyle.Padding);
+    //        this.Width = this.ClientSize.Width + 2 * this.BackgroundStyle.Padding;
+    //        this.Height = this.ClientSize.Height + this.BackgroundStyle.Padding * 2;
+    //    }
+    //    //else if (this is not UI.Window) // HACK
+    //    //{
+    //    //    this.ClientLocation = new(this.Padding);
+    //    //    this.Width = this.ClientSize.Width + 2 * this.Padding;
+    //    //    this.Height = this.ClientSize.Height + 2 * this.Padding;
+    //    //}
+    //}
     internal virtual void OnControlRemoved(Control control)
     {
         if (this.AutoSize)

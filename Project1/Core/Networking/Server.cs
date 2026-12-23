@@ -40,15 +40,15 @@ public class Server : NetEndpoint
 
     public bool IsSaving;
 
-    ConsoleBoxAsync _Console;
-    public override ConsoleBoxAsync ConsoleBox
-    {
-        get
-        {
-            this._Console ??= new ConsoleBoxAsync(new(800, 500)) { FadeText = false };
-            return this._Console;
-        }
-    }
+    //ConsoleBoxAsync _Console;
+    public override ConsoleBoxAsync ConsoleBox => field ??= new ConsoleBoxAsync(new(800, 500)) { FadeText = false, Autoscroll = true };
+    //{
+    //    get
+    //    {
+    //        this._Console ??= new ConsoleBoxAsync(new(800, 500)) { FadeText = false };
+    //        return this._Console;
+    //    }
+    //}
     public const int SnapshotIntervalMS = 10;// send 60 snapshots per second to clients
     public const int LightIntervalMS = 10;// send 60 light updates per second to clients
     readonly NetworkStream PlayerCommandsStream = new(ReliabilityType.OrderedReliable, false);
@@ -100,7 +100,7 @@ public class Server : NetEndpoint
         IsRunning = false;
         Listener?.Close();
 
-        Instance.ConsoleBox?.Write("SERVER", "Stopped");
+        Instance.ConsoleBox.Write("SERVER", "Stopped");
         Instance.ResetOutgoingStreams();
 
         Instance.Players = new PlayerList(Instance);

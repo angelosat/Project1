@@ -66,7 +66,7 @@ namespace Project1.Core.UI.Hud.Chat
                     else
                         Ingame.Instance.Events.Post(new PlayerChatEvent(gotText));
                 },
-                EscapeFunc = a =>
+                EscapeFunc = () =>
                 {
                     this.TextBox.Enabled = false;
                     this.TextBox.Text = "";

@@ -60,7 +60,8 @@ namespace Project1.Core.UI
             {
                 if (this.TimeStamp)
                     text = text.Insert(0, DateTime.Now.ToString("[HH:mm:ss]"));
-                text = StringHelper.Wrap(text, this.Client.Width);
+                //text = StringHelper.Wrap(text, this.Client.Width);
+                text = StringHelper.Wrap(text, this.Viewport.Width);
 
                 if (this.Client.Controls.Count >= 16)
                     this.Client.RemoveControls(this.Client.Controls.First());

@@ -54,7 +54,7 @@ namespace Project1.Core.UI
                     if (gotText.Length > 0)
                         PacketChat.Send(Networking.Client.Instance, Networking.Client.Instance.PlayerData.ID, gotText);
                 },
-                EscapeFunc = (a) =>
+                EscapeFunc = () =>
                 {
                     this.TextBox.Enabled = false;
                     this.TextBox.Text = "";

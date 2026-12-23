@@ -206,7 +206,19 @@ namespace Project1.Framework
                             break;
                         case WindowMessage.WM_SYSKEYDOWN:
                         case WindowMessage.WM_KEYDOWN:
-                            this.OnKeyDown(new KeyEventArgs((Keys)msg.WParam));
+                            //this.OnKeyDown(new KeyEventArgs((Keys)msg.WParam));
+                            var key = (Keys)msg.WParam;
+
+                            if (InputState.IsKeyDown(System.Windows.Forms.Keys.ControlKey))
+                                key |= Keys.Control;
+
+                            if (InputState.IsKeyDown(System.Windows.Forms.Keys.ShiftKey))
+                                key |= Keys.Shift;
+
+                            if (InputState.IsKeyDown(System.Windows.Forms.Keys.Menu))
+                                key |= Keys.Alt;
+
+                            this.OnKeyDown(new KeyEventArgs(key));
                             break;
                         case WindowMessage.WM_KEYUP:
                             this.OnKeyUp(new KeyEventArgs((Keys)msg.WParam));

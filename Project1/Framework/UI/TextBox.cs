@@ -16,7 +16,7 @@ public class TextEventArgs : EventArgs
     }
 }
 
-public class TextBox : Label
+public class TextBox : LabelNew
 {
     const int CursorWidth = 1; //3;
     int _SelectionStart = 0;

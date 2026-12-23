@@ -1016,7 +1016,7 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
         this._width = width;
         this._height = height;
         this._clientSize = clientSize;
-        this.ClientLocation = this.ClientOffset;
+        //this.ClientLocation = this.ClientOffset;
 
         this.Invalidate();
 
@@ -1100,13 +1100,21 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
         this.ControlsChangedAction();
         //control.OnAttached();
     }
+    //public void ApplyPadding()
+    //{
+    //    int padding = this._BackgroundStyle?.Padding ?? 0;
+
+    //    this.SetBoundsCore(
+    //        this.ClientSize.Width + 2 * padding,
+    //        this.ClientSize.Height + 2 * padding);
+    //}
     public void ApplyPadding()
     {
-        int padding = this._BackgroundStyle?.Padding ?? 0;
+        var nonClientSize = this.NonClientSize;
 
         this.SetBoundsCore(
-            this.ClientSize.Width + 2 * padding,
-            this.ClientSize.Height + 2 * padding);
+            this.ClientSize.Width + nonClientSize.Width,
+            this.ClientSize.Height + nonClientSize.Height);
     }
     protected virtual Size NonClientSize
     {

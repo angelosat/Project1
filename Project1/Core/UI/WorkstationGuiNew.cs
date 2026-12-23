@@ -59,7 +59,9 @@ class WorkstationGuiNew : SelectionBoundControl
                     HoverFunc = () => r.IsAvailable(workstation).Message,
                 });
         availableRefinementsControl.AddItems(availableRecipesNew);
-        var reactionsListContainer = availableRefinementsControl.ToScrollableBox(200, 400);
+        //var reactionsListContainer = availableRefinementsControl.ToScrollableBox(200, 400);
+        //var reactionsListContainer = availableRefinementsControl.ToScrollableBox(200, 400);
+        var reactionsListContainer = availableRefinementsControl.ToScrollableBox(200, 400, ScrollModes.Vertical);
         this.PanelReactions.AddControls(reactionsListContainer);
 
         var scrollableContainer = new ScrollableBoxNewNewNew(300, 400, ScrollModes.Vertical);

@@ -16,6 +16,8 @@ public class ScrollableBoxNewNewNew : GroupBox
     public IconButton ButtonSnapToBottom;
     public override Size ClientSize => this.Viewport.ClientSize;
     readonly ScrollModes Mode;
+
+
     public override Control SetOpacity(float value, bool children, params Control[] exclude)
     {
         base.SetOpacity(value, children, exclude);

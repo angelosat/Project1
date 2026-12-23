@@ -133,9 +133,9 @@ public class Window : Control
         this.ClientLocation = new Vector2(UIManager.BorderPx, UIManager.BorderPx);
         this.Client = new GroupBox() { 
             Name = "Window client area", 
-            AutoSize = true,
+            //AutoSize = true,
             MouseThrough = true,
-            //Size = ClientSize,
+            Size = ClientSize,
             Location = new Vector2(0, UIManager.DefaultLabelHeight),
             //BackgroundColor = Color.Black * .5f, 
         };
@@ -256,16 +256,30 @@ public class Window : Control
         this.ApplyAutoSize();
     }
 
+    //public override Vector2 Dimensions
+    //{
+    //    get => base.Dimensions;
+    //    set
+    //    {
+    //        base.Dimensions = value;
+    //        this.Client.Dimensions = new Vector2(this.Width, this.Height) - new Vector2(UIManager.BorderPx * 2) - new Vector2(0, (int)UIManager.Font.MeasureString(this.Title).Y);
+    //    }
+    //}
     public override Vector2 Dimensions
     {
         get => base.Dimensions;
         set
         {
             base.Dimensions = value;
-            this.Client.Dimensions = new Vector2(this.Width, this.Height) - new Vector2(UIManager.BorderPx * 2) - new Vector2(0, (int)UIManager.Font.MeasureString(this.Title).Y);
+
+            this.Client.Dimensions =
+                new Vector2(this.Width, this.Height)
+                - new Vector2(UIManager.BorderPx * 2)
+                - new Vector2(
+                    0,
+                    (int)UIManager.Font.MeasureString(this.Title).Y);
         }
     }
-
     public virtual bool ToggleDialog()
     {
         if (this.ShowDialog())

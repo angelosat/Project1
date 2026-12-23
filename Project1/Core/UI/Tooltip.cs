@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Input;
 using Project1.Core.UI.Settings;
 using Project1.Framework.UI;
+using System.Drawing;
 
 namespace Project1.Core.UI;
 
@@ -62,13 +63,17 @@ public class Tooltip : Control
     {
         base.Draw(sb, this.BoundsScreen);
     }
-    protected override void OnClientSizeChanged()
-    {
-        this.Width = this.ClientSize.Width + 2 * UIManager.BorderPx;
-        this.Height = this.ClientSize.Height + 2 * UIManager.BorderPx;
+    //protected override void OnClientSizeChanged()
+    //{
+    //    this.Width = this.ClientSize.Width + 2 * UIManager.BorderPx;
+    //    this.Height = this.ClientSize.Height + 2 * UIManager.BorderPx;
 
-        base.OnClientSizeChanged();
-    }
+    //    base.OnClientSizeChanged();
+    //}
+    protected override Size NonClientSize =>
+    new(
+        UIManager.BorderPx * 2,
+        UIManager.BorderPx * 2);
     //protected override void OnClientSizeChanged()
     //{
     //    Size = new(this.ClientSize.Width + 2 * UIManager.BorderPx, this.ClientSize.Height + 2 * UIManager.BorderPx);

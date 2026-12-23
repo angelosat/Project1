@@ -88,8 +88,7 @@ public class ScrollableBoxNewNewNew : GroupBox
     {
         this.Client.AddControls(controls);
         this.UpdateScrollbars();
-        this.Client.Layout(this.Viewport.Width, this.Viewport.Height);
-        //this.Client.Layout(this.Width, this.Height);
+        //this.Client.Layout(this.Viewport.Width, this.Viewport.Height);
         return this;
     }
     public override void RemoveControls(params Control[] controls)

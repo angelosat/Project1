@@ -14,6 +14,7 @@ class WorkstationGuiNew : SelectionBoundControl
 {
     Panel PanelReactions;
     readonly ListBoxNoScroll<CraftingOrder, Gui_CraftingOrderContainer> ListOrdersNew;
+    //readonly ListBoxFinal<CraftingOrder> ListOrdersNew;
     Table<(string label, Func<ZoneId> zoneIdGetter, WorkstationIOType iotype)> IOTable;
     BlockWorkstationComp Workstation;
 
@@ -34,11 +35,11 @@ class WorkstationGuiNew : SelectionBoundControl
             this.AddControlsVertically(this.Up, this.Down)
                 .AddControlsTopRight(this.ItemControl);
         }
-        public override void OnLayout(int availableWidth, int availableHeight)
-        {
-            this.Width = availableWidth;
-            this.ItemControl.OnLayout(this.Width - this.Up.Width, this.Height);
-        }
+        //public override void OnLayout(int availableWidth, int availableHeight)
+        //{
+        //    this.Width = availableWidth;
+        //    this.ItemControl.OnLayout(this.Width - this.Up.Width, this.Height);
+        //}
     }
     void Build(BlockWorkstationComp workstation)
     {
@@ -51,7 +52,7 @@ class WorkstationGuiNew : SelectionBoundControl
         //var availableRefinementsControl = new ListBoxNoScroll<AddOrderRequest>(r => new Label(r.GetLabel(), () => this.PlaceOrderNew(r)));
         var availableRecipesNew = workstation.WorkstationType.Capabilities.SelectMany(cap => cap.Worker.GetAddOrderRequests(workstation));
         var availableRefinementsControl =
-            new ListBoxNoScroll<AddOrderRequest>(r =>
+            new ListBoxFinal<AddOrderRequest>(r =>
                 new LabelNew(r.GetLabel(), () => this.PlaceOrderNew(r))
                 {
                     TextColorFunc = () => r.IsAvailable(workstation).Result ? UIManager.DefaultTextColor : Microsoft.Xna.Framework.Color.Red,

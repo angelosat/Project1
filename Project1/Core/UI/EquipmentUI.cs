@@ -12,7 +12,7 @@ class EquipmentUI : ScrollableBoxNewNew
     const int MaxRows = 8;
     Actor Actor;
     public EquipmentUI()
-        : base(200, ButtonFinal.DefaultHeight * MaxRows)
+        : base(200, BackgroundStyle.ButtonMedium.Left.Height * MaxRows)
     {
         this.PanelList = new Panel() { AutoSize = true };
         this.GearList = new ListBoxNoScroll<Entity, ButtonFinal>(o =>

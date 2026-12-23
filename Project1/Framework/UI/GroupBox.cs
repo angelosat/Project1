@@ -108,14 +108,14 @@ namespace Project1.Framework.UI
             return this;
         }
 
-        public override void OnLayout(int availableWidth, int availableHeight)
-        {
-            base.OnLayout(availableWidth, availableHeight);
-            var w = availableWidth - this.Padding - this.Padding;
-            var h = availableHeight - this.Padding - this.Padding;
-            foreach(var child in this.Controls)
-                child.Layout(w, h);
-        }
+        //public override void OnLayout(int availableWidth, int availableHeight)
+        //{
+        //    base.OnLayout(availableWidth, availableHeight);
+        //    var w = availableWidth - this.Padding - this.Padding;
+        //    var h = availableHeight - this.Padding - this.Padding;
+        //    foreach(var child in this.Controls)
+        //        child.Layout(w, h);
+        //}
 
         [Obsolete]
         internal Control ToScrollableBox(int boundsW, int boundsH)

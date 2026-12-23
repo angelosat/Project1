@@ -66,7 +66,10 @@ namespace Project1.Core
 
         public static Window CreateContextSubMenu(string title, IEnumerable<(string, Action)> items)
         {
-            var box = new ListBoxNoScroll<(string, Action), ButtonFinal>(createButton, 0).AddItems(items);
+            //var box = new ListBoxNoScroll<(string, Action), ButtonFinal>(createButton, 0).AddItems(items);
+            var box = new ListBoxFinal<(string, Action)>(createButton, 0).AddItems(items);
+            //box.Layout(96, 200);
+
             box.BackgroundColor = Microsoft.Xna.Framework.Color.Black * .5f;
             var win = box.ToWindow(title);//.Transparent();
             win.Location = UIManager.MouseScaled;// Controller.Instance.MouseLocation;

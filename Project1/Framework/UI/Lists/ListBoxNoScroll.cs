@@ -74,7 +74,7 @@ public class ListBoxFinal<TObject> : GroupBox, IListSearchable<TObject>
 
             this.AllItems.Add(control);
 
-            control.Layout(this.maxWidth, this.Height);
+            //control.Layout(this.maxWidth, this.Height);
 
             return control;
         })
@@ -141,17 +141,17 @@ public class ListBoxFinal<TObject> : GroupBox, IListSearchable<TObject>
         this.Controls.AlignVertically(this.Spacing);
         return control;
     }
-    public override void OnLayout(int availableWidth, int availableHeight)
-    {
-        this.maxWidth = availableWidth;
+    //public override void OnLayout(int availableWidth, int availableHeight)
+    //{
+    //    this.maxWidth = availableWidth;
 
-        foreach (var item in this.AllItems)
-        {
-            item.AutoSize = false;
-            item.OnLayout(this.maxWidth, this.Height);
-            //item.OnLayout(availableWidth, availableHeight);
-        }
-    }
+    //    foreach (var item in this.AllItems)
+    //    {
+    //        item.AutoSize = false;
+    //        item.OnLayout(this.maxWidth, this.Height);
+    //        //item.OnLayout(availableWidth, availableHeight);
+    //    }
+    //}
     public ListBoxFinal<TObject> RemoveItems(params TObject[] items)
     {
         return this.RemoveItems((IEnumerable<TObject>)items);
@@ -572,7 +572,7 @@ public class ListBoxNoScroll<TObject, TControl> : GroupBox, IListSearchable<TObj
                 c.TooltipTargetFunc = () => tooltippable;
             currentY += c.Height + this.Spacing;
             this.AllItems.Add(c);
-            c.Layout(this.maxWidth, this.Height);
+            //c.Layout(this.maxWidth, this.Height);
             return c;
         });
         var array = newControls.ToArray();
@@ -622,16 +622,16 @@ public class ListBoxNoScroll<TObject, TControl> : GroupBox, IListSearchable<TObj
         this.Controls.AlignVertically(this.Spacing);
         return (TControl)control;
     }
-    public override void OnLayout(int availableWidth, int availableHeight)
-    {
-        this.maxWidth = availableWidth;
-        //this.Height = availableHeight;
-        foreach (var item in this.AllItems)
-        {
-            item.AutoSize = false;
-            item.OnLayout(this.maxWidth, this.Height);
-        }
-    }
+    //public override void OnLayout(int availableWidth, int availableHeight)
+    //{
+    //    this.maxWidth = availableWidth;
+    //    //this.Height = availableHeight;
+    //    foreach (var item in this.AllItems)
+    //    {
+    //        item.AutoSize = false;
+    //        item.OnLayout(this.maxWidth, this.Height);
+    //    }
+    //}
     public void RemoveItems(params TObject[] items)
     {
         foreach (var i in items)

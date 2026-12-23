@@ -77,7 +77,7 @@ namespace Project1.Framework.UI
             Name = "Tooltip"
         };
 
-        public static BackgroundStyle LargeButton = new BackgroundStyle()
+        public static readonly BackgroundStyle ButtonLarge = new()
         {
             Left = new Rectangle(0, 0, 6, 45),
             Right = new Rectangle(7, 0, 6, 45),
@@ -90,10 +90,10 @@ namespace Project1.Framework.UI
             Center = new Rectangle(6, 0, 1, 45),
             Color = Color.White,
             SpriteSheet = UIManager.LargeButton,
-            Name = "LargeButton"
+            Name = "ButtonLarge"
         };
 
-        public static BackgroundStyle ButtonMedium = new BackgroundStyle()
+        public static readonly BackgroundStyle ButtonMedium = new()
         {
             Left = new(0, 0, 4, 23),
             Right = new(5, 0, 4, 23),

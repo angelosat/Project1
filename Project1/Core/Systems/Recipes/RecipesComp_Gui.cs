@@ -38,10 +38,10 @@ sealed class RecipesComp_Gui : Table<RecipeKnowledge>
         this.AddItems(e.added);
     }
 
-    public override void OnLayout(int availableWidth, int availableHeight)
-    {
-        this.AutoSize = false;
-        this.Width = availableHeight;
-        this.Height = availableHeight;
-    }
+    //public override void OnLayout(int availableWidth, int availableHeight)
+    //{
+    //    this.AutoSize = false;
+    //    this.Width = availableHeight;
+    //    this.Height = availableHeight;
+    //}
 }

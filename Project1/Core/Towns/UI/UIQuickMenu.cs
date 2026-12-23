@@ -18,7 +18,7 @@ namespace Project1.Core.Towns.UI
       
         internal void AddItems(IEnumerable<(Func<string>, Action)> actions)
         {
-            var w = ButtonFinal.GetMaxWidth(actions.Select(i => i.Item1()));
+            var w = ButtonFinal.GetMaxWidth(actions.Select(i => i.Item1()), BackgroundStyle.ButtonMedium);
             var row = 0;
             var x = 0;
             var y = 0;

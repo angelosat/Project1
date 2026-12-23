@@ -26,7 +26,7 @@ internal class Skills_Gui : SelectionBoundControl
         GuiList.AddItems(actor.Skills.All);
         var recipegui = new RecipesComp_Gui(actor.GetComponent<RecipesComp>());
 
-        recipegui.Layout(200, 200);
+        //recipegui.Layout(200, 200);
         var scrollable = ScrollableBoxNewNewNew.FromWidth(recipegui, 200, 200);
         this.AddControlsVertically(
             this.GuiList, 

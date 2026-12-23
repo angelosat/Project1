@@ -12,6 +12,7 @@ using Project1.Framework.Helpers;
 using Project1.Framework.Input;
 using System;
 using System.Collections.Generic;
+//using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -50,7 +51,7 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
             this.OnParentChanged();
         }
     }
-
+    internal Point MinimumSize, MaximumSize;
     internal bool ContainsMouse()
     {
         return this.BoundsScreen.Intersects(UIManager.MouseRect);
@@ -1769,22 +1770,7 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     }
 
 
-    public virtual void OnLayout(int availableWidth, int availableHeight)
-    {
-        foreach (var child in this.Controls)
-        {
-            if (child.AnchorNew.HasFlag(Anchors.Left)) child.Location.X = this.Padding;
-            if (child.AnchorNew.HasFlag(Anchors.Right)) child.Location.X = availableWidth - child.Width - this.Padding;
-
-            if (child.AnchorNew.HasFlag(Anchors.Top)) child.Location.Y = this.Padding;
-            if (child.AnchorNew.HasFlag(Anchors.Bottom)) child.Location.Y = availableHeight - child.Height - this.Padding;
-        }
-    }
-    public Control Layout(int availableWidth, int availableHeight)
-    {
-        this.OnLayout(availableWidth, availableHeight);
-        return this;
-    }
+ 
 
     public virtual void ClearControls()
     {
@@ -1813,4 +1799,20 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
         //foreach (var c in this.Controls)
         //    c.Location.Y = (maxh - c.Height) / 2;
     }
+    //public virtual void OnLayout(int availableWidth, int availableHeight)
+    //{
+    //    foreach (var child in this.Controls)
+    //    {
+    //        if (child.AnchorNew.HasFlag(Anchors.Left)) child.Location.X = this.Padding;
+    //        if (child.AnchorNew.HasFlag(Anchors.Right)) child.Location.X = availableWidth - child.Width - this.Padding;
+
+    //        if (child.AnchorNew.HasFlag(Anchors.Top)) child.Location.Y = this.Padding;
+    //        if (child.AnchorNew.HasFlag(Anchors.Bottom)) child.Location.Y = availableHeight - child.Height - this.Padding;
+    //    }
+    //}
+    //public Control Layout(int availableWidth, int availableHeight)
+    //{
+    //    this.OnLayout(availableWidth, availableHeight);
+    //    return this;
+    //}
 }

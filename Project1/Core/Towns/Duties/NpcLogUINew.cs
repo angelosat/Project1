@@ -37,15 +37,15 @@ class NpcLogUINewNew : SelectionBoundControl
         this.Controls.Add(this.Table);
     }
 
-    public override void OnLayout(int availableWidth, int availableHeight)
-    {
-        this.ClearControls();
-        var descWidth = availableWidth - timeWidth;
-        this.Table = new TableScrollableCompact<AILog.Entry>()
-                .AddColumn(null, "Time", timeWidth, (e) => new LabelNew(e.RealTimeStamp.ToString("HH:mm:ss")), 0)
-                .AddColumn(null, "Description", descWidth, (e) => new GroupBox().AddControlsLineWrap(LabelNew.ParseNewNew(e.Text), descWidth), 0);
-        if(this.CurrentSelection is Actor actor)
-            this.Table.Bind(actor.AI.State.Log.Inner);
-        this.Controls.Add(this.Table);
-    }
+    //public override void OnLayout(int availableWidth, int availableHeight)
+    //{
+    //    this.ClearControls();
+    //    var descWidth = availableWidth - timeWidth;
+    //    this.Table = new TableScrollableCompact<AILog.Entry>()
+    //            .AddColumn(null, "Time", timeWidth, (e) => new LabelNew(e.RealTimeStamp.ToString("HH:mm:ss")), 0)
+    //            .AddColumn(null, "Description", descWidth, (e) => new GroupBox().AddControlsLineWrap(LabelNew.ParseNewNew(e.Text), descWidth), 0);
+    //    if(this.CurrentSelection is Actor actor)
+    //        this.Table.Bind(actor.AI.State.Log.Inner);
+    //    this.Controls.Add(this.Table);
+    //}
 }

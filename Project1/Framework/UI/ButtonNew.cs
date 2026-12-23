@@ -71,7 +71,7 @@ namespace Project1.Framework.UI
 
         public ButtonNew() : base() {
             TexBackgroundColorFunc = DefaultBackgroundColorFunc;
-            this.BackgroundStyle = BackgroundStyle.LargeButton;
+            this.BackgroundStyle = BackgroundStyle.ButtonLarge;
             this.Height = this.BackgroundStyle.Left.Height;
             Text = "";
             this.AutoSize = true;
@@ -89,11 +89,11 @@ namespace Project1.Framework.UI
             this.AutoSize = false;
             this.Width = width;
         }
-        public override void OnLayout(int availableWidth, int availableHeight)
-        {
-            this.Width = availableWidth;
-            this.Validate();
-        }
+        //public override void OnLayout(int availableWidth, int availableHeight)
+        //{
+        //    this.Width = availableWidth;
+        //    this.Validate();
+        //}
         public ButtonNew(string text, int width = 0)
             : this()
         {
@@ -131,7 +131,7 @@ namespace Project1.Framework.UI
             var btn = new ButtonNew(width)
             {
                 AutoSize = false,
-                BackgroundStyle = BackgroundStyle.LargeButton,
+                BackgroundStyle = BackgroundStyle.ButtonLarge,
                 LeftClickAction = leftClickAction
             };
             btn.Width = width;
@@ -156,7 +156,7 @@ namespace Project1.Framework.UI
             var btn = new ButtonNew(width)
             {
                 AutoSize = false,
-                BackgroundStyle = BackgroundStyle.LargeButton,
+                BackgroundStyle = BackgroundStyle.ButtonLarge,
                 LeftClickAction = leftClickAction
             };
             btn.Width = width;
@@ -202,9 +202,9 @@ namespace Project1.Framework.UI
             var btn = new ButtonNew(width)
             {
                 AutoSize = false,
-                BackgroundStyle = BackgroundStyle.LargeButton,
+                BackgroundStyle = BackgroundStyle.ButtonLarge,
                 LeftClickAction = leftClickAction,
-                Padding = BackgroundStyle.LargeButton.Left.Width
+                Padding = BackgroundStyle.ButtonLarge.Left.Width
             };
             btn.Width = width;
             var padding = btn.BackgroundStyle.Left.Width;

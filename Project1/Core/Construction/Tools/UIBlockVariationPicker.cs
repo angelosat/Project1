@@ -31,8 +31,6 @@ namespace Project1.Core.Construction.Tools
             };
             foreach (var group in variants)
                 list.AddItems(group);
-            //list.Layout(50, 60);
-            list.Layout(500, 600);
             var container = ScrollableBoxNewNewNew.FromContentsSize(160, UIManager.LargeButton.Height * 8, ScrollModes.Vertical);
             container.AddControls(list);
             this.Panel.AddControls(container);
@@ -45,7 +43,7 @@ namespace Project1.Core.Construction.Tools
         private Control CreateButton(Block block, Action<ConstructionDesignationArgs> callback, ConstructionDesignationArgs variant)
         {
             //return new LabelNew(block.BlockDef.LabelReadable);
-            var btn = new ButtonFinal(160) { BackgroundStyle = BackgroundStyle.LargeButton };
+            var btn = new ButtonFinal(160) { BackgroundStyle = BackgroundStyle.ButtonLarge };
             var padding = btn.BackgroundStyle.Left.Width;
             var picbox = new PictureBox(block.PaintIcon(0, variant.Material)) { MouseThrough = true, Location = new Vector2(padding, btn.Height / 2), Anchor = new Vector2(0, .5f) };
             var label = new Label($"{variant.Material.LabelReadable} {variant.BlockDef.LabelReadable}") { Location = picbox.TopRight + Vector2.UnitX * padding, MouseThrough = true };

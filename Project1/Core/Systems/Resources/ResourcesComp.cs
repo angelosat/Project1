@@ -96,7 +96,7 @@ public sealed class ResourcesComp : EntityComp
     internal override void Load(GameObject parent, SaveTag tag)
     {
         tag.LoadDefWrappers("Resources", this.Resources);
-        this.Resolve();
+        //this.Resolve();
     }
 
     internal override void PostMapLoad()

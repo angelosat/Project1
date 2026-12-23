@@ -371,16 +371,17 @@ public sealed class StaticMap : MapBase, ITooltippable
     }
     public void LoadThumbnails(string folderPath)
     {
-        var thumbFiles = new List<FileInfo>();
+        throw new UnreachableException();
+        //var thumbFiles = new List<FileInfo>();
 
-        int i = 0;
-        foreach (FileInfo thumbFile in thumbFiles)
-        {
-            using FileStream stream = new(thumbFile.FullName, FileMode.Open);
-            Texture2D tex = Texture2D.FromStream(Game1.Instance.GraphicsDevice, stream);
-            this.Thumbnails[i] = tex;
-            this.Thumb.Sprites[i++] = new Sprite(tex, new Rectangle[][] { new Rectangle[] { tex.Bounds } }, tex.Bounds.Center.ToVector());
-        }
+        //int i = 0;
+        //foreach (FileInfo thumbFile in thumbFiles)
+        //{
+        //    using FileStream stream = new(thumbFile.FullName, FileMode.Open);
+        //    Texture2D tex = Texture2D.FromStream(Game1.Instance.GraphicsDevice, stream);
+        //    this.Thumbnails[i] = tex;
+        //    this.Thumb.Sprites[i++] = new Sprite(tex, new Rectangle[][] { new Rectangle[] { tex.Bounds } }, tex.Bounds.Center.ToVector());
+        //}
     }
 
     public bool InitChunks(Action<string, float> callback = null)

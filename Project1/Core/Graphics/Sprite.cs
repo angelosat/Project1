@@ -15,15 +15,17 @@ namespace Project1.Core.Graphics
 {
     public class Sprite : Inspectable, IDisposable
     {
-        static public AtlasWithDepth Atlas = new("Entities");
+        static readonly public AtlasWithDepth Atlas = new("Entities");
 
         public Dictionary<string, Sprite> Overlays = new();
         static readonly string Path = "Graphics/Items/";
-        public string AssetPath => Path + this.Name;
+        //public string AssetName { get; private set; }
+        public string Name;// { get; private set; }
+        public string AssetPath => Path + this.Name;//this.AssetName;
         static readonly Dictionary<string, Sprite> Registry = new();
 
         public enum OrientationType { South, West, North, East };
-        public string Name;
+        //public string Name;
         public string OverlayName = "";
         Texture2D _Texture;
         public Texture2D Texture
@@ -111,43 +113,28 @@ namespace Project1.Core.Graphics
             Atlas.Initialize();
         }
         
-        public Sprite(Sprite toClone)
-        {
-            this.Texture = toClone.Texture;
-            this.SourceRects = toClone.SourceRects;
-            this.OriginGround = toClone.OriginGround;
-            this.Joint = toClone.Joint;
-            this.MouseMap = toClone.MouseMap;
-            this.Highlights = toClone.Highlights;
-            this.Name = toClone.Name;
-            this.Alpha = toClone.Alpha;
-            this.AtlasToken = toClone.AtlasToken;
-            this.ColorArray = toClone.ColorArray;
-            this.Tint = toClone.Tint;
-            this.Shininess = toClone.Shininess;
-            this.OverlayName = toClone.OverlayName;
-            this.Material = toClone.Material;
-            this.WhiteSpace = toClone.WhiteSpace;
-            this.OriginY = toClone.OriginY;
-            foreach (var ol in toClone.Overlays)
-                this.Overlays.Add(ol.Key, new Sprite(ol.Value));
-        }
-        public Sprite(Texture2D texture, Rectangle[][] sourcerect, Vector2 origin, MouseMap mousemap = null, Rectangle[][] highlights = null)
-        {
-            this.Highlights = highlights;
-            this.Name = texture.Name;
-            Registry[this.AssetPath] = this;
-
-            Texture = texture;
-            SourceRects = sourcerect;
-            Joint = OriginGround = origin;
-            if (mousemap != null)
-                MouseMap = mousemap;
-            else
-                MouseMap = new MouseMap(texture, sourcerect);
-            Alpha = 1;
-            ColorArray = CreateColorArray(this);
-        }
+        //public Sprite(Sprite toClone)
+        //{
+        //    this.Texture = toClone.Texture;
+        //    this.SourceRects = toClone.SourceRects;
+        //    this.OriginGround = toClone.OriginGround;
+        //    this.Joint = toClone.Joint;
+        //    this.MouseMap = toClone.MouseMap;
+        //    this.Highlights = toClone.Highlights;
+        //    this.Name = toClone.Name;
+        //    this.Alpha = toClone.Alpha;
+        //    this.AtlasToken = toClone.AtlasToken;
+        //    this.ColorArray = toClone.ColorArray;
+        //    this.Tint = toClone.Tint;
+        //    this.Shininess = toClone.Shininess;
+        //    this.OverlayName = toClone.OverlayName;
+        //    this.Material = toClone.Material;
+        //    this.WhiteSpace = toClone.WhiteSpace;
+        //    this.OriginY = toClone.OriginY;
+        //    foreach (var ol in toClone.Overlays)
+        //        this.Overlays.Add(ol.Key, new Sprite(ol.Value));
+        //}
+        
         public Sprite(string assetName) : this(assetName, Vector2.Zero) { }
         public Sprite(string assetName, string depthMap, Vector2 origin)
         {

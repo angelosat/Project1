@@ -29,6 +29,7 @@ public sealed class EntityCompCollection : Inspectable
     internal void Resolve()
     {
         foreach (var comp in this._innerList) comp.Resolve();
+        foreach (var comp in this._innerList) comp.PostResolve();
     }
     public T GetComponent<T>() where T : EntityComp
     {

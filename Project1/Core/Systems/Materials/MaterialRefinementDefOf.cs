@@ -18,7 +18,7 @@ namespace Project1.Core.Systems.Materials
         static public readonly MaterialRefinementDef Bag = new("Bag", null, MaterialTypeDefOf.Sediment, ItemContent.BagsGrayscale);
 
         static public readonly MaterialRefinementDef MeatRaw = new("MeatRaw", null, MaterialTypeDefOf.Flesh, ItemContent.OreGrayscale);
-        static public readonly MaterialRefinementDef FruitRaw = new("FruitRaw", null, MaterialTypeDefOf.Flesh, ItemContent.OreGrayscale);
+        static public readonly MaterialRefinementDef FruitRaw = new("FruitRaw", null, MaterialTypeDefOf.Flesh, ItemContent.BerriesFull);
 
 
         static public readonly MaterialRefinementDef Parchment = new("Parchment", null, MaterialTypeDefOf.Fiber, ItemContent.PageBlank);

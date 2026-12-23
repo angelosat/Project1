@@ -153,8 +153,8 @@ internal static class ToolSystem
 
     static internal Entity Create(GearProfileDef profile, params (BoneDef bone, MaterialDef)[] materialBindings)
     {
-        var item = ItemDefOf.Gear.Create();
-        item.Profile = profile;
+        var item = ItemDefOf.Gear.Create(profile);
+        //item.Profile = profile;
 
         item.SpriteComp.Body = profile.Role.Bones.Body.Clone();
         item.SpriteComp.BodyDef = profile.Role.Bones;
@@ -369,6 +369,7 @@ internal static class ToolSystem
     {
         var profile = (GearProfileDef)item.Profile;
         var role = profile.Role;
+        item.SpriteComp.BodyDef = role.Bones;
         role.Worker.InitIntrinsicStats(item);
         CalculateEnhancements(item.ToolComponent);
     }

@@ -94,13 +94,10 @@ public static class PlantSystem
     }
     static Entity CreateFruit(PlantSpeciesDef species)
     {
-        //var entity = ItemDefOf.Fruit.Create();
-        var entity = ItemDefOf.Ingredient.Create();
-        entity.Profile = MaterialRefinementDefOf.FruitRaw;
+        //var entity = ItemDefOf.Ingredient.Create();
+        //entity.Profile = MaterialRefinementDefOf.FruitRaw;
+        var entity = ItemDefOf.Ingredient.Create(MaterialRefinementDefOf.FruitRaw);
         entity.Body.Sprite = Sprite.Load(species.TextureFruit);
-        //entity.Profile = species;
-        //var comp = entity.GetComponent<ConsumableComponent>();
-        //comp.EffectsNew.Add(new EntityEffectWrapper(EffectDefOf.ModifyNeed, NeedDefOf.Hunger, Budget: 5, Rate: 0));
         entity.Name = $"{species.LabelReadable}";
         entity.SetMaterial(species.FruitMaterial);
         return entity;

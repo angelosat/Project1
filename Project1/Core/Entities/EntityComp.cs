@@ -99,6 +99,7 @@ public abstract class EntityComp : EventOwner
     internal virtual void OnKill() { }
     internal virtual void PostMapLoad() { }
     internal virtual void Resolve() { }
+    internal virtual void PostResolve() { }
 
     internal virtual IEnumerable<Control> GetTooltipControls() { yield break; }
 

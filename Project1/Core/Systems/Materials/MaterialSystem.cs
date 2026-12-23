@@ -62,9 +62,10 @@ public class MaterialSystem
 
     static public Entity Create(MaterialRefinementDef stage, MaterialDef defaultMaterial, Dictionary<BoneDef, MaterialDef> materialOverrides, int stackSize = -1)
     {
-        var item = ItemDefOf.Ingredient.Create(amount: stackSize);
-        item.Profile = stage;
-        item.Body.Sprite = stage.Sprite;
+        //var item = ItemDefOf.Ingredient.Create(amount: stackSize);
+        //item.Profile = stage;
+        var item = ItemDefOf.Ingredient.Create(stage, amount: stackSize);
+        //item.Body.Sprite = stage.Sprite;
         foreach (var bone in item.Body.GetAllBones())
             if (materialOverrides.TryGetValue(bone.Def, out var overridenMaterial))
                 bone.Material = overridenMaterial;
@@ -99,6 +100,9 @@ public class MaterialSystem
 
     internal static void PostLoad(EntityComp_Ingredient comp)
     {
-        comp.Owner.Name = DeriveName(comp.Owner);
+        var entity = comp.Owner;
+        entity.Name = DeriveName(entity);
+        //var profile = entity.Profile as MaterialRefinementDef;
+        //entity.Body.Sprite = profile.Sprite;
     }
 }

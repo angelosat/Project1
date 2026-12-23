@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- generic interactionlogic
 - migrate stockpile manager to static stockpilesystem
 - bones saving sprites by filename path
 - fix bug when actor departs town

@@ -153,7 +153,7 @@ public sealed class SpriteComp : EntityComp
     {
         var def = this.Owner.Def;
         this.Body = this.DefaultBody = def.Body.Clone();
-        if(this.BodyDef is not null)
+        if (this.BodyDef is not null)
             this.Body = this.DefaultBody = this.BodyDef.Body.Clone();
         this.Body.MakeChildOf(this.Owner);
         this.Body.Material = def.DefaultMaterial;
@@ -177,7 +177,7 @@ public sealed class SpriteComp : EntityComp
         Variation = 0;
         Orientation = 0;
     }
-    
+
     public override void SetMaterial(MaterialDef mat)
     {
         this.Materials[this.Body.Def] = mat;
@@ -366,8 +366,8 @@ public sealed class SpriteComp : EntityComp
         else
             this.BodyDef = this.Owner.Def.DefaultBoneStruct; // HACK
       
-        if (this.BodyDef is not null)
-            this.Body = this.BodyDef.Body.Clone();
+        //if (this.BodyDef is not null)
+        //    this.Body = this.BodyDef.Body.Clone();
         compTag.TryGetTag("Body", t =>
         {
             this.Body.Load(t);
@@ -392,8 +392,8 @@ public sealed class SpriteComp : EntityComp
     public override void Read(IDataReader r)
     {
         this.BodyDef = r.ReadDef<BoneStructureDef>();
-        if(this.BodyDef is not null)
-            this.Body = this.BodyDef.Body.Clone();
+        //if(this.BodyDef is not null)
+        //    this.Body = this.BodyDef.Body.Clone();
         this.Customization = new CharacterColors(r);
         this.Body.Read(r);
         r.ReadValuesWithInferredKeys(this.Animations, a => a.Def);

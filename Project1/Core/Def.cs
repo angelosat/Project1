@@ -14,7 +14,7 @@ public abstract class Def : Inspectable
     public override string LabelReadable => this._label;
     static readonly Dictionary<string, Def> Database = [];
     static public IEnumerable<Def> All => Database.Values;
-    public Def()
+    internal Def()
     {
 
     }
@@ -101,6 +101,8 @@ public abstract class Def : Inspectable
             return result;
         return null;
     }
+
+    public virtual void PostLoad() { }
     public override string ToString() => this.Name;
     public SaveTag Save(string name = "")
     {
@@ -142,4 +144,5 @@ public abstract class Def : Inspectable
             throw new InvalidOperationException(
                 $"Definition validation failed:\n{string.Join("\n", errors)}");
     }
+
 }

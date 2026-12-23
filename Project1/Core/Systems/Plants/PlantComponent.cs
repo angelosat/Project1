@@ -85,7 +85,8 @@ public sealed class PlantComponent : EntityComp<PlantComponent.Spec>
     {
         this.UpdateFruitTexture();
     }
-    internal override void Resolve()
+    //internal override void Resolve()
+    internal override void PostResolve()
     {
         var body = this.Owner.Body;
         body.ScaleFunc = () => .25f + .75f * this.GrowthBody.Percentage;

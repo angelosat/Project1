@@ -185,8 +185,8 @@ public partial class Bone : Inspectable, ISaveable, ISerializableNew<Bone>
 
         newnode.Orientations.Clear();
         foreach (var i in this.Orientations)
-            if(i is not null)
-                newnode.Orientations.Add(new Sprite(i));
+            if (i is not null)
+                newnode.Orientations.Add(i);// new Sprite(i));
         return newnode;
     }
     [InspectorHidden]
@@ -234,7 +234,7 @@ public partial class Bone : Inspectable, ISaveable, ISerializableNew<Bone>
         : this()
     {
         this.Def = type;
-        this.Sprite = sprite == null ? sprite : new Sprite(sprite);
+        this.Sprite = sprite;// == null ? sprite : new Sprite(sprite);
         this.ParentJoint = Vector2.Zero;
         this.Order = depth;
     }
@@ -780,7 +780,7 @@ public partial class Bone : Inspectable, ISaveable, ISerializableNew<Bone>
     {
         w.Write(this.Def);
         w.Write(this.Material?.Name ?? "");
-        w.Write(this.Sprite?.Name ?? "");
+        //w.Write(this.Sprite?.Name ?? "");
         foreach (var j in this.Joints.Values)
             j.Bone?.Write(w);
     }
@@ -793,7 +793,7 @@ public partial class Bone : Inspectable, ISaveable, ISerializableNew<Bone>
         if (r.ReadString() is string matName && !matName.IsNullEmptyOrWhiteSpace())
             this.Material = Core.Def.Get<MaterialDef>(matName);
 
-        this.Sprite = r.ReadString() is string spritename && !spritename.IsNullEmptyOrWhiteSpace() ? Sprite.LoadNew(spritename) : null;
+        //this.Sprite = r.ReadString() is string spritename && !spritename.IsNullEmptyOrWhiteSpace() ? Sprite.LoadNew(spritename) : null;
 
         foreach (var j in this.Joints.Values)
             j.Bone?.Read(r);
@@ -804,7 +804,7 @@ public partial class Bone : Inspectable, ISaveable, ISerializableNew<Bone>
     {
         var tag = new SaveTag(SaveTag.Types.Compound, name);
         this.Material?.Save(tag, "Material");
-        this.Sprite?.Save(tag, "Sprite");
+        //this.Sprite?.Save(tag, "Sprite");
         var tagjoints = new SaveTag(SaveTag.Types.Compound, "Joints");
         foreach (var joint in this.Joints)
         {
@@ -822,7 +822,7 @@ public partial class Bone : Inspectable, ISaveable, ISerializableNew<Bone>
     {
         //tag.TryGetTagValue<string>("Material", i => this.Material = Start_a_Town_.Def.GetDef<MaterialDef>(i));
         tag.TryLoadDefOld("Material", ref this.Material);
-        tag.TryGetTag("Sprite", t => this.Sprite = Sprite.Load(t));
+        //tag.TryGetTag("Sprite", t => this.Sprite = Sprite.Load(t));
         tag.TryGetTag("Joints", t =>
         {
             foreach (var j in this.Joints)

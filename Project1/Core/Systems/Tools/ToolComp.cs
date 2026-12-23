@@ -13,6 +13,7 @@ using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System.Collections.Generic;
 using System.Linq;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Project1.Core.Systems.Tools;
 
@@ -130,15 +131,23 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
         this.Owner.TrackingStats.GetOrCreateStat(TrackingStatDefOf.TotalDamage).Value += damageContext;
     }
 
-    internal override void PostLoad()
-    {
-        ToolSystem.PostLoad(this.Owner);
-    }
 
     internal override void PostMapLoad()
     {
         ToolSystem.BakeStats(this.Owner);
         this.RefreshStats();
+    }
+    internal override void PostResolve()
+    {
+        ToolSystem.PostLoad(this.Owner);
+        var profile = (GearProfileDef)this.Owner.Profile;
+        this.Owner.SpriteComp.Body = profile.Role.Bones.Body.Clone();
+        foreach(var (bonedef, sprite) in profile.BoneSprites)
+        {
+            var bone = this.Owner.Body.FindBone(bonedef);
+            bone.SetSprite(sprite);
+        }
+
     }
 
     internal override void SaveExtra(SaveTag tag)
@@ -238,6 +247,8 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
     public override EntityCompDef CompDef => EntityCompDefOf.Tool;
 
     public override string Name { get; } = "Tool";
+
+  
 
     public new class Spec : Spec<SpriteComp>
     {

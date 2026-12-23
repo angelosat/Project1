@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
 using System.Windows.Forms;
+using Size = System.Drawing.Size;
 
 namespace Project1.Framework.UI;
 
@@ -13,7 +14,7 @@ public class ScrollableBoxNewNewNew : GroupBox
     public readonly GroupBox Client;
     public bool Autoscroll;
     public IconButton ButtonSnapToBottom;
-    public override Rectangle ClientSize => this.Viewport.ClientSize;
+    public override Size ClientSize => this.Viewport.ClientSize;
     readonly ScrollModes Mode;
     public override Control SetOpacity(float value, bool children, params Control[] exclude)
     {
@@ -199,7 +200,7 @@ public class ScrollableBoxNewNewNew : GroupBox
             var areaheight = client.Height - 2 * DefaultWidth;
             this.Up = new IconButton(Icon.ArrowUp) { BackgroundTexture = UIManager.Icon16Background, LeftClickAction = StepUp };
             this.Thumb = new PictureBox(Vector2.Zero, UIManager.DefaultVScrollbarSprite, new Rectangle(0, 16, 16, 16), Alignment.Horizontal.Left, Alignment.Vertical.Top);
-            this.Area = new GroupBox() { Name ="scrollbar area", MouseThrough = false, AutoSize = false, Size = new Rectangle(0, 0, this.Width, areaheight), Location = this.Up.BottomLeft };
+            this.Area = new GroupBox() { Name ="scrollbar area", MouseThrough = false, AutoSize = false, Size = new(this.Width, areaheight), Location = this.Up.BottomLeft };
             this.Area.AddControls(this.Thumb);
             this.Down = new IconButton(Icon.ArrowDown) { BackgroundTexture = UIManager.Icon16Background, Location = this.Area.BottomLeft, LeftClickAction = StepDown };
             this.AddControls(this.Up, this.Down, this.Area);
@@ -286,8 +287,8 @@ public class ScrollableBoxNewNewNew : GroupBox
             var height = (int)(this.Area.Height * percentage);
             if (this.Thumb.Height == height)
                 return;
-            var newSize = new Rectangle(0, 0, DefaultWidth, height);
-            this.Thumb.Size = newSize;
+            //var newSize = new Rectangle(0, 0, DefaultWidth, height);
+            this.Thumb.Size = new(DefaultWidth, height);
             this.Thumb.Invalidate();
         }
 
@@ -318,7 +319,7 @@ public class ScrollableBoxNewNewNew : GroupBox
             var arealength = client.Width - 2 * DefaultHeight;
             this.BtnLeft = new IconButton(Icon.ArrowLeft) { BackgroundTexture = UIManager.Icon16Background, LeftClickAction = StepUp };
             this.Thumb = new PictureBox(Vector2.Zero, UIManager.DefaultVScrollbarSprite, new Rectangle(0, 16, 16, 16), Alignment.Horizontal.Left, Alignment.Vertical.Top);
-            this.Area = new GroupBox() { MouseThrough = false, AutoSize = false, Size = new Rectangle(0, 0, arealength, this.Height), Location = this.BtnLeft.TopRight };
+            this.Area = new GroupBox() { MouseThrough = false, AutoSize = false, Size = new(arealength, this.Height), Location = this.BtnLeft.TopRight };
             this.Area.AddControls(this.Thumb);
             this.BtnRight = new IconButton(Icon.ArrowRight) { BackgroundTexture = UIManager.Icon16Background, Location = this.Area.TopRight, LeftClickAction = StepDown };
             this.AddControls(this.BtnLeft, this.BtnRight, this.Area);
@@ -392,8 +393,8 @@ public class ScrollableBoxNewNewNew : GroupBox
             var w = (int)(this.Area.Width * percentage);
             if (this.Thumb.Width == w)
                 return;
-            var newSize = new Rectangle(0, 0, w, DefaultHeight);
-            this.Thumb.Size = newSize;
+            //var newSize = new Rectangle(0, 0, w, DefaultHeight);
+            this.Thumb.Size = new(w, DefaultHeight);
             this.Thumb.Invalidate();
         }
 

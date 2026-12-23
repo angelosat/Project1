@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Size = System.Drawing.Size;
 
 namespace Project1.Framework.UI
 {
@@ -161,6 +162,23 @@ namespace Project1.Framework.UI
             sb.Draw(SpriteSheet, new Rectangle(11, 11, width - 22, height - 22), Center, color, 0, new Vector2(0, 0), SpriteEffects.None, 0.01f);
         }
 
+        public void Draw(SpriteBatch sb, Size bounds, Color color, SpriteEffects sprFx = SpriteEffects.None)
+        {
+            sb.Draw(SpriteSheet, new Vector2(0), TopLeft, color, 0, new Vector2(0, 0), 1, sprFx, 0);//.01f);
+            sb.Draw(SpriteSheet, new Vector2(bounds.Width - TopRight.Width, 0), TopRight, color, 0, new Vector2(0, 0), 1, sprFx, 0);// 0.01f);
+            sb.Draw(SpriteSheet, new Vector2(0, bounds.Height - BottomLeft.Height), BottomLeft, color, 0, new Vector2(0, 0), 1, sprFx, 0);// 0.01f);
+            sb.Draw(SpriteSheet, new Vector2(bounds.Width - BottomRight.Height, bounds.Height - BottomLeft.Height), BottomRight, color, 0, new Vector2(0, 0), 1, sprFx, 0);// 0.01f);
+
+            //top, left, right, bottom
+            sb.Draw(SpriteSheet, new Rectangle(Left.Width, 0, bounds.Width - Left.Width - Right.Width, Top.Height), Top, color, 0, new Vector2(0, 0), sprFx, 0);// 0.01f);
+            sb.Draw(SpriteSheet, new Rectangle(0, Top.Height, Left.Width, bounds.Height - Top.Height - Bottom.Height), Left, color, 0, new Vector2(0, 0), sprFx, 0);// 0.01f);
+            sb.Draw(SpriteSheet, new Rectangle(bounds.Width - Right.Width, Top.Height, Right.Width, bounds.Height - Top.Height - Bottom.Height), Right, color, 0, new Vector2(0, 0), sprFx, 0);// 0.01f);
+            sb.Draw(SpriteSheet, new Rectangle(Left.Width, bounds.Height - Bottom.Height, bounds.Width - Left.Width - Right.Width, Bottom.Height), Bottom, color, 0, new Vector2(0, 0), sprFx, 0);// 0.01f);
+
+            //center
+            sb.Draw(SpriteSheet, new Rectangle(Left.Width, Top.Height, bounds.Width - Left.Width - Right.Width, bounds.Height - Top.Height - Bottom.Height), Center, color, 0, new Vector2(0, 0), sprFx, 0);// 0.01f);
+        }
+
         public void Draw(SpriteBatch sb, Rectangle bounds, Color color, SpriteEffects sprFx = SpriteEffects.None)
         {
             sb.Draw(SpriteSheet, new Vector2(bounds.X, bounds.Y), TopLeft, color, 0, new Vector2(0, 0), 1, sprFx, 0);//.01f);
@@ -214,6 +232,25 @@ namespace Project1.Framework.UI
 
             //center
             sb.Draw(SpriteSheet, new Rectangle(bounds.X + Left.Width, bounds.Y + Top.Height, bounds.Width - Left.Width - Right.Width, bounds.Height - Top.Height - Bottom.Height), Center, color, 0, new Vector2(0, 0), SpriteEffects.None, 0.01f);
+        }
+
+        public void Draw(SpriteBatch sb, Size bounds, Color tint, float opacity)
+        {
+            Color color = Color.Lerp(Color.Transparent, Color.Lerp(Color, tint, 0.1f), opacity);
+
+            sb.Draw(SpriteSheet, new Vector2(0, 0), TopLeft, color, 0, new Vector2(0, 0), 1, SpriteEffects.None, 0.01f);
+            sb.Draw(SpriteSheet, new Vector2(bounds.Width - TopRight.Width, 0), TopRight, color, 0, new Vector2(0, 0), 1, SpriteEffects.None, 0.01f);
+            sb.Draw(SpriteSheet, new Vector2(0, 0 + bounds.Height - BottomLeft.Height), BottomLeft, color, 0, new Vector2(0, 0), 1, SpriteEffects.None, 0.01f);
+            sb.Draw(SpriteSheet, new Vector2(bounds.Width - BottomRight.Height, bounds.Height - BottomLeft.Height), BottomRight, color, 0, new Vector2(0, 0), 1, SpriteEffects.None, 0.01f);
+
+            //top, left, right, bottom
+            sb.Draw(SpriteSheet, new Rectangle(Left.Width, 0, bounds.Width - Left.Width - Right.Width, Top.Height), Top, color, 0, new Vector2(0, 0), SpriteEffects.None, 0.01f);
+            sb.Draw(SpriteSheet, new Rectangle(0, Top.Height, Left.Width, bounds.Height - Top.Height - Bottom.Height), Left, color, 0, new Vector2(0, 0), SpriteEffects.None, 0.01f);
+            sb.Draw(SpriteSheet, new Rectangle(bounds.Width - Right.Width, Top.Height, Right.Width, bounds.Height - Top.Height - Bottom.Height), Right, color, 0, new Vector2(0, 0), SpriteEffects.None, 0.01f);
+            sb.Draw(SpriteSheet, new Rectangle(Left.Width, bounds.Height - Bottom.Height, bounds.Width - Left.Width - Right.Width, Bottom.Height), Bottom, color, 0, new Vector2(0, 0), SpriteEffects.None, 0.01f);
+
+            //center
+            sb.Draw(SpriteSheet, new Rectangle(Left.Width, Top.Height, bounds.Width - Left.Width - Right.Width, bounds.Height - Top.Height - Bottom.Height), Center, color, 0, new Vector2(0, 0), SpriteEffects.None, 0.01f);
         }
     }
 }

@@ -37,7 +37,7 @@ public sealed class Client : NetEndpoint
     public override ulong CurrentTick { get => this._tick; }// set => this._tick = value; }// this.ClientClock.TotalMilliseconds;
     public ulong TickTarget;
     private ConsoleBoxAsync _Console;
-    public override ConsoleBoxAsync ConsoleBox => this._Console ??= new ConsoleBoxAsync(new Rectangle(0, 0, 400, 400)) { FadeText = false }; //new Rectangle(0, 0, 800, 600)
+    public override ConsoleBoxAsync ConsoleBox => this._Console ??= new ConsoleBoxAsync(new(400, 400)) { FadeText = false }; //new Rectangle(0, 0, 800, 600)
 
     public ConsoleBoxAsync GetConsole()
     {

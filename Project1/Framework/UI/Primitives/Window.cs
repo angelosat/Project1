@@ -71,9 +71,18 @@ public class Window : Control
     public Label Label_Title;
     public Control Client;
     protected IconButton CloseButton;
+    //protected override void OnClientSizeChanged()
+    //{
+    //    this.Size = new(this.ClientSize.Width + 2 * UIManager.BorderPx, this.ClientSize.Height + 2 * UIManager.BorderPx + (int)UIManager.Font.MeasureString(this.Title).Y);
+    //    base.OnClientSizeChanged();
+    //}
     protected override void OnClientSizeChanged()
     {
-        this.Size = new Rectangle(0, 0, this.ClientSize.Width + 2 * UIManager.BorderPx, this.ClientSize.Height + 2 * UIManager.BorderPx + (int)UIManager.Font.MeasureString(this.Title).Y);
+        int titleBarHeight = (int)UIManager.Font.MeasureString(this.Title).Y;
+
+        this.Width = this.ClientSize.Width + 2 * UIManager.BorderPx;
+        this.Height = this.ClientSize.Height + 2 * UIManager.BorderPx + titleBarHeight;
+
         base.OnClientSizeChanged();
     }
     protected virtual void OnClosed()
@@ -216,7 +225,7 @@ public class Window : Control
 
     public void SizeToControl(Control control)
     {
-        this.Size = new Rectangle(0, 0, control.Width + 2 * UIManager.BorderPx, control.Height + 2 * UIManager.BorderPx + (int)UIManager.Font.MeasureString(this.Title).Y);
+        this.Size = new(control.Width + 2 * UIManager.BorderPx, control.Height + 2 * UIManager.BorderPx + (int)UIManager.Font.MeasureString(this.Title).Y);
     }
     public void OnTitleChanged()
     {
@@ -286,7 +295,7 @@ public class Window : Control
         this.MouseOffset = UIManager.MouseScaled - this.ScreenLocation;
     }
 
-    public override Rectangle GetPreferredClientSize()
+    public override System.Drawing.Size GetPreferredSize()
     {
         int width = 0;
         int height = 0;
@@ -295,7 +304,8 @@ public class Window : Control
             width = System.Math.Max(width, (int)control.TopLeft.X + control.Width - (int)control.Origin.X);
             height = System.Math.Max(height, (int)control.TopLeft.Y + control.Height - (int)control.Origin.Y);
         }
-        return new Rectangle(0, 0, width, height + 2); //monogame hack
+        //return new Rectangle(0, 0, width, height + 2); //monogame hack
+        return new System.Drawing.Size(width, height + 2);//monogame hack
     }
     public void AlignToMouse(Vector2 loc)
     {

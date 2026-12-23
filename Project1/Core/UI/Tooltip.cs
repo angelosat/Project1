@@ -55,17 +55,23 @@ public class Tooltip : Control
 
     public override void OnPaint(SpriteBatch sb)
     {
-        BackgroundStyle.Tooltip.Draw(sb, Size, Color, 1);
+        BackgroundStyle.Tooltip.Draw(sb, this.Size, this.Color, 1);
     }
     
     public override void Draw(SpriteBatch sb)
     {
         base.Draw(sb, this.BoundsScreen);
     }
-
     protected override void OnClientSizeChanged()
     {
-        Size = new Rectangle(0, 0, ClientSize.Width + 2 * UIManager.BorderPx, ClientSize.Height + 2 * UIManager.BorderPx);
+        this.Width = this.ClientSize.Width + 2 * UIManager.BorderPx;
+        this.Height = this.ClientSize.Height + 2 * UIManager.BorderPx;
+
         base.OnClientSizeChanged();
     }
+    //protected override void OnClientSizeChanged()
+    //{
+    //    Size = new(this.ClientSize.Width + 2 * UIManager.BorderPx, this.ClientSize.Height + 2 * UIManager.BorderPx);
+    //    base.OnClientSizeChanged();
+    //}
 }

@@ -36,10 +36,10 @@ namespace Project1.Framework.UI
 
             var label = new Label(new Vector2(0), StringHelper.Wrap(text, width));
             this.Panel_Text.Controls.Add(label);
-            this.Panel_Text.ClientSize = new Rectangle(0, 0, width, System.Math.Max(label.Height, UIManager.SlotSprite.Height));
+            this.Panel_Text.ClientSize = new(width, System.Math.Max(label.Height, UIManager.SlotSprite.Height));
 
             this.Panel_Buttons = new Panel(new Vector2(0, this.Panel_Text.Bottom));
-            this.Panel_Buttons.ClientSize = new Rectangle(0, 0, this.Panel_Text.ClientSize.Width, BackgroundStyle.ButtonMedium.Left.Height);
+            this.Panel_Buttons.ClientSize = new(this.Panel_Text.ClientSize.Width, BackgroundStyle.ButtonMedium.Left.Height);
 
             var btn = new ButtonFinal(b1text, this.Panel_Buttons.ClientSize.Width) { LeftClickAction = b1action };
 
@@ -61,10 +61,10 @@ namespace Project1.Framework.UI
 
             var label = new Label(new Vector2(0), StringHelper.Wrap(text, width));
             this.Panel_Text.Controls.Add(label);
-            this.Panel_Text.ClientSize = new Rectangle(0, 0, width, System.Math.Max(label.Height, UIManager.SlotSprite.Height));
+            this.Panel_Text.ClientSize = new(width, System.Math.Max(label.Height, UIManager.SlotSprite.Height));
 
             this.Panel_Buttons = new Panel(new Vector2(0, this.Panel_Text.Bottom)) { AutoSize = true };
-            this.Panel_Buttons.ClientSize = new Rectangle(0, 0, this.Panel_Text.ClientSize.Width, Button.DefaultHeight);
+            this.Panel_Buttons.ClientSize = new(this.Panel_Text.ClientSize.Width, Button.DefaultHeight);
 
             //var Yes = new ButtonFinal(Vector2.Zero, width / 2, "Yes") { LeftClickAction = () => { this.Hide(); if (yesAction != null) yesAction(); } };
             //var No = new ButtonFinal(new Vector2(Yes.Right, 0), width / 2, "No") { LeftClickAction = () => { this.Hide(); if (noAction != null) noAction(); } };

@@ -92,7 +92,9 @@ class FloatingTextEx : GroupBox
         float scaleFactor = (float)Math.Sin(p * Math.PI) * 5;
         float scale = 1 + scaleFactor;
         var color = this.Color * Opacity;
-        var center = this.Size.Center.ToVector();
+        var center = new Vector2(this.Size.Width, this.Size.Height) / 2f;
+        //var center = this.Size.Center.ToVector();
+        
         foreach (var s in this.Controls)
         {
             var origin = center - s.Location;

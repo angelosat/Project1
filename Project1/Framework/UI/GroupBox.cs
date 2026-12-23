@@ -24,7 +24,7 @@ namespace Project1.Framework.UI
         {
             this.Name = name;
             this.AutoSize = false;
-            this.Size = new Rectangle(0, 0, width, height);
+            this.Size = new(width, height);
         }
         internal override void OnControlAdded(Control control)
         {

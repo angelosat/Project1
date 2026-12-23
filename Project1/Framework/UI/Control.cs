@@ -12,7 +12,7 @@ using Project1.Framework.Helpers;
 using Project1.Framework.Input;
 using System;
 using System.Collections.Generic;
-//using System.Drawing;
+using Size = System.Drawing.Size;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -21,7 +21,8 @@ namespace Project1.Framework.UI;
 public abstract class Control : Element, IDisposable, ITooltippable, IInputEventHandler, IBounded, IBoundedCollection
 {
     public Color? TooltipColor => null;
-
+    public Size MinimumSize { get; set; }
+    public Size MaximumSize { get; set; }
     /// <summary>
     /// Gets the location of the control relative to the parent window.
     /// </summary>
@@ -51,7 +52,6 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
             this.OnParentChanged();
         }
     }
-    internal Point MinimumSize, MaximumSize;
     internal bool ContainsMouse()
     {
         return this.BoundsScreen.Intersects(UIManager.MouseRect);
@@ -855,8 +855,26 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     //}
     public Vector2 ClientLocation = Vector2.Zero;
 
-    protected Rectangle _clientSize;
-    public virtual Rectangle ClientSize
+    //protected Rectangle _clientSize;
+    //public virtual Rectangle ClientSize
+    //{
+    //    get => this._clientSize;
+    //    set
+    //    {
+    //        this._clientSize = value;
+
+    //        if (this.AutoSize)
+    //        {
+    //            this.Width = this.ClientSize.Width + (this._BackgroundStyle != null ? 2 * this._BackgroundStyle.Padding : 0);
+    //            this.Height = this.ClientSize.Height + (this._BackgroundStyle != null ? 2 * this._BackgroundStyle.Padding : 0);
+    //        }
+    //        this.Invalidate();
+    //        this.OnClientSizeChanged();
+    //    }
+    //}
+    protected Size _clientSize;
+
+    public virtual Size ClientSize
     {
         get => this._clientSize;
         set
@@ -865,18 +883,22 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
 
             if (this.AutoSize)
             {
-                this.Width = this.ClientSize.Width + (this._BackgroundStyle != null ? 2 * this._BackgroundStyle.Padding : 0);
-                this.Height = this.ClientSize.Height + (this._BackgroundStyle != null ? 2 * this._BackgroundStyle.Padding : 0);
+                int padding = this._BackgroundStyle?.Padding ?? 0;
+                this.Width = value.Width + 2 * padding;
+                this.Height = value.Height + 2 * padding;
             }
+
             this.Invalidate();
             this.OnClientSizeChanged();
         }
     }
-    public virtual Vector2 ClientDimensions
-    {
-        get => new Vector2(this.ClientSize.Width, this.ClientSize.Height);
-        set => this.ClientSize = new Rectangle(0, 0, (int)value.X, (int)value.Y);
-    }
+    public virtual Rectangle ClientRectangle =>
+        new(0, 0, this.ClientSize.Width, this.ClientSize.Height);
+    //public virtual Vector2 ClientDimensions
+    //{
+    //    get => new Vector2(this.ClientSize.Width, this.ClientSize.Height);
+    //    set => this.ClientSize = new Rectangle(0, 0, (int)value.X, (int)value.Y);
+    //}
 
     //public Vector2 ClientLocation
     //{
@@ -905,19 +927,33 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     //    get => new Vector2(this.ClientSize.Width, this.ClientSize.Height);
     //    set => this.ClientSize = new Rectangle(this._clientSize.X, this._clientSize.Y, (int)value.X, (int)value.Y);
     //}
-
-    public virtual Rectangle Size
+    public virtual Size Size
     {
-        get => new Rectangle(0, 0, this.Width, this.Height);
+        get => new(this.Width, this.Height);
         set
         {
             this.Width = value.Width;
             this.Height = value.Height;
-            var border = this.BackgroundStyle != null ? this.BackgroundStyle.Padding : 0;
-            this._clientSize.Width = this.Width - 2 * border;
-            this._clientSize.Height = this.Height - 2 * border;
+
+            int padding = this.BackgroundStyle?.Padding ?? 0;
+            this.ClientSize = new Size(
+                this.Width - 2 * padding,
+                this.Height - 2 * padding);
         }
     }
+    //public virtual Rectangle Size
+    //{
+    //    get => new Rectangle(0, 0, this.Width, this.Height);
+    //    set
+    //    {
+    //        this.Width = value.Width;
+    //        this.Height = value.Height;
+    //        var border = this.BackgroundStyle != null ? this.BackgroundStyle.Padding : 0;
+    //        this._clientSize.Width = this.Width - 2 * border;
+    //        this._clientSize.Height = this.Height - 2 * border;
+    //    }
+    //}
+
     internal void ConformToControls()
     {
         this.Conform(this.Controls.ToArray());
@@ -935,7 +971,7 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
             union = Rectangle.Union(union, rects.Dequeue().BoundsLocal);
         }
 
-        this.ClientSize = union;
+        this.ClientSize = new Size(union.Width, union.Height);
     }
 
     public virtual bool AutoSize { get; set; }
@@ -981,21 +1017,40 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
 
     public Vector2 Origin = new Vector2(0);
 
+    //internal void ApplyAutoSize()
+    //{
+    //    this.ClientSize = this.GetPreferredSize();
+    //}
     internal void ApplyAutoSize()
     {
-        this.ClientSize = this.GetPreferredClientSize();
+        this.ClientSize = this.GetPreferredSize();
     }
-    public virtual Rectangle GetPreferredClientSize()
+    //public virtual Size GetPreferredSize()
+    //{
+    //    int width = 0, height = 0;
+    //    foreach (var control in this.Controls)
+    //    {
+    //        width = System.Math.Max(width, (int)control.TopLeft.X + control.Width - (int)control.Origin.X);
+    //        height = System.Math.Max(height, (int)control.TopLeft.Y + control.Height - (int)control.Origin.Y);
+    //    }
+    //    //return new Rectangle(this._clientSize.X, this._clientSize.Y, width, height);
+    //    return new Size(width, height);
+    //}
+    public virtual Size GetPreferredSize()
     {
         int width = 0, height = 0;
+
         foreach (var control in this.Controls)
         {
-            width = System.Math.Max(width, (int)control.TopLeft.X + control.Width - (int)control.Origin.X);
-            height = System.Math.Max(height, (int)control.TopLeft.Y + control.Height - (int)control.Origin.Y);
-        }
-        return new Rectangle(this._clientSize.X, this._clientSize.Y, width, height);
-    }
+            width = Math.Max(width,
+                (int)control.TopLeft.X + control.Width - (int)control.Origin.X);
 
+            height = Math.Max(height,
+                (int)control.TopLeft.Y + control.Height - (int)control.Origin.Y);
+        }
+
+        return new Size(width, height);
+    }
     public virtual void OnBeforeDraw(SpriteBatch sb, Rectangle viewport) { }
     public virtual void OnAfterDraw(SpriteBatch sb, Rectangle viewport) { }
     public virtual void OnHitTestPass()

@@ -41,11 +41,12 @@ namespace Project1.Framework.UI
         {
             var modeFactor = new IntVec2((mode & ScrollModes.Vertical) == ScrollModes.Vertical ? 1 : 0, (mode & ScrollModes.Horizontal) == ScrollModes.Horizontal ? 1 : 0);
             var buttonSize = 16;
-            this.Client = new GroupBox() { Size = new Rectangle(0, 0, viewportBounds.Width - buttonSize * modeFactor.X, viewportBounds.Height - buttonSize * modeFactor.Y) };
+            this.Client = new GroupBox() { Size = new(viewportBounds.Width - buttonSize * modeFactor.X, viewportBounds.Height - buttonSize * modeFactor.Y) };
             this.Client.AutoSize = false;
             this.VScroll = new ScrollbarV(new Vector2(this.Client.Width, 0), this.Client.Height, this.Client);
             this.HScroll = new ScrollbarH(new Vector2(0, this.Client.Height), this.Client.Width, this.Client);
-            this.Size = new Rectangle(viewportBounds.X, viewportBounds.Y, viewportBounds.Width, viewportBounds.Height);
+            //this.Size = new Rectangle(viewportBounds.X, viewportBounds.Y, viewportBounds.Width, viewportBounds.Height);
+            this.Size = new(viewportBounds.Width, viewportBounds.Height);
             this.Controls.Add(this.Client);
         }
 
@@ -79,7 +80,7 @@ namespace Project1.Framework.UI
         }
         public virtual void Remeasure()
         {
-            var clientDesiredSize = this.Client.GetPreferredClientSize();
+            var clientDesiredSize = this.Client.GetPreferredSize();
             var prefw = clientDesiredSize.Width;
             if (this.Width < prefw)
             {
@@ -109,7 +110,7 @@ namespace Project1.Framework.UI
         }
         protected virtual void UpdateScrollbars()
         {
-            var prefsize = this.Client.GetPreferredClientSize();
+            var prefsize = this.Client.GetPreferredSize();
             var prefw = prefsize.Width;
             if (this.Client.Width < prefw)
             {

@@ -33,7 +33,7 @@ namespace Project1.Framework.UI
             this.Width = DefaultWidth;
             this.Up = new IconButton(Icon.ArrowUp) { BackgroundTexture = UIManager.Icon16Background, LeftClickAction = StepUp };
             this.Thumb = new PictureBox(Vector2.Zero, UIManager.DefaultVScrollbarSprite, new Rectangle(0, 16, 16, 16), Alignment.Horizontal.Left, Alignment.Vertical.Top);
-            this.Area = new GroupBox() { MouseThrough = false, AutoSize = false, Size = new Rectangle(0, 0, this.Width, areaheight), Location = this.Up.BottomLeft };
+            this.Area = new GroupBox() { MouseThrough = false, AutoSize = false, Size = new(this.Width, areaheight), Location = this.Up.BottomLeft };
             this.Area.AddControls(this.Thumb);
             this.Down = new IconButton(Icon.ArrowDown) { BackgroundTexture = UIManager.Icon16Background, Location = this.Area.BottomLeft, LeftClickAction = StepDown };
             this.AddControls(this.Up, this.Down, this.Area);
@@ -98,8 +98,7 @@ namespace Project1.Framework.UI
         {
             if (this.Thumb.Height == height)
                 return;
-            var newSize = new Rectangle(0, 0, DefaultWidth, height);
-            this.Thumb.Size = newSize;
+            this.Thumb.Size = new(DefaultWidth, height);
             this.Thumb.Invalidate();
         }
 

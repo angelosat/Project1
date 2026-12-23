@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
+using Size = System.Drawing.Size;
 
 namespace Project1.Framework.UI
 {
@@ -10,7 +11,7 @@ namespace Project1.Framework.UI
         readonly ScrollbarV VScroll;
         readonly ScrollbarH HScroll;
         public GroupBox Client;
-        public override Rectangle ClientSize => this.Client.ClientSize;
+        public override Size ClientSize => this.Client.ClientSize;
         ScrollModes Mode;
         public override Control SetOpacity(float value, bool children, params Control[] exclude)
         {
@@ -63,7 +64,7 @@ namespace Project1.Framework.UI
 
         protected virtual void UpdateScrollbars()
         {
-            var prefsize = this.Client.GetPreferredClientSize();
+            var prefsize = this.Client.GetPreferredSize();
             var prefw = prefsize.Width;
             if ((this.Mode & ScrollModes.Horizontal) == ScrollModes.Horizontal && this.Client.Width < prefw)
             {

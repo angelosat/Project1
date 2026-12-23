@@ -45,7 +45,7 @@ public class Server : NetEndpoint
     {
         get
         {
-            this._Console ??= new ConsoleBoxAsync(new Rectangle(0, 0, 800, 500)) { FadeText = false };
+            this._Console ??= new ConsoleBoxAsync(new(800, 500)) { FadeText = false };
             return this._Console;
         }
     }

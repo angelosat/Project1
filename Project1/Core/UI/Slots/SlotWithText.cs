@@ -22,7 +22,7 @@ namespace Project1.Core.UI.Slots
         public SlotWithText(Vector2 location)
             : base(location)
         {
-            this.Size = new Rectangle(0, 0, 50, Slot.DefaultHeight);
+            this.Size = new(50, Slot.DefaultHeight);
             AutoSize = true;
             Slot = new Slot();
             SlotText = new Label();

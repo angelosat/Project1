@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Size = System.Drawing.Size;
 
 namespace Project1.Framework.UI
 {
@@ -12,7 +13,7 @@ namespace Project1.Framework.UI
         }
         public static readonly BackgroundStyle DefaultStyle = BackgroundStyle.Window;
         public override Color Tint { get => UIManager.TintSecondary; set => base.Tint = value; }
-        public override Rectangle ContainerSize => this.ClientSize;
+        //public override Rectangle ContainerSize => this.ClientSize;
         public static Color DefaultColor = Color.DarkSlateGray;// Color.Black; //Color.DarkSlateGray;// 
         public Rectangle GetClientSize()
         {
@@ -24,7 +25,7 @@ namespace Project1.Framework.UI
             set
             {
                 base.Dimensions = value;
-                this.ClientSize = new Rectangle(0, 0, this.Width - 2 * UIManager.BorderPx, this.Height - 2 * UIManager.BorderPx);
+                this.ClientSize = new Size(this.Width - 2 * UIManager.BorderPx, this.Height - 2 * UIManager.BorderPx);
             }
         }
         public override int Padding => this.BackgroundStyle.Padding;
@@ -38,7 +39,7 @@ namespace Project1.Framework.UI
             : base(location, size)
         {
             this.ClientLocation = new Vector2(UIManager.BorderPx);
-            this.ClientSize = new Rectangle(0, 0, this.Width - 2 * UIManager.BorderPx, this.Height - 2 * UIManager.BorderPx);
+            this.ClientSize = new Size(this.Width - 2 * UIManager.BorderPx, this.Height - 2 * UIManager.BorderPx);
             this.BackgroundStyle = DefaultStyle;
             //this.Color = DefaultColor;
         }
@@ -50,7 +51,7 @@ namespace Project1.Framework.UI
             : base(new Vector2(rect.X, rect.Y), new Vector2(rect.Width, rect.Height))
         {
             this.ClientLocation = new Vector2(UIManager.BorderPx);
-            this.ClientSize = new Rectangle(0, 0, this.Width - 2 * UIManager.BorderPx, this.Height - 2 * UIManager.BorderPx);
+            this.ClientSize = new Size(this.Width - 2 * UIManager.BorderPx, this.Height - 2 * UIManager.BorderPx);
             this.BackgroundStyle = DefaultStyle;
             this.Width = rect.Width;
             this.Height = rect.Height;
@@ -97,31 +98,26 @@ namespace Project1.Framework.UI
             return totalLength - 2 * UIManager.BorderPx;
         }
 
-        public override Rectangle ClientSize
-        {
-            get => base.ClientSize;
-            set => base.ClientSize = value;
-        }
-        public Panel SetClientDimensions(Rectangle clientSize)
-        {
-            this.ClientSize = clientSize;
-            this.Width = this.ClientSize.Width + 2 * this.BackgroundStyle.Padding;
-            this.Height = this.ClientSize.Height + 2 * this.BackgroundStyle.Padding;
-            return this;
-        }
-        public Panel SetClientDimensions(Vector2 clientDimensions)
-        {
-            this.ClientSize = new Rectangle(0, 0, (int)clientDimensions.X, (int)clientDimensions.Y);
-            this.Width = this.ClientSize.Width + 2 * this.BackgroundStyle.Padding;
-            this.Height = this.ClientSize.Height + 2 * this.BackgroundStyle.Padding;
-            return this;
-        }
-        public Panel SetClientDimensions(int w, int h)
-        {
-            this.ClientSize = new Rectangle(0, 0, w, h);
-            this.Width = this.ClientSize.Width + 2 * this.BackgroundStyle.Padding;
-            this.Height = this.ClientSize.Height + 2 * this.BackgroundStyle.Padding;
-            return this;
-        }
+        //public Panel SetClientDimensions(Rectangle clientSize)
+        //{
+        //    this.ClientSize = clientSize;
+        //    this.Width = this.ClientSize.Width + 2 * this.BackgroundStyle.Padding;
+        //    this.Height = this.ClientSize.Height + 2 * this.BackgroundStyle.Padding;
+        //    return this;
+        //}
+        //public Panel SetClientDimensions(Vector2 clientDimensions)
+        //{
+        //    this.ClientSize = new Rectangle(0, 0, (int)clientDimensions.X, (int)clientDimensions.Y);
+        //    this.Width = this.ClientSize.Width + 2 * this.BackgroundStyle.Padding;
+        //    this.Height = this.ClientSize.Height + 2 * this.BackgroundStyle.Padding;
+        //    return this;
+        //}
+        //public Panel SetClientDimensions(int w, int h)
+        //{
+        //    this.ClientSize = new Rectangle(0, 0, w, h);
+        //    this.Width = this.ClientSize.Width + 2 * this.BackgroundStyle.Padding;
+        //    this.Height = this.ClientSize.Height + 2 * this.BackgroundStyle.Padding;
+        //    return this;
+        //}
     }
 }

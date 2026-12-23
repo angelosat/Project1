@@ -20,7 +20,7 @@ namespace Project1.Core.Screens
         LobbyWindow()
         {
             Title = "Lobby";
-            Size = new Rectangle(0, 0, 500, 300);
+            Size = new(500, 300);
             
             AutoSize = true;
             Movable = false;

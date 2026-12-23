@@ -8,6 +8,7 @@ using Project1.Framework.UI;
 using Project1.Core.Components;
 using Project1.Core.UI.Hud.Chat;
 using Project1.Framework.Helpers;
+using Size = System.Drawing.Size;
 
 namespace Project1.Core.UI
 {
@@ -28,7 +29,7 @@ namespace Project1.Core.UI
 
         public bool FadeText;
         public bool TimeStamp = true;
-        public ConsoleBoxAsync(Rectangle bounds)
+        public ConsoleBoxAsync(Size bounds)
             : base(bounds.Width, bounds.Height, ScrollModes.Vertical)
         {
             this.LoadConfig();

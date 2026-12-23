@@ -40,7 +40,7 @@ namespace Project1.Framework.UI
 
             this.Area = new GroupBox
             {
-                Size = new Rectangle(0, 0, width - 32, TextureHeight),
+                Size = new(width - 32, TextureHeight),
                 Location = this.Btn_Left.TopRight,
                 MouseThrough = false,
                 MouseLBAction = this.Area_MouseLeftPress

@@ -98,7 +98,7 @@ class TableScrollableCompact<TObject> : GroupBox
         }
         // HACK
         this.ColumnLabels.AutoSize = false;
-        this.ColumnLabels.ClientSize = new Rectangle(0, 0, offset, this.ColumnLabels.ClientSize.Height);
+        this.ColumnLabels.ClientSize = new(offset, this.ColumnLabels.ClientSize.Height);
         this.ColumnLabels.Width = offset;
 
         if (this.ShowColumnLabels)
@@ -121,7 +121,7 @@ class TableScrollableCompact<TObject> : GroupBox
                 panel.AddControls(control);
                 controls.Add(c.Tag ?? c.Label, control);
             }
-            panel.Size = new Rectangle(0, 0, this.ColumnLabels.Width, panel.Height);
+            panel.Size = new(this.ColumnLabels.Width, panel.Height);
             panel.Controls.AlignCenterHorizontally();
 
             this.Rows.Add(item, controls);

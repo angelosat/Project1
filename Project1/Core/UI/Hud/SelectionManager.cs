@@ -260,7 +260,9 @@ public sealed class SelectionManager
     private void RepositionsBoxIcons()
     {
         this.BoxIcons.AlignLeftToRight();
-        this.BoxIcons.Location = new Vector2(this.PanelInfo.ClientSize.Right, this.PanelInfo.ClientSize.Top);
+        //this.BoxIcons.Location = new Vector2(this.PanelInfo.ClientSize.Right, this.PanelInfo.ClientSize.Top);
+        this.BoxIcons.Location = new Vector2(this.PanelInfo.ClientSize.Width, 0);
+
         this.BoxIcons.Anchor = new Vector2(1, 0);
     }
     public void SetName(string text)

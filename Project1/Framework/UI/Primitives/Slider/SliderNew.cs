@@ -72,7 +72,9 @@ namespace Project1.Framework.UI
             };
 
             this.PanelValue = new Panel() { Location = this.TopRight };
-            this.PanelValue.ClientDimensions = UIManager.Font.MeasureString(this.Min.ToString());
+            //this.PanelValue.ClientDimensions = UIManager.Font.MeasureString(this.Min.ToString());
+            var textSize = UIManager.Font.MeasureString(this.Min.ToString());
+            this.PanelValue.ClientSize = new((int)textSize.X, (int)textSize.Y);
             this.LabelValue = new Label();
             this.PanelValue.AddControls(this.LabelValue);
             this.PanelValue.SetMousethrough(true, true);
@@ -250,7 +252,9 @@ namespace Project1.Framework.UI
             };
 
             this.PanelValue = new Panel() { Location = this.TopRight };
-            this.PanelValue.ClientDimensions = UIManager.Font.MeasureString(this.Min.ToString());
+            //this.PanelValue.ClientDimensions = UIManager.Font.MeasureString(this.Min.ToString());
+            var textSize = UIManager.Font.MeasureString(this.Min.ToString());
+            this.PanelValue.ClientSize = new((int)textSize.X, (int)textSize.Y);
             this.LabelValue = new Label();
             this.PanelValue.AddControls(this.LabelValue);
             this.PanelValue.SetMousethrough(true, true);

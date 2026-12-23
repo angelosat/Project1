@@ -13,7 +13,7 @@ namespace Project1.Framework.UI
             this.BoxTabs = new GroupBox()
             {
                 AutoSize = false,
-                Size = new Rectangle(0, 0, w, Button.DefaultHeight)
+                Size = new(w, Button.DefaultHeight)
             };
             this.PanelClient = new Panel(new Rectangle(0, 0, w, h - this.BoxTabs.Height)) { Location = this.BoxTabs.BottomLeft };
             this.AddControls(this.BoxTabs, this.PanelClient);

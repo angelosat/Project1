@@ -1,7 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
-using Project1.Core.Components;
 using Project1.Core.Networking;
-using Project1.Framework.Events;
 using Project1.Framework.UI;
 using System;
 
@@ -9,36 +7,30 @@ namespace Project1.Core.UI
 {
     sealed class UIConnecting : Panel
     {
-        readonly Label LabelText;
         readonly string Address;
         readonly ButtonFinal BtnBack;
+        readonly Label LabelText;
         Action Unsubscribe;
-        public static UIConnecting Create(string address)
-        {
-            var ui = new UIConnecting(address);
-            ui.ShowDialog();
-            return ui;
-        }
+
         UIConnecting(string address)
         {
             this.Address = address;
             this.AutoSize = false;
-            this.Size = new Rectangle(0, 0, 300, 100);
+            this.Size = new(300, 100);
             this.LabelText = new Label($"Awaiting response from {address}") { AutoSize = true };
             this.LabelText.AnchorToParentCenter();
             this.AddControls(this.LabelText);
-            this.BtnBack = new ButtonFinal("Back") { Location = new Vector2(this.ClientDimensions.X / 2, this.ClientDimensions.Y), Anchor = new Vector2(.5f, 1), LeftClickAction = () => this.Hide() };
+            this.BtnBack = new ButtonFinal("Back")
+            {
+                Location = new Vector2(this.ClientSize.Width / 2, this.ClientSize.Height),
+                Anchor = new Vector2(.5f, 1),
+                LeftClickAction = () => this.Hide()
+            };
             this.AnchorToScreenCenter();
             this.Unsubscribe = Client.Instance.Events.ListenTo<ServerDisconnectedEvent>(_ =>
             {
                 this.Hide();
             });
-        }
-        protected override void OnHidden()
-        {
-            this.Unsubscribe();
-
-            base.OnHidden();
         }
         //internal override void OnGameEvent(GameEvent e)
         //{
@@ -66,6 +58,20 @@ namespace Project1.Core.UI
         {
             this.LabelText.Text = text;
             //this.LabelText.AnchorTo(this.ClientDimensions / 2, Vector2.One / 2);
+        }
+
+        protected override void OnHidden()
+        {
+            this.Unsubscribe();
+
+            base.OnHidden();
+        }
+
+        public static UIConnecting Create(string address)
+        {
+            var ui = new UIConnecting(address);
+            ui.ShowDialog();
+            return ui;
         }
     }
 }

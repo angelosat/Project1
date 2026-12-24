@@ -29,7 +29,8 @@ internal static class ReputationSystem
 
     private static void OnEntitySpawn(EntitySpawnedNewEvent e)
     {
-        var entity = e.World.Resolve(e.EntityId);
+        //var entity = e.World.Resolve(e.EntityId);
+        var entity = e.Entity;
         if (entity is not Actor actor)
             return;
         if (actor.IsTownMember)

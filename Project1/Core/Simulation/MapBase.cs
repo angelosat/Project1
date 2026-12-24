@@ -565,7 +565,8 @@ public abstract class MapBase : Inspectable
         entity.Velocity = velocity;
         this.Add(entity);
         entity.OnSpawn(this);
-        this.World.Events.Post(new EntitySpawnedNewEvent((StaticWorld)this.World, entity.RefId));
+        //this.World.Events.Post(new EntitySpawnedNewEvent((StaticWorld)this.World, entity.RefId));
+        this.World.Events.Post(new EntitySpawnedNewEvent((StaticWorld)this.World, entity));
         //this.Events.Post(new EntitySpawnedEvent(this, entity, immediate));
         this.EntityTracker.OnEntitySpawned(entity);
     }

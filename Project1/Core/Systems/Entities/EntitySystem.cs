@@ -323,5 +323,5 @@ internal record struct EntitySpawningDebugEvent(StaticWorld World,
     #endregion
 }
 
-internal record struct EntitySpawnedNewEvent(StaticWorld World, EntityRefId EntityId) : IWorldEvent;
+internal record struct EntitySpawnedNewEvent(StaticWorld World, Entity Entity) : IWorldEvent;
 internal record struct EntityDespawnedNewEvent(Entity Entity) : IEventPayload;

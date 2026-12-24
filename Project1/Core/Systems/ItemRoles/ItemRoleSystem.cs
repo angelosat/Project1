@@ -109,7 +109,8 @@ public static class ItemRoleSystem
 
     private static void OnEntitySpawned(EntitySpawnedNewEvent e)
     {
-        var entity = e.World.Resolve(e.EntityId);
+        //var entity = e.World.Resolve(e.EntityId);
+        var entity = e.Entity;
         var map = entity.Map;
         if (entity is Actor actor)
         {

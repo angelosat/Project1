@@ -42,8 +42,8 @@ public sealed class HaulingManager : MapComponent
         map.Events.ListenTo<ZoneCreatedEvent>(OnZoneCreated);
         map.Events.ListenTo<ZoneDeletedEvent>(OnZoneDeleted);
 
-        map.Events.ListenTo<EntityEnteredZoneEvent>(OnEntityEnteredZone);
-        map.Events.ListenTo<EntityExitedZoneEvent>(OnEntityExitedZone);
+        //map.Events.ListenTo<EntityEnteredZoneEvent>(OnEntityEnteredZone);
+        //map.Events.ListenTo<EntityExitedZoneEvent>(OnEntityExitedZone);
 
         map.Events.ListenTo<BlockEntityAddedEvent>(OnBlockEntityAdded);
         map.Events.ListenTo<BlockEntityRemovedEvent>(OnBlockEntityRemoved);
@@ -114,7 +114,7 @@ public sealed class HaulingManager : MapComponent
             return;
         this.Unregister(stockpile);
     }
-    private void Register(Entity item, Stockpile stockpile)
+    internal void Register(Entity item, Stockpile stockpile)
     {
         stockpile.AcceptedItems.Add(item);
         this.TrackerManager.Add(item);
@@ -141,7 +141,7 @@ public sealed class HaulingManager : MapComponent
         this._allStockpilesById.Remove(s.ID);
         this._allTargets.RemoveWhere(t => t is StockpileHaulingTarget target && target.Stockpile == s);
     }
-    private void UnRegister(Entity item, Stockpile stockpile)
+    internal void UnRegister(Entity item, Stockpile stockpile)
     {
         if (stockpile.AcceptedItems.Remove(item))
             this.TrackerManager.Remove(item);

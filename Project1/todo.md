@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- automatically cut down plants that spawn on stockpiles
 - nested stockpiletrackers
 - generic interactionlogic
 - migrate stockpile and growing manager to static stockpilesystem

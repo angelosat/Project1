@@ -11,7 +11,7 @@ internal static class ResourcesSystem
     static ResourcesSystem()
     {
         Registry.RegisterActorTab("Resources", typeof(ResourcesGui));
-        Registry.WorldEventHooksServer.Register<ActorResourceDeltaEvent>(OnActorResourceDelta);
+        //Registry.WorldEventHooksServer.Register<ActorResourceDeltaEvent>(OnActorResourceDelta);
         Registry.WorldRegister<ResourceDeltaApplicationNewEvent>(OnResourceDeltaApplication);
     }
 
@@ -35,9 +35,9 @@ internal static class ResourcesSystem
         }
     }
 
-    private static void OnActorResourceDelta(ActorResourceDeltaEvent e)
-    {
-    }
+    //private static void OnActorResourceDelta(ActorResourceDeltaEvent e)
+    //{
+    //}
 
     //internal static void RequestApplyDelta(Entity target, ResourceDef resourceDef, int delta, Entity? source)
     //    => target.World.Events.Post(new ResourceDeltaApplicationNewEvent((StaticWorld)target.World, target.RefId, resourceDef, delta, source?.RefId ?? EntityRefId.Null));

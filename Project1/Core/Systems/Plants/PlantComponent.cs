@@ -213,6 +213,14 @@ public sealed class PlantComponent : EntityComp<PlantComponent.Spec>
         this.WiggleIntensity = speed;
         this.WiggleDirection = (new int[] { -1, 1 })[new Random().Next(2)];
     }
+    public void Wiggle(float angle, int ticks)
+    {
+        var species = (PlantSpeciesDef)this.Owner.Profile;
+        this.WiggleTick = ticks;
+        this.WiggleAngleMax = angle;
+        this.WiggleIntensity = species.StemMaterial.Density;
+        this.WiggleDirection = (new int[] { -1, 1 })[new Random().Next(2)];
+    }
     public override void Write(IDataWriter w)
     {
         this.GrowthFruit.Write(w);

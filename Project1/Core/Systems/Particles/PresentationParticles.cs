@@ -13,19 +13,26 @@ using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Systems.Presentation;
 using Project1.Core.Systems.Quality;
+using Project1.Core.Systems.Resources;
 using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Helpers;
+using System;
 
 namespace Project1.Core.Systems.Particles;
 
 public record struct BlockParticlesEvent(BlockParticlesComp Comp, ParticleEmitter[] Added, ParticleEmitter[] Removed) : IEventPayload { }
+
+[EnsureStaticCtorCall]
 internal sealed class PresentationParticles : IPresentationWorker
 {
     public void Register()
     {
         Registry.MapEventHooksClient.Register<BlockDamagedEvent>(OnBlockDamaged);
-        Registry.MapEventHooksClient.Register<PlantChoppedEvent>(OnPlantChopped);
+        //Registry.MapEventHooksClient.Register<PlantChoppedEvent>(OnPlantChopped);
+        //Registry.WorldEventHooksClient.Register<PlantChoppedEvent>(OnPlantChopped);
+        //Registry.Register<PlantChoppedEvent>(OnPlantChopped);
+        Registry.WorldEventHooksClient.Register<ResourceDeltaApplicationNewEvent>(OnResourceDeltaApplied);
         Registry.MapEventHooksClient.Register<ActorFootStepEvent>(OnEntityFootStep);
         Registry.MapEventHooksClient.Register<BlockParticlesEvent>(OnBlockParticles);
         Registry.MapEventHooksClient.Register<SpellCastEvent>(OnSpellCast);
@@ -33,6 +40,25 @@ internal sealed class PresentationParticles : IPresentationWorker
         //Registry.WorldEventHooksClient.Register<ActorEffectAppliedNewEvent>(OnEffectApplied);
         Registry.WorldEventHooksClient.Register<ActorEffectAppliedNewNewEvent>(OnEffectApplied);
         Registry.WorldEventHooksClient.Register<ActorFinishedCraftingEvent>(OnActorFinishedCrafting);
+    }
+
+    private void OnResourceDeltaApplied(ResourceDeltaApplicationNewEvent e)
+    {
+        if (e.Def != ResourceDefOf.HitPoints)
+            return;
+        var plant = e.World.Resolve(e.TargetId);
+        if (plant.Def != PlantDefOf.Tree)
+            return;
+        var global = plant.Global;
+        var rects = ItemContent.LogsGrayscale.AtlasToken.Rectangle.Divide(25);
+        var emitter = NewEmitter(global);
+        emitter.Texture = ItemContent.LogsGrayscale.Texture;
+        emitter.ColorBegin = plant.PrimaryMaterial.Color;
+        emitter.ColorEnd = plant.PrimaryMaterial.Color;
+        emitter.Emit(rects, Vector3.Zero);
+        plant.Map.ParticleManager.AddEmitter(emitter);
+
+        plant.PlantComp.Wiggle((float)Math.PI / 32f, 20);//, ctx.PlantComp.Species.StemMaterial.Density);
     }
 
     private void OnActorFinishedCrafting(ActorFinishedCraftingEvent e)

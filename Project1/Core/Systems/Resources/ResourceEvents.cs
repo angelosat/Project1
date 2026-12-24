@@ -5,9 +5,11 @@ using Project1.Core.Simulation;
 using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Serialization;
+using System;
 
 namespace Project1.Core.Systems.Resources;
 
+[Obsolete]
 internal record struct ResourceDeltaAppliedEvent(Entity Entity, ResourceDef Def, int Delta) : IEventPayload { }
 
 [NetworkReplicate]

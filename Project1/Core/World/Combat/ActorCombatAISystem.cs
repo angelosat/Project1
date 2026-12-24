@@ -122,7 +122,11 @@ static class ActorCombatAISystem
 
         var byReaction = targets.ToLookup(actor.IsEnemy);
         var scored = DecideOffensive(actor, byReaction[true]).Union(DecideSupport(actor, byReaction[false]));
-        return scored.MaxBy(result => result.score).action;
+        var best = scored
+            .OrderByDescending(result => result.score)
+            .Select(result => result.action)
+            .FirstOrDefault();
+        return best;
     }
 
     static internal WorldActionData? DecideNonCombat(Actor actor, IEnumerable<Actor> targets)

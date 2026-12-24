@@ -88,6 +88,8 @@ internal static class EntitySystem
     {
         var entity = e.World.Resolve(e.EntityId);
         entity.SetStackSize(e.Size);
+        if (e.World.Net.IsClient)
+            return;
         if (entity.IsEmpty)
             Dispose(entity);
     }

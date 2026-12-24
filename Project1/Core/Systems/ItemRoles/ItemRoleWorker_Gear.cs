@@ -44,6 +44,8 @@ sealed class ItemRoleWorker_Gear : ItemRoleWorker<ItemRoleWorker_Gear.Key>
         var profile = (GearProfileDef)item.Profile;
         var gearRole = profile.Role;
         var slot = gearRole.Slot;
+        if (slot == GearSlotDefOf.Mainhand)
+            return 0; // handled by itemroleworker_tool
         if (slot != key.SlotDef)
             return 0;
         var stat = key.AttributeDef;

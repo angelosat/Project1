@@ -1,5 +1,8 @@
 # todo 2026
 ## urgent
+- fix saplings texture
+- when an item is claimed and subsequently is removed from other actors' wishlist, they should scan their knowledge for the next best item
+- bif wiggle and particles when chopping trees
 - automatically cut down plants that spawn on stockpiles
 - nested stockpiletrackers
 - generic interactionlogic

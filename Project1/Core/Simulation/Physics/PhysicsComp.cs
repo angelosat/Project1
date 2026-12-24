@@ -61,7 +61,7 @@ public class PhysicsComp : EntityComp
     public void Enable()
     {
         if (!this.Enabled)
-            this.Owner.Map.Events.Post(new EntityAtRestStatusChangedEvent(this.Owner as Entity, false));
+            this.Owner.World.Events.Post(new EntityAtRestStatusChangedEvent(this.Owner as Entity, false));
         this.Enabled = true;
     }
     public BoundingBox GetBoundingBox(Vector3 global)
@@ -234,7 +234,7 @@ public class PhysicsComp : EntityComp
         else if (velocity == Vector3.Zero)
         {
             if (this.Enabled)
-                this.Owner.Map.Events.Post(new EntityAtRestStatusChangedEvent(this.Owner as Entity, true));
+                this.Owner.World.Events.Post(new EntityAtRestStatusChangedEvent(this.Owner as Entity, true));
             this.Enabled = false;
         }
         net.LogStateChange(parent);
@@ -286,7 +286,7 @@ public class PhysicsComp : EntityComp
     {
         this.Force += nextvelocity;
         if (!this.Enabled)
-            this.Owner.Map.Events.Post(new EntityAtRestStatusChangedEvent(this.Owner as Entity, false));
+            this.Owner.World.Events.Post(new EntityAtRestStatusChangedEvent(this.Owner as Entity, false));
         this.Enabled = true;
     }
     internal override IEnumerable<Control> GetTooltipControls()

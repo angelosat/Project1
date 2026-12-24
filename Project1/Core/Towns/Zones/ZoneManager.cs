@@ -41,7 +41,7 @@ public sealed class ZoneManager : TownComp
         var map = town.Map;
 
         map.Events.ListenTo<EntityDespawnedEvent>(OnEntityDespawned);
-        map.Events.ListenTo<EntityAtRestStatusChangedEvent>(OnEntityAtRest);
+        //map.Events.ListenTo<EntityAtRestStatusChangedEvent>(OnEntityAtRest);
 
         map.Events.ListenTo<CellsInvalidatedEvent>(OnCellsInvalidated);
     }
@@ -53,17 +53,17 @@ public sealed class ZoneManager : TownComp
             return;
         this.RemoveItem(zone, e.Entity);
     }
-    private void OnEntityAtRest(EntityAtRestStatusChangedEvent e)
-    {
-        var cell = e.Entity.Cell;
-        if (this._cellsToZones.TryGetValue(cell, out var zone))
-        {
-            if (e.AtRest)
-                this.AddItem(zone, e.Entity);
-            else
-                this.RemoveItem(zone, e.Entity);
-        }
-    }
+    //private void OnEntityAtRest(EntityAtRestStatusChangedEvent e)
+    //{
+    //    var cell = e.Entity.Cell;
+    //    if (this._cellsToZones.TryGetValue(cell, out var zone))
+    //    {
+    //        if (e.AtRest)
+    //            this.AddItem(zone, e.Entity);
+    //        else
+    //            this.RemoveItem(zone, e.Entity);
+    //    }
+    //}
     internal Zone CreateZone(ZoneDef zoneType, IEnumerable<IntVec3> allpositions)
     {
         var finalPositions = allpositions.Where(

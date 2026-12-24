@@ -17,15 +17,19 @@ public static class StockpileSystem
 
     private static void OnEntityEnteredZone(EntityEnteredZoneEvent e)
     {
-        var manager = e.Entity.Map.Hauling;
-        if (e.Zone is Stockpile stockpile)
-            if (stockpile.Accepts(e.Entity))
-                manager.Register(e.Entity, stockpile);
+        if (e.Zone is not Stockpile stockpile)
+            return;
+
+        if (!stockpile.Accepts(e.Entity))
+            return;
+
+        e.Entity.Map.Hauling.Register(e.Entity, stockpile);
     }
     private static void OnEntityExitedZone(EntityExitedZoneEvent e)
     {
-        var manager = e.Entity.Map.Hauling;
-        if (e.Zone is Stockpile stockpile)
-            manager.UnRegister(e.Entity, stockpile);
+        if (e.Zone is not Stockpile stockpile)
+            return;
+
+        e.Entity.Map.Hauling.Unregister(e.Entity, stockpile);
     }
 }

@@ -6,7 +6,7 @@ using Project1.Framework.Events;
 
 namespace Project1.Core.Entities;
 
-internal record struct EntityStackChangedEvent(Entity Entity) : IEventPayload { }
+internal record struct EntityStackChangedEvent(Entity Entity, int PrevValue) : IEventPayload { }
 internal record struct EntityRegisteredEvent(Entity Entity) : IEventPayload { }
 internal record struct EntityDisposedEvent(Entity Entity) : IEventPayload { }
 internal record struct EntityDisposedNewEvent(StaticWorld World, EntityRefId EntityId) : IWorldEvent { }

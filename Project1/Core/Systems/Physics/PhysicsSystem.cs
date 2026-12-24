@@ -11,6 +11,6 @@ internal static class PhysicsSystem
 {
     extension(Entity entity)
     {
-        public bool AtRest => entity.Physics.Enabled;
+        public bool AtRest => !entity.Physics.Enabled;
     }
 }

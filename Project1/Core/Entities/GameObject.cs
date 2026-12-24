@@ -1049,7 +1049,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
             }
             else if (value < 0)
                 throw new Exception();
-            this.World?.Events.Post(new EntityStackChangedEvent(this as Entity));
+            this.World?.Events.Post(new EntityStackChangedEvent(this as Entity, oldSize));
         }
     }
     public bool IsStackFull => this.StackSize == this.StackMax;

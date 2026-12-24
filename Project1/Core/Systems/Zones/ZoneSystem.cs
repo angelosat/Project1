@@ -32,7 +32,7 @@ public static class ZoneSystem
     {
         var entity = e.Entity;
         var manager = entity.Map.Town.ZoneManager;
-        var zone = manager.GetZoneAt(e.Entity.Cell.Below);
-        entity.World.Events.Post(new EntityEnteredZoneEvent(entity, zone));
+        if (manager.GetZoneAt(e.Entity.Cell.Below) is Zone zone)
+            entity.World.Events.Post(new EntityEnteredZoneEvent(entity, zone));
     }
 }

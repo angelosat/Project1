@@ -79,7 +79,8 @@ public sealed class HaulingManager : MapComponent
 
     private void HandleEntityStackChanged(EntityStackChangedEvent e)
     {
-        this.TrackerManager.Update(e.Entity, e.Entity.StackSize);
+        //this.TrackerManager.Update(e.Entity, e.Entity.StackSize);
+        this.TrackerManager.Update(e.Entity, e.PrevValue);
     }
     private void OnBlockEntityAdded(BlockEntityAddedEvent e)
     {
@@ -91,17 +92,17 @@ public sealed class HaulingManager : MapComponent
             this._allTargets.Remove(comp);
         this.BlockEntities.Remove(e.Entity.OriginGlobal);
     }
-    private void OnEntityEnteredZone(EntityEnteredZoneEvent e)
-    {
-        if (e.Zone is Stockpile stockpile)
-            if (stockpile.Accepts(e.Entity))
-                this.Register(e.Entity, stockpile);
-    }
-    private void OnEntityExitedZone(EntityExitedZoneEvent e)
-    {
-        if (e.Zone is Stockpile stockpile)
-            this.UnRegister(e.Entity, stockpile);
-    }
+    //private void OnEntityEnteredZone(EntityEnteredZoneEvent e)
+    //{
+    //    if (e.Zone is Stockpile stockpile)
+    //        if (stockpile.Accepts(e.Entity))
+    //            this.Register(e.Entity, stockpile);
+    //}
+    //private void OnEntityExitedZone(EntityExitedZoneEvent e)
+    //{
+    //    if (e.Zone is Stockpile stockpile)
+    //        this.UnRegister(e.Entity, stockpile);
+    //}
     private void OnZoneCreated(ZoneCreatedEvent e)
     {
         if (e.Zone is not Stockpile stockpile)
@@ -116,8 +117,8 @@ public sealed class HaulingManager : MapComponent
     }
     internal void Register(Entity item, Stockpile stockpile)
     {
-        stockpile.AcceptedItems.Add(item);
-        this.TrackerManager.Add(item);
+        if (stockpile.AcceptedItems.Add(item))
+            this.TrackerManager.Add(item);
     }
     private bool TryRegister(BlockEntity be)
     {
@@ -141,11 +142,10 @@ public sealed class HaulingManager : MapComponent
         this._allStockpilesById.Remove(s.ID);
         this._allTargets.RemoveWhere(t => t is StockpileHaulingTarget target && target.Stockpile == s);
     }
-    internal void UnRegister(Entity item, Stockpile stockpile)
+    internal void Unregister(Entity item, Stockpile stockpile)
     {
         if (stockpile.AcceptedItems.Remove(item))
             this.TrackerManager.Remove(item);
-
     }
 
     protected internal override void ResolveReferences()

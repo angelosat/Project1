@@ -44,14 +44,22 @@ public static class ItemRoleSystem
 
         OwnershipSystem.Claim(actor, item);
 
-        foreach (var otherActor in actor.World.Entities.OfType<Actor>().Except([actor]))
+        foreach (var otherActor in actor.World.Entities.OfType<Actor>())
         {
+            if (otherActor == actor)
+                continue;
+
             var prefs = otherActor.AI.State.ItemPreferences;
-            prefs.RemoveFromWishlist(item.RefId, out var deletedKeys);//.ToList();
-            // find next item from knowledge
             var knowledge = otherActor.AI.State.Knowledge;
+
+            prefs.RemoveFromWishlist(item.RefId, out var deletedKeys);
             knowledge.Remove(item.RefId);
+
+            if (deletedKeys.Count == 0)
+                continue;
+
             var replacements = knowledge.FindItemsFor(deletedKeys);
+
             foreach (var eval in replacements)
                 prefs.TryWishlistIfBetter(eval);
         }

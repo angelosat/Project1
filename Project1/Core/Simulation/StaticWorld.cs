@@ -290,7 +290,7 @@ public class StaticWorld : WorldBase
         this.Population.ResolveReferences();
         foreach (var comp in this.Comps)
             comp.EnsureInitialized();
-        foreach (var entity in this.Entities.Values)
+        foreach (var entity in this.Entities)
             foreach (var comp in this.Comps)
                 comp.Scan(entity);
     }

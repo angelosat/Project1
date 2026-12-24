@@ -65,7 +65,8 @@ public abstract class WorldBase : Inspectable, IEntityProvider
     public readonly Dictionary<FactionId, Faction> FactionRegistry = [];
     public abstract Faction GetFaction(FactionId id);
     internal readonly List<WorldComp> Comps = [];
-    public IReadOnlyDictionary<EntityRefId, Entity> Entities => this.EntityRegistry;
+    //public IReadOnlyDictionary<EntityRefId, Entity> Entities => this.EntityRegistry;
+    public IReadOnlyCollection<Entity> Entities => this.EntityRegistry;
     public ReadOnlyObservableCollection<Entity> EntitiesObservable => this.EntityRegistry.Entities;
     protected WorldBase()
     {

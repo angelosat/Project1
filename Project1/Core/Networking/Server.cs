@@ -695,7 +695,7 @@ public class Server : NetEndpoint
     {
         Registry.MapEventHooksServer.HookTo(map.Events);
         foreach (var obj in map.World.Entities)
-            obj.Value.OnMapLoaded(map);
+            obj.OnMapLoaded(map);
         map.ResolveReferences();
         Random = new RandomThreaded(map.Random);
         map.Validate();

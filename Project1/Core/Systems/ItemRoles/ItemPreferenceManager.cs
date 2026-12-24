@@ -365,7 +365,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
             .ToWindow($"{this.Actor.Name}'s Item Preferences");
         box.HideAction = () =>
         {
-            this.PrefUpdated -= table.AddItem;
+            this.PrefUpdated -= addOrUpdate;// table.AddItem;
             this.PrefRemoved -= table.RemoveItem;
         };
         return box;

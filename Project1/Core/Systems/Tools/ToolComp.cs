@@ -117,7 +117,7 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
             foreach (var b in list)
             {
                 this.ActorEnhancements.Add(b, b.Worker.Calculate(this.Owner));
-                //b.Worker.Apply(this.Owner, b);
+                //b.Worker.Apply(this.Owner, b) ;
             }
         if (tag.TryLoadDefs<StatDef>("Enhancements", out var modifiers))
             foreach (var mod in modifiers)
@@ -141,13 +141,12 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
     {
         ToolSystem.PostLoad(this.Owner);
         var profile = (GearProfileDef)this.Owner.Profile;
-        this.Owner.SpriteComp.Body = profile.Role.Bones.Body.Clone();
+        //this.Owner.SpriteComp.Body = profile.Role.Bones.Body.Clone();
         foreach(var (bonedef, sprite) in profile.BoneSprites)
         {
             var bone = this.Owner.Body.FindBone(bonedef);
             bone.SetSprite(sprite);
         }
-
     }
 
     internal override void SaveExtra(SaveTag tag)

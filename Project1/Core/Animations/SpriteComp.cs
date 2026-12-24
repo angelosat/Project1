@@ -28,9 +28,8 @@ public sealed class SpriteComp : EntityComp
     readonly static bool PreciseAlphaHitTest = false;
 
     static public bool ShadowsEnabled = true;
-    readonly static List<Shadow> ShadowList = new();
     public Bone Body, DefaultBody;
-    internal BoneStructureDef BodyDef;
+    //internal BoneStructureDef BodyDef;
     internal Dictionary<AnimationDef, Animation> Animations = [];
     public Sprite Sprite;
     public int Variation;
@@ -152,9 +151,10 @@ public sealed class SpriteComp : EntityComp
     internal override void Resolve()
     {
         var def = this.Owner.Def;
-        this.Body = this.DefaultBody = def.Body.Clone();
-        if (this.BodyDef is not null)
-            this.Body = this.DefaultBody = this.BodyDef.Body.Clone();
+        //this.Body = this.DefaultBody = def.Body.Clone();
+        //if (this.BodyDef is not null)
+        //    this.Body = this.DefaultBody = this.BodyDef.Body.Clone();
+        this.Body = this.Owner.BodyDef.Body.Clone();
         this.Body.MakeChildOf(this.Owner);
         this.Body.Material = def.DefaultMaterial;
         this.CachedMinimumRectangle = this.Body.GetMinimumRectangle();
@@ -312,7 +312,7 @@ public sealed class SpriteComp : EntityComp
         var source = comp as SpriteComp;
         this.Sprite = source.Body.Sprite;
         this.Body = source.Body.Clone();
-        this.BodyDef = source.BodyDef;
+        //this.BodyDef = source.BodyDef;
         this.DefaultBody = this.Body;
         this.CachedMinimumRectangle = this.Body.GetMinimumRectangle();
         this.Customization = new CharacterColors(this.Body).Randomize();
@@ -349,10 +349,10 @@ public sealed class SpriteComp : EntityComp
         tag.Add(new SaveTag(SaveTag.Types.Int, "Variation", Variation));
         tag.Add(new SaveTag(SaveTag.Types.Int, "Orientation", Orientation));
 
-        if(this.BodyDef is not null)
-            tag.Save("BodyDef", this.BodyDef);
-        else
-            tag.Save("BodyDef", this.Owner.Def.DefaultBoneStruct); // HACK
+        //if(this.BodyDef is not null)
+        //    tag.Save("BodyDef", this.BodyDef);
+        //else
+        //    tag.Save("BodyDef", this.Owner.Def.DefaultBoneStruct); // HACK
 
         tag.Add(this.Body.Save("Body"));
         tag.Add(this.Animations.SaveValues("Animations"));
@@ -360,14 +360,11 @@ public sealed class SpriteComp : EntityComp
     internal override void Load(GameObject parent, SaveTag compTag)
     {
         this.Customization = new CharacterColors(this.Body).Randomize();
-        //this.BodyDef = compTag.LoadDef<BoneStructureDef>("BodyDef");
-        if (compTag.TryLoadDef<BoneStructureDef>("BodyDef", out var bdef))
-            this.BodyDef = bdef;
-        else
-            this.BodyDef = this.Owner.Def.DefaultBoneStruct; // HACK
+        //if (compTag.TryLoadDef<BoneStructureDef>("BodyDef", out var bdef))
+        //    this.BodyDef = bdef;
+        //else
+        //    this.BodyDef = this.Owner.Def.DefaultBoneStruct; // HACK
       
-        //if (this.BodyDef is not null)
-        //    this.Body = this.BodyDef.Body.Clone();
         compTag.TryGetTag("Body", t =>
         {
             this.Body.Load(t);
@@ -384,14 +381,14 @@ public sealed class SpriteComp : EntityComp
     }
     public override void Write(IDataWriter w)
     {
-        w.Write(this.BodyDef);
+        //w.Write(this.BodyDef);
         this.Customization.Write(w);
         this.Body.Write(w);
         w.WriteValues(this.Animations);
     }
     public override void Read(IDataReader r)
     {
-        this.BodyDef = r.ReadDef<BoneStructureDef>();
+        //this.BodyDef = r.ReadDef<BoneStructureDef>();
         //if(this.BodyDef is not null)
         //    this.Body = this.BodyDef.Body.Clone();
         this.Customization = new CharacterColors(r);

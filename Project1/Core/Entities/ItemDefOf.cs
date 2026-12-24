@@ -53,6 +53,7 @@ static class ItemDefOf
         Comps = [typeof(SeedComponent)],
         CompDefs = [EntityCompDefOf.Seed],
         Body = new Bone(BoneDefOf.Item, ItemContent.SeedsFull),
+        DefaultBoneStruct = BoneStructureDefOf.Default,
         ProfileType = typeof(PlantSpeciesDef)
     };
     static public readonly ItemDef Fruit = new ItemDef("Fruit", typeof(Entity))

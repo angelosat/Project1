@@ -90,6 +90,7 @@ public sealed class PlantComponent : EntityComp<PlantComponent.Spec>
     {
         var body = this.Owner.Body;
         body.ScaleFunc = () => .25f + .75f * this.GrowthBody.Percentage;
+        var profile = this.Owner.Profile as PlantSpeciesDef;
     }
     public void UpdateFruitTexture()
     {

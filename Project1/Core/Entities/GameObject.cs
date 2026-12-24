@@ -18,6 +18,7 @@ using Project1.Core.Simulation;
 using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Alchemy;
 using Project1.Core.Systems.Consumables.Scrolls;
+using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Materials;
@@ -38,6 +39,7 @@ using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
@@ -68,6 +70,8 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     public ItemDef Def;
 
     public Def Profile;
+
+    public BoneStructureDef BodyDef;
 
     static int GetNextTemplateID() => Templates.Count + 1;
 
@@ -256,6 +260,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     /// <returns></returns>
     internal static GameObject Load(SaveTag tag)
     {
+        throw new UnreachableException();
         tag.TryGetTagValueOrDefault("Def", out string defName);
         var def = Core.Def.Get<ItemDef>(defName);
         Def profile = null;
@@ -282,10 +287,11 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         var def = Core.Def.Get<ItemDef>(defName);
         Def profile = null;
         if (tag.TryGetTagValueOrDefault("ProfileID", out string profileName)) profile = Core.Def.GetDef(profileName);
-
+        var bodyDef = tag.LoadDef<BoneStructureDef>("BodyDef");
         if (def is null)
             return null;
-        var obj = def.Create(profile);
+        //var obj = def.Create(profile);
+        var obj = def.Create(bodyDef, profile);
         obj.World = entityResolver; // to resolve child entities (like inventory items saved as entityrefids)
         if (tag.TryGetTagValueOrDefault("InstanceID", out int refid))
             obj.RefId = refid;
@@ -336,6 +342,9 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         };
         if (this.Profile is not null)
             data.Add(this.Profile.Save("ProfileID"));
+        if (this.BodyDef is null)
+            throw new Exception();
+        data.Add(this.BodyDef.Save("BodyDef"));
         data.Add(((int)this.RefId).Save("InstanceID"));
         return data;
     }
@@ -418,7 +427,8 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     }
     public GameObject Clone(int amount = -1)
     {
-        var obj = this.Def.Create(this.Profile);
+        //var obj = this.Def.Create(this.Profile);
+        var obj = this.Def.Create(this.BodyDef, this.Profile);
         foreach (var comp in this.Components.Values)
             obj.GetComponent(comp.GetType()).CopyFrom(comp);
         obj._stackSize = amount < 0 ? this.StackSize : amount;
@@ -439,9 +449,11 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     public static Entity Create(IDataReader r)
     {
         string defName = r.ReadString();
-        var def = Core.Def.Get<ItemDef>(defName);
-        var profile = Core.Def.GetDef(r.ReadString());
-        var obj = def.Create(profile);
+        //var def = Core.Def.Get<ItemDef>(defName)
+        var def = r.ReadDef<ItemDef>();
+        var profile = r.ReadDef();
+        var bodydef = r.ReadDef<BoneStructureDef>();
+        var obj = def.Create(bodydef, profile);
         obj.RefId = r.ReadInt32();
         var amount = r.ReadInt32();
         obj._stackSize = amount < 0 ? def.StackCapacity : amount;
@@ -452,28 +464,18 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
     public static Entity Create(IDataReader r, WorldBase entityResolver)
     {
-        string defName = r.ReadString();
-        var def = Core.Def.Get<ItemDef>(defName);
-        var profile = Core.Def.GetDef(r.ReadString());
-        var obj = def.Create(profile);
+        //string defName = r.ReadString();
+        //var def = Core.Def.Get<ItemDef>(defName);
+        var def = r.ReadDef<ItemDef>();
+        //var profile = Core.Def.GetDef(r.ReadString());
+        var profile = r.ReadDef();
+        var bodydef = r.ReadDef<BoneStructureDef>();
+        var obj = def.Create(bodydef, profile);
         obj.World = entityResolver;
         obj.RefId = r.ReadInt32();
         var amount = r.ReadInt32();
         obj._stackSize = amount < 0 ? def.StackCapacity : amount;
         obj.OwnerId = r.ReadEntityRefId();
-        obj.Components.Read(r);
-        return obj;
-    }
-
-    public static Entity CreateOld(IDataReader r)
-    {
-        string defName = r.ReadString();
-        var def = Core.Def.Get<ItemDef>(defName);
-        var profile = Core.Def.GetDef(r.ReadString());
-        var obj = def.Create(profile);
-        obj.RefId = r.ReadInt32();
-        var amount = r.ReadInt32();
-        obj._stackSize = amount < 0 ? def.StackCapacity : amount;
         obj.Components.Read(r);
         return obj;
     }
@@ -765,8 +767,9 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     {
         w.Write(this.Def);
         w.Write(this.Profile?.Name ?? "");
-        if (Core.Def.GetDef(this.Def.Name) is null)
+        if (Core.Def.GetDef(this.Def.Name) is null) // why do i need this?
             throw new Exception();
+        w.Write(this.BodyDef);
         w.Write(this.RefId);
         w.Write(this.StackSize);
         w.Write(this.OwnerId);

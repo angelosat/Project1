@@ -1,15 +1,11 @@
 # todo 2026
 ## urgent
+- nested stockpiletrackers
 - generic interactionlogic
-- migrate stockpile manager to static stockpilesystem
-- bones saving sprites by filename path
+- migrate stockpile and growing manager to static stockpilesystem
 - fix bug when actor departs town
 - player connection notifications
-- selection tabs
-- find why and whether i need cells to be invalidated on game load. validation calls the old lighting engine so put a break point in its handle method
 - change the lighting cache to also use cell indices instead of a intvec3local dictionary
-- chat/debug window
-- connection/desconnectino notifications
 - speed indicators for other players
 - "connecting to" before "awaiting response"
 ## item preferences

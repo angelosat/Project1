@@ -8,6 +8,7 @@ using Project1.Core.Systems.Tools;
 using Project1.Core.Towns.Storage;
 using Project1.Core.Towns.Zones;
 using Project1.Framework;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -49,8 +50,6 @@ public sealed class HaulingManager : MapComponent
         )
         ;
 
-
-
     public HaulingManager(MapBase map) : base(map)
     {
         map.Events.ListenTo<ZoneCreatedEvent>(OnZoneCreated);
@@ -85,6 +84,16 @@ public sealed class HaulingManager : MapComponent
 
     public IEnumerable<Entity> Get<T>() where T : Def
         => this.TrackerManager.Get<T>();
+
+    //public IEnumerable<Entity> Get(Def def)
+    //    => this.TrackerManager.Get(def);
+
+    //public IEnumerable<Entity> GetItems<T>(params Def[] defs) where T : Def
+    //    => this.TrackerManager.GetItems<T>(defs);
+
+
+    public IEnumerable<Entity> GetItems(Def firstKey, params Def[] path)
+        => this.TrackerManager.GetItems(firstKey, path);
 
     private bool TryRegister(BlockEntity be)
     {

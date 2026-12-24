@@ -5,6 +5,7 @@ using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Core.Simulation.Physics;
+using Project1.Core.Systems.Entities;
 using Project1.Core.UI;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -38,12 +39,25 @@ public sealed class ZoneManager : TownComp
         this.Town = town;
         var map = town.Map;
 
-        map.Events.ListenTo<EntitySpawnedEvent>(OnEntitySpawned);
+        //map.Events.ListenTo<EntitySpawnedEvent>(OnEntitySpawned);
         map.Events.ListenTo<EntityDespawnedEvent>(OnEntityDespawned);
         map.Events.ListenTo<EntityAtRestEvent>(OnEntityAtRest);
 
         map.Events.ListenTo<CellsInvalidatedEvent>(OnCellsInvalidated);
+
+        map.World.Events.ListenTo<EntitySpawnedNewEvent>(OnEntitySpawnedNew);
     }
+
+    private void OnEntitySpawnedNew(EntitySpawnedNewEvent e)
+    {
+        var entity = this.World.Resolve(e.EntityId);
+        var supportCell = entity.Cell.Below;
+        if (!this._cellsToZones.TryGetValue(supportCell, out var zone))
+            return;
+        this.AddItem(zone, entity);
+        zone.MarkDirty();
+    }
+
     private void OnEntitySpawned(EntitySpawnedEvent e)
     {
         var entity = e.Entity;

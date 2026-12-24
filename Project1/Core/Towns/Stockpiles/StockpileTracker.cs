@@ -114,10 +114,23 @@ sealed class StockpileTrackerManager
 
     internal IEnumerable<Entity> Get<T>() where T : Def
         => this.Trackers[typeof(T) ?? typeof(Def)].Items;
+
+    internal IEnumerable<Entity> Get(Def def)
+        => this.Trackers[def.GetType()].Items;
+
+    //internal IEnumerable<Entity> GetItems<T>(params Def[] path) where T : Def
+    //=> this.Trackers.TryGetValue(typeof(T), out var tracker)
+    //    ? tracker.GetItems(path)
+    //    : [];
+    internal IEnumerable<Entity> GetItems(Def firstKey, params Def[] path)
+    => this.Trackers.TryGetValue(firstKey.GetType(), out var tracker)
+        ? tracker.GetItems(firstKey, path)
+        : [];
 }
 
 class StockpileTracker
 {
+    internal Dictionary<Type, StockpileTracker> Trackers = [];
     private readonly List<GroupSelector> _levels;
     private readonly StockpileNode _root = new();
     internal StockpileNode Root => this._root;
@@ -203,6 +216,30 @@ class StockpileTracker
         }
     }
 
+    //public IEnumerable<Entity> GetItems(params Def[] path)
+    //{
+    //    var node = this._root;
+
+    //    foreach (var key in path)
+    //    {
+    //        if (!node.Children.TryGetValue(key, out node))
+    //            return [];
+    //    }
+
+    //    return node.Items;
+    //}
+    public IEnumerable<Entity> GetItems(Def firstKey, params Def[] path)
+    {
+        var node = this._root;
+
+        foreach (var key in path.Prepend(firstKey))
+        {
+            if (!node.Children.TryGetValue(key, out node))
+                return [];
+        }
+
+        return node.Items ?? Enumerable.Empty<Entity>();
+    }
     //internal Control GetControl()
     //{
     //    var list = new ListCollapsible<Def>();

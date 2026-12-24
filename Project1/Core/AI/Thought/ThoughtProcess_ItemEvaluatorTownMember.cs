@@ -28,7 +28,7 @@ internal sealed class ThoughtProcess_ItemEvaluatorTownMember : ThoughtProcess
             if (actor.Map.Town.IsClaimedBySystem(item))
                 return;
             //preferences.TryPreCommitNew(item, result);
-            preferences.TryAddToWishlist(item, result);
+            preferences.TryWishlistIfBetter(item, result);
         }
     }
 }

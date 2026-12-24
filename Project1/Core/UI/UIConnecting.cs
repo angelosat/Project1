@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Networking;
+using Project1.Core.Simulation;
 using Project1.Framework.UI;
 using System;
 
@@ -27,7 +28,8 @@ namespace Project1.Core.UI
                 LeftClickAction = () => this.Hide()
             };
             this.AnchorToScreenCenter();
-            this.Unsubscribe = Client.Instance.Events.ListenTo<ServerDisconnectedEvent>(_ =>
+            //this.Unsubscribe = Client.Instance.Events.ListenTo<ServerDisconnectedEvent>(_ =>
+            this.Unsubscribe = Client.Instance.Events.ListenTo<ChunksLoadedEvent>(_ =>
             {
                 this.Hide();
             });

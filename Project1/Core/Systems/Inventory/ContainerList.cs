@@ -217,6 +217,7 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
             var entity = world.Resolve(id);
             this.Contents.Add(entity);
             entity.Container = this;
+            entity.Parent = this.Parent;
         }
         this.ContentsIds.Clear();
     }

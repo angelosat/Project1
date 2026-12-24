@@ -339,7 +339,11 @@ public class GameObjectSlot : ITooltippable, IUpdatable
     {
         if (!this.PendingRefId.HasValue)
             return;
-        this._object = world.Resolve(this.PendingRefId.Value);
+        var item = world.Resolve(this.PendingRefId.Value);
+        item.Parent = this.Owner;
+        item.Transform.Anchor = this.Owner;
+        item.Slot = this;
+        this._object = item;
         this.PendingRefId = null;
     }
 }

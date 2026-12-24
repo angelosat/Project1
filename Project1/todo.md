@@ -1,10 +1,8 @@
 # todo 2026
 ## urgent
+- ensure campfires work
 - fix saplings texture
-- bif wiggle and particles when chopping trees
 - automatically cut down plants that spawn on stockpiles
-- nested stockpiletrackers
-- generic interactionlogic
 - migrate stockpile and growing manager to static stockpilesystem
 - fix bug when actor departs town
 - player connection notifications

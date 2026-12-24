@@ -130,7 +130,7 @@ internal static class InteractionDefOf
         Controller = InteractionControllers.FirstContact,// new InteractionProgressFirstContact(),
         Range = InteractionRange.Any
     };
-    public static readonly InteractionDef Plant = new("Planting", typeof(InteractionPlantLogic))
+    public static readonly InteractionDef Plant = new("Planting", typeof(Interaction_Plant))
     {
         Animation = AnimationDefOf.TouchItem,
         Controller = InteractionControllers.FirstContact// new InteractionProgressFirstContact()
@@ -200,7 +200,7 @@ internal static class InteractionDefOf
         Controller = InteractionControllers.ExternalFull,
         Range = InteractionRange.Any
     };
-    public static readonly InteractionDef TradeOffer = new("TradeOffer", typeof(InteractionTradeOffer))
+    public static readonly InteractionDef TradeOffer = new("TradeOffer", typeof(Interaction_TradeOffer))
     {
         Animation = AnimationDefOf.ExtendArms,
         Controller = InteractionControllers.ExternalFull,

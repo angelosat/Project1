@@ -30,7 +30,7 @@ sealed class InteractionContext_Trade : InteractionContext
     internal TownComp_Trade Manager => field ??= this.Actor.Map.Town.Trades;
     internal TradeRuntime Trade => field ??= this.Manager.GetTradeById(this.Actor.CurrentPlan.TradeId);
 }
-sealed class InteractionTradeOffer : InteractionWorker<InteractionContext_Trade>
+sealed class Interaction_TradeOffer : InteractionWorker<InteractionContext_Trade>
 {
     internal override bool HasFailed(Interaction i)
     {

@@ -6,16 +6,13 @@ using Project1.Framework;
 
 namespace Project1.Core.Systems.Plants;
 
-sealed class InteractionPlantLogic : InteractionWorker<InteractionPlantLogic.Context>
+sealed class Interaction_Plant : InteractionWorker<Interaction_Plant.Context>
 {
     protected override bool CanPerform(Context ctx)
     {
-        var typedctx = (Context)ctx;
-        //if (typedctx.Cell.Block.BlockDef != BlockDefOf.Farmland)
-        if (typedctx.Block != BlockDefOf.Farmland)
+        if (ctx.Block != BlockDefOf.Farmland)
             return false;
         return true;
-        //return ctx.Actor.Map.Town.GrowingManager.IsValidPlantingTarget(ctx.Target.Global);
     }
 
     internal override void OnFinish(Interaction i)

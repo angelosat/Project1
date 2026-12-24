@@ -45,7 +45,7 @@ internal abstract class InteractionWorker<T> : InteractionWorker where T : Inter
     internal override int CalculateMax(InteractionContext ctx)
         => this.CalculateMax((T)ctx);
     internal override bool CanFinish(InteractionContext ctx)
-        => this.CanPerform((T)ctx);
+        => this.CanFinish((T)ctx);
     internal override bool CanPerform(InteractionContext ctx)
         => this.CanPerform((T)ctx);
     internal override bool WillFinish(InteractionContext ctx, int workAmount)

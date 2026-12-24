@@ -936,10 +936,7 @@ static class SaveHelper
             defs.Add(Def.GetDef((string)item.Value));
         return true;
     }
-    public static GameObject LoadObject(this SaveTag tag, string name)
-    {
-        return GameObject.Load(tag[name]);
-    }
+  
     //public static bool TryLoad<T>(this SaveTag tag, string name, out T result) where T : ISaveableNewNew<T>
     //{
     //    if (tag.TryGetTag(name, out var t))

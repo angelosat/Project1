@@ -107,6 +107,8 @@ public abstract class EntityComp : EventOwner
 
     internal virtual void PreLoad() { }
 
+    internal virtual void OnAllEntityRefsLoaded() { }
+
     public abstract class Spec
     {
         public abstract Type CompClass { get; }

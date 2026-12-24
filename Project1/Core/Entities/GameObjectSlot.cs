@@ -1,5 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
+using Project1.Core.Helpers;
 using Project1.Core.Networking.Packets;
+using Project1.Core.Simulation;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Inventory;
 using Project1.Framework;
@@ -8,6 +10,7 @@ using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace Project1.Core.Entities;
 
@@ -29,6 +32,7 @@ public class GameObjectSlot : ITooltippable, IUpdatable
     public string Name = "";
     public ItemContainer Container { get; set; }
     public Container ContainerNew;
+    public EntityRefId? PendingRefId;
     GameObject _parent;
     public GameObject Owner
     {
@@ -214,26 +218,28 @@ public class GameObjectSlot : ITooltippable, IUpdatable
         return $"{this.ID}: {(!string.IsNullOrWhiteSpace(this.Name) ? this.Name + ":" : "")} {(Object is not null ? Object.Name + $" ({StackSize})" : "<empty>")}";
     }
 
-    public void Write(IDataWriter writer)
+    public void Write(IDataWriter w)
     {
-        writer.Write(this.ID);
-        writer.Write(this.Name);
-        writer.Write(this.HasValue);
+        w.Write(this.ID);
+        w.Write(this.Name);
+        w.Write(this.HasValue);
         if (this.HasValue)
-            this.Object.Write(writer);
+            w.Write(this.Object.RefId);
+        //    this.Object.Write(writer);
     }
-    public void Read(IDataReader reader)
+    public void Read(IDataReader r)
     {
-        this.ID = reader.ReadInt32();
-        this.Name = reader.ReadString();
-        if (!reader.ReadBoolean()) // if not having a value
+        this.ID = r.ReadInt32();
+        this.Name = r.ReadString();
+        if (!r.ReadBoolean()) // if not having a value
             return;
-        // set backing field instead of property so inventorychanged event isn't raised
-        this._object = GameObject.Create(reader);
-        this._object.Parent = this.Owner;
-        this._object.Slot = this;
-        // no need to set stacksize here since it's saved along with the object
-        // PLUS i don't want to raise inventorychanged event that's raised in the property setter
+        this.PendingRefId = r.ReadEntityRefId();
+        //// set backing field instead of property so inventorychanged event isn't raised
+        //this._object = GameObject.Create(r);
+        //this._object.Parent = this.Owner;
+        //this._object.Slot = this;
+        //// no need to set stacksize here since it's saved along with the object
+        //// PLUS i don't want to raise inventorychanged event that's raised in the property setter
     }
 
     public List<SaveTag> Save()
@@ -248,9 +254,10 @@ public class GameObjectSlot : ITooltippable, IUpdatable
     }
     static public GameObjectSlot Create(ItemContainer parent, SaveTag tag)
     {
+        throw new UnreachableException(); // TODO should load the refid instead of the actual entity
         GameObject obj = (SaveTag.Types)tag["Object"].Type switch
         {
-            SaveTag.Types.Compound => GameObject.Load((SaveTag)tag["Object"]),
+            SaveTag.Types.Compound => GameObject.Load((SaveTag)tag["Object"]),//, world),
             _ => throw new ArgumentException("Invalid tag type"),
         };
         GameObjectSlot slot = new GameObjectSlot(parent, obj);
@@ -259,9 +266,10 @@ public class GameObjectSlot : ITooltippable, IUpdatable
     }
     public GameObject Load(SaveTag tag)
     {
+        throw new UnreachableException(); // TODO should load the refid instead of the actual entity
         GameObject obj = (SaveTag.Types)tag["Object"].Type switch
         {
-            SaveTag.Types.Compound => GameObject.Load((SaveTag)tag["Object"]),
+            SaveTag.Types.Compound => GameObject.Load((SaveTag)tag["Object"]),//, world),
             _ => throw new ArgumentException("Invalid tag type"),
         };
         this.Object = obj;
@@ -325,5 +333,13 @@ public class GameObjectSlot : ITooltippable, IUpdatable
         if (this.ContainerNew is not null)
             yield return new LabelNew(this.ContainerNew.ToString());
         yield return new Label(this.ToString());
+    }
+
+    internal void Resolve(StaticWorld world)
+    {
+        if (!this.PendingRefId.HasValue)
+            return;
+        this._object = world.Resolve(this.PendingRefId.Value);
+        this.PendingRefId = null;
     }
 }

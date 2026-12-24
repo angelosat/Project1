@@ -94,9 +94,13 @@ internal sealed class EntityRegistry : IEnumerable<Entity>, INotifyCollectionCha
         var list = tag.Value as List<SaveTag>;
         foreach (var entityTag in list)
         {
-            var obj = GameObject.Load(entityTag, this.World) as Entity ?? throw new NullReferenceException();
+            var obj = GameObject.Load(entityTag/*, this.World*/) as Entity ?? throw new NullReferenceException();
             obj.World = this.World;
             this.Add(obj);
+        }
+        foreach(var entity in this)
+        {
+            entity.OnAllEntityRefsLoaded();
         }
     }
 
@@ -114,9 +118,11 @@ internal sealed class EntityRegistry : IEnumerable<Entity>, INotifyCollectionCha
         {
             //var entity = GameObject.Create(r) as Entity;
             //entity.World = this.World;
-            var entity = GameObject.Create(r, this.World);
+            var entity = GameObject.Create(r);//, this.World);
             this.Add(entity);
         }
+        foreach (var entity in this)
+            entity.OnAllEntityRefsLoaded();
     }
 
     public Entity this[EntityRefId key] => this._inner[key];

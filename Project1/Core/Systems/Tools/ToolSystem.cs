@@ -142,8 +142,8 @@ internal static class ToolSystem
     }
     internal static Entity Create(GearProfileDef profile, Random random)
     {
-        var item = ItemDefOf.Gear.Create();
-        item.Profile = profile;
+        var item = ItemDefOf.Gear.Create(profile.Role.Bones, profile);
+        //item.Profile = profile;
         item.ToolComponent.ToolDef = profile;
         //item.SpriteComp.Body = profile.Role.Bones.Body.Clone();
         //item.SpriteComp.BodyDef = profile.Role.Bones;
@@ -369,7 +369,7 @@ internal static class ToolSystem
         var profile = (GearProfileDef)item.Profile;
         var role = profile.Role;
         //item.SpriteComp.BodyDef = role.Bones;
-        item.BodyDef = role.Bones;
+        //item.BodyDef = role.Bones;
         role.Worker.InitIntrinsicStats(item);
         CalculateEnhancements(item.ToolComponent);
     }
@@ -409,6 +409,6 @@ internal static class ToolSystem
         foreach (var bonus in selectedBonuses)
             item.ToolComponent.StatContributions[bonus] = 0;
         CalculateEnhancements(comp);
-        role.Worker.InitIntrinsicStats(item);
+        //role.Worker.InitIntrinsicStats(item);
     }
 }

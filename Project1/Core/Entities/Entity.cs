@@ -284,6 +284,11 @@ public class Entity : GameObject
         return this.Split(amount.Value);
     }
 
+    internal void OnAllEntityRefsLoaded()
+    {
+        this.Components.OnAllEntityRefsLoaded();
+    }
+
     public Actor Author
     {
         get => this.DefComponent.Author;

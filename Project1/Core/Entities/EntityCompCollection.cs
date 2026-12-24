@@ -127,4 +127,12 @@ public sealed class EntityCompCollection : Inspectable
     {
         return this._innerList[compindex];
     }
+
+    internal void OnAllEntityRefsLoaded()
+    {
+        foreach(var comp in this._innerList)
+        {
+            comp.OnAllEntityRefsLoaded();
+        }
+    }
 }

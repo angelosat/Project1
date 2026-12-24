@@ -100,7 +100,7 @@ namespace Project1.Core
                 var contents = tag["Contents"].Value as List<SaveTag>;
                 foreach (var i in contents)
                 {
-                    var obj = GameObject.Load(i);
+                    var obj = GameObject.Load(i);//, this.Map.World);
                     this.Contents.Add(obj);
                     obj.Global = this.Global;
                 }

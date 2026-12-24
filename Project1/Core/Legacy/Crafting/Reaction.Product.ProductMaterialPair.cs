@@ -7,6 +7,7 @@ using Project1.Core.Entities;
 using Project1.Core.Helpers;
 using Project1.Core.Legacy;
 using Project1.Core.Systems.Entities;
+using System.Diagnostics;
 
 namespace Project1.Core
 {
@@ -68,7 +69,8 @@ namespace Project1.Core
 
                 public ISaveable Load(SaveTag tag)
                 {
-                    this.Product = tag.LoadObject("Product");
+                    throw new UnreachableException();
+                    //this.Product = tag.LoadObject("Product");
                     this.Reaction = tag.LoadDef<Reaction>("Reaction");
                     this.RequirementsNew.LoadZip(tag["Materials"]);
                     return this;

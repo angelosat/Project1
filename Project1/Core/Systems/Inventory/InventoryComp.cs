@@ -376,9 +376,11 @@ public sealed class InventoryComp : EntityComp
         this.HaulSlot.Read(r);
     }
 
-    protected override void OnAttachedToWorldInt()
+    //protected override void OnAttachedToWorldInt()
+    internal override void OnAllEntityRefsLoaded()
     {
         this.Contents.ResolveItems(this.World);
+        this.HaulSlot.Resolve(this.World);
     }
 
     internal override List<SaveTag> Save()
@@ -387,9 +389,11 @@ public sealed class InventoryComp : EntityComp
         data.Add(this.Contents.Save("Contents"));
         var isHauling = this.HaulSlot.Object != null;
         data.Add(new SaveTag(SaveTag.Types.Bool, "IsHauling", isHauling));
+        //if (isHauling)
+        //    data.Add(new SaveTag(SaveTag.Types.Compound, "Hauling", this.HaulSlot.Save()));
         if (isHauling)
-            data.Add(new SaveTag(SaveTag.Types.Compound, "Hauling", this.HaulSlot.Save()));
-
+            //((int)this.HaulSlot.Object.RefId).Save()
+            data.Add(new SaveTag(SaveTag.Types.Int, "Hauling", (int)this.HaulSlot.Object.RefId));
         return data;
     }
     internal override void LoadExtra(SaveTag data)
@@ -405,7 +409,8 @@ public sealed class InventoryComp : EntityComp
                 this.Contents.Add(i);
         }
         if (data.TryGetTagValueOrDefault("IsHauling", out bool isHauling) && isHauling)
-            data.TryGetTag("Hauling", tag => this.HaulSlot.Load(tag));
+            //data.TryGetTag("Hauling", tag => this.HaulSlot.Load(tag));
+            data.TryGetTagValue<int>("Hauling", hauledId => this.HaulSlot.PendingRefId = hauledId);
     }
 
     public override string ToString()

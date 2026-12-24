@@ -181,14 +181,8 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
     public ISaveable Load(SaveTag tag)
     {
         if (tag.TryLoadListInt("Contents", out var list))
-        {
-            var items = this.Parent.World.Resolve(list);
-            foreach (var i in items)
-            {
-                this.Contents.Add(i);
-                i.Container = this;
-            }
-        }
+            foreach (var id in list)
+                this.ContentsIds.Add(id);
 
         return this;
     }

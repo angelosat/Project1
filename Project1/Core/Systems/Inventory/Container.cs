@@ -3,6 +3,7 @@ using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Project1.Core.Systems.Inventory
@@ -100,6 +101,7 @@ namespace Project1.Core.Systems.Inventory
                 if (itemTag.Value is null)
                     continue;
                 int index = byte.Parse(itemTag.Name);
+                throw new UnreachableException();
                 var slot = GameObjectSlot.Create(itemTag);
                 slot.ContainerNew = this;
                 slot.ID = (byte)index;

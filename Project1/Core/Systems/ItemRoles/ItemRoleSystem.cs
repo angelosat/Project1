@@ -44,7 +44,7 @@ public static class ItemRoleSystem
 
         OwnershipSystem.Claim(actor, item);
 
-        foreach(var otherActor in actor.Map.Entities.OfType<Actor>().Except([actor]))
+        foreach(var otherActor in actor.World.Entities.OfType<Actor>().Except([actor]))
             otherActor.AI.State.ItemPreferences.RemoveFromWishlist(item.RefId);
     }
 

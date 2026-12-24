@@ -106,9 +106,15 @@ internal sealed class WorldComp_Actions : WorldComp
 
     public string GetStatusText(Actor actor)
     {
+    
         var action = this.GetAction(actor);
         if (action is null)
+        {
+            if (actor.IsIncapacitated)
+                return "incapacitated";
             return "idle";
+
+        }
         return action.GetStatusText();
     }
 

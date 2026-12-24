@@ -24,27 +24,23 @@ namespace Project1.Core.World.Frontiers;
 public sealed class FrontierManager : WorldComp, IWorldSpaceManager
 {
     static readonly HashSet<FrontierDef> _cachedDefs;
-
     static readonly List<EncounterWorker> _offmapActivities = [];
-
+    static internal List<FrontierDecider> Deciders = [];
     static readonly EncounterDef[] EncounterDefs;
-
     static readonly Dictionary<Tier, FrontierDef> FrontiersByTier = [];
-
     readonly static SimulationDuration IncapacitationDuration = Ticks.FromHours(1); //FromMinutes(10);
 
-    static internal List<FrontierDecider> Deciders = [];
-
     readonly Dictionary<Actor, WorldSpacePosition> ActorPositions = [];
-
     readonly Dictionary<Actor, PoIRuntime> ActorsInPoIs = [];
-
     readonly Dictionary<Actor, Scheduler> EventSchedulers = [];
-
     readonly Dictionary<FrontierDef, FrontierRuntime> Frontiers = [];
-
     readonly List<Actor> toKill = [];
 
+    public FrontierManager(WorldBase world) : base(world)
+    {
+        foreach (var areadef in _cachedDefs)
+            this.Frontiers.Add(areadef, new FrontierRuntime(this.World, areadef));
+    }
     static FrontierManager()
     {
         foreach (var type in AppDomain.CurrentDomain.GetAssemblies().SelectMany(a => a.GetTypes()))
@@ -64,10 +60,48 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         FrontiersByTier = _cachedDefs.ToDictionary(d => new Tier(d.Tier), d => d);
     }
 
-    public FrontierManager(WorldBase world) : base(world)
+    static internal IEnumerable<FrontierDef> AllFrontiers => FrontiersByTier.Values;
+
+    public void Explore(FrontierRuntime room, Actor actor)
     {
-        foreach (var areadef in _cachedDefs)
-            this.Frontiers.Add(areadef, new FrontierRuntime(this.World, areadef));
+        // TODO account for actor's exploration skill/stat?
+        room.Exploration.ApplyDelta(.01f);
+        room.World.Events.Post(new WorldExplorationEvent(room, actor));
+        room.Notifier.Notify();
+    }
+
+    internal void ActorEnterPoI(Actor actor, FrontierDef frontierDef, int id)
+        => this.ActorPoIEnter(actor, this.Get(frontierDef), id);
+    internal void ActorPoIEnter(Actor actor, FrontierRuntime frontier, int id)
+    {
+        var poi = frontier.PoIs[id];
+        poi.Add(actor);
+        this.ActorsInPoIs.Add(actor, poi);
+        this.World.Events.Post(new ActorEnterPoIEvent(actor, frontier, poi));
+        this.Notifier.Notify();
+    }
+    internal void ActorPoIExit(Actor actor)
+    {
+        var poi = this.GetPoi(actor);
+        poi.Remove(actor);
+        this.ActorsInPoIs.Remove(actor);
+        this.World.Events.Post(new ActorExitPoIEvent(actor));
+        this.Notifier.Notify();
+    }
+    static internal FrontierDef GetFrontier(Tier tier)
+        => FrontiersByTier[tier];
+    internal PoIRuntime? GetPoi(Actor actor)
+        => this.ActorsInPoIs.GetValueOrDefault(actor);
+    internal string GetStatusText(Actor actor)
+    {
+        var poi = this.GetPoi(actor);
+        if (poi is not null)
+            return $"{poi.Def.LabelReadable}";// {frontier.Exploration.ToStringPercentage()}";
+        var frontier = this.GetFrontier(actor);
+        if (frontier is not null)
+            return $"{frontier.Def.LabelReadable}";// {frontier.Exploration.ToStringPercentage()}";
+        else
+            return $"In town";
     }
 
     private void BeginSchedule(Actor actor)
@@ -80,7 +114,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
                     Ticks.FromMinutes(6),
                     actor.World.Random));
     }
-
     ScrollableBoxNewNewNew CreateGui()
     {
         var box = new ScrollableBoxNewNewNew(200, UIManager.LargeButton.Height * 8, ScrollModes.Vertical);
@@ -94,7 +127,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         box.AddControlsVertically(list);
         return box;
     }
-
     void EnsureFrontierContents()
     {
         //var targetloot = 20;
@@ -111,25 +143,21 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
             }
         }
     }
-
     private IEnumerable<EncounterDef> GetAvailableEncounters(Actor actor)
     {
         if (this.GetPoi(actor) is PoIRuntime poi)
             return poi.GetEncounters();
         return EncounterDefs;
     }
-
     private void HandleActorIncapacitated(ActorIncapacitatedEvent e)
     {
         //this.IncapacitatedActors.Add(e.Actor, this.World.CurrentTick);
         this.GetFrontier(e.Actor)?.AddIncapacitatedActor(e.Actor);//
     }
-
     private void HandleActorRecovered(ActorRecoveredEvent e)
     {
         this.GetFrontier(e.Actor)?.RemoveIncapacitatedActor(e.Actor);
     }
-
     private void HandleEntityKilled(EntityKilledEvent e)
     {
         if (e.Entity is not Actor actor)
@@ -141,7 +169,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         foreach (var item in loot)
             frontier.AddTreasure(item);
     }
-
     private void Kill(Actor actor)
     {
         var frontier = this.GetFrontier(actor);
@@ -154,7 +181,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         this.World.Events.Post(new ActorDeathEvent(actor));
         this.World.DisposeEntity(actor);
     }
-
     void RollEncounter(Actor actor)
     {
         if (actor.IsIncapacitated)
@@ -171,7 +197,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         //EncounterSystem.Handle(actor, encounter, context);
         WorldActionSystem.Begin(actor, data);
     }
-
     void TickIncapacitatedActors()
     {
         var now = this.World.CurrentTick;
@@ -207,56 +232,6 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
         return ("Frontiers", box);
     }
 
-    internal void ActorEnterPoI(Actor actor, FrontierDef frontierDef, int id)
-        => this.ActorPoIEnter(actor, this.Get(frontierDef), id);
-
-    internal void ActorPoIEnter(Actor actor, FrontierRuntime frontier, int id)
-    {
-        var poi = frontier.PoIs[id];
-        poi.Add(actor);
-        this.ActorsInPoIs.Add(actor, poi);
-        this.World.Events.Post(new ActorEnterPoIEvent(actor, frontier, poi));
-        this.Notifier.Notify();
-    }
-
-    internal void ActorPoIExit(Actor actor)
-    {
-        var poi = this.GetPoi(actor);
-        poi.Remove(actor);
-        this.ActorsInPoIs.Remove(actor);
-        this.World.Events.Post(new ActorExitPoIEvent(actor));
-        this.Notifier.Notify();
-    }
-
-    static internal FrontierDef GetFrontier(Tier tier)
-        => FrontiersByTier[tier];
-
-    internal PoIRuntime? GetPoi(Actor actor)
-        => this.ActorsInPoIs.GetValueOrDefault(actor);
-
-    internal string GetStatusText(Actor actor)
-    {
-        var poi = this.GetPoi(actor);
-        if (poi is not null)
-            return $"{poi.Def.LabelReadable}";// {frontier.Exploration.ToStringPercentage()}";
-        var frontier = this.GetFrontier(actor);
-        if (frontier is not null)
-            return $"{frontier.Def.LabelReadable}";// {frontier.Exploration.ToStringPercentage()}";
-        else
-            return $"In town";
-    }
-
-    static internal IEnumerable<FrontierDef> AllFrontiers => FrontiersByTier.Values;
-
-    public void Explore(FrontierRuntime room, Actor actor)
-    {
-        // TODO account for actor's exploration skill/stat?
-        room.Exploration.ApplyDelta(.01f);
-        room.World.Events.Post(new WorldExplorationEvent(room, actor));
-        room.Notifier.Notify();
-    }
-
-    #region IWorldSpaceManager implementations
     public ChangeNotifier Notifier { get; private set; } = new();
 
     public override void Tick()
@@ -375,5 +350,4 @@ public sealed class FrontierManager : WorldComp, IWorldSpaceManager
 
     public FrontierRuntime Get(FrontierDef def)
         => this.Frontiers[def];
-    #endregion
 }

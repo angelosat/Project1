@@ -17,7 +17,11 @@ internal static class WorldActionSystem
         Registry.WorldRegister<WorldActionBeginRequestEvent>(OnWorldActionBeginRequest);
         Registry.WorldRegister<WorldActionFinishRequestEvent>(OnWorldActionFinishRequest);
         Registry.WorldRegister<WorldCombatFleeEvent>(OnCombatFlee);
+        Registry.Register<ActorIncapacitatedEvent>(OnActorIncapacitated);
     }
+
+    private static void OnActorIncapacitated(ActorIncapacitatedEvent e)
+        => Interrupt(e.Actor);
 
     static WorldComp_Actions GetComp(WorldBase world) => world.GetComp<WorldComp_Actions>();
 
@@ -42,9 +46,9 @@ internal static class WorldActionSystem
     internal static WorldActionData CreateData(WorldActionDef def) =>
         ActivatorSafe<WorldActionData>.CreateInstance(def.Worker.DataType);
 
-    internal static void Interrupt(Actor other)
+    internal static void Interrupt(Actor actor)
     {
-        (other.World as StaticWorld).Actions.Interrupt(other);
+        (actor.World as StaticWorld).Actions.Interrupt(actor);
     }
 
     public static void Begin(Actor actor, WorldActionData data)

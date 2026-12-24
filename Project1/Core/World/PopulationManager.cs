@@ -181,8 +181,8 @@ public sealed class PopulationManager : Inspectable, ISaveable, ISerializable
 
     string GetStatusText(Actor actor)
     {
-        if (actor.IsIncapacitated)
-            return $"Incapacitated";
+        //if (actor.IsIncapacitated)
+        //    return $"Incapacitated";
         //if(this.World.Combat.Get(actor) is CombatRuntime combat)
         //    return $"Fighting: {combat.GetOther(actor)}";
         if (actor.IsInCombat)

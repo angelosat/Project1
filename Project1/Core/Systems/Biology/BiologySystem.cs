@@ -21,7 +21,7 @@ internal static class BiologySystem
             return;
         comp.TimeIncapacitated = entity.World.CurrentTick;
         entity.Kill();
-        if(entity is Actor actor)
+        if (entity is Actor actor)
             e.World.Events.Post(new ActorIncapacitatedEvent(actor));
     }
 

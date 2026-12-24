@@ -24,25 +24,13 @@ public static class ItemRoleSystem
         Registry.WorldEventHooksServer.Register<EntityRegisteredNewEvent>(OnEntityRegistered);
         Registry.WorldEventHooksServer.Register<EntitySpawnedNewEvent>(OnEntitySpawned);
         Registry.WorldEventHooksServer.Register<WorldLoadedEvent>(OnWorldLoaded);
+        Registry.Register<ItemClaimedEvent>(OnItemClaimed);
     }
 
-    private static void OnSlotUpdated(SlotUpdatedEvent e)
+    private static void OnItemClaimed(ItemClaimedEvent e)
     {
-        var slot = e.Slot;
-
-        if (slot.Owner is not Actor actor)
-            return;
-
-        if (slot.Object is not Entity item)
-            return;
-
-        if (item.OwnerId == actor.RefId)
-            return;
-
-        if (!actor.AI.State.ItemPreferences.Keep(item))
-            return;
-
-        OwnershipSystem.Claim(actor, item);
+        var item = e.Item;
+        var actor = e.NewOwner;
 
         foreach (var otherActor in actor.World.Entities.OfType<Actor>())
         {
@@ -63,6 +51,45 @@ public static class ItemRoleSystem
             foreach (var eval in replacements)
                 prefs.TryWishlistIfBetter(eval);
         }
+    }
+
+    private static void OnSlotUpdated(SlotUpdatedEvent e)
+    {
+        var slot = e.Slot;
+
+        if (slot.Owner is not Actor actor)
+            return;
+
+        if (slot.Object is not Entity item)
+            return;
+
+        if (item.OwnerId == actor.RefId)
+            return;
+
+        if (!actor.AI.State.ItemPreferences.Keep(item))
+            return;
+
+        OwnershipSystem.Claim(actor, item);
+
+        //foreach (var otherActor in actor.World.Entities.OfType<Actor>())
+        //{
+        //    if (otherActor == actor)
+        //        continue;
+
+        //    var prefs = otherActor.AI.State.ItemPreferences;
+        //    var knowledge = otherActor.AI.State.Knowledge;
+
+        //    prefs.RemoveFromWishlist(item.RefId, out var deletedKeys);
+        //    knowledge.Remove(item.RefId);
+
+        //    if (deletedKeys.Count == 0)
+        //        continue;
+
+        //    var replacements = knowledge.FindItemsFor(deletedKeys);
+
+        //    foreach (var eval in replacements)
+        //        prefs.TryWishlistIfBetter(eval);
+        //}
     }
 
     private static void OnActorCarriedItem(ActorCarriedItemEvent e)

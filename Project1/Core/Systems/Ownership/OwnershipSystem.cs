@@ -4,6 +4,7 @@ using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Framework;
+using Project1.Framework.Events;
 using Project1.Framework.Serialization;
 
 namespace Project1.Core.Systems.Ownership;
@@ -19,9 +20,14 @@ public static class OwnershipSystem
     public static void Claim(Actor actor, Entity item)
     {
         var old = item.OwnerId;
+
         if (old == actor.RefId)
             return;
+
         item.OwnerId = actor.RefId;
+
+        actor.World.Events.Post(
+            new ItemClaimedEvent(item, actor, actor.World.ResolveOrNull<Actor>(old)));
     }
 }
 
@@ -41,3 +47,5 @@ internal record struct ItemOwnershipTransferEvent(StaticWorld World, EntityRefId
             .Write(this.NewOwner);
     
 }
+
+internal record struct ItemClaimedEvent(Entity Item, Actor NewOwner, Actor? PreviousOwner) : IEventPayload;

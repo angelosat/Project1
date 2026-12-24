@@ -2,7 +2,7 @@
 
 namespace Project1.Core.Interactions
 {
-    class InteractionFlipSwitchLogic : InteractionLogic
+    class InteractionFlipSwitchLogic : InteractionWorker
     {
         //public override void Perform()
         //{

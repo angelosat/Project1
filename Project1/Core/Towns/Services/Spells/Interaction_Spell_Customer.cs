@@ -3,12 +3,14 @@ using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Towns.Services.Spells;
 
-sealed class Interaction_Spell_Customer : InteractionLogic
+sealed class Interaction_Spell_Customer : InteractionWorker<InteractionContext_Healing>
 {
-    protected override InteractionContext_Healing CreateContextInt() => new();
-
-    internal override void OnTick(Interaction i)
-        => i.Actor.Resources.ApplyAccumulatorDelta(ResourceDefOf.Patience, -.01f);
+    internal override bool HasFailed(Interaction i)
+    {
+        if (i.Actor.Resources.GetPercentage(ResourceDefOf.Patience) <= 0)
+            return true;
+        return false;
+    }
     internal override void OnStart(Interaction i)
     {
         if (i.Actor.Net.IsClient)
@@ -16,20 +18,6 @@ sealed class Interaction_Spell_Customer : InteractionLogic
         var typedCtx = (InteractionContext_Healing)i.Context;
         typedCtx.Manager.MarkTargetReady(i.Actor);
     }
-    //internal override bool HasSucceeded(Interaction i)
-    //{
-    //    var typedCtx = (InteractionContext_Healing)i.Context;
-    //    var threshold = .5f;
-    //    if (i.Actor.Resources.GetPercentage(ResourceDefOf.Health) < threshold)
-    //        return false;
-    //    typedCtx.Manager.MarkSucceeded(i.Actor);
-
-    //    return true;
-    //}
-    internal override bool HasFailed(Interaction i)
-    {
-        if (i.Actor.Resources.GetPercentage(ResourceDefOf.Patience) <= 0)
-            return true;
-        return false;
-    }
+    internal override void OnTick(Interaction i)
+        => i.Actor.Resources.ApplyAccumulatorDelta(ResourceDefOf.Patience, -.01f);
 }

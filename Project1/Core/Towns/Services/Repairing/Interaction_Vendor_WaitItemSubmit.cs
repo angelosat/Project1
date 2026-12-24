@@ -2,7 +2,7 @@
 
 namespace Project1.Core.Towns.Services.Repairing;
 
-internal sealed class Interaction_Vendor_WaitItemSubmit : InteractionLogic
+internal sealed class Interaction_Vendor_WaitItemSubmit : InteractionWorker
 {
     internal override void OnStart(Interaction i)
     {

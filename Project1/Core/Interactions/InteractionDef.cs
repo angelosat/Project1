@@ -19,7 +19,7 @@ namespace Project1.Core.Interactions
     public class InteractionDef : Def
     {
         public readonly Type InteractionClass;
-        public readonly InteractionLogic Logic;
+        public readonly InteractionWorker Logic;
         public AnimationDef Animation;
         public IInteractionController Controller;
         public SkillDef Skill;
@@ -30,7 +30,7 @@ namespace Project1.Core.Interactions
         public InteractionDef(string name, Type workerType) : base(name)
         {
             this.InteractionClass = typeof(Interaction);
-            this.Logic = ActivatorSafe<InteractionLogic>.CreateInstance(workerType ?? typeof(InteractionLogic));
+            this.Logic = ActivatorSafe<InteractionWorker>.CreateInstance(workerType ?? typeof(InteractionWorker));
         }
         public InteractionDef(string name, Type workerType, IInteractionController progressController) : this(name, workerType)
         {
@@ -39,7 +39,7 @@ namespace Project1.Core.Interactions
         public InteractionDef(string name, Type interactionClass, Type workerType) : base(name)
         {
             this.InteractionClass = interactionClass;
-            this.Logic = ActivatorSafe<InteractionLogic>.CreateInstance(workerType ?? typeof(InteractionLogic));
+            this.Logic = ActivatorSafe<InteractionWorker>.CreateInstance(workerType ?? typeof(InteractionWorker));
         }
 
         public Interaction Create(Actor actor, InteractionTarget target, int count = -1)

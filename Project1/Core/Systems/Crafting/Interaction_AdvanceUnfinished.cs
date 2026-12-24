@@ -8,26 +8,9 @@ using System;
 
 namespace Project1.Core.Systems.Crafting;
 
-sealed class Interaction_AdvanceUnfinished : InteractionLogic
+sealed class Interaction_AdvanceUnfinished : InteractionWorker<Interaction_AdvanceUnfinished.Context>
 {
-    internal class Context : InteractionContext
-    {
-        internal Entity UnfinishedItem => field ??= this.Workstation.GetUnfinishedItem();
-        internal UnfinishedItemComp UnfinishedComp => field ??= this.UnfinishedItem?.GetComponent<UnfinishedItemComp>();
-        //internal IResourceView Assembly => field ??= this.UnfinishedItem.Resources.ViewOld(ResourceDefOf.Assembly);
-        internal IResourceView Assembly => field ??= this.UnfinishedItem.Resources.View(ResourceDefOf.Assembly);
-        internal ResourcesComp Resources => field ??= this.UnfinishedItem?.GetComponent<ResourcesComp>();
-        internal BlockWorkstationComp Workstation => field ??= this.Target.Map.GetBlockEntity(this.Target.Global).Comps.GetComp<BlockWorkstationComp>();
-        public override float ProgressBarPercentage => this.Assembly?.Percentage ?? 0;
-        internal CraftingOrder Order => field ??= this.Actor.Map.Town.Crafting.Get(this.Actor.CurrentPlan.Order);
-    }
-    protected override Context CreateContextInt() => new();
-    static Context Cast(InteractionContext ctx) => (Context)ctx;
-
-    public override bool CanPerform(InteractionContext ctx)
-        //=> ctx.Actor.Map.Town.Crafting.CanContinueItem(ctx.Actor, ((Context)ctx).UnfinishedComp);// .GetContract(ctx.Actor)?.IsValid ?? false;
-        => Cast(ctx).Order.Pending;// .GetContract(ctx.Actor)?.IsValid ?? false;
-    public override void ApplyWork(InteractionContext ctx, int workAmount)
+    protected override void ApplyWork(Context ctx, int workAmount)
     {
         var actor = ctx.Actor;
         if (actor.Net.IsClient)
@@ -36,6 +19,10 @@ sealed class Interaction_AdvanceUnfinished : InteractionLogic
         ArgumentNullException.ThrowIfNull(ctxTyped.UnfinishedItem);
         ctxTyped.Assembly.ApplyDelta(workAmount, ctx.Actor);
     }
+    protected override bool CanPerform(Context ctx)
+        //=> ctx.Actor.Map.Town.Crafting.CanContinueItem(ctx.Actor, ((Context)ctx).UnfinishedComp);// .GetContract(ctx.Actor)?.IsValid ?? false;
+        => ctx.Order.Pending;// .GetContract(ctx.Actor)?.IsValid ?? false;
+
     internal override void OnFinish(Interaction i)
     {
         var actor = i.Actor;
@@ -60,5 +47,17 @@ sealed class Interaction_AdvanceUnfinished : InteractionLogic
 
         map.Town.Crafting.MarkCompleted(order, actor, product);
 
+    }
+
+    internal sealed class Context : InteractionContext
+    {
+        //internal IResourceView Assembly => field ??= this.UnfinishedItem.Resources.ViewOld(ResourceDefOf.Assembly);
+        internal IResourceView Assembly => field ??= this.UnfinishedItem.Resources.View(ResourceDefOf.Assembly);
+        internal CraftingOrder Order => field ??= this.Actor.Map.Town.Crafting.Get(this.Actor.CurrentPlan.Order);
+        public override float ProgressBarPercentage => this.Assembly?.Percentage ?? 0;
+        internal ResourcesComp Resources => field ??= this.UnfinishedItem?.GetComponent<ResourcesComp>();
+        internal UnfinishedItemComp UnfinishedComp => field ??= this.UnfinishedItem?.GetComponent<UnfinishedItemComp>();
+        internal Entity UnfinishedItem => field ??= this.Workstation.GetUnfinishedItem();
+        internal BlockWorkstationComp Workstation => field ??= this.Target.Map.GetBlockEntity(this.Target.Global).Comps.GetComp<BlockWorkstationComp>();
     }
 }

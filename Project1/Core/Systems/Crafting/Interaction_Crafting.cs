@@ -8,27 +8,17 @@ using System.Linq;
 
 namespace Project1.Core.Systems.Crafting;
 
-sealed class Interaction_Crafting : InteractionLogic
+sealed class Interaction_Crafting : InteractionWorker<Interaction_Crafting.Context>
 {
-    public sealed class Context : InteractionContext
-    {
-        public BlockWorkstationComp Comp => field ??= this.Target.Map.GetBlockEntity(this.Target.Global).Comps.GetComp<BlockWorkstationComp>();
-        public override float ProgressBarPercentage => this.Actor.Work.Task.ProgressPercentage;
-        internal CraftingOrder Order => field ??= this.Actor.Map.Town.Crafting.Get(this.Actor.CurrentPlan.Order);
-        public override SkillDef Skill => field ??= this.Order.WorkstationCapability.Worker.CraftingSkill;
-    }
-    protected override InteractionContext CreateContextInt() => new Context();
-    public override bool CanFinish(InteractionContext ctx) => CanFinish((Context)ctx);
-    static bool CanFinish(Context ctx) => CanPerform(ctx);
-    public override bool CanPerform(InteractionContext ctx) => CanPerform((Context)ctx);
-    static bool CanPerform(Context ctx) => ctx.Comp.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
-    
+    protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
+    protected override bool CanPerform(Context ctx) => ctx.Comp.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
+
     internal override void OnFinish(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)
             return;
-        var map = actor.Map;
+        var map = actor.Map!;
         var plan = actor.CurrentPlan;
         var orderid = plan.Order;
         var order = map.Town.Crafting.Get(orderid);
@@ -45,6 +35,14 @@ sealed class Interaction_Crafting : InteractionLogic
 
         EntitySystem.Spawn(product, map, workstation.Global.Above(), Vector3.Zero);
         //order.CompletedBy(actor);
-        actor.Map.Town.Crafting.MarkCompleted(order, actor, product);
+        map.Town.Crafting.MarkCompleted(order, actor, product);
+    }
+
+    internal sealed class Context : InteractionContext
+    {
+        public BlockWorkstationComp Comp => field ??= this.Target.Map.GetBlockEntity(this.Target.Global).Comps.GetComp<BlockWorkstationComp>();
+        internal CraftingOrder Order => field ??= this.Actor.Map.Town.Crafting.Get(this.Actor.CurrentPlan.Order);
+        public override float ProgressBarPercentage => this.Actor.Work.Task.ProgressPercentage;
+        public override SkillDef Skill => field ??= this.Order.WorkstationCapability.Worker.CraftingSkill;
     }
 }

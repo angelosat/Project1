@@ -1,0 +1,53 @@
+﻿using Project1.Core.Entities.Actors;
+
+namespace Project1.Core.Interactions;
+
+public abstract class InteractionWorker
+{
+    protected virtual InteractionContext CreateContext() => new();
+
+    internal virtual void ApplyWork(InteractionContext ctx, int workAmount) { }
+    internal virtual int CalculateMax(InteractionContext ctx) => 100;
+    internal virtual bool CanFinish(InteractionContext ctx) => this.CanPerform(ctx);
+    internal virtual bool CanPerform(InteractionContext ctx) { return true; }
+    internal InteractionContext CreateContext(Actor actor, InteractionTarget target, int count)
+    {
+        var ctx = this.CreateContext();
+        ctx.Actor = actor;
+        ctx.Target = target;
+        ctx.Count = count;
+        return ctx;
+    }
+    internal virtual string GetLabel(Interaction i) => i.Def.LabelReadable;
+    internal virtual bool HasFailed(Interaction i) => false;
+    internal virtual bool HasSucceeded(Interaction i) => i.Progress.Percentage >= 1;
+    internal virtual bool IsFinished(Interaction i) => false;
+    internal virtual void OnAnimationHook(Interaction i) { }
+    internal virtual void OnFailure(Interaction i) { }
+    internal virtual void OnFinish(Interaction i) { }
+    internal virtual void OnStart(Interaction i) { }
+    internal virtual void OnSuccess(Interaction i) { }
+    internal virtual void OnTick(Interaction i) { }
+    internal virtual void OnWorkAdded(Interaction i, int delta) { }
+    internal virtual bool WillFinish(InteractionContext ctx, int workAmount) { return true; }
+}
+internal abstract class InteractionWorker<T> : InteractionWorker where T : InteractionContext, new()
+{
+    protected virtual void ApplyWork(T ctx, int workAmount) { }
+    protected virtual int CalculateMax(T ctx) => 100;
+    protected virtual bool CanFinish(T ctx) => this.CanPerform(ctx);
+    protected virtual bool CanPerform(T ctx) => true;
+    protected sealed override InteractionContext CreateContext() => new T();
+    protected virtual bool WillFinish(T ctx, int workAmount) => true;
+
+    internal override void ApplyWork(InteractionContext ctx, int workAmount)
+        => this.ApplyWork((T)ctx, workAmount);
+    internal override int CalculateMax(InteractionContext ctx)
+        => this.CalculateMax((T)ctx);
+    internal override bool CanFinish(InteractionContext ctx)
+        => this.CanPerform((T)ctx);
+    internal override bool CanPerform(InteractionContext ctx)
+        => this.CanPerform((T)ctx);
+    internal override bool WillFinish(InteractionContext ctx, int workAmount)
+        => this.WillFinish((T)ctx, workAmount);
+}

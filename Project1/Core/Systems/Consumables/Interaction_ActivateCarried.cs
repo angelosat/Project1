@@ -2,7 +2,7 @@
 
 namespace Project1.Core.Systems.Consumables;
 
-internal class Interaction_ActivateCarried : InteractionLogic
+internal class Interaction_ActivateCarried : InteractionWorker
 {
     internal override void OnFinish(Interaction i)
     {

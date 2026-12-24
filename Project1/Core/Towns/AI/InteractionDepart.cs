@@ -3,7 +3,7 @@ using Project1.Core.Simulation;
 
 namespace Project1.Core.Towns.AI;
 
-class InteractionDepart : InteractionLogic
+class InteractionDepart : InteractionWorker
 {
     internal override void OnStart(Interaction i)
     {

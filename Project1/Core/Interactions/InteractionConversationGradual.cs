@@ -1,6 +1,6 @@
 ﻿namespace Project1.Core.Interactions
 {
-    class InteractionConversationGradualLogic : InteractionLogic
+    class InteractionConversationGradualLogic : InteractionWorker
     {
         //int CurrentTickInt;
         //ConversationTopic Topic;

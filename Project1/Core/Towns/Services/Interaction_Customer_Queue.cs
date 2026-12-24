@@ -4,16 +4,10 @@ using Project1.Core.Towns.Services.Repairing;
 
 namespace Project1.Core.Towns.Services;
 
-internal sealed class Interaction_Customer_Queue : InteractionLogic
+sealed class Interaction_Customer_Queue : InteractionWorker<InteractionContext_Customer>
 {
-    protected override InteractionContext_Customer CreateContextInt() => new();
-    internal override void OnStart(Interaction i)
-    {
-        if (i.Actor.Net.IsClient)
-            return;
-        i.Actor.Map.Town.ServiceRequests.Enqueue(i.Actor);
-    }
-
+    internal override bool HasFailed(Interaction i)
+        => i.Actor.Resources.GetPercentage(ResourceDefOf.Patience) <= 0;
     internal override bool HasSucceeded(Interaction i)
     {
         var reqid = i.Actor.CurrentPlan.ServiceRequest;
@@ -27,10 +21,12 @@ internal sealed class Interaction_Customer_Queue : InteractionLogic
             return true;
         return false;
     }
-
-    internal override bool HasFailed(Interaction i)
-        => i.Actor.Resources.GetPercentage(ResourceDefOf.Patience) <= 0;
-
+    internal override void OnStart(Interaction i)
+    {
+        if (i.Actor.Net.IsClient)
+            return;
+        i.Actor.Map!.Town.ServiceRequests.Enqueue(i.Actor);
+    }
     internal override void OnTick(Interaction i)
         => i.Actor.Resources.ApplyAccumulatorDelta(ResourceDefOf.Patience, -.01f);
 }

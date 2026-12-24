@@ -9,15 +9,10 @@ using System.Linq;
 
 namespace Project1.Core.Systems.Crafting;
 
-class Interaction_CommitUnfinished : InteractionLogic
+sealed class Interaction_CommitUnfinished : InteractionWorker<Interaction_CommitUnfinished.Context>
 {
-    class Context : InteractionContext
-    {
-        internal BlockWorkstationComp Workstation => field ??= this.Target.Map.GetBlockEntity(this.Target.Global).Comps.GetComp<BlockWorkstationComp>();
-    }
-    static bool CanPerform(Context ctx) => ctx.Workstation.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
-    public override bool CanPerform(InteractionContext ctx) => CanPerform((Context)ctx);
-    protected override InteractionContext CreateContextInt() => new Context();
+    protected override bool CanPerform(Context ctx) => ctx.Workstation.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
+
     internal override void OnFinish(Interaction i)
     {
         var actor = i.Actor;
@@ -46,5 +41,10 @@ class Interaction_CommitUnfinished : InteractionLogic
         EntitySystem.Spawn(item, map, workstationCell.Global.Above(), Vector3.Zero);
 
         map.Town.Crafting.BindUnfinishedItem(actor, order, item);
+    }
+
+    internal sealed class Context : InteractionContext
+    {
+        internal BlockWorkstationComp Workstation => field ??= this.Target.Map.GetBlockEntity(this.Target.Global).Comps.GetComp<BlockWorkstationComp>();
     }
 }

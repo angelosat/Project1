@@ -6,7 +6,7 @@ using System;
 
 namespace Project1.Core.Interactions
 {
-    sealed class InteractionStoreCarriedLogic : InteractionLogic
+    sealed class InteractionStoreCarriedLogic : InteractionWorker
     {
         internal override void OnFinish(Interaction i)
         {

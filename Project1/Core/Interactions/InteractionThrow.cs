@@ -2,7 +2,7 @@
 
 namespace Project1.Core.Interactions
 {
-    internal sealed class InteractionThrowLogic : InteractionLogic
+    internal sealed class InteractionThrowLogic : InteractionWorker
     {
         internal override void OnFinish(Interaction i)
         {

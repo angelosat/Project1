@@ -3,7 +3,7 @@ using Project1.Core.Systems.Needs;
 
 namespace Project1.Core.Interactions
 {
-    class InteractionEatingLogic : InteractionLogic 
+    class InteractionEatingLogic : InteractionWorker 
     {
         internal override void OnFinish(Interaction i)
         {

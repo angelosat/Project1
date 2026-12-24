@@ -2,7 +2,7 @@
 
 namespace Project1.Core.Interactions;
 
-class InteractionToggleDoorLogic : InteractionLogic
+class InteractionToggleDoorLogic : InteractionWorker
 {
     internal override void OnStart(Interaction i)
     {

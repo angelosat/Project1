@@ -19,7 +19,7 @@ public static class QuestDefOf
 {
     public static readonly QuestDef Deliver = new("Deliver", typeof(QuestRuntime_Deliver), typeof(QuestResolver_Deliver));
     public static readonly InteractionDef InteractionQuests = new("AcceptQuests", typeof(InteractionAcceptQuest), InteractionControllers.Timed);
-    public static readonly InteractionDef InteractionQuestComplete = new("CompleteQuest", typeof(InteractionCompleteQuest))
+    public static readonly InteractionDef InteractionQuestComplete = new("CompleteQuest", typeof(Interaction_CompleteQuest))
     {
         Animation = AnimationDefOf.TouchItem,
         Controller = InteractionControllers.FirstContact

@@ -2,10 +2,10 @@
 
 namespace Project1.Core.Towns.Services.Spells;
 
-sealed class Interaction_Spell_WaitCustomer : InteractionLogic
+sealed class Interaction_Spell_WaitCustomer : InteractionWorker<InteractionContext_Healing>
 {
-    protected override InteractionContext_Healing CreateContextInt() => new();
-    static ServiceRequest_Spell Request(InteractionContext ctx) => ((InteractionContext_Healing)ctx).RequestByCaster;
+    internal override bool HasSucceeded(Interaction i)
+        => Request(i.Context).IsTargetReady;
     internal override void OnStart(Interaction i)
     {
         if (i.Actor.Net.IsClient)
@@ -13,6 +13,6 @@ sealed class Interaction_Spell_WaitCustomer : InteractionLogic
         var typedCtx = (InteractionContext_Healing)i.Context;
         typedCtx.Manager.MarkCasterReady(i.Actor);
     }
-    internal override bool HasSucceeded(Interaction i)
-        => Request(i.Context).IsTargetReady;
+
+    static ServiceRequest_Spell Request(InteractionContext ctx) => ((InteractionContext_Healing)ctx).RequestByCaster;
 }

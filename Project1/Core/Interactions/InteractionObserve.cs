@@ -1,6 +1,6 @@
 ﻿namespace Project1.Core.Interactions
 {
-    sealed class InteractionObserveLogic : InteractionLogic
+    sealed class InteractionObserveLogic : InteractionWorker
     {
         //public InteractionObserve():base("Observe", 4)
         //{

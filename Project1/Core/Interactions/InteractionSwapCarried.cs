@@ -5,7 +5,7 @@ using Project1.Core.Systems.Entities;
 
 namespace Project1.Core.Interactions
 {
-    sealed class InteractionSwapCarried : InteractionLogic
+    sealed class InteractionSwapCarried : InteractionWorker
     {
         internal override void OnFinish(Interaction i)
         {

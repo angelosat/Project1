@@ -8,7 +8,6 @@
 - migrate stockpile and growing manager to static stockpilesystem
 - fix bug when actor departs town
 - player connection notifications
-- change the lighting cache to also use cell indices instead of a intvec3local dictionary
 - speed indicators for other players
 - "connecting to" before "awaiting response"
 ## item preferences

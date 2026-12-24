@@ -2,7 +2,7 @@
 
 namespace Project1.Core.Interactions;
 
-sealed class InteractionRingUpTransactionFinish : InteractionLogic
+sealed class InteractionRingUpTransactionFinish : InteractionWorker
 {
 
     internal override void OnStart(Interaction i)

@@ -10,22 +10,45 @@ using System.Linq;
 
 namespace Project1.Core.Interactions;
 
-sealed class InteractionSleepInBedLogic : InteractionLogic
+sealed class Interaction_SleepInBed : InteractionWorker<Interaction_SleepInBed.Context>
 {
-    sealed class Context : InteractionContext
+    protected override bool CanPerform(Context ctx)
     {
-        NeedRuntime _energy;
-        NeedRuntime Energy => _energy ??= this.Actor.GetNeed(NeedDefOf.Energy);
-        internal EntityEffectRuntime Effect => field ??= this.Actor.Effects.GetEffect(EffectDefOf.ModifyNeed, NeedDefOf.Energy);
-        public override float ProgressBarPercentage => this.Energy.Percentage;
-    }
-    protected override InteractionContext CreateContextInt() => new Context();
-    public override bool CanPerform(InteractionContext ctx)
-    {
-        var typedCtx = (Context)ctx;
-        if (typedCtx.Effect?.IsFinished ?? false)
+        if (ctx.Effect?.IsFinished ?? false)
             return false;
         return true;
+    }
+
+    internal override void OnFinish(Interaction i)
+    {
+        var a = i.Actor;
+        if (a.Net.IsClient)
+            return;
+        var t = i.Target;
+        //a.Effects.Remove(EffectDefOf.Sleeping);
+        a.Effects.Abort(EffectDefOf.ModifyNeed, NeedDefOf.Energy);
+
+        //var body = a.Body;
+        //var head = body.FindBone(BoneDefOf.Head);
+
+        //body.SetEnabled(true, true);
+        //body.RestingFrame = new Keyframe(0, Vector2.Zero, 0);
+        //head.RestingFrame = new Keyframe(0, Vector2.Zero, 0);
+
+
+        var body = a.Body;
+        var head = body.FindBone(BoneDefOf.Head);
+        var comp = a.SpriteComp;
+
+        comp.ToggleBone(body.Def, true, true);
+        comp.OverrideRestingFrame(body.Def, new Keyframe(0, Vector2.Zero, 0));
+        comp.OverrideRestingFrame(head.Def, new Keyframe(0, Vector2.Zero, 0));
+
+        //var interactionSpots = Cell.GetFreeInteractionSpots(a.Map, t.Global, a);
+        var interactionSpots = a.Map.GetFreeInteractionSpots(t.Global, a);
+
+        if (interactionSpots.Length != 0)
+            a.SetPosition(interactionSpots.First());
     }
     internal override void OnStart(Interaction i)
     {
@@ -83,35 +106,13 @@ sealed class InteractionSleepInBedLogic : InteractionLogic
                 throw new Exception();
         }
     }
-    internal override void OnFinish(Interaction i)
+
+    internal sealed class Context : InteractionContext
     {
-        var a = i.Actor;
-        if (a.Net.IsClient)
-            return;
-        var t = i.Target;
-        //a.Effects.Remove(EffectDefOf.Sleeping);
-        a.Effects.Abort(EffectDefOf.ModifyNeed, NeedDefOf.Energy);
+        NeedRuntime _energy;
 
-        //var body = a.Body;
-        //var head = body.FindBone(BoneDefOf.Head);
-
-        //body.SetEnabled(true, true);
-        //body.RestingFrame = new Keyframe(0, Vector2.Zero, 0);
-        //head.RestingFrame = new Keyframe(0, Vector2.Zero, 0);
-
-
-        var body = a.Body;
-        var head = body.FindBone(BoneDefOf.Head);
-        var comp = a.SpriteComp;
-
-        comp.ToggleBone(body.Def, true, true);
-        comp.OverrideRestingFrame(body.Def, new Keyframe(0, Vector2.Zero, 0));
-        comp.OverrideRestingFrame(head.Def, new Keyframe(0, Vector2.Zero, 0));
-
-        //var interactionSpots = Cell.GetFreeInteractionSpots(a.Map, t.Global, a);
-        var interactionSpots = a.Map.GetFreeInteractionSpots(t.Global, a);
-
-        if (interactionSpots.Length != 0)
-            a.SetPosition(interactionSpots.First());
+        internal EntityEffectRuntime Effect => field ??= this.Actor.Effects.GetEffect(EffectDefOf.ModifyNeed, NeedDefOf.Energy);
+        NeedRuntime Energy => _energy ??= this.Actor.GetNeed(NeedDefOf.Energy);
+        public override float ProgressBarPercentage => this.Energy.Percentage;
     }
 }

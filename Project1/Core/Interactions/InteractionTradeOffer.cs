@@ -4,18 +4,14 @@ using System;
 
 namespace Project1.Core.Interactions;
 
-sealed class InteractionContext_Trade : InteractionContext
+sealed class Interaction_TradeComplete : InteractionWorker<InteractionContext_Trade>
 {
-    internal TownComp_Trade Manager => field ??= this.Actor.Map.Town.Trades;
-    internal TradeRuntime Trade => field ??= this.Manager.GetTradeById(this.Actor.CurrentPlan.TradeId);
-}
-
-sealed class InteractionTradeComplete : InteractionLogic
-{
-    protected override InteractionContext_Trade CreateContextInt() => new();
-
-    static TradeRuntime Trade(InteractionContext ctx) => ((InteractionContext_Trade)ctx).Trade;
-
+    internal override bool HasSucceeded(Interaction i)
+    {
+        if (i.Actor.Hauled?.RefId == Trade(i.Context).Item)
+            return true;
+        return false;
+    }
     internal override void OnAnimationHook(Interaction i)
     {
         var actor = i.Actor;
@@ -26,23 +22,24 @@ sealed class InteractionTradeComplete : InteractionLogic
         actor.Inventory.HaulNew(item, item.StackSize);
         actor.Map.Town.Trades.MarkComplete(Trade(i.Context).Id);
     }
-    internal override bool HasSucceeded(Interaction i)
+
+    static TradeRuntime Trade(InteractionContext ctx) => ((InteractionContext_Trade)ctx).Trade;
+}
+sealed class InteractionContext_Trade : InteractionContext
+{
+    internal TownComp_Trade Manager => field ??= this.Actor.Map.Town.Trades;
+    internal TradeRuntime Trade => field ??= this.Manager.GetTradeById(this.Actor.CurrentPlan.TradeId);
+}
+sealed class InteractionTradeOffer : InteractionWorker<InteractionContext_Trade>
+{
+    internal override bool HasFailed(Interaction i)
     {
-        if (i.Actor.Hauled?.RefId == Trade(i.Context).Item)
+        var actor = i.Actor;
+        var manager = actor.Map.Town.Trades;
+        var trade = Trade(i.Context);
+        if (trade.IsDeclined)
             return true;
         return false;
-    }
-}
-sealed class InteractionTradeOffer : InteractionLogic
-{
-    protected override InteractionContext_Trade CreateContextInt() => new();
-    static TradeRuntime Trade(InteractionContext ctx) => ((InteractionContext_Trade)ctx).Trade;
-
-    internal override void OnAnimationHook(Interaction i)
-    {
-        if (i.Actor.Net.IsClient)
-            return;
-        i.Actor.Map.Town.Trades.MarkOffered(Trade(i.Context).Id);
     }
     internal override bool HasSucceeded(Interaction i)
     {
@@ -53,19 +50,18 @@ sealed class InteractionTradeOffer : InteractionLogic
             return true;
         return false;
     }
+    internal override void OnAnimationHook(Interaction i)
+    {
+        if (i.Actor.Net.IsClient)
+            return;
+        i.Actor.Map.Town.Trades.MarkOffered(Trade(i.Context).Id);
+    }
     internal override void OnSuccess(Interaction i)
     {
         var trade = Trade(i.Context);
         var item = i.Actor.World.Resolve(trade.Item);
         item.SetOwnerNew(null);// i.Target.Entity as Actor);
     }
-    internal override bool HasFailed(Interaction i)
-    {
-        var actor = i.Actor;
-        var manager = actor.Map.Town.Trades;
-        var trade = Trade(i.Context);
-        if (trade.IsDeclined)
-            return true;
-        return false;
-    }
+
+    static TradeRuntime Trade(InteractionContext ctx) => ((InteractionContext_Trade)ctx).Trade;
 }

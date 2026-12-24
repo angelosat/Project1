@@ -2,7 +2,7 @@
 
 namespace Project1.Core.Towns.Services.Inns;
 
-sealed class InteractionRegisterInnGuest : InteractionLogic
+sealed class InteractionRegisterInnGuest : InteractionWorker
 {
     //sealed class Context : InteractionContext
     //{

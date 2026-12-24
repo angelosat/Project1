@@ -3,15 +3,8 @@ using System;
 
 namespace Project1.Core.Towns.Services.Shops;
 
-sealed class InteractionBrowseProduct : InteractionLogic
+sealed class InteractionBrowseProduct : InteractionWorker<InteractionBrowseProduct.Context>
 {
-    sealed class Context : InteractionContext
-    {
-        internal ShoppingList ShoppingList => field ??= this.Actor.ShoppingList;
-    }
-    protected override InteractionContext CreateContextInt()
-        => new Context();
-    
     internal override void OnFinish(Interaction i)
     {
         var actor = i.Actor;
@@ -31,4 +24,9 @@ sealed class InteractionBrowseProduct : InteractionLogic
     }
     internal override void OnTick(Interaction i)
         => ((Context)i.Context).ShoppingList.AddInterestPercentage(i.Target.Entity, 1f / i.Progress.Max);
+
+    internal sealed class Context : InteractionContext
+    {
+        internal ShoppingList ShoppingList => field ??= this.Actor.ShoppingList;
+    }
 }

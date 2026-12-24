@@ -6,7 +6,7 @@ using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Towns;
 
-sealed class InteractionWithdrawCashOverflow : InteractionLogic
+sealed class InteractionWithdrawCashOverflow : InteractionWorker
 {
     internal override void OnFinish(Interaction i)
     {

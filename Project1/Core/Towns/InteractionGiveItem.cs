@@ -6,7 +6,7 @@ using System;
 
 namespace Project1.Core.Towns
 {
-    class InteractionGiveItem : InteractionLogic
+    class InteractionGiveItem : InteractionWorker
     {
         //bool Trade;
 

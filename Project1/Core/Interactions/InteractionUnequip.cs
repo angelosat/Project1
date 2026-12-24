@@ -1,6 +1,6 @@
 ﻿namespace Project1.Core.Interactions
 {
-    internal sealed class InteractionUnequipLogic : InteractionLogic
+    internal sealed class InteractionUnequipLogic : InteractionWorker
     {
         internal override void OnFinish(Interaction i)
         {

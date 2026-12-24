@@ -108,7 +108,7 @@ namespace Project1.Core.Components
             return this.FuseMax;
         }
 
-        class InteractionSetFuse : InteractionLogic
+        class InteractionSetFuse : InteractionWorker
         {
             Func<int> FuseSet;
             //public InteractionSetFuse(Func<int> callback)

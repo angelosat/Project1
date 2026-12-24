@@ -2,10 +2,8 @@
 
 namespace Project1.Core.Systems.Quests;
 
-sealed class InteractionCompleteQuest : InteractionLogic
+sealed class Interaction_CompleteQuest : InteractionWorker
 {
-    sealed class Context : InteractionContext { }
-    protected override InteractionContext CreateContextInt() => new Context();
     internal override void OnFinish(Interaction i)
     {
         var actor = i.Actor;
@@ -18,10 +16,8 @@ sealed class InteractionCompleteQuest : InteractionLogic
         actor.Inventory.HaulNew(reward, reward.StackSize);
     }
 }
-sealed class InteractionAcceptQuest : InteractionLogic
+sealed class InteractionAcceptQuest : InteractionWorker
 {
-    sealed class Context : InteractionContext { }
-    protected override InteractionContext CreateContextInt() => new Context();
     internal override void OnFinish(Interaction i)
     {
         var actor = i.Actor;

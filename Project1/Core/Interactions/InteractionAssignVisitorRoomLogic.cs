@@ -5,7 +5,7 @@ using Project1.Core.Helpers;
 
 namespace Project1.Core.Interactions
 {
-    class InteractionAssignVisitorRoomLogic : InteractionLogic
+    class InteractionAssignVisitorRoomLogic : InteractionWorker
     {
         //int RoomID;
         //public InteractionAssignVisitorRoom()

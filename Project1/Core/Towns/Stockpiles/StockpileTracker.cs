@@ -9,9 +9,20 @@ using System.Linq;
 
 namespace Project1.Core.Towns.Stockpiles;
 
-class StockpileNode : ICollapsibleNode<Def>
+sealed class StockpileNode : ICollapsibleNode<Def>
 {
+    readonly Dictionary<Def, StockpileNode> _children = [];
+    private List<Entity> _items;
     public Def Key;
+    public StockpileNode Parent;
+    ChangeNotifier QuantityChanged = new();
+
+    internal IReadOnlyDictionary<Def, StockpileNode> Children => this._children;
+    IEnumerable<ICollapsibleNode<Def>> ICollapsibleNode<Def>.Children => this._children.Values;
+    public bool IsLeaf => this._children.Count == 0;
+    public IReadOnlyList<Entity> Items => _items;
+    public string Label { get => this.Key?.LabelReadable ?? field; set => field = value; }
+    ICollapsibleNode<Def> ICollapsibleNode<Def>.Parent => Parent;
     public int Quantity
     {
         get => field;
@@ -21,16 +32,18 @@ class StockpileNode : ICollapsibleNode<Def>
             this.QuantityChanged.Notify();
         }
     }
-    ChangeNotifier QuantityChanged = new();
-    public StockpileNode Parent;
-    readonly Dictionary<Def, StockpileNode> _children = [];
-    internal IReadOnlyDictionary<Def, StockpileNode> Children => this._children;
+
     public event Action<ICollapsibleNode<Def>> ChildAdded;
     public event Action<ICollapsibleNode<Def>> ChildRemoved;
-    private List<Entity> _items;
-    public bool IsLeaf => this._children.Count == 0;
-    public string Label { get => this.Key?.LabelReadable ?? field; set => field = value; }
 
+    public Control GetControl()
+        => new LabelNew(() => $"{this.Label} {this.Quantity}").InvalidateOn(this.QuantityChanged);
+
+    internal void AddItem(Entity item)
+    {
+        // lazy allocation: only leaves actually use this
+        (this._items ??= []).Add(item);
+    }
     internal StockpileNode GetOrCreate(Def key, out bool created)
     {
         created = false;
@@ -43,6 +56,10 @@ class StockpileNode : ICollapsibleNode<Def>
         }
         return node;
     }
+    internal void RemoveItem(Entity item)
+    {
+        this._items?.Remove(item);
+    }
     internal void RemoveNode(Def def)
     {
         if (!this._children.Remove(def, out var node))
@@ -52,101 +69,25 @@ class StockpileNode : ICollapsibleNode<Def>
         //this._children.Remove(def, out var node);
         this.ChildRemoved?.Invoke(node);
     }
-    internal void AddItem(Entity item)
-    {
-        // lazy allocation: only leaves actually use this
-        (this._items ??= []).Add(item);
-    }
-    internal void RemoveItem(Entity item)
-    {
-        this._items?.Remove(item);
-    }
-
-    public Control GetControl()
-        => new LabelNew(() => $"{this.Label} {this.Quantity}").InvalidateOn(this.QuantityChanged);
-
-    public IReadOnlyList<Entity> Items => _items;
-
-    ICollapsibleNode<Def> ICollapsibleNode<Def>.Parent => Parent;
-
-    IEnumerable<ICollapsibleNode<Def>> ICollapsibleNode<Def>.Children => this._children.Values;
 }
-delegate Def GroupSelector(Entity item);
-
-sealed class StockpileTrackerManager
+sealed class StockpileTracker
 {
-    public StockpileTrackerManager(params (string label, Type defType, GroupSelector[] selectors)[] args)
-    {
-        foreach (var arg in args)
-        {
-            this.Trackers.Add(arg.defType, new(arg.label, arg.selectors));
-        }
-    }
-    internal Dictionary<Type, StockpileTracker> Trackers = [];
-    internal Control GetControl()
-    {
-        var list = new ListCollapsible<Def>();
-        var nodes = this.Trackers.Values;
-        list.Build(nodes.Select(n => n.Root));
-        return list;
-    }
-    internal void Add(Entity item)
-    {
-        //this.Trackers[item.Profile?.GetType() ?? typeof(Def)].Add(item);
-        if (this.Trackers.TryGetValue(GetKey(item), out var tracker))
-            tracker.Add(item);
-    }
-    internal void Remove(Entity item)
-    {
-        //this.Trackers[item.Profile?.GetType() ?? typeof(Def)].Remove(item);
-        if (this.Trackers.TryGetValue(GetKey(item), out var tracker))
-            tracker.Remove(item);
-    }
-    internal void Update(Entity item, int previousStackSize)
-    {
-        //this.Trackers[item.Profile?.GetType() ?? typeof(Def)].Update(item, previousStackSize);
-        if (this.Trackers.TryGetValue(GetKey(item), out var tracker))
-            tracker.Update(item, previousStackSize);
-    }
-
-    private static Type GetKey(Entity item)
-        => item.Profile?.GetType() ?? typeof(Def);
-
-    internal IEnumerable<Entity> Get<T>() where T : Def
-        => this.Trackers[typeof(T) ?? typeof(Def)].Items;
-
-    internal IEnumerable<Entity> Get(Def def)
-        => this.Trackers[def.GetType()].Items;
-
-    //internal IEnumerable<Entity> GetItems<T>(params Def[] path) where T : Def
-    //=> this.Trackers.TryGetValue(typeof(T), out var tracker)
-    //    ? tracker.GetItems(path)
-    //    : [];
-    internal IEnumerable<Entity> GetItems(Def firstKey, params Def[] path)
-    => this.Trackers.TryGetValue(firstKey.GetType(), out var tracker)
-        ? tracker.GetItems(firstKey, path)
-        : [];
-}
-
-class StockpileTracker
-{
-    internal Dictionary<Type, StockpileTracker> Trackers = [];
+    readonly Dictionary<Entity, StockpileNode> _itemToLeaf = [];
     private readonly List<GroupSelector> _levels;
     private readonly StockpileNode _root = new();
-    internal StockpileNode Root => this._root;
-
-    public IEnumerable<Entity> Items => this._itemToLeaf.Keys;
-
-    readonly Dictionary<Entity, StockpileNode> _itemToLeaf = [];
-
-    event Action<(IEnumerable<StockpileNode> added, IEnumerable<StockpileNode> removed)> NodesUpdated;
-    event Action<StockpileNode> NodeAdded;
+    internal Dictionary<Type, StockpileTracker> Trackers = [];
 
     public StockpileTracker(string label, params GroupSelector[] levels)
     {
         this._root.Label = label;
         this._levels = [.. levels];
     }
+
+    public IEnumerable<Entity> Items => this._itemToLeaf.Keys;
+    internal StockpileNode Root => this._root;
+
+    event Action<StockpileNode> NodeAdded;
+    event Action<(IEnumerable<StockpileNode> added, IEnumerable<StockpileNode> removed)> NodesUpdated;
 
     public void Add(Entity item)
     {
@@ -166,6 +107,18 @@ class StockpileTracker
 
         node.AddItem(item); // only matters at leaf
         this._itemToLeaf[item] = node;
+    }
+    public IEnumerable<Entity> GetItems(Def firstKey, params Def[] path)
+    {
+        var node = this._root;
+
+        foreach (var key in path.Prepend(firstKey))
+        {
+            if (!node.Children.TryGetValue(key, out node))
+                return [];
+        }
+
+        return node.Items ?? Enumerable.Empty<Entity>();
     }
     public void Remove(Entity item)
     {
@@ -215,201 +168,53 @@ class StockpileTracker
             node = node.Parent;
         }
     }
+}
+sealed class StockpileTrackerManager
+{
+    internal Dictionary<Type, StockpileTracker> Trackers = [];
 
-    //public IEnumerable<Entity> GetItems(params Def[] path)
-    //{
-    //    var node = this._root;
-
-    //    foreach (var key in path)
-    //    {
-    //        if (!node.Children.TryGetValue(key, out node))
-    //            return [];
-    //    }
-
-    //    return node.Items;
-    //}
-    public IEnumerable<Entity> GetItems(Def firstKey, params Def[] path)
+    public StockpileTrackerManager(params (string label, Type defType, GroupSelector[] selectors)[] args)
     {
-        var node = this._root;
-
-        foreach (var key in path.Prepend(firstKey))
+        foreach (var arg in args)
         {
-            if (!node.Children.TryGetValue(key, out node))
-                return [];
+            this.Trackers.Add(arg.defType, new(arg.label, arg.selectors));
         }
-
-        return node.Items ?? Enumerable.Empty<Entity>();
     }
-    //internal Control GetControl()
-    //{
-    //    var list = new ListCollapsible<Def>();
-    //    list.Build([this._root]);
-    //    return list;
-    //}
 
-    //public void UpdateStack(Entity item, int oldQty, int newQty)
-    //{
-    //    int delta = newQty - oldQty;
+    internal void Add(Entity item)
+    {
+        //this.Trackers[item.Profile?.GetType() ?? typeof(Def)].Add(item);
+        if (this.Trackers.TryGetValue(GetKey(item), out var tracker))
+            tracker.Add(item);
+    }
+    internal IEnumerable<Entity> Get<T>() where T : Def
+        => this.Trackers[typeof(T) ?? typeof(Def)].Items;
+    internal IEnumerable<Entity> Get(Def def)
+        => this.Trackers[def.GetType()].Items;
+    internal Control GetControl()
+    {
+        var list = new ListCollapsible<Def>();
+        var nodes = this.Trackers.Values;
+        list.Build(nodes.Select(n => n.Root));
+        return list;
+    }
+    internal IEnumerable<Entity> GetItems(Def firstKey, params Def[] path)
+    => this.Trackers.TryGetValue(firstKey.GetType(), out var tracker)
+        ? tracker.GetItems(firstKey, path)
+        : [];
+    internal void Remove(Entity item)
+    {
+        if (this.Trackers.TryGetValue(GetKey(item), out var tracker))
+            tracker.Remove(item);
+    }
+    internal void Update(Entity item, int previousStackSize)
+    {
+        if (this.Trackers.TryGetValue(GetKey(item), out var tracker))
+            tracker.Update(item, previousStackSize);
+    }
 
-    //    var node = _itemToLeaf[item];
-    //    while (node != null)
-    //    {
-    //        node.Quantity += delta;
-    //        node = node.Parent;
-    //    }
-    //}
-
-
+    private static Type GetKey(Entity item)
+        => item.Profile?.GetType() ?? typeof(Def);
 }
 
-//public class StockpileManager : MapComponent
-//{
-//    readonly List<Stockpile> _allStockpiles = [];
-//    readonly Dictionary<ZoneId, Stockpile> _allStockpilesById = [];
-//    public IReadOnlyList<Stockpile> Stockpiles => this._allStockpiles;
-//    public IEnumerable<Entity> AllItems => this._allStockpiles.SelectMany(s => s.Items);
-//    public IEnumerable<Entity> GetItems(ZoneId stockpileId) => stockpileId != ZoneId.Null ? this._allStockpilesById[stockpileId].Items : this.AllItems;
-
-//    Dictionary<IntVec3, BlockInventoryComp> BlockEntities = [];
-//    public StockpileManager(MapBase map) : base(map)
-//    {
-//        map.Events.ListenTo<ZoneCreatedEvent>(OnZoneCreated);
-//        map.Events.ListenTo<ZoneDeletedEvent>(OnZoneDeleted);
-
-//        map.Events.ListenTo<EntityEnteredZoneEvent>(OnEntityEnteredZone);
-//        map.Events.ListenTo<EntityExitedZoneEvent>(OnEntityExitedZone);
-//    }
-//    private void OnEntityExitedZone(EntityExitedZoneEvent e)
-//    {
-//        if (e.Zone is Stockpile stockpile)
-//            stockpile.AcceptedItems.Remove(e.Entity);
-//    }
-//    private void OnEntityEnteredZone(EntityEnteredZoneEvent e)
-//    {
-//        if (e.Zone is Stockpile stockpile)
-//            if (stockpile.Accepts(e.Entity))
-//                stockpile.AcceptedItems.Add(e.Entity);
-//    }
-//    protected internal override void ResolveReferences()
-//    {
-//        var zonemanager = this.Map.Town.ZoneManager;
-//        var stockpiles = zonemanager.GetZones<Stockpile>();
-//        foreach (var s in stockpiles)
-//        {
-//            this._allStockpiles.Add(s);
-//            this._allStockpilesById[s.ID] = s;
-//        }
-
-//        //foreach (var entity in this.Map.Entities)
-//        //{
-//        //    if (!zonemanager.CellsToZones.TryGetValue(entity.Cell.Below, out var zone))
-//        //        continue;
-//        //    if (zone is Stockpile sp && sp.Accepts(entity))
-//        //        sp.AcceptedItems.Add(entity);
-//        //}
-//    }
-//    internal override void Scan(Entity entity)
-//    {
-//        var zonemanager = this.Map.Town.ZoneManager;
-
-//        if (!zonemanager.CellsToZones.TryGetValue(entity.Cell.Below, out var zone))
-//            return;
-//        if (zone is Stockpile sp && sp.Accepts(entity))
-//            sp.AcceptedItems.Add(entity);
-//    }
-//    private void OnZoneDeleted(ZoneDeletedEvent e)
-//    {
-//        if (e.Zone is not Stockpile stockpile)
-//            return;
-//        this._allStockpiles.Remove(stockpile);
-//        this._allStockpilesById.Remove(stockpile.ID);
-//    }
-//    private void OnZoneCreated(ZoneCreatedEvent e)
-//    {
-//        if (e.Zone is not Stockpile stockpile)
-//            return;
-//        this._allStockpiles.Add(stockpile);
-//        this._allStockpilesById[stockpile.ID] = stockpile;
-//    }
-//    public override void Tick() { }
-//}
-
-//class StockpileTrackerRoot
-//{
-//    Dictionary<Def, StockpileTracker_MaterialRefinement> Root = [];
-
-//    public StockpileTrackerRoot()
-//    {
-//        foreach (var def in Def.Get<MaterialRefinementDef>())
-//            this.Root.Add(def, new StockpileTracker_MaterialRefinement());
-//    }
-//    internal void Add(Entity item)
-//    {
-//        if (item.Profile is MaterialRefinementDef def)
-//            this.Root[def].Add(item);
-//    }
-//}
-//abstract class StockpileTrackerBase
-//{
-//    internal abstract void Add(Entity item);
-//}
-//abstract class StockpileTrackerBranch : StockpileTrackerBase
-//{
-//    protected abstract Def ExtractDef(Entity item);
-//}
-//abstract class StockpileTrackerBranch<TTracker> : StockpileTrackerBranch
-//  where TTracker : StockpileTrackerBranch<TTracker>
-//{
-//    protected Dictionary<Def, StockpileTrackerBase> Root = [];
-//    internal override void Add(Entity item)
-//    {
-//        var def = this.ExtractDef(item);
-//        if (!this.Root.TryGetValue(def, out var list))
-//            this.Root[def] = list = this.CreateDescendant();
-//        list.Add(item);
-//    }
-//    protected abstract StockpileTrackerBase CreateDescendant();
-
-//}
-//abstract class StockpileTrackerLeaf : StockpileTrackerBase
-//{
-//    protected Dictionary<Def, List<Entity>> Root = [];
-//    protected abstract Def ExtractDef(Entity item);
-//    internal override void Add(Entity item)
-//    {
-//        var def = this.ExtractDef(item);
-//        if (!this.Root.TryGetValue(def, out var list))
-//            this.Root[def] = list = [];
-//        list.Add(item);
-//    }
-//}
-
-//sealed class StockpileTracker_Ingredient : StockpileTrackerBranch<StockpileTracker_Ingredient>
-//{
-//    protected override StockpileTrackerBranch CreateDescendant()
-//        => new StockpileTracker_MaterialType();
-
-//    protected override Def ExtractDef(Entity item)
-//        => item.Profile;
-//}
-//sealed class StockpileTracker_MaterialRefinement : StockpileTrackerBranch<StockpileTracker_MaterialRefinement>
-//{
-//    protected override StockpileTrackerBase CreateDescendant()
-//        => new StockpileTracker_Material();
-//    protected override Def ExtractDef(Entity item)
-//        => item.PrimaryMaterial.Type;
-//}
-//sealed class StockpileTracker_MaterialType : StockpileTrackerBranch<StockpileTracker_MaterialType>
-//{
-//    protected override StockpileTrackerBase CreateDescendant()
-//        => new StockpileTracker_Material();
-
-//    protected override Def ExtractDef(Entity item)
-//        => item.PrimaryMaterial;
-
-//}
-//sealed class StockpileTracker_Material : StockpileTrackerLeaf
-//{
-//    protected override Def ExtractDef(Entity item)
-//        => item.PrimaryMaterial;
-//}   
+delegate Def GroupSelector(Entity item);

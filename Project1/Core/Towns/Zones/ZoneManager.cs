@@ -39,7 +39,6 @@ public sealed class ZoneManager : TownComp
         this.Town = town;
         var map = town.Map;
 
-        //map.Events.ListenTo<EntitySpawnedEvent>(OnEntitySpawned);
         map.Events.ListenTo<EntityDespawnedEvent>(OnEntityDespawned);
         map.Events.ListenTo<EntityAtRestEvent>(OnEntityAtRest);
 
@@ -58,15 +57,6 @@ public sealed class ZoneManager : TownComp
         zone.MarkDirty();
     }
 
-    private void OnEntitySpawned(EntitySpawnedEvent e)
-    {
-        var entity = e.Entity;
-        var supportCell = entity.Cell.Below;
-        if (!this._cellsToZones.TryGetValue(supportCell, out var zone))
-            return;
-        this.AddItem(zone, entity);
-        zone.MarkDirty();
-    }
     private void OnEntityDespawned(EntityDespawnedEvent e)
     {
         var supportCell = e.Entity.Cell.Below;

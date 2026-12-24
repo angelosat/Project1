@@ -14,11 +14,11 @@ using System.Linq;
 
 namespace Project1.Core.Towns.Constructions.AI;
 
-class Planner_Construction : Planner
+sealed class Planner_Construction : Planner
 {
-    protected override Plan TryPlan(Actor actor)
+    protected override Plan? TryPlan(Actor actor)
     {
-        var manager = actor.Map.Town.ConstructionsManager;
+        var manager = actor.Map!.Town.ConstructionsManager;
 
         var buildablesReady = manager.GetConstructionsReady().Where(comp => actor.CanReserve(comp.Parent));
         var buildablesUnready = manager.GetConstructionsUnready().Where(comp => actor.CanReserve(comp.Parent));
@@ -104,18 +104,7 @@ class Planner_Construction : Planner
         //}
         return null;
     }
-   
-    private static int TryCoverDemand(BlockConstructionComp target, Entity carried, IEnumerable<BlockConstructionComp> unready)
-    {
-        int totalDemand = target.Missing, maxDemand = carried.StackMax;
-        foreach(var comp in unready)
-        {
-            totalDemand += comp.DemandFor(carried);
-            if (totalDemand > maxDemand)
-                return maxDemand;
-        }
-        return totalDemand;
-    }
+
     private static (Entity item, int amount) FindMoreForNew(Actor actor, Entity carried, BlockConstructionComp target)
     {
         if (carried.IsStackFull)
@@ -123,8 +112,8 @@ class Planner_Construction : Planner
 
         var allUnready = target.Map.Town.ConstructionsManager.GetConstructionsUnready();
         var totalDemand = TryCoverDemand(
-            target, 
-            carried, 
+            target,
+            carried,
             allUnready
                 .SkipWhile(c => c == target)
                 .Where(c => target.Global.GetRadial(2)
@@ -161,5 +150,16 @@ class Planner_Construction : Planner
                     return (b, cell);
         }
         return (null, default);
+    }
+    private static int TryCoverDemand(BlockConstructionComp target, Entity carried, IEnumerable<BlockConstructionComp> unready)
+    {
+        int totalDemand = target.Missing, maxDemand = carried.StackMax;
+        foreach (var comp in unready)
+        {
+            totalDemand += comp.DemandFor(carried);
+            if (totalDemand > maxDemand)
+                return maxDemand;
+        }
+        return totalDemand;
     }
 }

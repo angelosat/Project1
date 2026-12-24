@@ -93,8 +93,9 @@ namespace Project1.Core.Serialization
         }
         public Control GetListControlGui()
         {
-            var btn = ButtonNew.CreateBig(null, Gui.Width, () => Path.GetFileNameWithoutExtension(this.File.Name), () => this.Header.Version + " - " + this.Header.CreationTime.ToString("R"))
+            var btn = ButtonFinal.CreateBig(null, Gui.Width, () => Path.GetFileNameWithoutExtension(this.File.Name), () => this.Header.Version + " - " + this.Header.CreationTime.ToString("R"))
                 .SetLeftClickAction(load);
+
             btn.AddControls(IconButton.CreateCloseButton().SetLeftClickAction(b => showDeleteDialogue(this)).SetLocation(btn.TopRight + new Vector2(- btn.Padding,btn.Padding)).SetAnchor(1, 0).ShowOnParentFocus(true));
             return btn;
             void showDeleteDialogue(SaveFile save)
@@ -102,7 +103,7 @@ namespace Project1.Core.Serialization
                 var msgbox = new MessageBox("", $"Delete {save.File.Name}?", () => SaveFileManager.Delete(save));
                 msgbox.ShowDialog();
             }
-            void load(ButtonBase b)
+            void load(Control b)
             {
                 SaveFileManager.Load(this);
                 b.TopLevelControl.Hide();

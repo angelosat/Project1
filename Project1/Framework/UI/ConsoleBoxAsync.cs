@@ -71,8 +71,8 @@ namespace Project1.Core.UI
                 line.BackgroundColor = Color.Black * .5f;
 
                 this.AddControls(line); //add line after removing oldest one so that the box height doesn't increase?
-                this.AlignTopToBottom();
-                this.Client.AlignTopToBottom();
+                this.AlignVertically();
+                this.Client.AlignVertically();
 
                 this.Client.Location.Y = this.Viewport.Height - this.Client.Height;
 
@@ -83,15 +83,15 @@ namespace Project1.Core.UI
         {
             this.Entries.Add(line.Text);
             this.Client.AddControls(line); //add line after removing oldest one so that the box height doesn't increase?
-            this.Client.AlignTopToBottom();
+            this.Client.AlignVertically();
             this.Client.Location.Y = this.Viewport.Height - this.Client.Height;
         }
         public void Write(Log.Entry entry)
         {
             this.Entries.Add(entry.ToString());
             this.AddControls(entry.GetGuiNew(this.Client.Width)); //add line after removing oldest one so that the box height doesn't increase?
-            this.AlignTopToBottom();
-            this.Client.AlignTopToBottom();
+            this.AlignVertically();
+            this.Client.AlignVertically();
             this.Client.Location.Y = this.Viewport.Height - this.Client.Height;
 
         }

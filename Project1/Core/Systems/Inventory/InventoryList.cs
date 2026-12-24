@@ -24,7 +24,7 @@ internal sealed class InventoryListGui : SelectionBoundControl
                 .AddColumn("name", 96, o => new Label(() => o.Name, () => Inspector.Refresh(o)) { TooltipTargetFunc = () => o })
                 .AddColumn("weight", 48, o => new Label(() => o.TotalWeight.ToString("0.# kg")));
 
-        this.Controls.Add(this.TableContents
+        this.AddControls(this.TableContents
             .ToScrollableBox(this.TableContents.RowWidth, 16 * (UIManager.DefaultLabelHeight + 1), ScrollModes.Vertical)
             .ToPanelLabeled("Inventory"));
     }

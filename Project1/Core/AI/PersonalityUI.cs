@@ -12,7 +12,7 @@ namespace Project1.Core.AI
                 return;
             var comp = actor.Personality;
             var gui = comp.NewGui();
-            this.Controls.Clear();
+            this.ClearControls();
             this.AddControls(gui);
         }
     }

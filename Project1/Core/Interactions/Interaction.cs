@@ -158,8 +158,8 @@ public sealed class Interaction : Inspectable
     public void GetTooltip(Control tooltip)
     {
         var panel = new PanelLabeled("Interact") { AutoSize = true, Location = tooltip.Controls.BottomLeft };
-        panel.Controls.Add(new Label(this.Name + (this.Length > 0 ? TimeSpan.FromMilliseconds(this.Length).TotalSeconds.ToString(" #0.##s") : "")) { Location = panel.Controls.BottomLeft }); //this.Length.ToString("#0.##s")
-        tooltip.Controls.Add(panel);
+        panel.AddControls(new Label(this.Name + (this.Length > 0 ? TimeSpan.FromMilliseconds(this.Length).TotalSeconds.ToString(" #0.##s") : "")) { Location = panel.BottomLeft }); //this.Length.ToString("#0.##s")
+        tooltip.AddControls(panel);
     }
  
     public void DrawUI(SpriteBatch sb, MapView view)

@@ -75,7 +75,8 @@ namespace Project1.Framework.UI
                 return gui;
             });
             this.Controls.Insert(index, newControls);
-            this.Controls.AlignVertically(Spacing);
+            //this.Controls.AlignVertically(Spacing);
+            this.AlignVertically(Spacing);
         }
 
         Control AddItem(TObject item)

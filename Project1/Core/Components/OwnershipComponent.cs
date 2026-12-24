@@ -14,17 +14,11 @@ namespace Project1.Core.Components
 {
     public sealed class OwnershipComponent : EntityComp
     {
-        public override EntityCompDef CompDef => EntityCompDefOf.Ownership;
-        public new class Spec : Spec<OwnershipComponent> { }
-        public override string Name { get; } = "Ownership";
-        public EntityRefId OwnerRef { get; private set; } = -1;
+        static Control ActorList;
+
+        readonly ButtonFinal BtnOwner = new("Owner");
         public Actor ItemOwner;
 
-        public new OwnershipComponent Initialize(GameObject owner = null)
-        {
-            this.OwnerRef = owner == null ? -1 : owner.RefId;
-            return this;
-        }
         public OwnershipComponent()
         {
 
@@ -33,37 +27,39 @@ namespace Project1.Core.Components
         {
             this.OwnerRef = owner;
         }
-        public override void Write(IDataWriter w)
-        {
-            w.Write(this.OwnerRef);
-        }
-        public override void Read(IDataReader r)
-        {
-            this.OwnerRef = r.ReadInt32();
-        }
-        internal override void SaveExtra(SaveTag tag)
-        {
-            //tag.Add(this.OwnerRef.Save("Owner"));
-            tag.Save("Owner", this.OwnerRef);
-        }
-        internal override void LoadExtra(SaveTag tag)
-        {
-            tag.TryGetTagValue<int>("Owner", v => this.OwnerRef = v);
-        }
 
+        public override EntityCompDef CompDef => EntityCompDefOf.Ownership;
+        public override string Name { get; } = "Ownership";
+        public EntityRefId OwnerRef { get; private set; } = -1;
+
+        public new OwnershipComponent Initialize(GameObject owner = null)
+        {
+            this.OwnerRef = owner == null ? -1 : owner.RefId;
+            return this;
+        }
         public override void OnTooltipCreated(Control tooltip)
         {
             if (this.Owner.Net == null)
                 return;
-            var owner = this.Owner.World.Resolve(this.OwnerRef);
             tooltip.AddControlsBottomLeft(Label.ParseWrap("Owner: ", this.ItemOwner));
         }
-
         static public bool Owns(GameObject owner, GameObject obj)
         {
             if (!obj.TryGetComponent("Ownership", out OwnershipComponent ownership))
                 throw new Exception();
             return ownership.OwnerRef == owner.RefId;
+        }
+        public override void Read(IDataReader r)
+        {
+            this.OwnerRef = r.ReadInt32();
+        }
+        public void SetOwner(GameObject parent, int actorID)
+        {
+            this.OwnerRef = actorID;
+        }
+        public override void Write(IDataWriter w)
+        {
+            w.Write(this.OwnerRef);
         }
 
         internal override void GetManagementInterface(GameObject gameObject, Control box)
@@ -80,7 +76,7 @@ namespace Project1.Core.Components
             };
             var alllist = new List<GameObject>() { null };
             alllist.AddRange(gameObject.Map.Town.GetMembers());
-            
+
             var comp = gameObject.GetComponent<OwnershipComponent>();
             var setownercombo = new ComboBoxNewNew<GameObject>(150, "Owner",
                 A => A?.Name ?? "None",
@@ -88,39 +84,11 @@ namespace Project1.Core.Components
                 () => comp.OwnerRef == -1 ? null : gameObject.World.Resolve(comp.OwnerRef),
                 () => alllist.Prepend(null));
 
-            //setownercombo.OnGameEventAction = a =>
-            //{
-            //    switch ((Message.Types)a.Type)
-            //    {
-            //        case Message.Types.NpcsUpdated:
-            //            alllist.Clear();
-            //            alllist.Add(null);
-            //            alllist.AddRange(gameObject.Map.Town.GetMembers());
-            //            break;
-            //        default:
-            //            break;
-            //    }
-            //};
             box.AddControls(setownercombo);
         }
-
-        public void SetOwner(GameObject parent, int actorID)
-        {
-            this.OwnerRef = actorID;
-            //parent.Net.EventOccured((int)Message.Types.ItemOwnerChanged, parent.RefId);
-        }
-        static Control ActorList;
-        //internal override void GetSelectionInfo(IUISelection info, GameObject parent)
-        //{
-        //    info.AddInfo(new Label() { TextFunc = () => string.Format("Assigned to {0}", parent.Town.GetMembers().FirstOrDefault(a => a.GetPossesions().Contains(parent))?.Name ?? "none") });
-        //}
-        readonly ButtonFinal BtnOwner = new("Owner");
         internal override IEnumerable<ButtonFinal> GetTabs()
         {
-            //var parent = this.ItemOwner;
-            //dimensions 200, 200, 
-            if (ActorList is null)
-                ActorList = new ListBoxNoScroll<Actor, ButtonFinal>(a => new ButtonFinal(a?.Name ?? "none", () => PacketPlayerSetItemOwner.Send(Client.Instance, this.Owner.RefId, a?.RefId ?? -1)))
+            ActorList ??= new ListBoxNoScroll<Actor, ButtonFinal>(a => new ButtonFinal(a?.Name ?? "none", () => PacketPlayerSetItemOwner.Send(Client.Instance, this.Owner.RefId, a?.RefId ?? -1)))
                                                                    .AddItems(this.Owner.Map.Town.GetMembers().Prepend(null))
                                                                    .ToPanelLabeled("Select owner")
                                                                    .HideOnRightClick()
@@ -129,7 +97,16 @@ namespace Project1.Core.Components
 
 
             yield return BtnOwner.SetLeftClickAction(() => ActorList.SetLocation(UIManager.Mouse).Toggle()) as ButtonFinal;
-            //yield return ("Owner", () => ActorList.SetLocation(UIManager.Mouse).Toggle());
         }
+        internal override void LoadExtra(SaveTag tag)
+        {
+            tag.TryGetTagValue<int>("Owner", v => this.OwnerRef = v);
+        }
+        internal override void SaveExtra(SaveTag tag)
+        {
+            tag.Save("Owner", this.OwnerRef);
+        }
+
+        public new class Spec : Spec<OwnershipComponent> { }
     }
 }

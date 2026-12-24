@@ -40,7 +40,7 @@ namespace Project1.Core.Systems.Plants
 
             this.PanelButtons = new Panel(paneloptions.BottomLeft) { AutoSize = true };
 
-            this.Controls.Add(this.PanelButtons, this.PanelSeeds, paneloptions);
+            this.AddControls(this.PanelButtons, this.PanelSeeds, paneloptions);
         }
 
         private void SetPlanting(GrowingZone farm, bool p)
@@ -70,7 +70,7 @@ namespace Project1.Core.Systems.Plants
             var win = base.ToWindow(name);
             win.AutoSize = true;
             win.Movable = true;
-            win.Client.Controls.Add(this);
+            win.Client.AddControls(this);
 
 
             var dialogRename = new DialogInput("Rename " + this.Farmland.Name, Rename, 16, this.Farmland.Name);

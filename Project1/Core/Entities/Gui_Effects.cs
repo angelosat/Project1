@@ -19,7 +19,7 @@ sealed class Gui_Effects : SelectionBoundControl
             .AddColumn("name", 128, e => new LabelNew(e.GetString))
             .AddColumn("remaining", 128, e => new Label(() => e.GetRemainingDuration()?.FormatRealTime() ?? string.Empty));
         var scrollbox = ScrollableBoxNewNewNew.FromWidth(Table, Table.RowWidth, UIManager.DefaultLabelHeight * 16);
-        Controls.Add(scrollbox.ToPanelLabeled("Active Effects"));
+        this.AddControls(scrollbox.ToPanelLabeled("Active Effects"));
     }
 
     protected internal override void OnBind(ISelectable selectable)

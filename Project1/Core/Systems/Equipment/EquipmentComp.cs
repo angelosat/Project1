@@ -10,12 +10,9 @@ namespace Project1.Core.Systems.Equipment;
 
 class EquipmentComp : EntityComp
 {
-    public override EntityCompDef CompDef => EntityCompDefOf.Equip;
-    public override string Name { get; } = "Equippable";
-      
-    public GearSlotDef Type;
-    public ResourceRuntime Durability;
     internal int Armor;
+    public ResourceRuntime Durability;
+    public GearSlotDef Type;
 
     public EquipmentComp()
     {
@@ -23,17 +20,19 @@ class EquipmentComp : EntityComp
         this.Durability = new ResourceRuntime(ResourceDefOf.Durability);
     }
 
+    public override EntityCompDef CompDef => EntityCompDefOf.Equip;
+    public override string Name { get; } = "Equippable";
+
     public EquipmentComp Initialize(GearSlotDef slot)
     {
         this.Type = slot;
         return this;
     }
-
     public override void OnTooltipCreated(Control tooltip)
     {
-        tooltip.Controls.Add(new Label(this.Durability.ToString())
+        tooltip.AddControls(new Label(this.Durability.ToString())
         {
-            Location = tooltip.Controls.BottomLeft,
+            Location = tooltip.BottomLeft,
             Font = UIManager.FontBold,
             TextColorFunc = () =>
             {
@@ -44,24 +43,21 @@ class EquipmentComp : EntityComp
             }
         });
     }
-    
-    internal override void Validate()
+    public override void Read(IDataReader r)
     {
-        EquipmentSystem.Validate(this);
+        this.Armor = r.ReadInt32();
+    }
+    public override void Write(IDataWriter w)
+    {
+        w.Write(this.Armor);
     }
 
     internal override IEnumerable<Control> GetTooltipControls()
     {
         yield return new LabelNew(() => $"Armor: {this.Armor}");
     }
-
-    public override void Write(IDataWriter w)
+    internal override void Validate()
     {
-        w.Write(this.Armor);
-    }
-
-    public override void Read(IDataReader r)
-    {
-        this.Armor = r.ReadInt32();
+        EquipmentSystem.Validate(this);
     }
 }

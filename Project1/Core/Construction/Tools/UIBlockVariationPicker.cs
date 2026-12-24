@@ -17,7 +17,7 @@ namespace Project1.Core.Construction.Tools
         {
             var variants = block.Block.GetConstructionOptions().ToList();
             var count = variants.Count;//.Sum(v => v.Count);
-            this.Panel.Controls.Clear();
+            this.Panel.ClearControls();
             this.Panel.AutoSize = true;
             this.ClearControls();
 

@@ -34,7 +34,7 @@ class NpcLogUINewNew : SelectionBoundControl
         }
         this.ClearControls();
         this.Table.Bind(actor.AI.State.Log.Inner);
-        this.Controls.Add(this.Table);
+        this.AddControls(this.Table);
     }
 
     //public override void OnLayout(int availableWidth, int availableHeight)

@@ -33,7 +33,7 @@ namespace Project1.Core.UI
                         var chk = new CheckBoxFinal(child.Label, child.Toggle, child.IsAllowed);
                         entryNode.AddLeaf(chk);
                     }
-                    entryNode.ChildrenGroupBox.AlignTopToBottom();
+                    entryNode.ChildrenGroupBox.AlignVertically();
                     entryNode.Parent = groupNode;
                     groupNode.Children.Add(entryNode);
                     groupNode.AddLeaf(entryNode.Control);
@@ -87,10 +87,10 @@ namespace Project1.Core.UI
             var parent = node;
             while (parent is not null)
             {
-                parent.ChildrenGroupBox.AlignTopToBottom(this.Spacing);
+                parent.ChildrenGroupBox.AlignVertically(this.Spacing);
                 parent = parent.Parent;
             }
-            this.AlignTopToBottom(this.Spacing);
+            this.AlignVertically(this.Spacing);
 
         }
         public ListCollapsibleNewNew AddNode(ListBoxCollapsibleNode node)
@@ -161,10 +161,10 @@ namespace Project1.Core.UI
                     var parent = node;
                     while (parent is not null)
                     {
-                        parent.ChildrenGroupBox?.AlignTopToBottom(this.Spacing);
+                        parent.ChildrenGroupBox?.AlignVertically(this.Spacing);
                         parent = parent.Parent;
                     }
-                    this.AlignTopToBottom(this.Spacing);
+                    this.AlignVertically(this.Spacing);
                 }
                 ;
                 node.Control = nodeContainer;

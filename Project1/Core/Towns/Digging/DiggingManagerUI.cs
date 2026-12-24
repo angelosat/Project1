@@ -14,7 +14,7 @@ namespace Project1.Core.Towns.Digging
                 HoverFunc = () => "Designate digging\n\nLeft click & drag: Add digging\nCtrl+Left click: Remove digging",
                 LeftClickAction = manager.Edit
             };
-            this.Controls.Add(this.BtnDesignate);
+            this.AddControls(this.BtnDesignate);
         }
     }
 }

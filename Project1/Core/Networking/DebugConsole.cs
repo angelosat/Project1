@@ -67,7 +67,8 @@ namespace Project1.Core.Networking
                 {
                     var amountToRemove = this.Console.Controls.Count - EntryCap;
                     this.Console.RemoveControls(this.Console.Controls.Take(amountToRemove));
-                    this.Console.Controls.AlignVertically();
+                    //this.Console.Controls.AlignVertically();
+                    this.Console.AlignVertically();
                 }
             }
 

@@ -42,7 +42,7 @@ namespace Project1.Core.UI.Blocks
                 this.Categories[cat.Key] = grid;
             }
             this.SelectedCategory = this.Categories.First().Key;
-            this.Panel_Blocks.Controls.Add(this.Categories[this.SelectedCategory]);
+            this.Panel_Blocks.AddControls(this.Categories[this.SelectedCategory]);
 
             var cbox = new ComboBoxNew<ConstructionCategoryDef>(
                         new ButtonGridGenericNew<ConstructionCategoryDef>(

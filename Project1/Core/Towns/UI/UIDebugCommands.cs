@@ -29,7 +29,6 @@ namespace Project1.Core.Towns.UI
             {
                 var plant = Server.Instance.World.Resolve(id);
                 plant.TryGetComponent<PlantComponent>(c => c.FinishGrowing(plant));
-                plant.TryGetComponent<TreeComponent>(c => c.FinishGrowing(plant));
                 plant.Sync(Server.Instance);
             }
         }

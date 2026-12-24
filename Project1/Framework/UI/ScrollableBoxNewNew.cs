@@ -98,11 +98,12 @@ namespace Project1.Framework.UI
             this.Client.ClientLocation.Y = System.Math.Min(0, System.Math.Max(this.Client.Height - this.Client.ClientSize.Height, this.Client.ClientLocation.Y + step * e.Delta));
         }
 
-        public override void AlignTopToBottom(int spacing = 0)
+        public override void AlignVertically(int spacing = 0)
         {
-            this.Client.Controls.AlignVertically(spacing);
+            //this.Client.Controls.AlignVertically(spacing);
+            this.Client.AlignVertically(spacing);
             this.Client.ApplyAutoSize();
-            this.Client.ApplyPadding();
+            //this.Client.ApplyPadding();
             this.UpdateClientSize();
         }
 

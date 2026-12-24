@@ -146,11 +146,12 @@ namespace Project1.Framework.UI
             e.Handled = true;
         }
 
-        public override void AlignTopToBottom(int spacing = 0)
+        public override void AlignVertically(int spacing = 0)
         {
-            this.Client.Controls.AlignVertically(spacing);
+            //this.Client.Controls.AlignVertically(spacing);
+            this.Client.AlignVertically(spacing);
             this.Client.ApplyAutoSize();
-            this.Client.ApplyPadding();
+            //this.Client.ApplyPadding();
             this.Remeasure();
         }
 

@@ -1,4 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Project1.Framework.Helpers;
 using System;
 using System.Windows.Forms;
 using Size = System.Drawing.Size;
@@ -16,7 +18,13 @@ public class ScrollableBoxNewNewNew : GroupBox
     public IconButton ButtonSnapToBottom;
     public override Size ClientSize => this.Viewport.ClientSize;
     readonly ScrollModes Mode;
-
+    public override void Draw(SpriteBatch sb, Rectangle viewport)
+    {
+        base.Draw(sb, viewport);
+        return;
+        this.BoundsScreen.DrawHighlightBorder(sb);
+        this.Client.BoundsScreen.DrawHighlightBorder(sb);
+    }
 
     public override Control SetOpacity(float value, bool children, params Control[] exclude)
     {
@@ -404,5 +412,6 @@ public class ScrollableBoxNewNewNew : GroupBox
         {
             this.Thumb.Location = Vector2.Zero;
         }
+       
     }
 }

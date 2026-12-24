@@ -59,7 +59,7 @@ sealed class BlockShelfComp_Gui : SelectionBoundControl
     {
         if (selectable is not BlockEntity be || !be.TryGetComp<BlockShelfComp>(out var comp))
             return;
-        this.Controls.Clear();
+        this.ClearControls();
 
         this.Comp = comp;
       

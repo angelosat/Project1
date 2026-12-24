@@ -29,14 +29,14 @@ namespace Project1.Core.UI.Blocks
                 slot.TooltipTargetFunc = () => bl;
             })
             { Location = this.Panel_Blocks.Controls.BottomLeft };
-            this.Panel_Blocks.Controls.Add(this.GridBlocks);
+            this.Panel_Blocks.AddControls(this.GridBlocks);
 
             this.Panel_Variants = new PanelLabeled("Variations")
             {
                 Size = this.GridBlocks.Size,
                 Location = this.Panel_Blocks.BottomLeft
             };
-            this.Controls.Add(this.Panel_Blocks, this.Panel_Variants);
+            this.AddControls(this.Panel_Blocks, this.Panel_Variants);
         }
 
         void RefreshVariations(Block block)
@@ -76,7 +76,7 @@ namespace Project1.Core.UI.Blocks
             { 
                 Location = this.Panel_Variants.Controls.BottomLeft 
             };
-            this.Panel_Variants.Controls.Add(this.GridVariations2);
+            this.Panel_Variants.AddControls(this.GridVariations2);
         }
     }
 }

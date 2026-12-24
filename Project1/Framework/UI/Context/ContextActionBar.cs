@@ -61,7 +61,7 @@ namespace Project1.Core.UI
                 btn.LeftClickAction = a.Action;
                 this.AddControls(btn);
             }
-            this.AlignLeftToRight();
+            this.AlignHorizontally();
             this.Location = UIManager.Mouse;
             this.Show();
         }

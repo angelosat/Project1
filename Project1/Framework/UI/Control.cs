@@ -138,7 +138,7 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
 
 
     object _tag;
-    public virtual object Tag { get => this._tag; set { this._tag = value; this.OnTagChanged(); } }
+    public virtual object? Tag { get => this._tag; set { this._tag = value; this.OnTagChanged(); } }
     public Func<ITooltippable> TooltipTargetFunc;
     public ITooltippable GetTooltipTarget() => this.TooltipTargetFunc?.Invoke() ?? this;
     UIManager _windowManager;
@@ -186,16 +186,17 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     public virtual RenderTarget2D Texture { get; set; }
     public bool Focused => Controller.Instance.Mouseover.Object == this;  //return WindowManager.ActiveControl == this; } }
     ControlCollection _controls;
-    public ControlCollection Controls => this._controls ??= new ControlCollection(this);
-
-    public virtual void AlignTopToBottom(int spacing = 0)
+    internal ControlCollection Controls => this._controls ??= new ControlCollection(this);
+  
+    public virtual void AlignVertically(int spacing = 0)
     {
         var oldsize = this.ClientSize;
         this.Controls.AlignVertically(spacing);
+        this.ApplyAutoSize();
         if (this.ClientSize != oldsize)
             this.Parent?.OnControlResized(this);
     }
-    public virtual void AlignLeftToRight(int spacing = 0)
+    public virtual void AlignHorizontally(int spacing = 0)
     {
         var oldsize = this.ClientSize;
         this.Controls.AlignHorizontally(spacing);
@@ -354,7 +355,7 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
         this.Location = this.Location * ratio - (new Vector2(this.Size.Width - this.Size.Width * ratio.X, this.Size.Height - this.Size.Height * ratio.Y) * this.Anchor);
     }
     [Obsolete($"use {nameof(ControlCollection.AlignVertically)}")]
-    public void AlignVertically(Alignment.Horizontal alignment = Alignment.Horizontal.Left)
+    public void AlignVerticallyOld(Alignment.Horizontal alignment = Alignment.Horizontal.Left)
     {
         switch (alignment)
         {
@@ -404,7 +405,7 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
 
         this.ReAddChildren();
     }
-    public void AlignHorizontally()
+    public void AlignHorizontallyOld()
     {
         Vector2 last = Vector2.Zero;
         foreach (var current in this.Controls)
@@ -1091,11 +1092,11 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
 
     internal virtual void OnControlAdded(Control control)
     {
-        if (this.AutoSize)
-        {
+        //if (this.AutoSize)
+        //{
             this.ApplyAutoSize();//.ClientSize = this.GetPreferredClientSize();
-            this.ApplyPadding();
-        }
+            //this.ApplyPadding(); // moved it inside applyautosize
+        //}
         this.Parent?.OnControlAdded(control);
         this.ControlsChangedAction();
         //control.OnAttached();
@@ -1158,14 +1159,13 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     //}
     internal virtual void OnControlRemoved(Control control)
     {
-        if (this.AutoSize)
-        {
+        //if (this.AutoSize)
+        //{
             this.ApplyAutoSize();//ClientSize = this.GetPreferredClientSize();
-            this.ApplyPadding();
-        }
+            //this.ApplyPadding(); // moved it inside applyautosize
+        //}
         this.Parent?.OnControlRemoved(control);
         this.ControlsChangedAction();
-        //control.OnDetached();
     }
 
     public Vector2 Origin = new Vector2(0);
@@ -1176,7 +1176,10 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     //}
     internal void ApplyAutoSize()
     {
+        if (!this.AutoSize)
+            return;
         this.ClientSize = this.GetPreferredSize();
+        this.ApplyPadding(); // is this ok here?
     }
     //public virtual Size GetPreferredSize()
     //{
@@ -1892,7 +1895,9 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
     }
     internal virtual void OnControlResized(Control control)
     {
-
+        //if (this.AutoSize)
+            this.ApplyAutoSize();
+        this.Parent?.OnControlResized(this);
     }
     public Control SetGameEventAction(Action<GameEvent> onGameEventAction)
     {

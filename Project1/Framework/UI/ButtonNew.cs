@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Project1.Framework.Helpers;
 using System;
 
 namespace Project1.Framework.UI
@@ -258,6 +259,11 @@ namespace Project1.Framework.UI
                 LeftClickAction = leftClickAction,
             };
             return btn;
+        }
+        public override void Draw(SpriteBatch sb, Rectangle viewport)
+        {
+            base.Draw(sb, viewport);
+            //this.BoundsScreen.DrawHighlight(sb, Color.Red * .5f);
         }
     }
 }

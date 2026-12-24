@@ -36,7 +36,7 @@ namespace Project1.Core.Towns.UI
                 return false;
             this.TrackedTownMembers.Remove(actor);
             this.Controls.RemoveAll(c => c.Tag == actor);
-            this.AlignLeftToRight(Spacing);
+            this.AlignHorizontally(Spacing);
             return true;
         }
 
@@ -56,7 +56,7 @@ namespace Project1.Core.Towns.UI
                 {
                     this.Controls.RemoveAll(c => c.Tag == a);
                 }
-                this.AlignLeftToRight(Spacing);
+                this.AlignHorizontally(Spacing);
             }
             this.TrackedTownMembers = [.. actors];
             base.Update();

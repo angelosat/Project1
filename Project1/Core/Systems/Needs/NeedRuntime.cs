@@ -139,7 +139,7 @@ namespace Project1.Core.Systems.Needs
         public Panel GetUI(GameObject entity)
         {
             var panel = new Panel() { AutoSize = true, BackgroundStyle = BackgroundStyle.TickBox};
-            panel.Controls.Add(this.ToBar(entity));
+            panel.AddControls(this.ToBar(entity));
             return panel;
         }
 

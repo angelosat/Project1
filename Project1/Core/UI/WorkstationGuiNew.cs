@@ -95,7 +95,7 @@ class WorkstationGuiNew : SelectionBoundControl
             panell,
             btnAddOrder, linkedStockpiledPanel
             );
-        this.AlignTopToBottom();
+        this.AlignVertically();
 
         var mapEvents = this.Workstation.Parent.Map.Events;
         mapEvents.ListenTo<CellsInvalidatedEvent>(OnBlocksUpdated);

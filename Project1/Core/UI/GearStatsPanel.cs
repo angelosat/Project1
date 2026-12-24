@@ -29,6 +29,6 @@ class GearStatsPanel : SelectionBoundControl
         foreach (var stat in statsCache)
             AddControls(new LabelNew(() => 
             $"{stat.Key.StatDef.LabelReadable}:{stat.Key.TargetDef?.LabelReadable ?? string.Empty} {stat.Format()} + {stat.Mod}").InvalidateOn(stat.Notifier));
-        AlignTopToBottom();
+        AlignVertically();
     }
 }

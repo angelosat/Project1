@@ -81,7 +81,7 @@ public sealed class TownReputationComp : TownComp, IGuiNew
             .AddColumn("name", 128, e => new LabelNew(() => this.Map.World.Resolve<Actor>(e).LabelReadable))
             .AddColumn("rep", 200, e => this._table[e].CreateControl());
         table.AddItems(this._table.Keys);
-        box.Controls.Add(table);
+        box.AddControls(table);
         return box;
     }
     internal override IEnumerable<(Func<string>, Action)> OnQuickMenuCreated()
@@ -102,6 +102,6 @@ sealed class TownComp_Reputation_Gui : GroupBox
         this.Table.AddItems(entries);
         comp.Added += this.Table.AddItems;
         comp.Removed += this.Table.RemoveItems;
-        this.Controls.Add(ScrollableBoxNewNewNew.FromWidth(this.Table, this.Table.RowWidth, 200).ToPanel());
+        this.AddControls(ScrollableBoxNewNewNew.FromWidth(this.Table, this.Table.RowWidth, 200).ToPanel());
     }
 }

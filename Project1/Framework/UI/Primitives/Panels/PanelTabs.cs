@@ -31,7 +31,7 @@ namespace Project1.Framework.UI
         public PanelTabs RemoveTab(ButtonFinal btn)
         {
             this.BoxTabs.RemoveControls(btn);
-            this.BoxTabs.AlignLeftToRight();
+            this.BoxTabs.AlignHorizontally();
             return this;
         }
         private void ShowTab(GroupBox tab)

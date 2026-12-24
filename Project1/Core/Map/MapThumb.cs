@@ -54,7 +54,7 @@ namespace Project1.Core.Map
         }
         public void OnNameplateCreated(Nameplate plate)
         {
-            plate.Controls.Add(new Label()
+            plate.AddControls(new Label()
             {
                 Font = UIManager.FontBold,
                 Text = this.Name,

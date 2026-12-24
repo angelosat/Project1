@@ -27,7 +27,7 @@ sealed class TownServiceAssignmentGui : GroupBox
         this.Table = new Table<TownServiceDef>()
             .AddColumn("label", 128, def => new Label(def))
             .AddColumn("tick", CheckBoxFinalNew.DefaultBounds.Width, def => new CheckBoxFinalNew(() => Toggle(def), () => this.Comp.Service == def).InvalidateOn(this.Comp.Notifier));
-        this.Controls.Add(this.Table);
+        this.AddControls(this.Table);
     }
 
     internal void Bind(BlockShopComp comp)

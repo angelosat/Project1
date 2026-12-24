@@ -72,10 +72,10 @@ namespace Project1.Core.UI
                     var parent = node;
                     while (parent is not null)
                     {
-                        parent.ChildrenGroupBox?.AlignTopToBottom(this.Spacing);
+                        parent.ChildrenGroupBox?.AlignVertically(this.Spacing);
                         parent = parent.Parent;
                     }
-                    this.AlignTopToBottom(this.Spacing);
+                    this.AlignVertically(this.Spacing);
                 };
                 node.Control = nodeContainer;
 

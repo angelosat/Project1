@@ -11,7 +11,7 @@ namespace Project1.Core.Networking
         ServerConsole()
         {
             Panel console = new Panel() { AutoSize = true };
-            console.Controls.Add(Server.Instance.ConsoleBox);
+            console.AddControls(Server.Instance.ConsoleBox);
 
             Panel input = new Panel() { Location = console.BottomLeft, AutoSize = true };
             TextBox txtbox = new TextBox()
@@ -23,8 +23,8 @@ namespace Project1.Core.Networking
                         Server.Command(text);
                 }
             };
-            input.Controls.Add(txtbox);
-            this.Controls.Add(console, input);
+            input.AddControls(txtbox);
+            this.AddControls(console, input);
         }
     }
 }

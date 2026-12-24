@@ -12,7 +12,6 @@ using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -20,6 +19,8 @@ namespace Project1.Core;
 
 sealed class GameModeStaticMaps : GameMode
 {
+    private const int ChunksPerTick = 3;
+    static readonly string SavePath = GlobalVars.SaveDir + "/Worlds/";
     readonly CommandParserMap Parser = new();
 
     public GameModeStaticMaps()
@@ -30,15 +31,86 @@ sealed class GameModeStaticMaps : GameMode
         this.GameComponents.Add(new AIManager());
     }
 
+    public override GameScreen GetWorldSelectScreen(INetEndpoint net)
+    {
+        throw new System.NotImplementedException();
+    }
+    public override bool IsPlayerWithinRangeForPacket(PlayerData player, Vector3 packetEventGlobal)
+    {
+        return true;
+    }
     public override void OnIngameMenuCreated(IngameMenu menu)
     {
         var btn_save = new ButtonFinal("Save", width: menu.PanelButtons.ClientSize.Width) { LeftClickAction = IngameSave };
         menu.PanelButtons.Controls.Insert(0, btn_save);
+        //menu.PanelButtons.Controls.AlignVertically();
         menu.PanelButtons.AlignVertically();
         menu.SizeToControl(menu.PanelButtons);
     }
-    internal override void OnMainMenuCreated(MainMenuWindow mainmenu)
+    public override void ParseCommand(NetEndpoint net, string command)
     {
+        this.Parser.Execute(net, command);
+    }
+    internal static FileInfo[] GetSaves()
+    {
+        DirectoryInfo directory = new DirectoryInfo(SavePath);
+        if (!Directory.Exists(directory.FullName))
+        {
+            Directory.CreateDirectory(directory.FullName);
+        }
+
+        return directory.GetFiles().OrderByDescending(s => s.CreationTime).ToArray();
+    }
+    internal override void AllChunksReceived(NetEndpoint net, MapId mapid)
+    {
+        // all chunks received, enter world
+        "all chunks loaded!".ToConsole();
+        net.Events.Post(new ChunksLoadedEvent());
+        var client = net as Client;
+        var map = client.PendingMaps[mapid] as StaticMap;
+        client.PendingMaps.Remove(mapid);
+        map.Regions.Init();
+        map.InitUndiscoveredAreas();
+        map.Init();
+        map.ResolveReferences();
+        client.AddMap(map);
+        client.ViewMap(map.ID).SnapToMapCenter();
+
+        var ingame = Ingame.Instance.Initialize(client);
+
+        //map.CameraRecenter(); // TODO: save camera position
+        ScreenManager.Add(ingame); // TODO: find out why there's a freeze when ingame screen begins (and causing rendertargets during ingame.initialize() not work
+    }
+    internal override void ChunkReceived(Server server, int playerid, MapId mapid, IntVec2 chunkCoords)
+    {
+        var player = server.GetPlayer(playerid);
+        var map = server.World.Get(mapid);
+        var ch = map.ActiveChunks[MapBase.GetChunkKey(chunkCoords)];
+        player.SentChunks.Remove((server.World.Get(mapid), ch));
+        if (player.SentChunks.Count == 0 && player.PendingChunks.Count == 0)
+            player.SendSnapshots = true;
+    }
+    internal override Control GetNewGameGui(Action cancelAction)
+    {
+        return new GuiNewGame(cancelAction);
+    }
+    internal override Control LoadGame()
+    {
+        return SaveFileManager.InitGui();
+    }
+    internal override void MapsReceived(Client client)
+    {
+        PacketChunkRequest.Send(client, client.PlayerData.ID);
+    }
+    internal override void OnMainMenuCreated(MainMenuWindow mainmenu) { }
+    internal override void PlayerConnected(Server server, PlayerData player)
+    {
+        PacketWorld.Send(server, player);
+        PacketMap.Send(server, player);
+    }
+    internal override void Update(Server server)
+    {
+        this.SendPendingChunks(server);
     }
     void IngameSave()
     {
@@ -65,7 +137,7 @@ sealed class GameModeStaticMaps : GameMode
         getSaveName = new DialogInput("Enter save name", saveNew, 300, map.World.Name);
 
         box.AddControlsVertically(
-            tablePanel, 
+            tablePanel,
             new ButtonFinal("Create new save file", tablePanel.Width) { LeftClickAction = delegate { getSaveName.ShowDialog(); } });
 
         box.ToWindow("Save", true, false).ShowDialog();
@@ -100,41 +172,6 @@ sealed class GameModeStaticMaps : GameMode
             }
         }
     }
-    public override bool IsPlayerWithinRangeForPacket(PlayerData player, Vector3 packetEventGlobal)
-    {
-        return true;
-    }
-
-    public override void ParseCommand(NetEndpoint net, string command)
-    {
-        this.Parser.Execute(net, command);
-    }
-
-    internal override void PlayerConnected(Server server, PlayerData player)
-    {
-        PacketWorld.Send(server, player);
-        PacketMap.Send(server, player);
-    }
-    
-    internal override void ChunkReceived(Server server, int playerid, MapId mapid, IntVec2 chunkCoords)
-    {
-        var player = server.GetPlayer(playerid);
-        var map = server.World.Get(mapid);
-        var ch = map.ActiveChunks[MapBase.GetChunkKey(chunkCoords)];
-        player.SentChunks.Remove((server.World.Get(mapid), ch));
-        if (player.SentChunks.Count == 0 && player.PendingChunks.Count == 0)
-            player.SendSnapshots = true;
-    }
-    internal override void MapsReceived(Client client)
-    {
-        PacketChunkRequest.Send(client, client.PlayerData.ID);
-    }
-    internal override void Update(Server server)
-    {
-        this.SendPendingChunks(server);
-    }
-    private const int ChunksPerTick = 3;
-
     private void SendPendingChunks(Server server)
     {
         foreach (var pl in server.Players?.GetList())
@@ -147,92 +184,5 @@ sealed class GameModeStaticMaps : GameMode
                 PacketChunk.Send(server, first.Key.map, first.Value, pl);
             }
         }
-    }
-    //private void SendPendingChunks(Server server)
-    //{
-    //    foreach (var pl in server.Players.GetList())
-    //    {
-    //        if (pl.SentChunks.Count > 0)
-    //            continue;
-
-    //        if (pl.PendingChunks.Count == 0)
-    //            continue;
-    //        var first = pl.PendingChunks.First();
-    //        var pending = pl.PendingChunks;
-    //        var batch = pending.Take(3).ToArray();
-
-    //        var chunkData = new List<byte[]>(batch.Length);
-
-    //        foreach (var item in batch)
-    //        {
-    //            pl.SentChunks.Add(item.Key);
-    //            pending.Remove(item.Key);
-    //            chunkData.Add(item.Value);
-    //        }
-
-    //        PacketChunk.Send(server, first.Key.map, chunkData, pl);
-
-    //        //("sending " + batch.Length + " chunks").ToConsole();
-    //    }
-    //}
-    //private void SendPendingChunks(Server server)
-    //{
-    //    foreach (var pl in server.Players?.GetList())
-    //    {
-    //        if (pl.PendingChunks.Count == 0)
-    //            continue;
-
-    //        var first = pl.PendingChunks.First();
-    //        pl.PendingChunks.Remove(first.Key);
-    //        pl.SentChunks.Add(first.Key);
-
-    //        PacketChunk.Send(server, first.Key.map, first.Value, pl);
-    //    }
-    //}
-
-    internal override void AllChunksReceived(NetEndpoint net, MapId mapid)
-    {
-        // all chunks received, enter world
-        "all chunks loaded!".ToConsole();
-        net.Events.Post(new ChunksLoadedEvent());
-        var client = net as Client;
-        var map = client.PendingMaps[mapid] as StaticMap;
-        client.PendingMaps.Remove(mapid);
-        map.Regions.Init();
-        map.InitUndiscoveredAreas();
-        map.Init();
-        map.ResolveReferences();
-        client.AddMap(map);
-        client.ViewMap(map.ID).SnapToMapCenter();
-
-        var ingame = Ingame.Instance.Initialize(client);
-
-        //map.CameraRecenter(); // TODO: save camera position
-        ScreenManager.Add(ingame); // TODO: find out why there's a freeze when ingame screen begins (and causing rendertargets during ingame.initialize() not work
-    }
-
-    internal override Control LoadGame()
-    {
-        return SaveFileManager.InitGui();
-    }
-    internal override Control GetNewGameGui(Action cancelAction)
-    {
-        return new GuiNewGame(cancelAction);
-    }
-    static readonly string SavePath = GlobalVars.SaveDir + "/Worlds/";
-    internal static FileInfo[] GetSaves()
-    {
-        DirectoryInfo directory = new DirectoryInfo(SavePath);
-        if (!Directory.Exists(directory.FullName))
-        {
-            Directory.CreateDirectory(directory.FullName);
-        }
-
-        return directory.GetFiles().OrderByDescending(s => s.CreationTime).ToArray();
-    }
-
-    public override GameScreen GetWorldSelectScreen(INetEndpoint net)
-    {
-        throw new System.NotImplementedException();
     }
 }

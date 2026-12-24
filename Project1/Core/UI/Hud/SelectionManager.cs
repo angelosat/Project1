@@ -248,7 +248,7 @@ public sealed class SelectionManager
         this.BoxOrderButtons.BackgroundColorFunc = () => Color.Black * .5f;
         this.BoxOrderButtons.LocationFunc = () => this.PanelInfo.BottomRight;
         this.BoxOrderButtons.Anchor = new Vector2(0, 1);
-        this.BoxOrderButtons.ControlsChangedAction = () => this.BoxOrderButtons.AlignLeftToRight();
+        this.BoxOrderButtons.ControlsChangedAction = () => this.BoxOrderButtons.AlignHorizontally();
 
         this.BoxInfo = new GroupBox() { Location = this.LabelName.BottomLeft };
         this.PanelInfo.AddControls(
@@ -259,7 +259,7 @@ public sealed class SelectionManager
     }
     private void RepositionsBoxIcons()
     {
-        this.BoxIcons.AlignLeftToRight();
+        this.BoxIcons.AlignHorizontally();
         //this.BoxIcons.Location = new Vector2(this.PanelInfo.ClientSize.Right, this.PanelInfo.ClientSize.Top);
         this.BoxIcons.Location = new Vector2(this.PanelInfo.ClientSize.Width, 0);
 
@@ -525,7 +525,8 @@ public sealed class SelectionManager
     public void AddInfo(Control ctrl)
     {
         this.BoxInfo.AddControls(ctrl);
-        this.BoxInfo.Controls.AlignVertically();
+        //this.BoxInfo.Controls.AlignVertically();
+        this.BoxInfo.AlignVertically();
     }
 
     internal void AddButtons(params IconButton[] buttons)

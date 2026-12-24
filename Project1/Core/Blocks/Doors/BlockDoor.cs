@@ -168,8 +168,8 @@ public sealed class BlockDoor : Block
         //Cell cell2 = map.GetCell(global);
         bool lastOpen = (data & 0x4) == 0x4;
         var locked = IsLocked(data);
-        tooltip.Controls.Add(new Label(open ? "Open" : "Closed") { Location = tooltip.Controls.BottomLeft });
-        tooltip.Controls.Add(new Label(locked ? "Locked" : "Unlocked") { Location = tooltip.Controls.BottomLeft });
+        tooltip.AddControls(new Label(open ? "Open" : "Closed") { Location = tooltip.Controls.BottomLeft });
+        tooltip.AddControls(new Label(locked ? "Locked" : "Unlocked") { Location = tooltip.Controls.BottomLeft });
     }
 
     public override AtlasDepthNormals.Node.Token GetDefault()

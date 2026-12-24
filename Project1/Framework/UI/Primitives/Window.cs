@@ -45,7 +45,7 @@ public class Window : Control
                 else
                     this.Controls.Remove(this.CloseButton);
 
-                if (this.AutoSize)
+                //if (this.AutoSize)
                     this.ApplyAutoSize();
                     //this.ClientSize = this.PreferredClientSize;
             }

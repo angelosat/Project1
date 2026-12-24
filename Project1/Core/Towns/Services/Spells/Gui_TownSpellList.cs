@@ -23,7 +23,7 @@ sealed class Gui_TownSpellList : GroupBox
         this.Table.AddItems(shops.GetPriceList());
 
         var scrollbox = ScrollableBoxNewNewNew.FromWidth(this.Table, this.Table.RowWidth, UIManager.DefaultLabelHeight * 16);
-        this.Controls.Add(scrollbox.ToPanelLabeled("Price list"));
+        this.AddControls(scrollbox.ToPanelLabeled("Price list"));
 
         string getHoverText(SpellDef spell)
         {

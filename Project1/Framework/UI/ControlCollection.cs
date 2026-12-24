@@ -97,7 +97,7 @@ public class ControlCollection(Control owner) : Collection<Control>
         if (this.Parent.IsAttached)
             item.OnAttached();
     }
-    public void AlignVertically(int spacing = 0)
+    internal void AlignVertically(int spacing = 0)
     {
         var prev = 0;
         foreach (var c in this)
@@ -105,10 +105,10 @@ public class ControlCollection(Control owner) : Collection<Control>
             c.Location.Y = prev;
             prev = c.Bottom + spacing;
         }
-        if (this.Parent.AutoSize)
-            this.Parent.ApplyAutoSize();//ClientSize = this.Parent.GetPreferredClientSize();
+        //if (this.Parent.AutoSize)
+        //    this.Parent.ApplyAutoSize();//ClientSize = this.Parent.GetPreferredClientSize();
     }
-    public void AlignHorizontally(int spacing = 0)
+    internal void AlignHorizontally(int spacing = 0)
     {
         var prev = 0;
         foreach (var c in this)
@@ -116,8 +116,8 @@ public class ControlCollection(Control owner) : Collection<Control>
             c.Location.X = prev;
             prev = c.Right + spacing;
         }
-        if (this.Parent.AutoSize)
-            this.Parent.ApplyAutoSize();//ClientSize = this.Parent.GetPreferredClientSize();
+        //if (this.Parent.AutoSize)
+        //    this.Parent.ApplyAutoSize();//ClientSize = this.Parent.GetPreferredClientSize();
     }
     public void AlignCenterHorizontally()
     {

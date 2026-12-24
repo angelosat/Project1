@@ -30,7 +30,7 @@ namespace Project1.Core.Entities
             {
                 var slot = new Slot(new Vector2(0, i * Slot.DefaultHeight)) { Tag = obj };
                 var label = new Label(slot.CenterRight, obj.HasValue ? obj.Object.Name : "<empty>", Alignment.Horizontal.Left, Alignment.Vertical.Center);
-                ui.Controls.Add(slot, label);
+                ui.AddControls(slot, label);
             }
         }
     }

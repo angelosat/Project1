@@ -5,6 +5,7 @@ using Project1.Core.UI;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
@@ -14,38 +15,18 @@ static class SaveFileManager
 {
     public static readonly ObservableCollection<SaveFile> SaveFiles = [];
 
-    internal static void Refresh()
-    {
-        SaveFiles.Clear();
-        var directory = new DirectoryInfo(SaveFile.SaveFolderFullPath);
-        if (!Directory.Exists(directory.FullName))
-            Directory.CreateDirectory(directory.FullName);
-        var files = directory.GetFiles();
-        var savefiles = files.Select(SaveFile.Load);
-        var ordered = savefiles.OrderByDescending(s => s.Header.CreationTime);
-        foreach (var s in ordered)
-            SaveFiles.Add(s);
-    }
+    public static Control Gui => field ??= CreateGui();
 
     public static void Delete(SaveFile save)
     {
         SaveFiles.Remove(save);
         save.File.Delete();
     }
-    static Control _guiCached;
-    public static Control Gui => _guiCached ??= CreateGui();
-    private static Control CreateGui()
-    {
-        var box = ScrollableBoxNewNewNew.FromContentsSize(SaveFile.Gui.Width, SaveFile.Gui.Width, ScrollModes.Vertical)
-            .AddControls(new ListBoxObservable<SaveFile>(SaveFiles));
-        return box.ToPanel();
-    }
-
     public static void Load(SaveFile item)
     {
         Server.Start();
 
-        StaticMap map = null;
+        StaticMap map = null!;
         DialogLoading.AddTask(
             "Loading map",
             () => map = item.World.Map);
@@ -69,7 +50,29 @@ static class SaveFileManager
 
     internal static Control InitGui()
     {
+        //Refresh();
+        Debug.WriteLine($"Before Refresh: {SaveFiles.Count}");
         Refresh();
+        Debug.WriteLine($"After Refresh: {SaveFiles.Count}");
         return Gui;
+    }
+    internal static void Refresh()
+    {
+        SaveFiles.Clear();
+        var directory = new DirectoryInfo(SaveFile.SaveFolderFullPath);
+        if (!Directory.Exists(directory.FullName))
+            Directory.CreateDirectory(directory.FullName);
+        var files = directory.GetFiles();
+        var savefiles = files.Select(SaveFile.Load);
+        var ordered = savefiles.OrderByDescending(s => s.Header.CreationTime);
+        foreach (var s in ordered)
+            SaveFiles.Add(s);
+    }
+
+    private static Panel CreateGui()
+    {
+        var box = ScrollableBoxNewNewNew.FromContentsSize(SaveFile.Gui.Width, SaveFile.Gui.Width, ScrollModes.Vertical)
+            .AddControls(new ListBoxFinalObservable<SaveFile>(SaveFiles));
+        return box.ToPanel();
     }
 }

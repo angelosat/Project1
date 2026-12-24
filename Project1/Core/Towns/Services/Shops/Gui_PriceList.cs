@@ -24,7 +24,7 @@ internal class Gui_PriceList : GroupBox
         shops.ItemsForSaleToggled += Shops_ItemsForSaleToggled;
 
         var scrollbox = ScrollableBoxNewNewNew.FromWidth(this.Table, this.Table.RowWidth, UIManager.DefaultLabelHeight * 16);
-        this.Controls.Add(scrollbox.ToPanelLabeled("Price list"));
+        this.AddControls(scrollbox.ToPanelLabeled("Price list"));
     }
 
     private void Shops_ItemsForSaleToggled((IEnumerable<Entity> added, IEnumerable<Entity> removed) e)

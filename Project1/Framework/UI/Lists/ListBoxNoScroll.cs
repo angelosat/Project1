@@ -4,211 +4,6 @@ using System.Linq;
 
 namespace Project1.Framework.UI;
 
-public class ListBoxFinal<TObject> : GroupBox, IListSearchable<TObject>
-{
-    Func<TObject, bool> activeFilter;
-    //public List<Control> AllItems = new();// => this.Controls;
-    readonly List<Control> AllItems = new();
-
-    readonly Func<TObject, Control> ControlFactory;
-    int maxWidth;
-    Control SelectedControl;
-    public Action<TObject> ItemChangedFunc = item => { };
-    public int Spacing = 1;
-
-    public ListBoxFinal(Func<TObject, Control> controlFactory, int spacing = 1)
-    {
-        this.ControlFactory = controlFactory;
-        this.Spacing = spacing;
-    }
-
-    public Control this[int index] => this.AllItems[index];
-
-    bool RemoveItem(TObject item)
-    {
-        if (item is null)
-            return false;
-
-        int index = this.AllItems.FindIndex(c => Equals(c.Tag, item));
-
-        if (index < 0)
-            return false;
-
-        var control = this.AllItems[index];
-        this.AllItems.RemoveAt(index);
-
-        this.Controls.Remove(control);
-
-        if (this.SelectedControl == control)
-            this.SelectedControl = null;
-
-        return true;
-    }
-
-    internal Control GetControlFor(TObject item)
-    {
-        return this.AllItems.FirstOrDefault(c => Equals(c.Tag, item));
-    }
-    internal Control GetVisibleControlAt(int index)
-    {
-        return this.Controls[index];
-    }
-
-    public ListBoxFinal<TObject> AddItems(IEnumerable<TObject> items)
-    {
-        return this.AddItems(items.ToArray());
-    }
-
-    public ListBoxFinal<TObject> AddItems(params TObject[] items)
-    {
-        if (items == null || items.Length == 0)
-            return this;
-
-        var newControls = items.Select(item =>
-        {
-            var control = this.ControlFactory(item);
-            control.Tag = item;
-
-            if (item is ITooltippable tooltippable)
-                control.TooltipTargetFunc = () => tooltippable;
-
-            this.AllItems.Add(control);
-
-            //control.Layout(this.maxWidth, this.Height);
-
-            return control;
-        })
-        .Where(c => this.activeFilter == null || this.activeFilter((TObject)c.Tag))
-        .ToArray();
-
-        this.AddControls(newControls);
-        this.Controls.AlignVertically(this.Spacing);
-
-        return this;
-    }
-
-    public ListBoxFinal<TObject> Clear()
-    {
-        this.Controls.Clear();
-        this.AllItems.Clear();
-        this.SelectedControl = null;
-        this.activeFilter = null;
-        return this;
-    }
-
-    public int IndexOf(TObject item)
-    {
-        return this.AllItems.FindIndex(c => Equals(c.Tag, item));
-    }
-    public Control Move(TObject item, int index)
-    {
-        int currentIndex = this.IndexOf(item);
-
-        if (currentIndex < 0)
-            return null;
-
-        if (index < 0 || index >= this.AllItems.Count)
-            throw new ArgumentOutOfRangeException(nameof(index));
-
-        if (currentIndex == index)
-            return this.AllItems[currentIndex];
-
-        var control = this.AllItems[currentIndex];
-
-        // Remember which controls are currently visible.
-        var visibleControls = this.Controls.ToList();
-
-        // Reorder the complete collection.
-        this.AllItems.RemoveAt(currentIndex);
-        this.AllItems.Insert(index, control);
-
-        // Reorder only the controls that were already visible.
-        this.Controls.Clear();
-
-        //AddControls(visibleControls
-        //    .OrderBy(c => AllItems.IndexOf(c))
-        //    .ToArray());
-
-        //Controls.AlignVertically(Spacing);
-        var visibleSet = visibleControls.ToHashSet();
-
-        var reorderedVisibleControls = this.AllItems
-            .Where(visibleSet.Contains)
-            .ToArray();
-
-        this.Controls.Clear();
-        this.AddControls(reorderedVisibleControls);
-        this.Controls.AlignVertically(this.Spacing);
-        return control;
-    }
-    //public override void OnLayout(int availableWidth, int availableHeight)
-    //{
-    //    this.maxWidth = availableWidth;
-
-    //    foreach (var item in this.AllItems)
-    //    {
-    //        item.AutoSize = false;
-    //        item.OnLayout(this.maxWidth, this.Height);
-    //        //item.OnLayout(availableWidth, availableHeight);
-    //    }
-    //}
-    public ListBoxFinal<TObject> RemoveItems(params TObject[] items)
-    {
-        return this.RemoveItems((IEnumerable<TObject>)items);
-    }
-    public ListBoxFinal<TObject> RemoveItems(IEnumerable<TObject> items)
-    {
-        bool changed = false;
-
-        foreach (var item in items.ToArray())
-            changed |= this.RemoveItem(item);
-
-        if (changed)
-            this.Controls.AlignVertically(this.Spacing);
-
-        return this;
-    }
-    public ListBoxFinal<TObject> RemoveWhere(Func<TObject, bool> predicate)
-    {
-        var itemsToRemove = this.AllItems
-            .Select(c => (TObject)c.Tag)
-            .Where(predicate)
-            .ToArray();
-
-        return this.RemoveItems(itemsToRemove);
-    }
-
-    public bool SelectItem(TObject obj)
-    {
-        this.SelectedControl = this.AllItems.FirstOrDefault(i => Equals(i.Tag, obj));
-        return this.SelectedControl != null;
-    }
-
-    public int Count => this.AllItems.Count;
-    public bool HasSelectedItem => this.SelectedControl != null;
-    public IReadOnlyList<Control> Items => this.AllItems;
-    //public IEnumerable<TObject> List = new List<TObject>();
-    public IEnumerable<TObject> List => this.AllItems.Select(c => (TObject)c.Tag);
-
-    public TObject SelectedItem { get { return this.SelectedControl == null ? default : (TObject)this.SelectedControl.Tag; } }
-
-    #region IListSearchable implementations
-    public void Filter(Func<TObject, bool> filter)
-    {
-        this.activeFilter = filter;
-
-        this.Controls.Clear();
-
-        var visibleControls = filter == null
-            ? this.AllItems
-            : this.AllItems.Where(c => filter((TObject)c.Tag)).ToList();
-
-        this.AddControls(visibleControls.ToArray());
-        this.Controls.AlignVertically(this.Spacing);
-    }
-    #endregion
-}
-
 [Obsolete($"Use {nameof(ListBoxFinal<>)}")]
 public class ListBoxNoScroll : GroupBox, IListSearchable
 {
@@ -271,7 +66,8 @@ public class ListBoxNoScroll : GroupBox, IListSearchable
         if (ReferenceEquals(this.SelectedControl, control))
             this.SelectedControl = null;
 
-        this.Controls.AlignVertically(this.Spacing);
+        //this.Controls.AlignVertically(this.Spacing);
+        this.AlignVertically(this.Spacing);
     }
 
     internal void RemoveWhere(Func<IListable, bool> filter)
@@ -399,7 +195,8 @@ public class ListBoxNoScroll<TObject> : GroupBox, IListSearchable<TObject>
         if (ReferenceEquals(this.SelectedControl, control))
             this.SelectedControl = null;
 
-        this.Controls.AlignVertically(this.Spacing);
+        //this.Controls.AlignVertically(this.Spacing);
+        this.AlignVertically(this.Spacing);
     }
 
     internal void RemoveWhere(Func<TObject, bool> filter)
@@ -449,7 +246,8 @@ public class ListBoxNoScroll<TObject> : GroupBox, IListSearchable<TObject>
         //this.Clear();
         this.Controls.Clear();
         this.AddControls(this.AllItems);
-        this.Controls.AlignVertically(this.Spacing);
+        //this.Controls.AlignVertically(this.Spacing);
+        this.AlignVertically(this.Spacing);
     }
     public void RemoveItems(params TObject[] items)
     {
@@ -538,7 +336,8 @@ public class ListBoxNoScroll<TObject, TControl> : GroupBox, IListSearchable<TObj
         if (ReferenceEquals(this.SelectedControl, control))
             this.SelectedControl = null;
 
-        this.Controls.AlignVertically(this.Spacing);
+        //this.Controls.AlignVertically(this.Spacing);
+        this.AlignVertically(this.Spacing);
     }
 
     internal TControl GetControlAt(int index)
@@ -619,7 +418,8 @@ public class ListBoxNoScroll<TObject, TControl> : GroupBox, IListSearchable<TObj
         //this.Controls.AlignVertically(this.Spacing);
         this.Controls.Clear();
         this.AddControls(this.AllItems);
-        this.Controls.AlignVertically(this.Spacing);
+        //this.Controls.AlignVertically(this.Spacing);
+        this.AlignVertically(this.Spacing);
         return (TControl)control;
     }
     //public override void OnLayout(int availableWidth, int availableHeight)

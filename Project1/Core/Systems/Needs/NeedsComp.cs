@@ -94,7 +94,7 @@ public sealed class NeedsComp : EntityComp<NeedsComp.Spec>, IGui
             foreach (var n in cat)
             {
                 var ui = n.GetUI(this.Owner);
-                ui.Location = panel.Controls.BottomLeft;
+                ui.Location = panel.BottomLeft;
                 panel.AddControls(ui);
             }
             box.AddControls(panel);
@@ -139,7 +139,7 @@ public sealed class NeedsComp : EntityComp<NeedsComp.Spec>, IGui
             foreach (var n in cat)
             {
                 var ui = n.GetUI(this.Owner);
-                ui.Location = panel.Controls.BottomLeft;
+                ui.Location = panel.BottomLeft;
                 panel.AddControls(ui);
             }
             box.AddControls(panel);

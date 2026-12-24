@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Project1.Framework.Helpers;
 using System;
 using System.Collections.Generic;
 
@@ -385,5 +386,32 @@ namespace Project1.Framework.UI
         }
         internal static int GetMaxWidth(IEnumerable<string> enumerable)
             => GetMaxWidth(enumerable, BackgroundStyle.ButtonMedium);
+
+        public override void Draw(SpriteBatch sb, Rectangle viewport)
+        {
+            base.Draw(sb, viewport);
+            return;
+            this.BoundsScreen.DrawHighlight(sb, Color.Red * .5f);
+        }
+        static public ButtonFinal CreateBig(Action leftClickAction, int width, Func<string> textTop, Func<string>? textBottom = null)
+        {
+            var btn = new ButtonFinal(width)
+            {
+                AutoSize = false,
+                BackgroundStyle = BackgroundStyle.ButtonLarge,
+                LeftClickAction = leftClickAction,
+                Padding = BackgroundStyle.ButtonLarge.Left.Width,
+                Width = width
+            };
+            var padding = btn.BackgroundStyle.Left.Width;
+            var label = new LabelNew() { TextFunc = textTop, Location = Vector2.One * padding, MouseThrough = true };
+
+            var box = new GroupBox(btn.Width, btn.Height) { MouseThrough = true, LocationFunc = () => btn.IsPushed ? Vector2.UnitY : Vector2.Zero };
+            box.AddControls(label);
+            if (textBottom != null)
+                box.AddControls(new Label() { TextFunc = textBottom, Location = new Vector2(padding, btn.Height - padding), Anchor = Vector2.UnitY, MouseThrough = true });
+            btn.AddControls(box);
+            return btn;
+        }
     }
 }

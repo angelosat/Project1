@@ -26,7 +26,7 @@ class IngameMenu : Window
         var exit = new ButtonFinal("Exit to desktop", Exit_Click, w);
 
         this.PanelButtons.AddControlsVertically(settings, debug, help, quit, exit);
-        this.Client.Controls.Add(this.PanelButtons);
+        this.Client.AddControls(this.PanelButtons);
         SizeToControl(this.PanelButtons);
         this.AnchorToScreenCenter();
         Title = "Options";

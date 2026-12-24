@@ -27,11 +27,11 @@ namespace Project1.Core.Screens
 
             Panel_Players = new PanelLabeledScrollable("Players", 100, 200, ScrollModes.Vertical);
             Players = new ListBoxNoScroll<PlayerData, Label>(pl => new Label(pl.Name));
-            Panel_Players.Controls.Add(Players);
+            Panel_Players.AddControls(Players);
 
             Panel_Chat = new Panel(Panel_Players.TopRight) { Dimensions = new Vector2(400, 200) };
             Console = new ConsoleBoxAsync(Panel_Chat.ClientSize);
-            Panel_Chat.Controls.Add(Console);
+            Panel_Chat.AddControls(Console);
 
             Txt_Input = new TextBox(Vector2.Zero, new Vector2(Panel_Chat.ClientSize.Width, UIManager.DefaultLabelHeight))
             {
@@ -47,9 +47,9 @@ namespace Project1.Core.Screens
                 }
             };
             Panel_Input = new Panel(Panel_Chat.BottomLeft) { AutoSize = true };
-            Panel_Input.Controls.Add(Txt_Input);
+            Panel_Input.AddControls(Txt_Input);
 
-            this.Client.Controls.Add(Panel_Players, Panel_Chat, Panel_Input);
+            this.Client.AddControls(Panel_Players, Panel_Chat, Panel_Input);
 
             this.SnapToScreenCenter();
         }

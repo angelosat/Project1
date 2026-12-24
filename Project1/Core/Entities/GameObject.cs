@@ -573,8 +573,8 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         };
         tooltip.AddControlsBottomLeft(namelabel);
 
-        foreach (var comp in Components.Values)
-            comp.OnTooltipCreated(tooltip);
+        //foreach (var comp in Components.Values)
+        //    comp.OnTooltipCreated(tooltip);
 
         var value = this.GetValueScore();
         if (value > 0)
@@ -932,7 +932,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     }
     public void OnNameplateCreated(Nameplate plate)
     {
-        plate.Controls.Add(new Label()
+        plate.AddControls(new Label()
         {
             Font = UIManager.FontBold,
             TextFunc = () => this.Name,

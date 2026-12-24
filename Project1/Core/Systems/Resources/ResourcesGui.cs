@@ -13,7 +13,7 @@ internal class ResourcesGui : SelectionBoundControl
     {
         if (selectable is not Actor actor)
             return;
-        this.Controls.Clear();
+        this.ClearControls();
         foreach(var ctrl in actor.Resources.GetInspectorControls())
             this.AddControlsBottomLeft(ctrl);
     }

@@ -68,13 +68,13 @@ public class ListBoxCollapsibleNode
         if (this.Header.Controls.Contains(this.Arrow))
             return;
         this.Header.Controls.Insert(0, this.Arrow);
-        this.Header.AlignHorizontally();
+        this.Header.AlignHorizontallyOld();
 
     }
     internal void HideArrow()
     {
         this.Header.Controls.Remove(this.Arrow);
-        this.Header.AlignHorizontally();
+        this.Header.AlignHorizontallyOld();
     }
 
     public void RemoveNode(ListBoxCollapsibleNode node)

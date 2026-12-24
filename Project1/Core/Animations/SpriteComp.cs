@@ -4,11 +4,9 @@ using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Entities.ColorCustomization;
 using Project1.Core.Graphics;
-using Project1.Core.Helpers;
 using Project1.Core.Input;
 using Project1.Core.Rendering;
 using Project1.Core.Screens;
-using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Materials;
 using Project1.Core.UI;
 using Project1.Framework;
@@ -23,33 +21,41 @@ namespace Project1.Core.Animations;
 
 public sealed class SpriteComp : EntityComp
 {
-    public override EntityCompDef CompDef => EntityCompDefOf.Sprite;
-    public override string Name { get; } = "Sprite";
     readonly static bool PreciseAlphaHitTest = false;
-
     static public bool ShadowsEnabled = true;
-    public Bone Body, DefaultBody;
+
+    public float _Angle;
     //internal BoneStructureDef BodyDef;
     internal Dictionary<AnimationDef, Animation> Animations = [];
-    public Sprite Sprite;
-    public int Variation;
-    public int Orientation;
+    public Bone Body, DefaultBody;
+    readonly Dictionary<BoneDef, Bone.Props> BoneProps = new();
+    Rectangle CachedMinimumRectangle;
+    public CharacterColors Customization = new();
     public bool Flash;
-    public Vector3 Offset;
-    public double OffsetTimer;
-    public bool Shadow;
     public Sprite FullSprite;
     public bool Hidden;
-    Rectangle CachedMinimumRectangle;
+    Dictionary<BoneDef, MaterialDef> Materials = new();
+    public Vector3 Offset;
+    public double OffsetTimer;
+    public int Orientation;
+    public bool Shadow;
+    public Sprite Sprite;
+    /// <summary>
+    /// TODO: decide if i want multiplicate or additive blend for this
+    /// for additive, the default value should be transparent, for multiplicative it should be white
+    /// change effect accordingly
+    /// </summary>
+    public Color Tint = Color.White; //Color.Transparent;
+    public int Variation;
 
-    public Rectangle GetSpriteBounds()
+    public SpriteComp()
     {
-        var offset = new Vector2(CachedMinimumRectangle.Width / 2, CachedMinimumRectangle.Height - this.Body.Sprite.OriginY);
-        return new Rectangle(-(int)(offset.X), -(int)(offset.Y),
-            this.CachedMinimumRectangle.Width,
-            this.CachedMinimumRectangle.Height
-            );
+
     }
+
+    public override EntityCompDef CompDef => EntityCompDefOf.Sprite;
+    public override string Name { get; } = "Sprite";
+
     public Animation AddAnimation(AnimationDef def, int weight = 1)
     {
         if (!this.Animations.TryGetValue(def, out var ani))
@@ -81,11 +87,6 @@ public sealed class SpriteComp : EntityComp
         this.Animations.Add(def, animation);
         return animation;
     }
-    
-    internal Animation GetAnimation(AnimationDef def)
-    {
-        return this.Animations[def];
-    }
     public Animation CrossFade(AnimationDef def, bool preFade, int fadeLength)
     {
         return this.CrossFade(def, preFade, fadeLength, Interpolation.Lerp);
@@ -96,124 +97,18 @@ public sealed class SpriteComp : EntityComp
         animation.FadeIn(preFade, fadeLength, fadeInterpolation);
         return animation;
     }
-    public CharacterColors Customization = new();
-    readonly Dictionary<BoneDef, Bone.Props> BoneProps = new();
-    Dictionary<BoneDef, MaterialDef> Materials = new();
-    public SpriteComp SetMaterial(BoneDef t, MaterialDef m)
+    static public void DrawHighlight(GameObject parent, SpriteBatch sb, MapView view)
     {
-        if (this.Body.TryFindBone(t, out Bone b))
-            b.Material = m;
-
-        this.Materials[t] = m;
-        if (this.BoneProps.TryGetValue(t, out var p))
-            p.Material = m;
-        else
-            this.BoneProps.Add(t, new Bone.Props() { Material = m });
-        return this;
+        var comp = parent.SpriteComp;
+        var sprite = comp.Sprite;
+        var source = sprite.AtlasToken.Rectangle;
+        var global = parent.Global;
+        var w = source.Width;
+        var h = source.Height;
+        var boundsVector4 = view.GetScreenBoundsVector4(global.X, global.Y, global.Z, new Rectangle(0, 0, w, h), comp.Body.OriginGroundOffset);
+        var rect = boundsVector4.ToRectangle();
+        rect.DrawHighlight(sb, .5f);
     }
-    public MaterialDef GetMaterial(BoneDef t)
-    {
-        return this.Body.FindBone(t)?.Material;
-    }
-    public MaterialDef GetMaterial(Bone t)
-    {
-        return this.GetMaterial(t.Def);
-    }
-    public MaterialDef TryGetMaterial(BoneDef t)
-    {
-        return this.Body.TryFindBone(t, out var b) ? b.Material : null;
-    }
-    public bool TryGetMaterial(BoneDef t, out MaterialDef mat)
-    {
-        if (this.Body.TryFindBone(t, out var bone))
-        {
-            mat = bone.Material;
-            return true;
-        }
-        {
-            mat = null;
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// TODO: decide if i want multiplicate or additive blend for this
-    /// for additive, the default value should be transparent, for multiplicative it should be white
-    /// change effect accordingly
-    /// </summary>
-    public Color Tint = Color.White; //Color.Transparent;
-
-    public SpriteComp()
-    {
-     
-    }
-
-    internal override void Resolve()
-    {
-        var def = this.Owner.Def;
-        //this.Body = this.DefaultBody = def.Body.Clone();
-        //if (this.BodyDef is not null)
-        //    this.Body = this.DefaultBody = this.BodyDef.Body.Clone();
-        this.Body = this.Owner.BodyDef.Body.Clone();
-        this.Body.MakeChildOf(this.Owner);
-        this.Body.Material = def.DefaultMaterial;
-        this.CachedMinimumRectangle = this.Body.GetMinimumRectangle();
-
-        this.Sprite = def.DefaultSprite ?? this.Body.Sprite;
-        this.DefaultBody = this.Body;
-
-        var queue = new Queue<Bone>();
-        queue.Enqueue(this.Body);
-        while (queue.Count != 0)
-        {
-            var current = queue.Dequeue();
-            this.SetMaterial(current.Def, def.DefaultMaterial);
-            foreach (var j in current.Joints.Values)
-                if (j.Bone != null)
-                    queue.Enqueue(j.Bone);
-        }
-
-        this.Customization = new CharacterColors(this.Body).Randomize();
-        Variation = 0;
-        Orientation = 0;
-    }
-
-    public override void SetMaterial(MaterialDef mat)
-    {
-        this.Materials[this.Body.Def] = mat;
-        this.SetMaterial(this.Body.Def, mat);
-    }
-    
-    public override void Tick()
-    {
-        var parent = this.Owner;
-        if (this.Body == null)
-            this.Body = this.DefaultBody;
-       
-        var nextAnimations = new Dictionary<AnimationDef, Animation>();
-        foreach (var ani in Animations.Values)
-        {
-            ani.Tick(parent);
-            if (!(ani.State == AnimationStates.Removed && ani.Weight <= 0))
-                nextAnimations.Add(ani.Def, ani);
-        }
-        this.Animations = nextAnimations;
-    }
-
-    public Vector3 GetOffset()
-    {
-        double t = Math.Sin(OffsetTimer * 2 * Math.PI);
-        return (float)t * Offset;
-    }
-
-    static public Vector3 GetOffset(Vector3 offset, double offsetTimer)
-    {
-        double t = Math.Sin(offsetTimer * 2 * Math.PI);
-        return (float)t * offset;
-    }
-
-    public float _Angle;
-
     public override void DrawMouseover(MySpriteBatch sb, RenderContext ctx)
     {
         if (this.Hidden)
@@ -235,18 +130,147 @@ public sealed class SpriteComp : EntityComp
         Renderer.Effect.Parameters["s"].SetValue(Sprite.Atlas.Texture);
         sb.Flush();
     }
-
-    static public void DrawHighlight(GameObject parent, SpriteBatch sb, MapView view)
+    public override void DrawUI(SpriteBatch sb, MapView view)
     {
-        var comp = parent.SpriteComp;
-        var sprite = comp.Sprite;
-        var source = sprite.AtlasToken.Rectangle;
+        DrawForbidden(sb, view);
+        EntityTextManager.DrawStackSize(sb, view, this.Owner);
+    }
+    public MaterialDef GetMaterial(BoneDef t)
+    {
+        return this.Body.FindBone(t)?.Material;
+    }
+    public MaterialDef GetMaterial(Bone t)
+    {
+        return this.GetMaterial(t.Def);
+    }
+    public Vector3 GetOffset()
+    {
+        double t = Math.Sin(OffsetTimer * 2 * Math.PI);
+        return (float)t * Offset;
+    }
+    static public Vector3 GetOffset(Vector3 offset, double offsetTimer)
+    {
+        double t = Math.Sin(offsetTimer * 2 * Math.PI);
+        return (float)t * offset;
+    }
+    public override Control GetParametrizer()
+    {
+        var parametrizableBones = this.Materials.Keys.Where(b => this.Owner.Def.CraftingProperties?.Reagents.ContainsKey(b) ?? false);
+        var allMats = Def.Get<MaterialDef>();
+        foreach (var bone in parametrizableBones)
+        {
+            MaterialDef currentlySelectedMaterial = null;
+            var box = new GroupBox();
+            var drop = new ComboBoxNewNew<MaterialDef>(allMats, 100, d => d.Name, b => currentlySelectedMaterial = b, () => currentlySelectedMaterial);
+            box.AddControlsHorizontally(new Label(bone), drop);
+
+        }
+        return base.GetParametrizer();
+
+    }
+    public static Bone GetRootBone(GameObject parent)
+    {
+        if (parent == null)
+            return null;
+        return parent.GetComponent<SpriteComp>().Body;
+    }
+    public Rectangle GetSpriteBounds()
+    {
+        var offset = new Vector2(CachedMinimumRectangle.Width / 2, CachedMinimumRectangle.Height - this.Body.Sprite.OriginY);
+        return new Rectangle(-(int)(offset.X), -(int)(offset.Y),
+            this.CachedMinimumRectangle.Width,
+            this.CachedMinimumRectangle.Height
+            );
+    }
+    public void HitTest(Entity parent, MapView view)
+    {
+        var camera = view.Camera;
+        var source = this.GetSpriteBounds();// this.SpriteBounds;
         var global = parent.Global;
-        var w = source.Width;
-        var h = source.Height;
-        var boundsVector4 = view.GetScreenBoundsVector4(global.X, global.Y, global.Z, new Rectangle(0, 0, w, h), comp.Body.OriginGroundOffset);
-        var rect = boundsVector4.ToRectangle();
-        rect.DrawHighlight(sb, .5f);
+        //var boundsVector4 = camera.GetScreenBoundsVector4(global.X, global.Y, global.Z, source, Vector2.Zero, this.Body.Scale);// + Body.Sprite.WhiteSpace));
+        var boundsVector4 = view.GetScreenBoundsVector4(global.X, global.Y, global.Z, source, Vector2.Zero, this.Body.Scale);// + Body.Sprite.WhiteSpace));
+
+        if (HitTest(boundsVector4, source, camera, out Vector3 face))
+        {
+            //float depth = global.GetDrawDepth(parent.Map, camera);
+            float depth = view.GetDrawDepth(global);
+            Controller.TrySetMouseoverEntity(view, parent, face, depth);
+        }
+    }
+    public override void OnTooltipCreated(Control tooltip)
+    {
+        foreach (var b in this.Body.GetAllBones())
+        {
+            var mat = b.Material;
+            tooltip.AddControlsBottomLeft(new Label($"{b.Def.LabelReadable}: {mat?.LabelReadable ?? "undefined"}") { TextColor = mat?.Color ?? Color.Gray });
+        }
+    }
+    public override void Read(IDataReader r)
+    {
+        this.Customization = new CharacterColors(r);
+        this.Body.Read(r);
+        r.ReadValuesWithInferredKeys(this.Animations, a => a.Def);
+        foreach (var a in this.Animations.Values)
+            a.Entity = this.Owner;
+    }
+    public SpriteComp SetMaterial(BoneDef t, MaterialDef m)
+    {
+        if (this.Body.TryFindBone(t, out Bone b))
+            b.Material = m;
+
+        this.Materials[t] = m;
+        if (this.BoneProps.TryGetValue(t, out var p))
+            p.Material = m;
+        else
+            this.BoneProps.Add(t, new Bone.Props() { Material = m });
+        return this;
+    }
+    public override void SetMaterial(MaterialDef mat)
+    {
+        this.Materials[this.Body.Def] = mat;
+        this.SetMaterial(this.Body.Def, mat);
+    }
+    public override void Tick()
+    {
+        var parent = this.Owner;
+        if (this.Body == null)
+            this.Body = this.DefaultBody;
+
+        var nextAnimations = new Dictionary<AnimationDef, Animation>();
+        foreach (var ani in Animations.Values)
+        {
+            ani.Tick(parent);
+            if (!(ani.State == AnimationStates.Removed && ani.Weight <= 0))
+                nextAnimations.Add(ani.Def, ani);
+        }
+        this.Animations = nextAnimations;
+    }
+    public override string ToString()
+    {
+        return this.Body.ToString();
+    }
+    public MaterialDef TryGetMaterial(BoneDef t)
+    {
+        return this.Body.TryFindBone(t, out var b) ? b.Material : null;
+    }
+    public bool TryGetMaterial(BoneDef t, out MaterialDef mat)
+    {
+        if (this.Body.TryFindBone(t, out var bone))
+        {
+            mat = bone.Material;
+            return true;
+        }
+        {
+            mat = null;
+            return false;
+        }
+    }
+    public override void Write(IDataWriter w)
+    {
+        //w.Write(this.BodyDef);
+        this.Customization.Write(w);
+        this.Body.Write(w);
+        w.WriteValues(this.Animations);
     }
 
     protected bool HitTest(Vector4 bounds, Rectangle src, Camera camera, out Vector3 face)
@@ -271,48 +295,12 @@ public sealed class SpriteComp : EntityComp
         }
         return false;
     }
-    public void HitTest(Entity parent, MapView view)
-    {
-        var camera = view.Camera;
-        var source = this.GetSpriteBounds();// this.SpriteBounds;
-        var global = parent.Global;
-        //var boundsVector4 = camera.GetScreenBoundsVector4(global.X, global.Y, global.Z, source, Vector2.Zero, this.Body.Scale);// + Body.Sprite.WhiteSpace));
-        var boundsVector4 = view.GetScreenBoundsVector4(global.X, global.Y, global.Z, source, Vector2.Zero, this.Body.Scale);// + Body.Sprite.WhiteSpace));
 
-        if (HitTest(boundsVector4, source, camera, out Vector3 face))
-        {
-            //float depth = global.GetDrawDepth(parent.Map, camera);
-            float depth = view.GetDrawDepth(global);
-            Controller.TrySetMouseoverEntity(view, parent, face, depth);
-        }
-    }
-
-    /// <summary>
-    /// don't delete
-    /// </summary>
-    /// <param name="attacker"></param>
-    /// <returns></returns>
-    private bool OnHit(Entity attacker)
-    {;
-        Offset = this.Owner.Global - attacker.Global;
-        Offset.Normalize();
-        Offset /= 4;
-        OffsetTimer = 0.25f;
-        Flash = true;
-        return true;
-    }
-
-    public override string ToString()
-    {
-        return this.Body.ToString();
-    }
-  
     internal override void CopyFrom(EntityComp comp)
     {
         var source = comp as SpriteComp;
         this.Sprite = source.Body.Sprite;
         this.Body = source.Body.Clone();
-        //this.BodyDef = source.BodyDef;
         this.DefaultBody = this.Body;
         this.CachedMinimumRectangle = this.Body.GetMinimumRectangle();
         this.Customization = new CharacterColors(this.Body).Randomize();
@@ -325,92 +313,17 @@ public sealed class SpriteComp : EntityComp
             this.Animations.Add(anim.Def, newani);
         }
     }
-
-    public override void DrawUI(SpriteBatch sb, MapView view)
+    internal Animation GetAnimation(AnimationDef def)
     {
-        DrawForbidden(sb, view);
-        EntityTextManager.DrawStackSize(sb, view, this.Owner);
+        return this.Animations[def];
     }
-
-    private void DrawForbidden(SpriteBatch sb, MapView view)
+    internal override IEnumerable<Control> GetTooltipControls()
     {
-        var parent = this.Owner;
-        if (!parent.IsForbidden)
-            return;
-        if (view.Zoom <= .5f)
-            return;
-        var zoom = 1;
-        var pos = view.GetScreenPosition(parent.Global) - new Vector2(Icon.Cross.SourceRect.Width, Icon.Cross.SourceRect.Height) * zoom / 2; ;// -new Vector2(UI.Icon.Cross.SourceRect.Width / 2, rect.Height * camera.Zoom);
-        pos.Y -= Icon.Cross.SourceRect.Height / 2;
-        Icon.Cross.Draw(sb, pos, zoom);
-    }
-    internal override void SaveExtra(SaveTag tag)
-    {
-        tag.Add(new SaveTag(SaveTag.Types.Int, "Variation", Variation));
-        tag.Add(new SaveTag(SaveTag.Types.Int, "Orientation", Orientation));
-
-        //if(this.BodyDef is not null)
-        //    tag.Save("BodyDef", this.BodyDef);
-        //else
-        //    tag.Save("BodyDef", this.Owner.Def.DefaultBoneStruct); // HACK
-
-        tag.Add(this.Body.Save("Body"));
-        tag.Add(this.Animations.SaveValues("Animations"));
-    }
-    internal override void Load(GameObject parent, SaveTag compTag)
-    {
-        this.Customization = new CharacterColors(this.Body).Randomize();
-        //if (compTag.TryLoadDef<BoneStructureDef>("BodyDef", out var bdef))
-        //    this.BodyDef = bdef;
-        //else
-        //    this.BodyDef = this.Owner.Def.DefaultBoneStruct; // HACK
-      
-        compTag.TryGetTag("Body", t =>
-        {
-            this.Body.Load(t);
-        });
-
-        if (this.Body.Material == null)
-        {
-            this.Body.Material = parent.Def.DefaultMaterial;
-            Log.WriteToFile($"{parent.DebugName}'s body material was null, defaulting to {parent.Def.DefaultMaterial?.DebugName}");
-        }
-        this.Animations.LoadValuesWithInferredKeys(compTag["Animations"], v => v.Def);
-        foreach (var a in this.Animations.Values)
-            a.Entity = this.Owner;
-    }
-    public override void Write(IDataWriter w)
-    {
-        //w.Write(this.BodyDef);
-        this.Customization.Write(w);
-        this.Body.Write(w);
-        w.WriteValues(this.Animations);
-    }
-    public override void Read(IDataReader r)
-    {
-        //this.BodyDef = r.ReadDef<BoneStructureDef>();
-        //if(this.BodyDef is not null)
-        //    this.Body = this.BodyDef.Body.Clone();
-        this.Customization = new CharacterColors(r);
-        this.Body.Read(r);
-        r.ReadValuesWithInferredKeys(this.Animations, a => a.Def);
-        foreach (var a in this.Animations.Values)
-            a.Entity = this.Owner;
-    }
-
-    public static Bone GetRootBone(GameObject parent)
-    {
-        if (parent == null)
-            return null;
-        return parent.GetComponent<SpriteComp>().Body;
-    }
-
-    public override void OnTooltipCreated(Control tooltip)
-    {
+        yield break;
         foreach (var b in this.Body.GetAllBones())
         {
             var mat = b.Material;
-            tooltip.AddControlsBottomLeft(new Label($"{b.Def.LabelReadable}: {mat?.LabelReadable ?? "undefined"}") { TextColor = mat?.Color ?? Color.Gray });
+            yield return new LabelNew($"{b.Def.LabelReadable}: {mat?.LabelReadable ?? "undefined"}") { TextColor = mat?.Color ?? Color.Gray };
         }
     }
     internal bool HasMatchingBody(GameObject otherItem)
@@ -426,30 +339,95 @@ public sealed class SpriteComp : EntityComp
         }
         return true;
     }
-    public override Control GetParametrizer()
+    internal override void Load(GameObject parent, SaveTag compTag)
     {
-        var parametrizableBones = this.Materials.Keys.Where(b => this.Owner.Def.CraftingProperties?.Reagents.ContainsKey(b) ?? false);
-        var allMats = Def.Get<MaterialDef>();
-        foreach (var bone in parametrizableBones)
+        this.Customization = new CharacterColors(this.Body).Randomize();
+
+        compTag.TryGetTag("Body", t =>
         {
-            MaterialDef currentlySelectedMaterial = null;
-            var box = new GroupBox();
-            var drop = new ComboBoxNewNew<MaterialDef>(allMats, 100, d => d.Name, b => currentlySelectedMaterial = b, () => currentlySelectedMaterial);
-            box.AddControlsHorizontally(new Label(bone), drop);
+            this.Body.Load(t);
+        });
 
+        if (this.Body.Material == null)
+        {
+            this.Body.Material = parent.Def.DefaultMaterial;
+            Log.WriteToFile($"{parent.DebugName}'s body material was null, defaulting to {parent.Def.DefaultMaterial?.DebugName}");
         }
-        return base.GetParametrizer();
-
-    }
-
-    internal void ToggleBone(BoneDef def, bool toggle, bool cascade)
-    {
-        this.Body.FindBone(def).SetEnabled(toggle, cascade);
-        this.Owner.Map.Events.Post(new ActorBoneToggledEvent(this.Owner as Actor, def, toggle, cascade));
+        this.Animations.LoadValuesWithInferredKeys(compTag["Animations"], v => v.Def);
+        foreach (var a in this.Animations.Values)
+            a.Entity = this.Owner;
     }
     internal void OverrideRestingFrame(BoneDef def, Keyframe keyFrame)
     {
         this.Body.FindBone(def).RestingFrame = keyFrame;
         this.Owner.Map.Events.Post(new ActorRestingFrameOverridenEvent(this.Owner as Actor, def, keyFrame));
+    }
+    internal override void Resolve()
+    {
+        var def = this.Owner.Def;
+
+        this.Body = this.Owner.BodyDef.Body.Clone();
+        this.Body.MakeChildOf(this.Owner);
+        this.Body.Material = def.DefaultMaterial;
+        this.CachedMinimumRectangle = this.Body.GetMinimumRectangle();
+
+        this.Sprite = def.DefaultSprite ?? this.Body.Sprite;
+        this.DefaultBody = this.Body;
+
+        var queue = new Queue<Bone>();
+        queue.Enqueue(this.Body);
+        while (queue.Count != 0)
+        {
+            var current = queue.Dequeue();
+            this.SetMaterial(current.Def, def.DefaultMaterial);
+            foreach (var j in current.Joints.Values)
+                if (j.Bone != null)
+                    queue.Enqueue(j.Bone);
+        }
+
+        this.Customization = new CharacterColors(this.Body).Randomize();
+        Variation = 0;
+        Orientation = 0;
+    }
+    internal override void SaveExtra(SaveTag tag)
+    {
+        tag.Add(new SaveTag(SaveTag.Types.Int, "Variation", Variation));
+        tag.Add(new SaveTag(SaveTag.Types.Int, "Orientation", Orientation));
+
+        tag.Add(this.Body.Save("Body"));
+        tag.Add(this.Animations.SaveValues("Animations"));
+    }
+    internal void ToggleBone(BoneDef def, bool toggle, bool cascade)
+    {
+        this.Body.FindBone(def).SetEnabled(toggle, cascade);
+        this.Owner.Map.Events.Post(new ActorBoneToggledEvent(this.Owner as Actor, def, toggle, cascade));
+    }
+
+    private void DrawForbidden(SpriteBatch sb, MapView view)
+    {
+        var parent = this.Owner;
+        if (!parent.IsForbidden)
+            return;
+        if (view.Zoom <= .5f)
+            return;
+        var zoom = 1;
+        var pos = view.GetScreenPosition(parent.Global) - new Vector2(Icon.Cross.SourceRect.Width, Icon.Cross.SourceRect.Height) * zoom / 2; ;// -new Vector2(UI.Icon.Cross.SourceRect.Width / 2, rect.Height * camera.Zoom);
+        pos.Y -= Icon.Cross.SourceRect.Height / 2;
+        Icon.Cross.Draw(sb, pos, zoom);
+    }
+    /// <summary>
+    /// don't delete
+    /// </summary>
+    /// <param name="attacker"></param>
+    /// <returns></returns>
+    private bool OnHit(Entity attacker)
+    {
+        ;
+        Offset = this.Owner.Global - attacker.Global;
+        Offset.Normalize();
+        Offset /= 4;
+        OffsetTimer = 0.25f;
+        Flash = true;
+        return true;
     }
 }

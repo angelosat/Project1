@@ -28,7 +28,7 @@ public sealed class Nameplate : GroupBox, IContextable
     {
         var plate = new Nameplate(obj);
         obj.OnNameplateCreated(plate);
-        plate.AlignVertically(Alignment.Horizontal.Center);
+        plate.AlignVerticallyOld(Alignment.Horizontal.Center);
         plate.Tag = obj;
         plate.MouseThrough = false; //hmmm
         if(obj is ITooltippable tt)

@@ -130,10 +130,10 @@ namespace Project1.Core.UI
                 var parent = node;
                 while (parent is not null)
                 {
-                    parent.ChildGroupBox?.AlignTopToBottom(this.Spacing);
+                    parent.ChildGroupBox?.AlignVertically(this.Spacing);
                     parent = parent.ParentNode;
                 }
-                this.AlignTopToBottom(this.Spacing);
+                this.AlignVertically(this.Spacing);
             };
             
         }
@@ -146,17 +146,17 @@ namespace Project1.Core.UI
         internal override void OnControlAdded(Control control)
         {
             base.OnControlAdded(control);
-            this.AlignTopToBottom(this.Spacing);
+            this.AlignVertically(this.Spacing);
         }
         internal override void OnControlRemoved(Control control)
         {
             base.OnControlRemoved(control);
-            this.AlignTopToBottom(this.Spacing);
+            this.AlignVertically(this.Spacing);
         }
         internal override void OnControlResized(Control control)
         {
             base.OnControlResized(control);
-            this.AlignTopToBottom(this.Spacing);
+            this.AlignVertically(this.Spacing);
         }
     }
 }

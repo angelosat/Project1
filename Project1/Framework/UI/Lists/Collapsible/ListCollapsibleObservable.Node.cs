@@ -120,7 +120,7 @@ namespace Project1.Core.UI
             {
                 this.ChildGroupBox.RemoveControls(leaf);
                 //this.ChildGroupBox.Controls.AlignVertically();
-                this.ChildGroupBox.AlignTopToBottom();
+                this.ChildGroupBox.AlignVertically();
                 return this.LeafControls.Remove(leaf);
             }
             Node Clear()

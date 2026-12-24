@@ -73,11 +73,11 @@ public class ListCollapsible<T> : GroupBox
         var currentParent = parentControl;
         while (currentParent is not null)
         {
-            currentParent.Control.AlignTopToBottom(this.Spacing);
-            currentParent.ChildrenGroupBox.AlignTopToBottom(this.Spacing);
+            currentParent.Control.AlignVertically(this.Spacing);
+            currentParent.ChildrenGroupBox.AlignVertically(this.Spacing);
             currentParent = currentParent.Parent;
         }
-        this.AlignTopToBottom(this.Spacing);
+        this.AlignVertically(this.Spacing);
     }
 
     void Expand(ListBoxCollapsibleNode node)
@@ -87,7 +87,7 @@ public class ListCollapsible<T> : GroupBox
             node.Expanded = true;
             node.Arrow.SetTexture(UIManager.ArrowDown);
             node.ChildrenGroupBox.Location = new Vector2(ListBoxCollapsibleNode.IndentWidth, node.Control.Height + Spacing);
-            node.ChildrenGroupBox.AlignTopToBottom(Spacing);
+            node.ChildrenGroupBox.AlignVertically(Spacing);
             node.Control.AddControls(node.ChildrenGroupBox);
         }
         else
@@ -108,7 +108,7 @@ public class ListCollapsible<T> : GroupBox
         var node = this._mapByWrapper[nodeWrapper];
         var nodeItem = nodeWrapper.Control;
         nodeWrapper.Arrow.LeftClickAction = () => Expand(nodeWrapper);
-        nodeItem.AlignHorizontally();
+        nodeItem.AlignHorizontallyOld();
         nodeItem.Validate(true);
     }
     

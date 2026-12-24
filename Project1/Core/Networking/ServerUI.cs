@@ -17,7 +17,7 @@ namespace Project1.Core.Networking
 
         ServerUI()
         {
-            this.Controls.Add(ServerConsole.Instance);
+            this.AddControls(ServerConsole.Instance);
         }
     }
 }

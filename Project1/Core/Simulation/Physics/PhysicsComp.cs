@@ -9,52 +9,149 @@ using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 
 namespace Project1.Core.Simulation.Physics;
 
 public enum ObjectSize { Inventoryable, Haulable, Immovable }
+
 public class PhysicsComp : EntityComp
 {
-    public override EntityCompDef CompDef => EntityCompDefOf.Physics;
-    public override string Name { get; } = "Physics";
-    public ObjectSize Size => this.Owner.Def.Size;
-    public bool Solid;
-    public float Height => this.Owner.Def.Height;
-    float? _weight;
-    public float Weight => this._weight ??= this.UpdateWeight();
-    public bool Enabled { get; private set; } = true;
     const float FrictionFactor = .5f;
-    public static float Jump = 0.2f;//-0.04f;// -0.05f; //35f;
-    public static float Friction = 0.02f;// 0.005f; // TODO move this to blocks? 
-    bool _midair;
-    public bool MidAir { get => this.Owner.Velocity.Z != 0; private set => this._midair = value; } // => this.Parent.Velocity.Z != 0;// HACK because checking velocity.z == 0 returns true at the peak of the jump 
     public const int KnockbackMagnitude = 3;
+
+    static readonly Vector3[] BoundingBoxCorners = [
+        new(-.25f, -.25f, 0),
+        new(-.25f, .25f, 0),
+        new(.25f, -.25f, 0),
+        new(.25f, .25f, 0) ];
+    public static float Friction = 0.02f;// 0.005f; // TODO move this to blocks? 
+    public static float Jump = 0.2f;//-0.04f;// -0.05f; //35f;
+
+    float? _weight;
     public Vector3 Force;
+    public bool Solid;
     private float WeightMod;
 
+    public PhysicsComp()
+        : base()
+    {
+    }
+
+    public override EntityCompDef CompDef => EntityCompDefOf.Physics;
     public BoundingBox CurrentAABB { get; private set; }
+    public bool Enabled { get; private set; } = true;
+    public float Height => this.Owner.Def.Height;
+    //public bool MidAir { get => this.Owner.Velocity.Z != 0; private set => this._midair = value; } // => this.Parent.Velocity.Z != 0;// HACK because checking velocity.z == 0 returns true at the peak of the jump 
+    public bool MidAir => this.Owner.Velocity.Z != 0; // => this.Parent.Velocity.Z != 0;// HACK because checking velocity.z == 0 returns true at the peak of the jump 
+    public override string Name { get; } = "Physics";
     public BoundingBox NextAABB { get; private set; }
+    //public PhysicsComponent(PhysicsComponent toCopy)
+    //{
+    //    //this.Height = toCopy.Height;
+    //}
+    public int Reach => (int)Math.Ceiling(this.Height) + 2;
+    public ObjectSize Size => this.Owner.Def.Size;
+    public float Weight => this._weight ??= this.UpdateWeight();
+
+    public static Vector3 Decelerate(Vector3 velocity)
+    {
+        return velocity *= FrictionFactor;// .5f;
+    }
     public void Enable()
     {
         if (!this.Enabled)
             this.Owner.Map.Events.Post(new EntityAtRestEvent(this.Owner as Entity, false));
         this.Enabled = true;
     }
-
-    public PhysicsComp()
-        : base()
+    public BoundingBox GetBoundingBox(Vector3 global)
     {
-        //this.Initialize();
+        return new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, this.Height));
     }
-    //public PhysicsComponent(PhysicsComponent toCopy)
+    public static BoundingBox GetBoundingBox(GameObject parent, Vector3 global)
+    {
+        return new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, parent.Height));
+    }
+    public static BoundingBox GetBoundingBox(Vector3 global, float height)
+    {
+        return new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, height));
+    }
+    public IEnumerable<Vector3> GetBoundingBoxCorners(Vector3 global)
+    {
+        yield return global + BoundingBoxCorners[0];
+        yield return global + BoundingBoxCorners[1];
+        yield return global + BoundingBoxCorners[2];
+        yield return global + BoundingBoxCorners[3];
+        for (int i = 1; i < this.Height; i++)
+        {
+            var zVec = new Vector3(0, 0, i);
+            yield return global + BoundingBoxCorners[0] + zVec;
+            yield return global + BoundingBoxCorners[1] + zVec;
+            yield return global + BoundingBoxCorners[2] + zVec;
+            yield return global + BoundingBoxCorners[3] + zVec;
+        }
+    }
+    public static IEnumerable<Vector3> GetFootprintCorners(Vector3 global)
+    {
+        yield return global + BoundingBoxCorners[0];
+        yield return global + BoundingBoxCorners[1];
+        yield return global + BoundingBoxCorners[2];
+        yield return global + BoundingBoxCorners[3];
+    }
+    //public static float GetDensity(MapBase map, Vector3 global)
     //{
-    //    //this.Height = toCopy.Height;
+    //    var cell = map.GetCell(global);
+    //    return cell.Block.GetDensity(cell.BlockData, global);
     //}
-   
-    public int Reach => (int)Math.Ceiling(this.Height) + 2;
+    public static bool IsStandable(MapBase map, Vector3 global)
+    {
+        var gravity = map.Gravity;
+        var box = new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, 1));
+        var corners = new Vector3[] {
+                box.Min,
+                new(box.Min.X, box.Max.Y, global.Z),
+                new(box.Max.X, box.Min.Y, global.Z),
+                new(box.Max.X, box.Max.Y, global.Z)
+            };
+        return corners.Any(c => map.GetBlock(c + new Vector3(0, 0, gravity)).Density > 0);
+    }
+    public static bool IsStanding(GameObject parent)
+    {
+        var global = parent.Global;
+        var height = parent.Physics.Height;
+        var map = parent.Map;
+        var gravity = map.Gravity;
+        var box = new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, height));
+        var corners = new Vector3[] {
+                box.Min,
+                new(box.Min.X, box.Max.Y, global.Z),
+                new(box.Max.X, box.Min.Y, global.Z),
+                new(box.Max.X, box.Max.Y, global.Z)
+            };
+        return corners.Any(c => map.GetBlock(c + new Vector3(0, 0, gravity))?.Density > 0);
+    }
+    public override void OnSpawn(MapBase newMap)
+    {
+        this.Enabled = true;
+    }
+    public override void OnTooltipCreated(Control tooltip)
+    {
+        if (this.Size == ObjectSize.Immovable)
+        {
+            return;
+        }
 
+        tooltip.AddControlsBottomLeft(
+            new GroupBox().AddControlsHorizontally(
+                new Label("Weight: ") { TextColor = Color.LightGray },
+                new Label(() => $"{this.Weight * this.Owner.StackSize} kg ({this.Weight} kg x{this.Owner.StackSize})") { TextColor = Color.LightGray })
+            );
+    }
+    public override void Read(IDataReader r)
+    {
+        if (r.ReadBoolean())
+            this._weight = r.ReadSingle();
+    }
     /// <summary>
     /// make positioncomponent, global, velocity, height, map, fields instead of properties
     /// </summary>
@@ -82,7 +179,7 @@ public class PhysicsComp : EntityComp
         var cell = lastGlobal.ToCell();
         //if (!map.TryGetCell(lastGlobal, out var thisCell))
         if (!map.TryGetAllInt(cell, out var chunk, out var index))
-                return;
+            return;
 
         var velocity = parent.Velocity + force;
 
@@ -169,45 +266,64 @@ public class PhysicsComp : EntityComp
             //}
         }
     }
-    static readonly Vector3[] BoundingBoxCorners = [ 
-        new(-.25f, -.25f, 0), 
-        new(-.25f, .25f, 0), 
-        new(.25f, -.25f, 0), 
-        new(.25f, .25f, 0) ];
-    public static IEnumerable<Vector3> GetFootprintCorners(Vector3 global)
+    public override string ToString() => $"Enabled: {this.Enabled}";
+    //public void SetWeight(float value)
+    //{
+    //    this._weight = value;
+    //}
+    public override void Write(IDataWriter w)
     {
-        yield return global + BoundingBoxCorners[0];
-        yield return global + BoundingBoxCorners[1];
-        yield return global + BoundingBoxCorners[2];
-        yield return global + BoundingBoxCorners[3];
+        w.Write(this._weight.HasValue);
+        if (this._weight.HasValue)
+            w.Write(this._weight.Value);
     }
-    public IEnumerable<Vector3> GetBoundingBoxCorners(Vector3 global)
+
+    internal void AddWeightModifier(float v)
     {
-        yield return global + BoundingBoxCorners[0];
-        yield return global + BoundingBoxCorners[1];
-        yield return global + BoundingBoxCorners[2];
-        yield return global + BoundingBoxCorners[3];
-        for (int i = 1; i < this.Height; i++)
+        this.WeightMod += v;
+    }
+    internal void Applyforce(Vector3 nextvelocity)
+    {
+        this.Force += nextvelocity;
+        if (!this.Enabled)
+            this.Owner.Map.Events.Post(new EntityAtRestEvent(this.Owner as Entity, false));
+        this.Enabled = true;
+    }
+    internal override IEnumerable<Control> GetTooltipControls()
+    {
+        if (this.Size == ObjectSize.Immovable)
+            yield break;
+        yield return new LabelNew("Weight: ") { TextColor = Color.LightGray };
+        yield return new LabelNew(() => $"{this.Weight * this.Owner.StackSize} kg ({this.Weight} kg x{this.Owner.StackSize})") { TextColor = Color.LightGray };
+    }
+
+    static void DetectEntityCollisions(Entity parent, Vector3 last, Vector3 next)
+    {
+        if (next == last)
         {
-            var zVec = new Vector3(0, 0, i);
-            yield return global + BoundingBoxCorners[0] + zVec;
-            yield return global + BoundingBoxCorners[1] + zVec;
-            yield return global + BoundingBoxCorners[2] + zVec;
-            yield return global + BoundingBoxCorners[3] + zVec;
+            return;
         }
-    }
-    
-    public BoundingBox GetBoundingBox(Vector3 global)
-    {
-        return new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, this.Height));
-    }
-    public static BoundingBox GetBoundingBox(GameObject parent, Vector3 global)
-    {
-        return new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, parent.Height));
-    }
-    public static BoundingBox GetBoundingBox(Vector3 global, float height)
-    {
-        return new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, height));
+
+        foreach (var ch in parent.Map.GetChunks(parent.Map.GetChunk(last).MapCoords)) // TODO: optimize, search for entities on nearby chunks only if entity is on current chunk edge
+        {
+            foreach (var other in ch.Entities)
+            {
+                if (other == parent)
+                {
+                    continue;
+                }
+
+                var lastDistance = Vector3.Distance(other.Global, last);
+                var nextDistance = Vector3.Distance(other.Global, next);
+                if (lastDistance >= 1 && nextDistance < 1) // changed the inequality so the item doesn't combine if freefalling on an adjacent block
+                {
+                    // collision
+                    //obj.Map.Events.Post(new EntityCollisionEvent(parent as Entity, obj as Entity));
+                    other.Map.Collisions.Handle(parent, other as Entity);
+                }
+                // TODO: combine items only when an item enters another stationary item's cell?
+            }
+        }
     }
     private static Vector3 GetStandingBlockTransform(MapBase map, Vector3 lastGlobal)
     {
@@ -307,7 +423,66 @@ public class PhysicsComp : EntityComp
         }
         return blocktransform;
     }
+    private void HitCeiling(GameObject parent, Vector3 vector3)
+    {
+        throw new NotImplementedException();
+        //parent.Map.EventOccured(Message.Types.EntityHitCeiling, parent, vector3);
+    }
+    /// <summary>
+    /// TODO: pass cell or block in here since i fetch it (by checking if the position is solid) in the check before calling this method
+    /// </summary>
+    /// <param name="vector3"></param>
+    private void HitGround(GameObject parent, Vector3 vector3, float force)
+    {
+        //this.MidAir = false;
+        parent.Map.Events.Post(new EntityHitGroundEvent(parent as Entity, force));
+    }
+    private static Vector3 ResolveHorizontalCorners(INetEndpoint net, GameObject parent, Vector3 origin, MapBase map, BoundingBox boxGlobal, ref Vector3 velocity, Vector2 horAxis, float nz, out float zz)
+    {
+        zz = nz;
+        Vector3 step = new Vector3(horAxis, 0) * velocity;
+        Vector3 nextorigin = origin + step;
+        var leadingCorners = new List<Vector3>()
+        {
+            nextorigin + new Vector3(-.25f, -.25f, 0),
+            nextorigin + new Vector3(.25f, -.25f, 0),
+            nextorigin + new Vector3(-.25f, .25f, 0),
+            nextorigin + new Vector3(.25f, .25f, 0)
+        };
 
+        int minz = (int)boxGlobal.Min.Z, maxz = (int)boxGlobal.Max.Z;
+        int dz = maxz - minz;
+
+        foreach (var next in leadingCorners)
+        {
+            for (float z = 0; z < dz; z += 0.5f) // increment by 0.5f so we dont skip the solid part of a lower height block
+            {
+                Vector3 check = next + new Vector3(0, 0, z);
+                if (map.IsSolid(check))
+                {
+                    // check if can climb
+                    if (velocity.Z == 0 && z == 0)
+                    {
+                        var stepUp = check + Vector3.UnitZ / 2f;
+                        if (!map.IsSolid(stepUp))
+                        {
+                            var hbottom = map.GetSolidObjectHeight(check);
+                            var htop = map.GetSolidObjectHeight(check + Vector3.UnitZ);
+                            var h = hbottom + htop;
+                            var floor = step + new Vector3(origin.X, origin.Y, (float)Math.Floor(check.Z));
+                            var stepon = floor + Vector3.UnitZ * (h + .01f);
+                            zz = stepon.Z;
+                            return stepon;
+                        }
+                    }
+                    var block = map.GetBlock(next);
+                    return origin;
+                }
+            }
+        }
+        velocity = velocity * (Vector3.One - step) + step * (step);
+        return origin + step;
+    }
     private float ResolveVertical(GameObject parent, MapBase map, BoundingBox box, ref Vector3 speed, float density)
     {
         var grav = map.Gravity;
@@ -324,7 +499,7 @@ public class PhysicsComp : EntityComp
             };
             if (corners.All(c => !map.IsSolid(c + new Vector3(0, 0, adjustedGravity))))
             {
-                this.MidAir = true;
+                //this.MidAir = true;
                 speed.Z = grav;
                 return global.Z + adjustedGravity;
             }
@@ -374,9 +549,9 @@ public class PhysicsComp : EntityComp
                     //blockheightbelow = corners.Max(c => map.GetCell(c)?.GetBlockHeight(c) ?? 0);
                     blockheightbelow = corners.Max(c =>
                     {
-                        return 
+                        return
                             map.TryGetAllInt(c.ToCell(), out var chunk, out var index)
-                            ? chunk.GetBlockHeight(index, c.ToBlock()) 
+                            ? chunk.GetBlockHeight(index, c.ToBlock())
                             : 0;
                     });
                     return (int)next.Z + blockheightbelow;
@@ -385,7 +560,7 @@ public class PhysicsComp : EntityComp
         }
         else
         {
-            this.MidAir = true;
+            //this.MidAir = true;
             // hit on cieling
             if (map.IsSolid(box.Max + offset))
             {
@@ -399,168 +574,6 @@ public class PhysicsComp : EntityComp
         speed.Z += adjustedGravity;
         return next.Z;
     }
-
-    internal void Applyforce(Vector3 nextvelocity)
-    {
-        this.Force += nextvelocity;
-        if (!this.Enabled)
-            this.Owner.Map.Events.Post(new EntityAtRestEvent(this.Owner as Entity, false));
-        this.Enabled = true;
-    }
-
-    private static Vector3 ResolveHorizontalCorners(INetEndpoint net, GameObject parent, Vector3 origin, MapBase map, BoundingBox boxGlobal, ref Vector3 velocity, Vector2 horAxis, float nz, out float zz)
-    {
-        zz = nz;
-        Vector3 step = new Vector3(horAxis, 0) * velocity;
-        Vector3 nextorigin = origin + step;
-        var leadingCorners = new List<Vector3>()
-        {
-            nextorigin + new Vector3(-.25f, -.25f, 0),
-            nextorigin + new Vector3(.25f, -.25f, 0),
-            nextorigin + new Vector3(-.25f, .25f, 0),
-            nextorigin + new Vector3(.25f, .25f, 0)
-        };
-
-        int minz = (int)boxGlobal.Min.Z, maxz = (int)boxGlobal.Max.Z;
-        int dz = maxz - minz;
-
-        foreach (var next in leadingCorners)
-        {
-            for (float z = 0; z < dz; z += 0.5f) // increment by 0.5f so we dont skip the solid part of a lower height block
-            {
-                Vector3 check = next + new Vector3(0, 0, z);
-                if (map.IsSolid(check))
-                {
-                    // check if can climb
-                    if (velocity.Z == 0 && z == 0)
-                    {
-                        var stepUp = check + Vector3.UnitZ / 2f;
-                        if (!map.IsSolid(stepUp))
-                        {
-                            var hbottom = map.GetSolidObjectHeight(check);
-                            var htop = map.GetSolidObjectHeight(check + Vector3.UnitZ);
-                            var h = hbottom + htop;
-                            var floor = step + new Vector3(origin.X, origin.Y, (float)Math.Floor(check.Z));
-                            var stepon = floor + Vector3.UnitZ * (h + .01f);
-                            zz = stepon.Z;
-                            return stepon;
-                        }
-                    }
-                    var block = map.GetBlock(next);
-                    return origin;
-                }
-            }
-        }
-        velocity = velocity * (Vector3.One - step) + step * (step);
-        return origin + step;
-    }
-
-    static void DetectEntityCollisions(Entity parent, Vector3 last, Vector3 next)
-    {
-        if (next == last)
-        {
-            return;
-        }
-
-        foreach (var ch in parent.Map.GetChunks(parent.Map.GetChunk(last).MapCoords)) // TODO: optimize, search for entities on nearby chunks only if entity is on current chunk edge
-        {
-            foreach (var other in ch.Entities)
-            {
-                if (other == parent)
-                {
-                    continue;
-                }
-
-                var lastDistance = Vector3.Distance(other.Global, last);
-                var nextDistance = Vector3.Distance(other.Global, next);
-                if (lastDistance >= 1 && nextDistance < 1) // changed the inequality so the item doesn't combine if freefalling on an adjacent block
-                {
-                    // collision
-                    //obj.Map.Events.Post(new EntityCollisionEvent(parent as Entity, obj as Entity));
-                    other.Map.Collisions.Handle(parent, other as Entity);
-                }
-                // TODO: combine items only when an item enters another stationary item's cell?
-            }
-        }
-    }
-    public override void OnSpawn(MapBase newMap)
-    {
-        this.Enabled = true;
-    }
-    
-
-    public override void OnTooltipCreated(Control tooltip)
-    {
-        if (this.Size == ObjectSize.Immovable)
-        {
-            return;
-        }
-
-        tooltip.AddControlsBottomLeft(
-            new GroupBox().AddControlsHorizontally(
-                new Label("Weight: ") { TextColor = Color.LightGray },
-                new Label(() => $"{this.Weight * this.Owner.StackSize} kg ({this.Weight} kg x{this.Owner.StackSize})") { TextColor = Color.LightGray })
-            );
-    }
-  
-    public override string ToString() => $"Enabled: {this.Enabled}";
-    
-
-    /// <summary>
-    /// TODO: pass cell or block in here since i fetch it (by checking if the position is solid) in the check before calling this method
-    /// </summary>
-    /// <param name="vector3"></param>
-    private void HitGround(GameObject parent, Vector3 vector3, float force)
-    {
-        this.MidAir = false;
-        parent.Map.Events.Post(new EntityHitGroundEvent(parent as Entity, force));
-    }
-    
-    private void HitCeiling(GameObject parent, Vector3 vector3)
-    {
-        throw new NotImplementedException();
-        //parent.Map.EventOccured(Message.Types.EntityHitCeiling, parent, vector3);
-    }
-
-    public static bool IsStanding(GameObject parent)
-    {
-        var global = parent.Global;
-        var height = parent.Physics.Height;
-        var map = parent.Map;
-        var gravity = map.Gravity;
-        var box = new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, height));
-        var corners = new Vector3[] {
-                box.Min,
-                new(box.Min.X, box.Max.Y, global.Z),
-                new(box.Max.X, box.Min.Y, global.Z),
-                new(box.Max.X, box.Max.Y, global.Z)
-            };
-        return corners.Any(c => map.GetBlock(c + new Vector3(0, 0, gravity))?.Density > 0);
-    }
-
-    public static Vector3 Decelerate(Vector3 velocity)
-    {
-        return velocity *= FrictionFactor;// .5f;
-    }
-
-    //public static float GetDensity(MapBase map, Vector3 global)
-    //{
-    //    var cell = map.GetCell(global);
-    //    return cell.Block.GetDensity(cell.BlockData, global);
-    //}
-    public static bool IsStandable(MapBase map, Vector3 global)
-    {
-        var gravity = map.Gravity;
-        var box = new BoundingBox(global - new Vector3(.25f, .25f, 0), global + new Vector3(.25f, .25f, 1));
-        var corners = new Vector3[] {
-                box.Min,
-                new(box.Min.X, box.Max.Y, global.Z),
-                new(box.Max.X, box.Min.Y, global.Z),
-                new(box.Max.X, box.Max.Y, global.Z)
-            };
-        return corners.Any(c => map.GetBlock(c + new Vector3(0, 0, gravity)).Density > 0);
-    }
-
     private float UpdateWeight()
     {
         var parent = this.Owner;
@@ -574,25 +587,5 @@ public class PhysicsComp : EntityComp
             _ => throw new Exception()
         };
         return w;
-    }
-    //public void SetWeight(float value)
-    //{
-    //    this._weight = value;
-    //}
-    public override void Write(IDataWriter w)
-    {
-        w.Write(this._weight.HasValue);
-        if (this._weight.HasValue)
-            w.Write(this._weight.Value);
-    }
-    public override void Read(IDataReader r)
-    {
-        if (r.ReadBoolean())
-            this._weight = r.ReadSingle();
-    }
-
-    internal void AddWeightModifier(float v)
-    {
-        this.WeightMod += v;
     }
 }

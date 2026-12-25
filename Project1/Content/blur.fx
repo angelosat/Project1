@@ -58,6 +58,9 @@ float2 WaterOffset2;
 float TileVertEnsureDraw;//for irregular blocks that extend upwards outside the cube and into the transparent area
 // TODO: add effect parameters here.
 
+float4 ZoneTint = float4(1, 1, 1, 1);
+float Opacity = 1.0f;
+
 float4 GetFogColor(float z)
 {
 	if (!FogEnabled)
@@ -915,7 +918,8 @@ MyPixelOutput TransparentBlockShader(MyVertexOutput input)
 	return output;
 }
 
-MyPixelOutput MyChunkPixelShader(MyVertexOutput input)
+//MyPixelOutput MyChunkPixelShader(MyVertexOutput input)
+MyPixelOutput MyChunkPixelShaderInternal(MyVertexOutput input, float4 tint)
 {
 	MyPixelOutput output;
 	float4 color = tex2D(s, input.TexCoord.xy);
@@ -956,7 +960,8 @@ MyPixelOutput MyChunkPixelShader(MyVertexOutput input)
 		float depthToWrite = GetDepth(d.r, input.Depth.x);
 	output.Fog = float4(fog, 0, input.Water.r, 1);
 
-	output.Color = input.Color * color.a * mixWithMaterial(color, input.Material);
+	//output.Color = input.Color * color.a * mixWithMaterial(color, input.Material);
+    output.Color = input.Color * color.a * mixWithMaterial(color, input.Material) * tint;
 	output.Depth = depthToWrite + float4(0, 0, 0, 1);
 	output.DepthBuffer = depthToWrite;
 
@@ -970,7 +975,15 @@ MyPixelOutput MyChunkPixelShader(MyVertexOutput input)
     output.Normal = face;
 	return output;
 }
+MyPixelOutput MyChunkPixelShader(MyVertexOutput input)
+{
+    return MyChunkPixelShaderInternal(input, float4(1, 1, 1, 1));
+}
 
+MyPixelOutput MyZonePixelShader(MyVertexOutput input)
+{
+    return MyChunkPixelShaderInternal(input, ZoneTint);
+}
 MyPixelOutput MyPixelShaderWithNormals(MyVertexOutput input)
 {
 	MyPixelOutput output;
@@ -1155,6 +1168,7 @@ float4 BlockHighlightShader(MyVertexOutput input, out float depthBuffer : DEPTH0
 //	depthBuffer = dd;
 //	return color * input.Color;
 //}
+
 
 technique Technique1
 {
@@ -1370,3 +1384,12 @@ technique EntitiesUI
 		PixelShader = compile ps_4_0 EntitiesUIShader();
 	}
 };
+technique ZoneOverlay
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_4_0 MyChunkVertexShader();
+        PixelShader = compile ps_4_0 MyZonePixelShader();
+    }
+};
+

@@ -1,10 +1,12 @@
-﻿using Project1.Core.Input;
+﻿using Microsoft.Xna.Framework;
+using Project1.Core.Input;
 using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Physics;
 using Project1.Core.Towns.Zones;
+using Project1.Core.UI.Hud;
 using Project1.Framework;
 using Project1.Framework.UI;
 using System;
@@ -128,13 +130,35 @@ public static class ZoneSystem
             return;
         entity.World.Events.Post(new EntityExitedZoneEvent(entity, zone));
     }
+    //internal static void Draw(Zone zone, RenderContext ctx)
+    //{
+    //    if (Visibility == ZoneVisiblity.Off)
+    //        return;
 
+    //    if (Visibility == ZoneVisiblity.Individual && zone.Hide)
+    //        return;
+
+    //    var opacity = SelectionManager.IsSelected(zone)
+    //        ? UIManager.FlashingValue
+    //        : 1f;
+
+    //    zone.Cells.DrawBlocks(ctx, opacity);
+    //}
     internal static void Draw(Zone zone, RenderContext ctx)
     {
         if (Visibility == ZoneVisiblity.Off)
             return;
         if (Visibility == ZoneVisiblity.Individual && zone.Hide)
             return;
-        zone.Cells.DrawBlocks(ctx);
+
+        var tint = zone.Cells.Color;
+
+        if (SelectionManager.IsSelected(zone))
+        {
+            var alpha = (byte)(tint.A * UIManager.FlashingValue);
+            tint = new Color(tint.R, tint.G, tint.B, alpha);
+        }
+
+        zone.Cells.DrawBlocks(ctx, tint);
     }
 }

@@ -26,7 +26,7 @@ namespace Project1.Core.Input.CellRendering
             set
             {
                 this._color = value;
-                this.Invalidate();
+                //this.Invalidate();
             }
         }
         public IntVec3 this[int index] => this.Cells[index];
@@ -89,7 +89,8 @@ namespace Project1.Core.Input.CellRendering
                             view,
                             cell,
                             this.BlockToken,
-                            this._color
+                            //this._color
+                            Color.White
                             );
                 }
             }
@@ -101,12 +102,14 @@ namespace Project1.Core.Input.CellRendering
             }
         }
 
-        public void DrawBlocks(RenderContext ctx)
+        public void DrawBlocks(RenderContext ctx, Color tint)
         {
             this.Validate(ctx);
             var renderer = ctx.Renderer;
             var view = ctx.View;
-            renderer.PrepareShader(view);
+            //renderer.PrepareShader(view);
+            renderer.PrepareShaderNew(view, "ZoneOverlay");
+            Renderer.Effect.Parameters["ZoneTint"].SetValue(tint.ToVector4());// this._color.ToVector4());
             view.Rotate(0, 0, out int rotx, out int roty);
             var world = Matrix.CreateTranslation(new Vector3(0, 0, (rotx + roty) * Chunk.Size));
             Renderer.Effect.Parameters["World"].SetValue(world);

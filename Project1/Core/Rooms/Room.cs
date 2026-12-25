@@ -272,7 +272,7 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
             this.MeshDirty = false;
             this.Cells = [.. this.Interior];
         }
-        this.Cells.DrawBlocks(ctx);
+        this.Cells.DrawBlocks(ctx, Color.White);
     }
     
     public void Validate()

@@ -16,8 +16,8 @@ namespace Project1.Core.Systems.Plants
         public GrowingManager(Town town) : base(town)
         {
             var map = town.Map;
-            map.Events.ListenTo<ZoneCreatedEvent>(OnZoneCreated);
-            map.Events.ListenTo<ZoneDeletedEvent>(OnZoneDeleted);
+            map.World.Events.ListenTo<ZoneCreatedEvent>(OnZoneCreated);
+            map.World.Events.ListenTo<ZoneDeletedEvent>(OnZoneDeleted);
             map.Events.ListenTo<PlantHarvestableEvent>(OnPlantHarvestable);
             map.Events.ListenTo<PlantHarvestedEvent>(OnPlantHarvested);
             map.Events.ListenTo<EntityEnteredZoneEvent>(OnEntityEnteredZone);

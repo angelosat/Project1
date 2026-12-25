@@ -9,8 +9,8 @@ internal sealed class PresentationZones : IPresentationWorker
 {
     public void Register()
     {
-        Registry.MapEventHooksClient.Register<ZoneCreatedEvent>(OnZoneCreated);
-        Registry.MapEventHooksClient.Register<ZoneDeletedEvent>(OnZoneDeleted);
+        Registry.WorldEventHooksClient.Register<ZoneCreatedEvent>(OnZoneCreated);
+        Registry.WorldEventHooksClient.Register<ZoneDeletedEvent>(OnZoneDeleted);
     }
 
     private static void OnZoneDeleted(ZoneDeletedEvent e)

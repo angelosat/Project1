@@ -39,8 +39,8 @@ public sealed class HaulingManager : MapComponent
 
     public HaulingManager(MapBase map) : base(map)
     {
-        map.Events.ListenTo<ZoneCreatedEvent>(OnZoneCreated);
-        map.Events.ListenTo<ZoneDeletedEvent>(OnZoneDeleted);
+        map.World.Events.ListenTo<ZoneCreatedEvent>(OnZoneCreated);
+        map.World.Events.ListenTo<ZoneDeletedEvent>(OnZoneDeleted);
 
         //map.Events.ListenTo<EntityEnteredZoneEvent>(OnEntityEnteredZone);
         //map.Events.ListenTo<EntityExitedZoneEvent>(OnEntityExitedZone);

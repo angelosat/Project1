@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Entities;
+using Project1.Core.Systems.Physics;
 using Project1.Core.Towns.Zones;
 using Project1.Framework;
 
@@ -12,8 +13,21 @@ public static class ZoneSystem
     {
         Registry.Register<EntitySpawnedNewEvent>(OnEntitySpawned);
         Registry.Register<EntityAtRestStatusChangedEvent>(OnEntityAtRest);
+        Registry.Register<ZoneCreatedEvent>(OnZoneCreated);
     }
+    private static void OnZoneCreated(ZoneCreatedEvent e)
+    {
+        foreach (var cell in e.Zone.Cells)
+        {
+            foreach (var entity in e.Zone.Map.GetEntitiesAt(cell.Above))
+            {
+                if (!entity.AtRest)
+                    continue;
 
+                e.Zone.Map.World.Events.Post(new EntityEnteredZoneEvent(entity, e.Zone));
+            }
+        }
+    }
     private static void OnEntityAtRest(EntityAtRestStatusChangedEvent e)
     {
         var entity = e.Entity;

@@ -40,7 +40,7 @@ public class PhysicsComp : EntityComp
 
     public override EntityCompDef CompDef => EntityCompDefOf.Physics;
     public BoundingBox CurrentAABB { get; private set; }
-    public bool Enabled { get; private set; } = true;
+    public bool Enabled { get; private set; }// = true;
     public float Height => this.Owner.Def.Height;
     //public bool MidAir { get => this.Owner.Velocity.Z != 0; private set => this._midair = value; } // => this.Parent.Velocity.Z != 0;// HACK because checking velocity.z == 0 returns true at the peak of the jump 
     public bool MidAir => this.Owner.Velocity.Z != 0; // => this.Parent.Velocity.Z != 0;// HACK because checking velocity.z == 0 returns true at the peak of the jump 

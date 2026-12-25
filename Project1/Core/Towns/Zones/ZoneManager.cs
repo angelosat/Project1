@@ -87,7 +87,7 @@ public sealed class ZoneManager : TownComp
         foreach (var position in zone.Cells)
             this._cellsToZones.Remove(position);
         this.ZonesById.Remove(zoneID);
-        this.Map.Events.Post(new ZoneDeletedEvent(zone));
+        this.Map.World.Events.Post(new ZoneDeletedEvent(zone));
         zone.Cells.Clear();
     }
     internal void DeleteZone(IntVec3 cell)
@@ -109,7 +109,7 @@ public sealed class ZoneManager : TownComp
         }
         zone.Manager = this;
         zone.Name = zone.UniqueName;
-        this.Map.Events.Post(new ZoneCreatedEvent(zone));
+        this.Map.World.Events.Post(new ZoneCreatedEvent(zone));
         this.RefreshContents(zone);
     }
     void RefreshContents(Zone zone)

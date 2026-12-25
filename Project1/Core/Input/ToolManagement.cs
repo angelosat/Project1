@@ -30,6 +30,7 @@ public class ToolManagement : DefaultTool
         this.SelectionRectangleOrigin = null;
         this.LeftPressed = false;
     }
+    protected bool MeshDirty = true;
     static int _lastSpeed;
     public static readonly HotkeyCategory HotkeyCategoryManagement = new("Management");
     internal static readonly IHotkey HotkeyToggleForbidden, HotkeyCameraFaster;

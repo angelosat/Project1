@@ -16,6 +16,7 @@ using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Forms;
 
 namespace Project1.Core.Towns.Tools;
 
@@ -25,7 +26,6 @@ class ToolZoningPositionsNew : ToolManagement
     protected IntVec3 Begin, End;
     protected Action<IntVec3, int, int, bool> Callback;
     bool Enabled;
-    bool Removing;
     readonly BlockRenderer Renderer = new(Block.FaceHighlights[-IntVec3.UnitZ]);
     int Width, Height;
 
@@ -51,38 +51,57 @@ class ToolZoningPositionsNew : ToolManagement
 
         this.Begin = pos;
         this.End = this.Begin;
-        this.Renderer.Dirty = true;
+        this.MeshDirty = true;
         this.Width = this.Height = 1;
         this.Enabled = true;
         this.Sync();
         return Messages.Default;
     }
-    public override Messages MouseLeftUp(System.Windows.Forms.HandledMouseEventArgs e)
+    public override Messages MouseLeftUp(HandledMouseEventArgs e)
     {
         if (!this.Enabled)
             return Messages.Default;
-        if (this.Target == null)
-            return Messages.Default;
-        if (this.Target.Type != TargetType.Cell)
-            return Messages.Default;
-        if (this.Target.Face != Vector3.UnitZ)
-            return Messages.Default;
-        if (!this.IsValidShape(this.Width, this.Height))
-            return Messages.Default;
-        int x = Math.Min(this.Begin.X, this.End.X);
-        int y = Math.Min(this.Begin.Y, this.End.Y);
-        var rect = new Rectangle(x, y, this.Width, this.Height);
 
-        var begin = new IntVec3(x, y, this.Begin.Z);
-        var end = new IntVec3(x + this.Width - 1, y + this.Height - 1, this.Begin.Z);
-        this.Callback(begin, this.Width, this.Height, this.IsRemoving());
+        if (this.Target != null &&
+            this.Target.Type == TargetType.Cell &&
+            this.Target.Face == Vector3.UnitZ &&
+            IsValidShape(this.Width, this.Height))
+        {
+            int x = Math.Min(this.Begin.X, this.End.X);
+            int y = Math.Min(this.Begin.Y, this.End.Y);
 
-        this.Removing = false;
+            var begin = new IntVec3(x, y, this.Begin.Z);
+            this.Callback(begin, this.Width, this.Height, IsRemoving());
+        }
+
         this.Enabled = false;
-        this.ResetMouseLeftState();
         this.Sync();
         return Messages.Default;
     }
+    //public override Messages MouseLeftUp(System.Windows.Forms.HandledMouseEventArgs e)
+    //{
+    //    if (!this.Enabled)
+    //        return Messages.Default;
+    //    if (this.Target == null)
+    //        return Messages.Default;
+    //    if (this.Target.Type != TargetType.Cell)
+    //        return Messages.Default;
+    //    if (this.Target.Face != Vector3.UnitZ)
+    //        return Messages.Default;
+    //    if (!IsValidShape(this.Width, this.Height))
+    //        return Messages.Default;
+    //    int x = Math.Min(this.Begin.X, this.End.X);
+    //    int y = Math.Min(this.Begin.Y, this.End.Y);
+
+    //    var begin = new IntVec3(x, y, this.Begin.Z);
+    //    this.Callback(begin, this.Width, this.Height, IsRemoving());
+
+    //    this.Removing = false;
+    //    this.Enabled = false;
+    //    this.ResetMouseLeftState();
+    //    this.Sync();
+    //    return Messages.Default;
+    //}
     public override Messages MouseRightDown(System.Windows.Forms.HandledMouseEventArgs e)
     {
         if (this.Enabled)
@@ -107,7 +126,7 @@ class ToolZoningPositionsNew : ToolManagement
         if (this.End != newEnd)
         {
             this.End = newEnd;
-            this.Renderer.Dirty = true;
+            this.MeshDirty = true;
         }
         var w = (int)Math.Abs(this.Target.Global.X - this.Begin.X) + 1;
         var h = (int)Math.Abs(this.Target.Global.Y - this.Begin.Y) + 1;
@@ -123,7 +142,7 @@ class ToolZoningPositionsNew : ToolManagement
     protected override void ReadData(IDataReader r)
     {
         this.Enabled = r.ReadBoolean();
-        this.Begin = r.ReadVector3();
+        this.Begin = r.ReadIntVec3();
     }
     protected override void WriteData(IDataWriter w)
     {
@@ -140,10 +159,10 @@ class ToolZoningPositionsNew : ToolManagement
         if (!this.Enabled)
             return;
         var map = ctx.Map;
-        if (this.Renderer.Dirty)
+        if (this.MeshDirty)
         {
-            this.Renderer.Dirty = false;
-            this.Renderer.CreateMesh(ctx, this.GetPositions(map, this.Begin, this.End));
+            this.MeshDirty = false;
+            this.Renderer.CreateMesh(ctx, GetPositions(map, this.Begin, this.End));
         }
         this.Renderer.DrawBlocks(ctx);
     }
@@ -152,7 +171,7 @@ class ToolZoningPositionsNew : ToolManagement
         base.DrawUI(sb, viewport);
 
         this.Icon.Draw(sb, UIManager.Mouse);
-        if (this.IsRemoving())
+        if (IsRemoving())
         {
             var icondelete = Icon.Cross;
             icondelete.Draw(sb, UIManager.Mouse + new Vector2(this.Icon.SourceRect.Width / 2, 0));
@@ -166,19 +185,17 @@ class ToolZoningPositionsNew : ToolManagement
     {
         if (!this.Enabled)
             return;
-        var validpositions = this.GetPositions(ctx.Map, this.Begin, this.End);
+        var validpositions = GetPositions(ctx.Map, this.Begin, this.End);
         ctx.Renderer.DrawGridCells(sb, color * .5f, validpositions);
     }
-    private IEnumerable<IntVec3> GetPositions(MapBase map, IntVec3 a, IntVec3 b)
+    private static IEnumerable<IntVec3> GetPositions(MapBase map, IntVec3 a, IntVec3 b)
     {
         var validpositions = a.GetBox(b).Where(v => Zone.IsPositionValid(map, v)).Select(v => v.Above);
         return validpositions;
     }
-    private bool IsRemoving()
-    {
-        return this.Removing || InputState.IsKeyDown(System.Windows.Forms.Keys.ControlKey);
-    }
-    private bool IsValidShape(int w, int h)
+    private static bool IsRemoving()
+        => InputState.IsKeyDown(System.Windows.Forms.Keys.ControlKey);
+    private static bool IsValidShape(int w, int h)
     {
         if (w < 1)
             return false;

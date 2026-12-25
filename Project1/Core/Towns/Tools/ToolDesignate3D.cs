@@ -2,7 +2,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Blocks;
 using Project1.Core.Graphics;
-using Project1.Core.Helpers;
 using Project1.Core.Input;
 using Project1.Core.Rendering;
 using Project1.Core.Screens;
@@ -44,8 +43,15 @@ class ToolDesignate3D : ToolManagement
         if (this.Target.Type != TargetType.Cell)
             return;
 
-        this.End = this.Target.Global;
-      
+        //this.End = this.Target.Global;
+        var end = this.Target.Global;
+
+        if (this.End != end)
+        {
+            this.End = end;
+            this.MeshDirty = true;
+        }
+
         var w = (int)Math.Abs(this.Target.Global.X - this.Begin.X) + 1;
         var h = (int)Math.Abs(this.Target.Global.Y - this.Begin.Y) + 1;
         if (w != this.Width || h != this.Height)

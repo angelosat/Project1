@@ -13,7 +13,6 @@ namespace Project1.Core.Input.CellRendering;
 
 public sealed class BlockRenderer
 {
-    internal bool Dirty = true;
     readonly AtlasDepthNormals.Node.Token BlockToken = Block.BlockBlueprint;
     readonly MySpriteBatch Batch = new(Game1.Instance.GraphicsDevice);
     public BlockRenderer()

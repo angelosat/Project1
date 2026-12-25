@@ -4,8 +4,6 @@ using Project1.Core.Graphics;
 using Project1.Core.Input.CellRendering;
 using Project1.Core.Networking;
 using Project1.Core.Rendering;
-using Project1.Core.Screens;
-using Project1.Core.Simulation;
 using Project1.Core.Towns.Designations;
 using Project1.Core.Towns.Tools;
 using Project1.Framework;
@@ -19,7 +17,6 @@ namespace Project1.Core.Towns.Digging
     {
         internal DesignationDef DesignationDef;
         readonly BlockRenderer Renderer = new();
-        IntVec3 PrevEnd;
         public ToolDesignation()
         {
 
@@ -46,18 +43,32 @@ namespace Project1.Core.Towns.Digging
         }
         public override void UpdateRemote(InteractionTarget target)
         {
-            if(target.Type == TargetType.Cell)
-            this.End = target.Global;
+            if (target.Type != TargetType.Cell)
+                return;
+
+            var end = target.Global;
+
+            if (this.End != end)
+            {
+                this.End = end;
+                this.MeshDirty = true;
+            }
         }
+        //public override void UpdateRemote(InteractionTarget target)
+        //{
+        //    if(target.Type == TargetType.Cell)
+        //    this.End = target.Global;
+
+        //}
         internal override void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
         {
             if (!this.Enabled)
                 return;
-            var viewport = ctx.View;
-            if (this.End != this.PrevEnd)
+            //var viewport = ctx.View;
+            if (this.MeshDirty)
             {
                 this.Validate(ctx);
-                this.PrevEnd = this.End;
+                this.MeshDirty = false;
             }
             this.Renderer.DrawBlocks(ctx);
         }

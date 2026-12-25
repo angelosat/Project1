@@ -49,6 +49,8 @@ public class ListCollapsible<T> : GroupBox
         var parentNode = node.Parent;
         var parentWrapper = this._map[parentNode];
         parentWrapper.RemoveChild(nodeWrapper);
+        if (parentWrapper.Children.Count == 0)
+            parentWrapper.HideArrow();
         this.ResetLayoutFrom(parentWrapper);
     }
 

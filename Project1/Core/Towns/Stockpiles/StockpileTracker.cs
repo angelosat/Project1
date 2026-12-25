@@ -11,6 +11,7 @@ namespace Project1.Core.Towns.Stockpiles;
 
 sealed class StockpileNode : ICollapsibleNode<Def>
 {
+
     readonly Dictionary<Def, StockpileNode> _children = [];
     private List<Entity> _items;
     public Def Key;
@@ -191,6 +192,7 @@ sealed class StockpileTrackerManager
         => this.Trackers[typeof(T) ?? typeof(Def)].Items;
     internal IEnumerable<Entity> Get(Def def)
         => this.Trackers[def.GetType()].Items;
+
     internal Control GetControl()
     {
         var list = new ListCollapsible<Def>();

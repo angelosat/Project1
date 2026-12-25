@@ -34,7 +34,7 @@ namespace Project1.Core.UI
             this.ClearControls();
             var queue = new Queue<ListBoxCollapsibleNode>(this.ARoot.Children);
 
-            while (queue.Any())
+            while (queue.Count != 0)
             {
                 var node = queue.Dequeue();
                 var nodeContainer = new GroupBox() { Name = "container", BackgroundColor = UIManager.DefaultListItemBackgroundColor };

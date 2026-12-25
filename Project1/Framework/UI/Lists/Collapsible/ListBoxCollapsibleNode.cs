@@ -7,6 +7,7 @@ namespace Project1.Core.UI;
 
 public class ListBoxCollapsibleNode
 {
+   
     public List<Control> Leafs = new();
     public Control Control;
     public List<Control> LeafControls = new();

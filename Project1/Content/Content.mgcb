@@ -5025,6 +5025,12 @@
 /processorParam:TextureFormat=Color
 /build:Graphics/watersmallpixely.png
 
+#begin IncludeTest.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:IncludeTest.fx
+
 #begin Symbols.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor

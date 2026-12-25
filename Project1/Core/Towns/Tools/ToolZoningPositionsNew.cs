@@ -21,52 +21,29 @@ namespace Project1.Core.Towns.Tools;
 
 class ToolZoningPositionsNew : ToolManagement
 {
-    protected IntVec3 Begin, End, PrevEnd;
-    int Width, Height;
+    readonly Icon _icon = new(UIManager.Icons32, 12, 32);
+    protected IntVec3 Begin, End;
+    protected Action<IntVec3, int, int, bool> Callback;
     bool Enabled;
     bool Removing;
-    protected Action<IntVec3, int, int, bool> Callback;
-    public override bool TargetOnlyBlocks => true;
-    readonly BlockRenderer Renderer = new(Block.FaceHighlights[-IntVec3.UnitZ]); //new();// 
-    readonly Icon _icon = new(UIManager.Icons32, 12, 32);
-    public override Icon Icon => this._icon;
+    readonly BlockRenderer Renderer = new(Block.FaceHighlights[-IntVec3.UnitZ]);
+    int Width, Height;
 
     public ToolZoningPositionsNew()
     {
 
     }
-    public override void Update()
-    {
-        base.Update();
-        if (!Enabled)
-            return;
-        if (this.Target == null)
-            return;
-        if (this.Target.Type != TargetType.Cell)
-            return;
 
-        this.End = new(this.Target.Global.XY(), this.Begin.Z);
-        var w = (int)Math.Abs(this.Target.Global.X - this.Begin.X) + 1;
-        var h = (int)Math.Abs(this.Target.Global.Y - this.Begin.Y) + 1;
-        this.Width = w;
-        this.Height = h;
-    }
-    private bool IsValidShape(int w, int h)
-    {
-        if (w < 1)
-            return false;
-        if (h < 1)
-            return false;
-        return true;
-    }
-   
+    public override Icon Icon => this._icon;
+    public override bool TargetOnlyBlocks => true;
+
     public override Messages MouseLeftPressed(System.Windows.Forms.HandledMouseEventArgs e)
     {
         if (this.Enabled)
             return Messages.Default;
-        if(this.Target == null)
+        if (this.Target == null)
             return Messages.Default;
-        if(this.Target.Type != TargetType.Cell)
+        if (this.Target.Type != TargetType.Cell)
             return Messages.Default;
         if (this.Target.Face != Vector3.UnitZ)
             return Messages.Default;
@@ -74,12 +51,12 @@ class ToolZoningPositionsNew : ToolManagement
 
         this.Begin = pos;
         this.End = this.Begin;
+        this.Renderer.Dirty = true;
         this.Width = this.Height = 1;
         this.Enabled = true;
-        Sync();
+        this.Sync();
         return Messages.Default;
     }
-
     public override Messages MouseLeftUp(System.Windows.Forms.HandledMouseEventArgs e)
     {
         if (!this.Enabled)
@@ -98,91 +75,115 @@ class ToolZoningPositionsNew : ToolManagement
 
         var begin = new IntVec3(x, y, this.Begin.Z);
         var end = new IntVec3(x + this.Width - 1, y + this.Height - 1, this.Begin.Z);
-        this.Callback(begin, this.Width, this.Height, IsRemoving());
-        
+        this.Callback(begin, this.Width, this.Height, this.IsRemoving());
+
         this.Removing = false;
         this.Enabled = false;
-        Sync();
+        this.ResetMouseLeftState();
+        this.Sync();
         return Messages.Default;
     }
-
     public override Messages MouseRightDown(System.Windows.Forms.HandledMouseEventArgs e)
     {
         if (this.Enabled)
         {
             this.Enabled = false;
-            Sync();
+            this.Sync();
             return Messages.Default;
         }
         else
             return Messages.Remove;
     }
-    
+    public override void Update()
+    {
+        base.Update();
+        if (!this.Enabled)
+            return;
+        if (this.Target == null)
+            return;
+        if (this.Target.Type != TargetType.Cell)
+            return;
+        var newEnd = new IntVec3(this.Target.Global.XY(), this.Begin.Z);
+        if (this.End != newEnd)
+        {
+            this.End = newEnd;
+            this.Renderer.Dirty = true;
+        }
+        var w = (int)Math.Abs(this.Target.Global.X - this.Begin.X) + 1;
+        var h = (int)Math.Abs(this.Target.Global.Y - this.Begin.Y) + 1;
+        this.Width = w;
+        this.Height = h;
+    }
     public override void UpdateRemote(InteractionTarget target)
     {
         if (target.Type == TargetType.Cell)
             this.End = new(target.Global.XY(), this.Begin.Z);
     }
-   
+
+    protected override void ReadData(IDataReader r)
+    {
+        this.Enabled = r.ReadBoolean();
+        this.Begin = r.ReadVector3();
+    }
+    protected override void WriteData(IDataWriter w)
+    {
+        w.Write(this.Enabled);
+        w.Write(this.Begin);
+    }
+
+    internal override void DrawAfterWorldRemote(MySpriteBatch sb, RenderContext ctx, PlayerData player)
+    {
+        this.DrawGrid(sb, ctx, Color.Red);
+    }
+    internal override void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
+    {
+        if (!this.Enabled)
+            return;
+        var map = ctx.Map;
+        if (this.Renderer.Dirty)
+        {
+            this.Renderer.Dirty = false;
+            this.Renderer.CreateMesh(ctx, this.GetPositions(map, this.Begin, this.End));
+        }
+        this.Renderer.DrawBlocks(ctx);
+    }
     internal override void DrawUI(SpriteBatch sb, MapView viewport)
     {
-        base.DrawUI(sb, viewport); 
-        
-        Icon.Draw(sb, UIManager.Mouse);
+        base.DrawUI(sb, viewport);
+
+        this.Icon.Draw(sb, UIManager.Mouse);
         if (this.IsRemoving())
         {
             var icondelete = Icon.Cross;
-            icondelete.Draw(sb, UIManager.Mouse + new Vector2(Icon.SourceRect.Width / 2, 0));
+            icondelete.Draw(sb, UIManager.Mouse + new Vector2(this.Icon.SourceRect.Width / 2, 0));
         }
         if (!this.Enabled)
             return;
         UIManager.DrawStringOutlined(sb, $"{this.Width} x {this.Height}", UIManager.Mouse, Vector2.UnitY);
     }
 
-    private bool IsRemoving()
-    {
-        return this.Removing || InputState.IsKeyDown(System.Windows.Forms.Keys.ControlKey);
-    }
-    internal override void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
-    {
-        if (!this.Enabled)
-            return;
-        var renderer = ctx.Renderer;
-        var map = ctx.Map;
-        if (this.PrevEnd != this.End)
-        {
-            this.Renderer.CreateMesh(ctx, GetPositions(map, this.Begin, this.End));
-            this.PrevEnd = this.End;
-        }
-        this.Renderer.DrawBlocks(ctx);
-    }
-   
     private void DrawGrid(MySpriteBatch sb, RenderContext ctx, Color color)
     {
         if (!this.Enabled)
             return;
-        var validpositions = GetPositions(ctx.Map, this.Begin, this.End);
+        var validpositions = this.GetPositions(ctx.Map, this.Begin, this.End);
         ctx.Renderer.DrawGridCells(sb, color * .5f, validpositions);
     }
-
     private IEnumerable<IntVec3> GetPositions(MapBase map, IntVec3 a, IntVec3 b)
     {
         var validpositions = a.GetBox(b).Where(v => Zone.IsPositionValid(map, v)).Select(v => v.Above);
         return validpositions;
     }
-   
-    protected override void WriteData(IDataWriter w)
+    private bool IsRemoving()
     {
-        w.Write(this.Enabled);
-        w.Write(this.Begin);
+        return this.Removing || InputState.IsKeyDown(System.Windows.Forms.Keys.ControlKey);
     }
-    protected override void ReadData(IDataReader r)
+    private bool IsValidShape(int w, int h)
     {
-        this.Enabled = r.ReadBoolean();
-        this.Begin = r.ReadVector3();
-    }
-    internal override void DrawAfterWorldRemote(MySpriteBatch sb, RenderContext ctx, PlayerData player)
-    {
-        DrawGrid(sb, ctx, Color.Red);
+        if (w < 1)
+            return false;
+        if (h < 1)
+            return false;
+        return true;
     }
 }

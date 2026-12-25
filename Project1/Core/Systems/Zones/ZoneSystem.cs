@@ -1,19 +1,36 @@
-﻿using Project1.Core.Input;
+﻿using Project1.Core.Animations;
+using Project1.Core.Input;
+using Project1.Core.Screens;
 using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Physics;
 using Project1.Core.Towns.Zones;
 using Project1.Framework;
+using Project1.Framework.UI;
+using System;
+using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Zones;
 
 [EnsureStaticCtorCall]
 public static class ZoneSystem
 {
+    static ZoneDef[] ZoneDefs => field ??= [.. Def.Get<ZoneDef>()];// = [ZoneDefOf.Stockpile, ZoneDefOf.Growing];
+
+    public static void ToggleGui()
+    {
+        _guiNew.Value.Toggle();
+    }
+    static readonly Lazy<Control> _guiNew = new(() => ContextMenuManager.CreateContextSubMenu("Zones", GetContextSubmenuItems()));
+    static IEnumerable<(string, Action)> GetContextSubmenuItems()
+    {
+        foreach (var def in ZoneDefs)
+            yield return (def.LabelReadable, () => Zone.Edit(Ingame.MainViewportMap.Town, def));
+    }
     static ZoneSystem()
     {
-        /*Hotkey = */HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Zones", ToggleGui, System.Windows.Forms.Keys.Y);
-
+        /*Hotkey = */HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Zones", ()=> _guiNew.Value.Toggle(), System.Windows.Forms.Keys.Y);
+        //ZoneDefs = [.. Def.Get<ZoneDef>()];
 
         Registry.Register<EntitySpawnedNewEvent>(OnEntitySpawned);
         Registry.Register<EntityDespawnedNewEvent>(OnEntityDepawned);

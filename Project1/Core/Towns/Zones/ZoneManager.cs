@@ -4,6 +4,7 @@ using Project1.Core.Input;
 using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Zones;
 using Project1.Core.UI;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -19,7 +20,7 @@ namespace Project1.Core.Towns.Zones;
 [EnsureStaticCtorCall]
 public sealed class ZoneManager : TownComp
 {
-    static readonly ZoneDef[] ZoneDefs;// = [ZoneDefOf.Stockpile, ZoneDefOf.Growing];
+    //static readonly ZoneDef[] ZoneDefs;// = [ZoneDefOf.Stockpile, ZoneDefOf.Growing];
     public override string Name => "ZoneManager";
     int _zoneIDSequence = 1;
     public int GetNextID() => _zoneIDSequence++;
@@ -27,11 +28,11 @@ public sealed class ZoneManager : TownComp
     public IEnumerable<Zone> AllZones => this.ZonesById.Values;
     readonly Dictionary<IntVec3, Zone> _cellsToZones = [];
     public IReadOnlyDictionary<IntVec3, Zone> CellsToZones => this._cellsToZones;
-    static ZoneManager()
-    {
-        //Hotkey = HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Zones", ToggleGui, System.Windows.Forms.Keys.Y);
-        ZoneDefs = [.. Def.Get<ZoneDef>()];
-    }
+    //static ZoneManager()
+    //{
+    //    //Hotkey = HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Zones", ToggleGui, System.Windows.Forms.Keys.Y);
+    //    ZoneDefs = [.. Def.Get<ZoneDef>()];
+    //}
     public ZoneManager(Town town)
     {
         this.Town = town;
@@ -240,19 +241,19 @@ public sealed class ZoneManager : TownComp
     internal override IEnumerable<(Func<string>, Action)> OnQuickMenuCreated()
     {
         //yield return (() => $"Zones [{Hotkey.GetLabel()}]", ToggleGui);
-        yield return (() => $"Zones", ToggleGui);
+        yield return (() => $"Zones", () => ZoneSystem.ToggleGui());
     }
-    static readonly Lazy<Control> _guiNew = new(() => ContextMenuManager.CreateContextSubMenu("Zones", GetContextSubmenuItems()));
+    //static readonly Lazy<Control> _guiNew = new(() => ContextMenuManager.CreateContextSubMenu("Zones", GetContextSubmenuItems()));
     //private static readonly IHotkey Hotkey;
-    public static void ToggleGui()
-    {
-        _guiNew.Value.Toggle();
-    }
-    static IEnumerable<(string, Action)> GetContextSubmenuItems()
-    {
-        foreach (var def in ZoneDefs)
-            yield return (def.LabelReadable, () => Zone.Edit(Ingame.MainViewportMap.Town, def));
-    }
+    //public static void ToggleGui()
+    //{
+    //    _guiNew.Value.Toggle();
+    //}
+    //static IEnumerable<(string, Action)> GetContextSubmenuItems()
+    //{
+    //    foreach (var def in ZoneDefs)
+    //        yield return (def.LabelReadable, () => Zone.Edit(Ingame.MainViewportMap.Town, def));
+    //}
     public override ISelectable QuerySelectable(CellSelection target)
     {
         var global = target.Global;

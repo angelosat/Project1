@@ -24,6 +24,12 @@ namespace Project1.Core.Input;
 [EnsureStaticCtorCall]
 public class ToolManagement : DefaultTool
 {
+    protected void ResetMouseLeftState()
+    {
+        this.Origin = null;
+        this.SelectionRectangleOrigin = null;
+        this.LeftPressed = false;
+    }
     static int _lastSpeed;
     public static readonly HotkeyCategory HotkeyCategoryManagement = new("Management");
     internal static readonly IHotkey HotkeyToggleForbidden, HotkeyCameraFaster;

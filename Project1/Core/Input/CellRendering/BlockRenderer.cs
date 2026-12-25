@@ -1,16 +1,19 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Blocks;
 using Project1.Core.Graphics;
+using Project1.Core.Mood;
 using Project1.Core.Rendering;
 using Project1.Core.Simulation;
 using Project1.Framework;
 using Project1.Framework.Graphics;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace Project1.Core.Input.CellRendering;
 
 public sealed class BlockRenderer
 {
+    internal bool Dirty = true;
     readonly AtlasDepthNormals.Node.Token BlockToken = Block.BlockBlueprint;
     readonly MySpriteBatch Batch = new(Game1.Instance.GraphicsDevice);
     public BlockRenderer()

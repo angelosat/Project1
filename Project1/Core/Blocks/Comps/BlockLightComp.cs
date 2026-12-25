@@ -1,14 +1,11 @@
 ﻿using Microsoft.Xna.Framework;
-using Project1.Core.Blocks.Comps;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Resources;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
 
-#nullable enable
-
-namespace Project1.Core.Blocks
+namespace Project1.Core.Blocks.Comps
 {
     class BlockLightComp : BlockComp
     {

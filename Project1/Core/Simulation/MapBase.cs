@@ -898,7 +898,7 @@ public abstract class MapBase : Inspectable
     public abstract IEnumerable<Entity> GetObjects(IntVec3 min, IntVec3 max);
     public abstract Vector2 GetOffset();
     public abstract int GetSizeInChunks();
-    public abstract byte GetSkyDarkness();
+    //public abstract byte GetSkyDarkness();
 
     public float GetSolidObjectHeight(Vector3 global)
     {
@@ -1390,7 +1390,7 @@ public abstract class MapBase : Inspectable
 
     public IEnumerable<BlockEntity> BlockEntities => this.ActiveChunks.Values.SelectMany(ch => ch.BlockEntities).Distinct();
     public int ChunkVolume => Chunk.Size * Chunk.Size * this.GetMaxHeight();
-    public TimeSpan Clock => this.World.Clock;
+    //public TimeSpan Clock => this.World.Clock;
     public ulong CurrentTick => this.World.CurrentTick;
 
     public IEnumerable<Entity> Entities => this.ActiveChunks.Values.SelectMany(c => c.Entities);

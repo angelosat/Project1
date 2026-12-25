@@ -13,9 +13,9 @@ namespace Project1.Core.Networking.Packets
         }
         static internal void Send(NetEndpoint net, int playerid, InteractionTarget target)
         {
-            var w = net.BeginPacketImmediate(_packetTypeId);
-            w.Write(playerid);
-            target.Write(w);
+            //var w = net.BeginPacketImmediate(_packetTypeId);
+            //w.Write(playerid);
+            //target.Write(w);
         }
         static internal void Receive(NetEndpoint net, Packet pck)
         {

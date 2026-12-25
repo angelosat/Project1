@@ -37,11 +37,11 @@ public sealed class StaticMap : MapBase, ITooltippable
 
    
     public int CellsPerAxis;
-    public byte SkyDarkness = 0, SkyDarknessMax = 13;
+    //public byte SkyDarkness = 0, SkyDarknessMax = 13;
     public Color AmbientColor = Color.Blue;//Color.MidnightBlue; //Color.RoyalBlue;//Color.MidnightBlue; //Color.MediumPurple; //Color.Lerp(Color.White, Color.Cornsilk, 0.5f);
     public bool Lighting = true;
     public int TickLengthSeconds = (int)(60 * 1.44f); // one tick is 1.44 ingame minutes
-    public const int Zenith = 14;
+    //public const int Zenith = 14;
     public double DayTimeNormal = 0;
     public IntVec2 Global;
     public static int VisibleCellCount = 0;
@@ -125,13 +125,18 @@ public sealed class StaticMap : MapBase, ITooltippable
     }
     public void AddTime()
     {
-        var clock = this.Clock;
-        double normal = (clock.TotalMinutes - Ticks.PerSecond * (Zenith - 12)) / 1440f;
-        double nn = normal * 2 * Math.PI;
-        nn = 3 * Math.Cos(nn);
-        this.DayTimeNormal = Math.Max(0, Math.Min(1, (1 + nn) / 2f));
-        this.SkyDarkness = 0;
+        this.DayTimeNormal = this.GetDayTimeNormal();
+        //this.SkyDarkness = 0;
     }
+    //public void AddTime()
+    //{
+    //    var clock = this.World.Clock;
+    //    double normal = (clock.TotalMinutes - Ticks.PerSecond * (Zenith - 12)) / 1440f;
+    //    double nn = normal * 2 * Math.PI;
+    //    nn = 3 * Math.Cos(nn);
+    //    this.DayTimeNormal = Math.Max(0, Math.Min(1, (1 + nn) / 2f));
+    //    this.SkyDarkness = 0;
+    //}
     #region Updating
     public override void Validate()
     {
@@ -594,8 +599,8 @@ public sealed class StaticMap : MapBase, ITooltippable
         return;
     }
 
-    public override byte GetSkyDarkness()
-        => this.SkyDarkness;
+    //public override byte GetSkyDarkness()
+    //    => this.SkyDarkness;
     
     public override byte GetSunLight(IntVec3 global)
     {
@@ -682,17 +687,35 @@ public sealed class StaticMap : MapBase, ITooltippable
     {
         return this.Thumb;
     }
+    //public const int Zenith = 14; // start with daylight
+    public const int Zenith = 0; // start with nightlight
+    public static readonly ulong DayTimeOffset =
+        (ulong)(Ticks.PerGameDay - Ticks.FromHours(Zenith - 12));
+
     public override double GetDayTimeNormal()
     {
-        //double normal = (this.Clock.TotalMinutes - Ticks.PerGameMinute * (Zenith - 12)) / Ticks.IngameMillisecondsPerTick;// 1440f;
+        ulong ticksPerDay = (ulong)Ticks.PerGameDay;
+        ulong ticksToday = (this.World.CurrentTick.Value + DayTimeOffset) % ticksPerDay;
 
+        double normal = (double)ticksToday / ticksPerDay;
+        double angle = normal * 2 * Math.PI;
 
-        double normal = (this.Clock.TotalMinutes - Ticks.PerSecond * (Zenith - 12)) / 1440f;
-        //double normal = (this.Clock.TotalMinutes / Ticks.IngameMillisecondsPerTick - (Zenith - 12));// 1440f;
-        double nn = normal * 2 * Math.PI;
-        nn = 3 * Math.Cos(nn);
-        return Math.Max(0, Math.Min(1, (1 + nn) / 2f));
+        double daylight = Math.Clamp((1 + 3 * Math.Cos(angle)) / 2, 0, 1);
+
+        return 1 - daylight;
     }
+
+    //public override double GetDayTimeNormal()
+    //{
+    //    //double normal = (this.Clock.TotalMinutes - Ticks.PerGameMinute * (Zenith - 12)) / Ticks.IngameMillisecondsPerTick;// 1440f;
+
+
+    //    double normal = (this.World.Clock.TotalMinutes - Ticks.PerSecond * (Zenith - 12)) / 1440f;
+    //    //double normal = (this.Clock.TotalMinutes / Ticks.IngameMillisecondsPerTick - (Zenith - 12));// 1440f;
+    //    double nn = normal * 2 * Math.PI;
+    //    nn = 3 * Math.Cos(nn);
+    //    return Math.Max(0, Math.Min(1, (1 + nn) / 2f));
+    //}
     #endregion
     /// <summary>
     /// Called after terrain has been generated. Detects cells at the edges of 'caves' and enqueues them to receive light from their adjacent cells that are open to sunlight 

@@ -23,7 +23,7 @@ namespace Project1.Core.Blocks.Comps
         }
         ResourceDef? Resource { get; init; }
         //readonly Scheduler Scheduler = new(Ticks.FromMinutes(10));
-        readonly Scheduler Scheduler = new(1);
+        readonly Scheduler Scheduler = new(Ticks.FromMinutes(10));// new(1);
         public override BlockCompDef CompDef => BlockCompDefOf.Switchable;
         public bool IsOn { get; private set; } = true;
         public override void Tick()

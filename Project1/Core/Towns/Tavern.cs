@@ -268,7 +268,7 @@ namespace Project1.Core.Towns
 
         protected override void ResolveExtraReferences()
         {
-            this.NoonPassed = this.Town.Map.Clock.Hours >= 12;
+            this.NoonPassed = this.Town.Map.World.Clock.Hours >= 12;
             this.Tables.RemoveWhere(g => this.Town.Map.GetBlock(g) is not BlockStool);
             this.Workstations.RemoveWhere(g => this.Town.Map.GetBlock(g) != BlockDefOf.Kitchen.Block);
         }

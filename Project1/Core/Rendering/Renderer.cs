@@ -439,8 +439,8 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             int ly = globalY - startY;
 
             sky = (byte)Math.Max(
-                0,
-                currentChunk.GetSkylight(lx, ly, globalZ) - map.GetSkyDarkness());
+                (byte)0,
+                currentChunk.GetSkylight(lx, ly, globalZ));// - map.GetSkyDarkness());
 
             block = currentChunk.GetBlockLight(lx, ly, globalZ);
             return;

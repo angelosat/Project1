@@ -168,7 +168,6 @@ public class StaticWorld : WorldBase
         var currentRandomState = this.Random.Next();
         this.Random = new Random(currentRandomState);
         tag.Add(new SaveTag(SaveTag.Types.Int, "RandomState", currentRandomState));
-        tag.Add(new SaveTag(SaveTag.Types.Double, "Time", this.Clock.TotalSeconds));
         tag.Save("CurrentTick", this.currentTick);
         tag.SaveDef("DefaultBlock", this.DefaultBlock.BlockDef);
         this.Name.Save(tag, "Name");

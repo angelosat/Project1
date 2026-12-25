@@ -1444,7 +1444,8 @@ public sealed class Chunk : Inspectable
         }
         int lx = globalX - chunk.X * Chunk.Size;
         int ly = globalY - chunk.Y * Chunk.Size;
-        byte finalsun = (byte)Math.Max(0, chunk.GetSkylight(lx, ly, globalZ) - map.GetSkyDarkness());
+        //byte finalsun = (byte)Math.Max(0, chunk.GetSkylight(lx, ly, globalZ) - map.GetSkyDarkness());
+        byte finalsun = (byte)Math.Max((byte)0, chunk.GetSkylight(lx, ly, globalZ));// - map.GetSkyDarkness());
         sky = finalsun;
         block = chunk.GetBlockLight(lx, ly, globalZ);
         return true;

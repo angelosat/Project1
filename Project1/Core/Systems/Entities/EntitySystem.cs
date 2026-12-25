@@ -32,6 +32,7 @@ internal static class EntitySystem
         if (map is null)
             return;
         entity.OnDespawn(map);
+        $"[{map.Net}] despawned {entity}".ToConsole();
         if (!map.Remove(entity))
             throw new Exception();
 

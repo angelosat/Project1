@@ -32,7 +32,7 @@ public abstract class WorldBase : Inspectable, IEntityProvider
     public int Seed { get; set; }
     public int MaxHeight { get; set;  }
     public virtual SimulationTick CurrentTick { get; set; }
-    public virtual TimeSpan Clock { get; }
+    public virtual TimeSpan Clock { get; }// = TimeSpan.FromHours(12);
     public NetEndpoint Net { get; set; }
 
     public byte[] SeedArray { get; set; }

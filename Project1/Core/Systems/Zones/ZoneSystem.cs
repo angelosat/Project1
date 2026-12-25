@@ -1,5 +1,5 @@
-﻿using Project1.Core.Animations;
-using Project1.Core.Input;
+﻿using Project1.Core.Input;
+using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Entities;
@@ -15,13 +15,29 @@ namespace Project1.Core.Systems.Zones;
 [EnsureStaticCtorCall]
 public static class ZoneSystem
 {
+    internal enum ZoneVisiblity { Individual, On, Off }
+    sealed class ZonesGui : GroupBox
+    {
+        static ZoneDef[] ZoneDefs => field ??= [.. Def.Get<ZoneDef>()];// = [ZoneDefOf.Stockpile, ZoneDefOf.Growing];
+
+        public ZonesGui()
+        {
+            var list = new ListBoxFinal<ZoneDef>(z => new ButtonFinal(() => z.LabelReadable, () => Zone.Edit(Ingame.MainViewportMap.Town, z), 96), 0)
+                .AddItems(ZoneDefs);
+            var combo = new ComboBoxFinalFinal<ZoneVisiblity>(Enum.GetValues<ZoneVisiblity>(), Visibility, 100, z => z.ToString());
+            combo.SelectionChanged += (sender, e) => Visibility = e.SelectedItem;
+            this.AddControlsHorizontally(list, combo);
+        }
+    }
+    internal static ZoneVisiblity Visibility;
     static ZoneDef[] ZoneDefs => field ??= [.. Def.Get<ZoneDef>()];// = [ZoneDefOf.Stockpile, ZoneDefOf.Growing];
 
     public static void ToggleGui()
     {
         _guiNew.Value.Toggle();
     }
-    static readonly Lazy<Control> _guiNew = new(() => ContextMenuManager.CreateContextSubMenu("Zones", GetContextSubmenuItems()));
+    //static readonly Lazy<Control> _guiNew = new(() => ContextMenuManager.CreateContextSubMenu("Zones", GetContextSubmenuItems()));
+    static readonly Lazy<Control> _guiNew = new(() => new ZonesGui().ToWindow("Zones"));
     static IEnumerable<(string, Action)> GetContextSubmenuItems()
     {
         foreach (var def in ZoneDefs)
@@ -111,5 +127,14 @@ public static class ZoneSystem
         if (manager.GetZoneAt(supportCell) is not Zone zone)
             return;
         entity.World.Events.Post(new EntityExitedZoneEvent(entity, zone));
+    }
+
+    internal static void Draw(Zone zone, RenderContext ctx)
+    {
+        if (Visibility == ZoneVisiblity.Off)
+            return;
+        if (Visibility == ZoneVisiblity.Individual && zone.Hide)
+            return;
+        zone.Cells.DrawBlocks(ctx);
     }
 }

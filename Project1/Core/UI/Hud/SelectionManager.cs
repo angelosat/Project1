@@ -42,7 +42,8 @@ public sealed class SelectionManager
 
     public IReadOnlyCollection<ISelectable> CurrentSelections => this.Selection.Targets;
     HashSet<ISelectable> MultipleSelected => this.Selection.Targets;
-    ISelectable SelectedStackCurrent => this.SelectedStackNew?[this._selectedStackIndex];
+    //ISelectable SelectedStackCurrent => this.SelectedStackNew?[this._selectedStackIndex];
+    ISelectable SelectedStackCurrent => this.SelectedStackNew?[^(this._selectedStackIndex + 1)];
     internal static IEnumerable<CellSelection> SelectedCells => Instance.GetSelectedCells();
     internal static IEnumerable<GameObject> SelectedEntities => GetSelectedEntities();
     internal static ISelectable SingleSelected => Instance.MultipleSelected.Count == 1 ? Instance.MultipleSelected.Single() : null;
@@ -430,17 +431,31 @@ public sealed class SelectionManager
             this.BoxInfo,
             this.BoxIcons);
     }
+    //internal void CycleTargetsNew()
+    //{
+    //    if (this.SelectedStackNew is null)
+    //        return;
+    //    this._selectedStackIndex = (this._selectedStackIndex + 1) % this.SelectedStackNew.Count;
+    //    var current = this.SelectedStackNew[this._selectedStackIndex];
+    //    this.SetName(current.Name);
+    //    this.Clear();
+    //    this.RefreshInfo(current);
+    //    this.InitTabs(current);
+    //    //Client.Instance.Map.Town.Select(current, this);
+    //    this.Selectable = current;
+    //}
     internal void CycleTargetsNew()
     {
         if (this.SelectedStackNew is null)
             return;
+
         this._selectedStackIndex = (this._selectedStackIndex + 1) % this.SelectedStackNew.Count;
-        var current = this.SelectedStackNew[this._selectedStackIndex];
+
+        var current = this.SelectedStackCurrent;
         this.SetName(current.Name);
         this.Clear();
         this.RefreshInfo(current);
         this.InitTabs(current);
-        //Client.Instance.Map.Town.Select(current, this);
         this.Selectable = current;
     }
     void RefreshInfo(ISelectable selected)

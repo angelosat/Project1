@@ -1,12 +1,11 @@
 # todo 2026
 ## urgent
-- camera center doesnt work when paused
-- ensure i have zone show/hide
-- camera follow entity
+- fix sword origin
+- select zone first / flash selected zone
 - room wall cutouts
 - ensure campfires work
 - fix saplings texture
-- automatically cut down plants that spawn on stockpiles
+- automatically cut down plants and reposition items that are on stockpiles/construction designations/zones
 - migrate stockpile and growing manager to static stockpilesystem
 - fix bug when actor departs town
 - player connection notifications

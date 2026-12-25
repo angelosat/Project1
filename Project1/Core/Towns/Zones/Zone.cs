@@ -8,6 +8,7 @@ using Project1.Core.Input.CellRendering;
 using Project1.Core.Networking;
 using Project1.Core.Rendering;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Zones;
 using Project1.Core.Towns.Tools;
 using Project1.Core.UI;
 using Project1.Framework;
@@ -163,9 +164,10 @@ abstract public class Zone : Inspectable, ISelectable, ISaveable, ISaveableNewNe
     }
     internal void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
     {
-        if (this.Hide)
-            return;
-        this.Cells.DrawBlocks(ctx);
+        ZoneSystem.Draw(this, ctx);
+        //if (this.Hide)
+        //    return;
+        //this.Cells.DrawBlocks(ctx);
     }
     public SaveTag Save(string name = "")
     {

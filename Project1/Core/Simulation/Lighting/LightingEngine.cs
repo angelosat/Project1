@@ -28,13 +28,16 @@ public sealed class LightingEngine(MapBase map)
         {
             var pos = this.DarkenQueue.Dequeue();
             this.DarkenQueued.Remove(pos.Global);
+            //if (pos.Chunk.IsOpaque(pos.CellIndex))
+            ////if (pos.Cell.Opaque)
+            //    continue;
+
+            ////pos.Chunk.SetBlockLight(pos, pos.Cell.Luminance);
+            //pos.Chunk.SetBlockLight(pos, pos.Chunk.GetLuminance(pos.CellIndex));
             if (pos.Chunk.IsOpaque(pos.CellIndex))
-            //if (pos.Cell.Opaque)
-                continue;
-
-            //pos.Chunk.SetBlockLight(pos, pos.Cell.Luminance);
-            pos.Chunk.SetBlockLight(pos, pos.Chunk.GetLuminance(pos.CellIndex));
-
+                pos.Chunk.SetBlockLight(pos, 0);
+            else
+                pos.Chunk.SetBlockLight(pos, pos.Chunk.GetLuminance(pos.CellIndex));
             foreach (var n in pos.Global.GetAdjacentLazy())
             {
                 if (!this.TryQueryPosition(n, out var npos))

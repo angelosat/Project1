@@ -1,6 +1,7 @@
 # todo 2026
 ## urgent
-- world clock not advancing
+- camera follow entity
+- room wall cutouts
 - ensure campfires work
 - fix saplings texture
 - automatically cut down plants that spawn on stockpiles

@@ -23,7 +23,7 @@ namespace Project1.Core.UI
             var list = new ListBoxFinal<int>(id =>
             {
                 var obj = items[id];
-                return new LabelNew(obj.Name, () => ScreenManager.CurrentScreen.ToolManager.ActiveTool = new ObjectSpawnToolFromTemplate(obj, id));
+                return new LabelNew(obj.Name, () => ScreenManager.CurrentScreen.ToolManager.SetActiveTool(new ObjectSpawnToolFromTemplate(obj, id)));
             });
             list.AddItems(items.Keys);
             var box = new ScrollableBoxNewNewNew(list, 200, 400, ScrollModes.Vertical) { SmallStep = UIManager.DefaultLabelHeight + list.Spacing };

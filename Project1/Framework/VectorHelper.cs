@@ -505,5 +505,37 @@ namespace Project1.Framework
                 }
             }
         }
+        static public IntVec3[] GetBoxArray(IntVec3 begin, IntVec3 end)
+        {
+            var xmin = Math.Min(begin.X, end.X);
+            var ymin = Math.Min(begin.Y, end.Y);
+            var zmin = Math.Min(begin.Z, end.Z);
+            var xmax = begin.X + end.X - xmin; // prefer? var xmax = Math.Max(begin.X, end.X);
+            var ymax = begin.Y + end.Y - ymin;
+            var zmax = begin.Z + end.Z - zmin;
+            //var dx = Math.Max(1, xmax - xmin);
+            //var dy = Math.Max(1, ymax - ymin);
+            //var dz = Math.Max(1, zmax - zmin);
+            var dx = xmax - xmin + 1;
+            var dy = ymax - ymin + 1;
+            var dz = zmax - zmin + 1;
+            var origin = new IntVec3(xmin, ymin, zmin);
+
+            var length = dx * dy * dz;
+
+            var array = new IntVec3[length];
+            var n = 0;
+            for (int i = 0; i < dx; i++)
+            {
+                for (int j = 0; j < dy; j++)
+                {
+                    for (int k = 0; k < dz; k++)
+                    {
+                        array[n++] = origin + new IntVec3(i, j, k);
+                    }
+                }
+            }
+            return array;
+        }
     }
 }

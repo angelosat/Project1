@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- stockpile tracker not hiding root arrow when count back to 0
 - ensure campfires work
 - fix saplings texture
 - automatically cut down plants that spawn on stockpiles

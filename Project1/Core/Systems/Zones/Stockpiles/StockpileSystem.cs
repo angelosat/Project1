@@ -1,6 +1,4 @@
-﻿using Project1.Core.Simulation.Physics;
-using Project1.Core.Systems.Entities;
-using Project1.Core.Towns.Stockpiles;
+﻿using Project1.Core.Towns.Stockpiles;
 using Project1.Core.Towns.Zones;
 using Project1.Framework;
 

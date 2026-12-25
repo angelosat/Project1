@@ -10,7 +10,7 @@ class ToolDesignateZone : ToolZoningPositionsNew
     readonly int CurrentZoneID;
     int ClickedZoneID;
     int EditingZone => this.CurrentZoneID != 0 ? this.CurrentZoneID : this.ClickedZoneID;
-    readonly string _helpText = "Hold control to clear designations";
+    readonly string _helpText = $"Control: Delete zones";// "Hold control to clear designations";
     public override string HelpText => _helpText;
     readonly Town Town;
     public ToolDesignateZone()

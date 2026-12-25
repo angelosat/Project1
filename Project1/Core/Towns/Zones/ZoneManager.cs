@@ -4,9 +4,6 @@ using Project1.Core.Input;
 using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
-using Project1.Core.Simulation.Physics;
-using Project1.Core.Systems.Entities;
-using Project1.Core.Systems.Physics;
 using Project1.Core.UI;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -32,38 +29,16 @@ public sealed class ZoneManager : TownComp
     public IReadOnlyDictionary<IntVec3, Zone> CellsToZones => this._cellsToZones;
     static ZoneManager()
     {
-        Hotkey = HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Zones", ToggleGui, System.Windows.Forms.Keys.Y);
+        //Hotkey = HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Zones", ToggleGui, System.Windows.Forms.Keys.Y);
         ZoneDefs = [.. Def.Get<ZoneDef>()];
     }
     public ZoneManager(Town town)
     {
         this.Town = town;
         var map = town.Map;
-
-        map.Events.ListenTo<EntityDespawnedEvent>(OnEntityDespawned);
-        //map.Events.ListenTo<EntityAtRestStatusChangedEvent>(OnEntityAtRest);
-
         map.Events.ListenTo<CellsInvalidatedEvent>(OnCellsInvalidated);
     }
 
-    private void OnEntityDespawned(EntityDespawnedEvent e)
-    {
-        var supportCell = e.Entity.Cell.Below;
-        if (!this._cellsToZones.TryGetValue(supportCell, out var zone))
-            return;
-        this.RemoveItem(zone, e.Entity);
-    }
-    //private void OnEntityAtRest(EntityAtRestStatusChangedEvent e)
-    //{
-    //    var cell = e.Entity.Cell;
-    //    if (this._cellsToZones.TryGetValue(cell, out var zone))
-    //    {
-    //        if (e.AtRest)
-    //            this.AddItem(zone, e.Entity);
-    //        else
-    //            this.RemoveItem(zone, e.Entity);
-    //    }
-    //}
     internal Zone CreateZone(ZoneDef zoneType, IEnumerable<IntVec3> allpositions)
     {
         var finalPositions = allpositions.Where(
@@ -174,7 +149,7 @@ public sealed class ZoneManager : TownComp
     }
     internal override void OnBlocksChanged(IEnumerable<IntVec3> positions)
     {
-        this.Delete(positions);
+        this.Delete([.. positions]);
         //for (int i = this.ZonesById.Count - 1; i >= 0; i--)
         //{
         //    var item = this.ZonesById.ElementAt(i);
@@ -199,10 +174,10 @@ public sealed class ZoneManager : TownComp
     }
     internal Zone PlayerEdit(ZoneId zoneID, ZoneDef zoneType, IntVec3 begin, IntVec3 end, bool deleting)
     {
-        var cells = IntVec3Helper.GetBox(begin, end);
+        var cells = IntVec3Helper.GetBoxArray(begin, end);
         if (deleting)
         {
-            Delete(cells);
+            this.Delete(cells);
             return null;
         }
 
@@ -225,14 +200,15 @@ public sealed class ZoneManager : TownComp
         return null;
     }
 
-    private void Delete(IEnumerable<IntVec3> cells)
+    private void Delete(IntVec3[] cells)
     {
+        var list = new List<(Zone zone, IntVec3 cell)>(cells.Length);
         foreach (var cell in cells)
         {
             if (!this._cellsToZones.TryGetValue(cell, out var zone))
                 continue;
-            zone.Cells.Remove(cell);
-            this._cellsToZones.Remove(cell);
+            this.RemoveCell(zone, cell);
+            list.Add((zone, cell));
             foreach (var item in this.Map.GetEntitiesAt(cell.Above))
                 this.RemoveItem(zone, item);
             if (zone.Cells.Count == 0)
@@ -245,20 +221,29 @@ public sealed class ZoneManager : TownComp
                     var largest = splitgraphs.OrderByDescending(g => g.Count).First();
                     foreach (var pos in zone.Cells.Except(largest).ToList())
                     {
-                        zone.Cells.Remove(pos);
-                        this._cellsToZones.Remove(pos);
+                        this.RemoveCell(zone, pos);
+                        list.Add((zone, pos));
                     }
                 }
             }
         }
+        this.World.Events.Post(new ZoneCellsChangedEvent([], list));
+    }
+
+    void RemoveCell(Zone zone, IntVec3 cell)
+    {
+        if (!zone.Cells.Remove(cell))
+            throw new InvalidOperationException($"Zone {zone} does not contain cell {cell}");
+        this._cellsToZones.Remove(cell);
     }
 
     internal override IEnumerable<(Func<string>, Action)> OnQuickMenuCreated()
     {
-        yield return (() => $"Zones [{Hotkey.GetLabel()}]", ToggleGui);
+        //yield return (() => $"Zones [{Hotkey.GetLabel()}]", ToggleGui);
+        yield return (() => $"Zones", ToggleGui);
     }
     static readonly Lazy<Control> _guiNew = new(() => ContextMenuManager.CreateContextSubMenu("Zones", GetContextSubmenuItems()));
-    private static readonly IHotkey Hotkey;
+    //private static readonly IHotkey Hotkey;
     public static void ToggleGui()
     {
         _guiNew.Value.Toggle();

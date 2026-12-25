@@ -50,7 +50,8 @@ namespace Project1.Core.UI.Blocks
             {
                 slot.LeftClickAction = () =>
                 {
-                    ScreenManager.CurrentScreen.ToolManager.ActiveTool = new ToolBlockEdit(cell.Block, cell.Material, cell.BlockData);
+                    //ScreenManager.CurrentScreen.ToolManager.ActiveTool = new ToolBlockEdit(cell.Block, cell.Material, cell.BlockData);
+                    ScreenManager.CurrentScreen.ToolManager.SetActiveTool(new ToolBlockEdit(cell.Block, cell.Material, cell.BlockData));
                 };
                 slot.PaintAction = (sb, tag) =>
                 {

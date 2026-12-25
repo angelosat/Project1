@@ -24,13 +24,24 @@ namespace Project1.Core.Input;
 [EnsureStaticCtorCall]
 public class ToolManagement : DefaultTool
 {
+    static int _lastSpeed;
+    public static readonly HotkeyCategory HotkeyCategoryManagement = new("Management");
+    internal static readonly IHotkey HotkeyToggleForbidden, HotkeyCameraFaster;
+    static int LastSpeed = 1;
+    static readonly Control UIForceTask = new Panel() { AutoSize = true }.HideOnAnyClick();
     static bool Up, Down, Left, Right;
+
+    Vector2 CameraCoordinatesOrigin;
+    bool LeftPressed, DblClicked;
     private DateTime MouseMiddleTimestamp;
     Vector2 MouseScrollOrigin;
-    Vector2 CameraCoordinatesOrigin;
+    InteractionTarget Origin;
     Action ScrollingMode;
-    public static readonly HotkeyCategory HotkeyCategoryManagement = new("Management");
-    protected HotkeyCategory HotkeyContext => HotkeyCategoryManagement;
+    Vector2? SelectionRectangleOrigin;
+
+    public ToolManagement()
+    {
+    }
     static ToolManagement()
     {
         HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Pause/Resume", PauseResume, Keys.Space);
@@ -47,162 +58,12 @@ public class ToolManagement : DefaultTool
 
         HotkeyCameraFaster = HotkeySettings.RegisterHotkey(HotkeyCategoryManagement, "Faster camera speed", () => { }, Keys.ShiftKey);
     }
-    internal static readonly IHotkey HotkeyToggleForbidden, HotkeyCameraFaster;
 
-    public ToolManagement()
-    {
-    }
+    protected HotkeyCategory HotkeyContext => HotkeyCategoryManagement;
+
     public override Icon GetIcon()
     {
         return null;
-    }
-    InteractionTarget Origin;
-    Vector2? SelectionRectangleOrigin;
-    bool LeftPressed, DblClicked;
-
-    public override void Update()
-    {
-        var map = Ingame.MainViewportMap;
-        var cam = Ingame.MainView.Camera;
-        //Ingame.MainView.Picker.Perform(Ingame.MainView, this.TargetOnlyBlocks);
-        Ingame.MainView.MousePicking(this.TargetOnlyBlocks);
-
-        this.UpdateTargetNew();
-
-        if (this.Origin is not null && this.Target is not null && this.Origin.Global != this.Target.Global)
-        {
-            ToolManager.SetTool(new ToolSelect(this.Origin));
-            this.Origin = null;
-            return;
-        }
-        if (this.SelectionRectangleOrigin.HasValue &&
-            Vector2.DistanceSquared(this.SelectionRectangleOrigin.Value, UIManager.Mouse) > 50)
-        {
-            ToolManager.SetTool(new ToolSelectRectangle(this.SelectionRectangleOrigin.Value));
-            this.SelectionRectangleOrigin = null;
-            return;
-        }
-        if (this.ScrollingMode is not null)
-        {
-            this.ScrollingMode();
-        }
-        else
-            this.MoveKeys();
-
-        this.OnUpdate();
-    }
-    protected virtual void OnUpdate() { }
-
-    static int LastSpeed = 1;
-    internal override void Jump()
-    {
-        PauseResume();
-    }
-    static int _lastSpeed;
-    static void PauseResume()
-    {
-        if (_lastSpeed == 0)
-            _lastSpeed = 1;
-        else _lastSpeed = 0;
-        var nextSpeed = _lastSpeed;
-        Ingame.Instance.Events.Post(new PlayerChangedSpeedEvent(nextSpeed));
-    }
-
-    private void ClickTarget(InteractionTarget target)
-    {
-        if (target.Type == TargetType.Cell)// || target.Type == TargetType.BlockEntity)
-        {
-            IntVec3 global = target.Global;
-            if (target.Map.TryGetBlockEntity(target.Global, out var blockEntity))
-                Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: new InteractionTarget(blockEntity)));
-            else
-                //Ingame.Instance.Events.Post(new PlayerSelectionCubeEvent(global, global));
-                Ingame.Instance.Events.Post(new PlayerSelectionBlockEvent(new CellSelection(Ingame.MainViewportMap, global, target.Face)));
-        }
-        else if(target.Type == TargetType.Entity)
-        {
-            Ingame.Instance.Events.Post(new PlayerSelectionRectangleEvent([target.Entity], SelectionHelper.GetSelectionOp()));
-        }
-        //else if (target.Type == TargetType.BlockEntity)
-        //{
-        //    Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: new TargetArgs(target.BlockEntity)));
-        //}
-        return;
-        if (InputState.IsKeyDown(System.Windows.Forms.Keys.LShiftKey))
-            //SelectionManager.AddToSelection(target);
-            //Ingame.Instance.Events.Post(new PlayerSelectionRectangleEvent([target], SelectionOp.Add));
-            Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Add: target));
-        else
-        {
-            if (target.Type == TargetType.Cell)
-            {
-                if (target.Map.TryGetBlockEntity(target.Global, out var blockEntity))
-                {
-                    Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: new InteractionTarget(blockEntity)));
-                    return;
-                }
-            }
-            Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: target));
-        }
-    }
-    
-    private void MouseScroll()
-    {
-        var currentMouse = UIManager.Mouse;
-        var delta = currentMouse - this.MouseScrollOrigin;
-        var l = delta.Length();
-        if (l < 5)
-            return;
-        l -= 5;
-
-        delta.Normalize();
-        var minL = Math.Min(Math.Max(l, 1), 500);
-        delta *= minL;
-
-        delta *= .01f;
-        Ingame.MainView.Move(Ingame.MainView.Camera.Position += delta * 4);
-
-    }
-    private void MouseDrag()
-    {
-        var currentMouse = UIManager.Mouse;
-        var delta = currentMouse - this.MouseScrollOrigin;
-        //var map = Ingame.MainViewport.Map;
-        var cam = Ingame.MainView.Camera;
-        Ingame.MainView.Move(this.CameraCoordinatesOrigin - delta / cam.Zoom);
-    }
-
-    public override void MoveKeys()
-    {
-        int xx = 0, yy = 0;
-
-        if (Up)
-            yy -= 1;
-        else if (Down)
-            yy += 1;
-        if (Left)
-            xx -= 1;
-        else if (Right)
-            xx += 1;
-        if (xx != 0 || yy != 0)
-        {
-            var cam = Ingame.MainView.Camera;
-
-            double rx, ry;
-            double cos = Math.Cos((-cam.Rotation) * Math.PI / 2f);
-            double sin = Math.Sin((-cam.Rotation) * Math.PI / 2f);
-            rx = xx * cos - yy * sin;
-            ry = xx * sin + yy * cos;
-            int roundx, roundy;
-            roundx = (int)Math.Round(rx);
-            roundy = (int)Math.Round(ry);
-
-            var nextStep = new Vector2(roundx, roundy);
-            nextStep.Normalize();
-
-            var speed = HotkeyCameraFaster.ShortcutKeys.Any(k => InputState.IsKeyDown(k)) ? 3 : 1;
-            Ingame.MainView.Move(cam.Position += new Vector2(xx, yy) * 4 * speed);
-        }
     }
     public override void HandleKeyDown(KeyEventArgs e)
     {
@@ -210,20 +71,30 @@ public class ToolManagement : DefaultTool
             return;
         e.Handled = HotkeySettings.Press(e.KeyCode, this.HotkeyContext);
     }
-    private static void ToggleForbidden()
+    public override void HandleLButtonDoubleClick(HandledMouseEventArgs e)
     {
-        var targets = SelectionManager.GetSelectedEntities().Where(o => o.IsForbiddable());
-        //PacketToggleForbidden.Send(Client.Instance, SelectionManager.GetSelectedEntities().Where(o => o.IsForbiddable()));
-        Ingame.Instance.Events.Post(new PlayerForbiddingItemsEvent([.. targets.Cast<Entity>()]));
-    }
+        if (this.Target != null)
+        {
+            if (this.Target.Type == TargetType.Entity)
+                SelectionManager.SelectAllVisible(this.Target.Object.Def);
 
-    private static void SetSpeed(int value)
-    {
-        if(value != 0)
-            _lastSpeed = value;
-        Ingame.Instance.Events.Post(new PlayerChangedSpeedEvent(value));
+            else if (this.Target.Type == TargetType.Cell && !this.Target.TryGetBlockEntity(out _))
+                ToolManager.SetTool(
+                    new ToolSelectRectangleBlocks(this.Target.Global,
+                    (a, b, r) =>
+                    {
+                        //if (a == b)
+                        //    SelectionManager.Select(this.Target);
+                        //else
+                        //{
+                        Ingame.Instance.Events.Post(new PlayerSelectionCubeEvent(a, b));
+                        //SelectionManager.Instance.Select(new SelectionIntent(a, b));
+                        //}
+                    }));
+        }
+        this.DblClicked = true;
+        e.Handled = true;
     }
-
     //public override void HandleKeyUp(KeyEventArgs e)
     //{
     //    if (e.Handled)
@@ -277,6 +148,10 @@ public class ToolManagement : DefaultTool
         this.LeftPressed = false;
         return base.MouseLeftUp(e);
     }
+    public override Messages MouseMiddle()
+    {
+        return base.MouseMiddle();
+    }
     public override Messages MouseMiddleDown(HandledMouseEventArgs e)
     {
         if (this.ScrollingMode != this.MouseScroll)
@@ -299,10 +174,6 @@ public class ToolManagement : DefaultTool
             this.ScrollingMode = null;
         return Messages.Default;
     }
-    public override Messages MouseMiddle()
-    {
-        return base.MouseMiddle();
-    }
     public override Messages MouseRightDown(HandledMouseEventArgs e)
     {
         if (e.Handled)
@@ -318,32 +189,183 @@ public class ToolManagement : DefaultTool
     {
         return Messages.Default;
     }
-
-    public override void HandleLButtonDoubleClick(HandledMouseEventArgs e)
+    public override void MoveKeys()
     {
-        if (this.Target != null)
-        {
-            if (this.Target.Type == TargetType.Entity)
-                SelectionManager.SelectAllVisible(this.Target.Object.Def);
+        int xx = 0, yy = 0;
 
-            else if (this.Target.Type == TargetType.Cell && !this.Target.TryGetBlockEntity(out _))
-                ToolManager.SetTool(
-                    new ToolSelectRectangleBlocks(this.Target.Global,
-                    (a, b, r) =>
-                    {
-                        //if (a == b)
-                        //    SelectionManager.Select(this.Target);
-                        //else
-                        //{
-                            Ingame.Instance.Events.Post(new PlayerSelectionCubeEvent(a, b));
-                            //SelectionManager.Instance.Select(new SelectionIntent(a, b));
-                        //}
-                    }));
+        if (Up)
+            yy -= 1;
+        else if (Down)
+            yy += 1;
+        if (Left)
+            xx -= 1;
+        else if (Right)
+            xx += 1;
+        if (xx != 0 || yy != 0)
+        {
+            var cam = Ingame.MainView.Camera;
+
+            double rx, ry;
+            double cos = Math.Cos((-cam.Rotation) * Math.PI / 2f);
+            double sin = Math.Sin((-cam.Rotation) * Math.PI / 2f);
+            rx = xx * cos - yy * sin;
+            ry = xx * sin + yy * cos;
+            int roundx, roundy;
+            roundx = (int)Math.Round(rx);
+            roundy = (int)Math.Round(ry);
+
+            var nextStep = new Vector2(roundx, roundy);
+            nextStep.Normalize();
+
+            var speed = HotkeyCameraFaster.ShortcutKeys.Any(k => InputState.IsKeyDown(k)) ? 3 : 1;
+            Ingame.MainView.Move(cam.Position += new Vector2(xx, yy) * 4 * speed);
         }
-        this.DblClicked = true;
-        e.Handled = true;
     }
-   
+    public static void Slice()
+    {
+        if (ToolManager.Instance.ActiveTool is not ToolManagement)
+            return;
+        Ingame.MainView.SliceOn((int)SelectionManager.Instance.SelectedSource.Global.Z);
+    }
+    public override void Update()
+    {
+        var map = Ingame.MainViewportMap;
+        var cam = Ingame.MainView.Camera;
+        //Ingame.MainView.Picker.Perform(Ingame.MainView, this.TargetOnlyBlocks);
+        Ingame.MainView.MousePicking(this.TargetOnlyBlocks);
+
+        this.UpdateTargetNew();
+
+        if (this.Origin is not null && this.Target is not null && this.Origin.Global != this.Target.Global)
+        {
+            ToolManager.SetTool(new ToolSelect(this.Origin));
+            this.Origin = null;
+            return;
+        }
+        if (this.SelectionRectangleOrigin.HasValue &&
+            Vector2.DistanceSquared(this.SelectionRectangleOrigin.Value, UIManager.Mouse) > 50)
+        {
+            ToolManager.SetTool(new ToolSelectRectangle(this.SelectionRectangleOrigin.Value));
+            this.SelectionRectangleOrigin = null;
+            return;
+        }
+        if (this.ScrollingMode is not null)
+        {
+            this.ScrollingMode();
+        }
+        else
+            this.MoveKeys();
+
+        this.OnUpdate();
+    }
+
+    protected virtual void OnUpdate() { }
+
+    internal override void DrawAfterWorld(MySpriteBatch sb, RenderContext ctx)
+    {
+        var renderer = ctx.Renderer;
+        var cam = ctx.Camera;
+        var map = ctx.Map;
+        if (this.Target is InteractionTarget tar && tar.Type == TargetType.Cell)
+            renderer.DrawBlockMouseover(sb, tar, Color.White);
+        if (this.Target is null || this.Target.Type == TargetType.Null)
+            return;
+        if (Engine.DrawRegions && this.Target.Type != TargetType.Null)
+            map.Regions.Draw(this.Target.Global, sb, renderer, cam);
+    }
+    internal override void DrawUI(SpriteBatch sb, MapView viewport)
+    {
+        if (this.ScrollingMode == this.MouseScroll)
+            Icon.Cross.Draw(sb, this.MouseScrollOrigin, Vector2.One * .5f);
+        base.DrawUI(sb, viewport);
+    }
+    internal override void Jump()
+    {
+        PauseResume();
+    }
+
+    private void ClickTarget(InteractionTarget target)
+    {
+        if (target.Type == TargetType.Cell)// || target.Type == TargetType.BlockEntity)
+        {
+            IntVec3 global = target.Global;
+            if (target.Map.TryGetBlockEntity(target.Global, out var blockEntity))
+                Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: new InteractionTarget(blockEntity)));
+            else
+                //Ingame.Instance.Events.Post(new PlayerSelectionCubeEvent(global, global));
+                Ingame.Instance.Events.Post(new PlayerSelectionBlockEvent(new CellSelection(Ingame.MainViewportMap, global, target.Face)));
+        }
+        else if (target.Type == TargetType.Entity)
+        {
+            Ingame.Instance.Events.Post(new PlayerSelectionRectangleEvent([target.Entity], SelectionHelper.GetSelectionOp()));
+        }
+        //else if (target.Type == TargetType.BlockEntity)
+        //{
+        //    Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: new TargetArgs(target.BlockEntity)));
+        //}
+        return;
+        if (InputState.IsKeyDown(System.Windows.Forms.Keys.LShiftKey))
+            //SelectionManager.AddToSelection(target);
+            //Ingame.Instance.Events.Post(new PlayerSelectionRectangleEvent([target], SelectionOp.Add));
+            Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Add: target));
+        else
+        {
+            if (target.Type == TargetType.Cell)
+            {
+                if (target.Map.TryGetBlockEntity(target.Global, out var blockEntity))
+                {
+                    Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: new InteractionTarget(blockEntity)));
+                    return;
+                }
+            }
+            Ingame.Instance.Events.Post(new PlayerSelectionSingleEvent(Single: target));
+        }
+    }
+    private void MouseDrag()
+    {
+        var currentMouse = UIManager.Mouse;
+        var delta = currentMouse - this.MouseScrollOrigin;
+        //var map = Ingame.MainViewport.Map;
+        var cam = Ingame.MainView.Camera;
+        Ingame.MainView.Move(this.CameraCoordinatesOrigin - delta / cam.Zoom);
+    }
+    private void MouseScroll()
+    {
+        var currentMouse = UIManager.Mouse;
+        var delta = currentMouse - this.MouseScrollOrigin;
+        var l = delta.Length();
+        if (l < 5)
+            return;
+        l -= 5;
+
+        delta.Normalize();
+        var minL = Math.Min(Math.Max(l, 1), 500);
+        delta *= minL;
+
+        delta *= .01f;
+        Ingame.MainView.Move(Ingame.MainView.Camera.Position += delta * 4);
+
+    }
+    static void PauseResume()
+    {
+        if (_lastSpeed == 0)
+            _lastSpeed = 1;
+        else _lastSpeed = 0;
+        var nextSpeed = _lastSpeed;
+        Ingame.Instance.Events.Post(new PlayerChangedSpeedEvent(nextSpeed));
+    }
+    private static void SetSpeed(int value)
+    {
+        if (value != 0)
+            _lastSpeed = value;
+        Ingame.Instance.Events.Post(new PlayerChangedSpeedEvent(value));
+    }
+    private static void ToggleForbidden()
+    {
+        var targets = SelectionManager.GetSelectedEntities().Where(o => o.IsForbiddable());
+        //PacketToggleForbidden.Send(Client.Instance, SelectionManager.GetSelectedEntities().Where(o => o.IsForbiddable()));
+        Ingame.Instance.Events.Post(new PlayerForbiddingItemsEvent([.. targets.Cast<Entity>()]));
+    }
     private bool TryShowForceTaskGUI(InteractionTarget target)
     {
         var actor = SelectionManager.SingleSelectedEntity as Actor;
@@ -373,35 +395,7 @@ public class ToolManagement : DefaultTool
             UIForceTask.Show();
             return true;
         }
-      
+
         return false;
-    }
-
-    static readonly Control UIForceTask = new Panel() { AutoSize = true }.HideOnAnyClick();
-
-    internal override void DrawAfterWorld(MySpriteBatch sb, RenderContext ctx)
-    {
-        var renderer = ctx.Renderer;
-        var cam = ctx.Camera;
-        var map = ctx.Map;
-        if(this.Target is InteractionTarget tar && tar.Type == TargetType.Cell)
-            renderer.DrawBlockMouseover(sb, tar, Color.White);
-        if (this.Target is null || this.Target.Type == TargetType.Null)
-            return;
-        if (Engine.DrawRegions && this.Target.Type != TargetType.Null)
-            map.Regions.Draw(this.Target.Global, sb, renderer, cam);
-    }
-    internal override void DrawUI(SpriteBatch sb, MapView viewport)
-    {
-        if (this.ScrollingMode == this.MouseScroll)
-            Icon.Cross.Draw(sb, this.MouseScrollOrigin, Vector2.One * .5f);
-        base.DrawUI(sb, viewport);
-    }
-
-    public static void Slice()
-    {
-        if (ToolManager.Instance.ActiveTool is not ToolManagement)
-            return;
-        Ingame.MainView.SliceOn((int)SelectionManager.Instance.SelectedSource.Global.Z);
     }
 }

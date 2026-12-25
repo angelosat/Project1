@@ -20,10 +20,18 @@ namespace Project1.Core.Input;
 public sealed class ToolManager : IInputEventHandler
 {
     static ToolManager _instance;
-    public static ToolManager Instance => _instance ??= new ToolManager();
-    static readonly HotkeyCategory HotkeyContextTargeting = new("Targeting");
     static readonly HotkeyCategory HotkeyContextDebug = new("Debug");
+    static readonly HotkeyCategory HotkeyContextTargeting = new("Targeting");
+    static readonly ToolControlActor ToolControlActor = new();
+    static Control ToolHelpTextGui;
 
+    readonly Type DefaultToolType = typeof(ToolManagement);
+    Action? unsub;
+
+    public ToolManager()
+    {
+        this.ActiveTool = this.GetDefaultTool();
+    }
     static ToolManager()
     {
         HotkeySettings.RegisterHotkey(HotkeyContextTargeting, "Ignore entity mouse hover", ToggleEntityTargeting, System.Windows.Forms.Keys.V);
@@ -35,61 +43,146 @@ public sealed class ToolManager : IInputEventHandler
 
         HotkeySettings.RegisterHotkey(HotkeyContextDebug, "Toggle draw regions", ToggleDrawRegions, System.Windows.Forms.Keys.F7);
         HotkeySettings.RegisterHotkey(HotkeyContextDebug, "Open console", () => ServerConsole.Instance.Toggle(), System.Windows.Forms.Keys.Oemtilde);
-        HotkeySettings.RegisterHotkey(HotkeyContextDebug, "Open debug console", () => DebugConsole.Toggle(), System.Windows.Forms.Keys.Oem5);
+        HotkeySettings.RegisterHotkey(HotkeyContextDebug, "Open debug console", DebugConsole.Toggle, System.Windows.Forms.Keys.Oem5);
         HotkeySettings.RegisterHotkey(HotkeyContextDebug, "Spawn objects", () => ObjectTemplatesWindow.Instance.ToggleSmart(), System.Windows.Forms.Keys.O);
     }
-    Action unsub;
-    internal void Bind(MapBase map)
-    {
-        unsub?.Invoke();
-        unsub = null;
-        unsub += map.Events.ListenTo<PlayerControlActorEvent>(OnPlayerControlActor);
-    }
-    private void OnPlayerControlActor(PlayerControlActorEvent e)
-    {
-        var actor = e.Actor;
-        var net = e.Actor?.Net ?? e.LastActor.Net;
-        net.MainView.ToggleFollow(actor);
-        SetTool(actor is not null ? ToolControlActor : null);
-    }
 
-    readonly Type DefaultToolType = typeof(ToolManagement);
-    internal ControlTool GetDefaultTool()
-    {
-        return Activator.CreateInstance(DefaultToolType) as ControlTool;
-    }
+    public ControlTool ActiveTool { get; private set; }
+    public static InteractionTarget CurrentTarget => Instance.ActiveTool != null ? (Instance.ActiveTool.Target ?? InteractionTarget.Null) : InteractionTarget.Null;
     public static ControlTool CurrentTool => Instance.ActiveTool;
-
-    public ControlTool ActiveTool
+    public static ToolManager Instance => _instance ??= new ToolManager();
+    public static InteractionTarget? LastValidTarget
     {
-        get => field ??= this.GetDefaultTool();
-        set
+        get
         {
-            field?.CleanUp();
-            field = value ?? this.GetDefaultTool();
-            if (field is not null)
+            if (Instance.ActiveTool is not null)
             {
-                field.Manager = this;
-                //var net = Ingame.CurrentMap.Net;
-                //PacketPlayerToolSwitch.Send(net, net.GetPlayer().ID, this._activeTool);
-
-                //var net = Client.Instance;
-                //PacketPlayerToolSwitch.Send(net, net.CurrentPlayer.ID, field);
-                Ingame.Instance.Events.Post(new PlayerChangedActiveToolEvent(field));
+                if (Instance.ActiveTool.Target != null && Instance.ActiveTool.Target.Type != TargetType.Null)
+                    return Instance.ActiveTool.Target;
+                else
+                    return Instance.ActiveTool.TargetLast;
             }
-            ToolHelpTextGui ??= new GroupBox(256, 32);
-            if (!field.HelpText.IsNullEmptyOrWhiteSpace())
-            {
-                // show movable window with tool help text
-                ToolHelpTextGui.ClearControls();
-                ToolHelpTextGui.AddControls(new Label(field.HelpText) { MouseThrough = true, BackgroundColor = Color.Black * .5f });
-                ToolHelpTextGui.Show();
-            }
-            else
-                ToolHelpTextGui.Hide();
+            return null;
         }
     }
 
+    public static bool Clear()
+    {
+        if (Instance.ActiveTool.GetType() != Instance.DefaultToolType)
+        {
+            //Instance.ActiveTool = null;
+            Instance.SetActiveTool(null);
+            return true;
+        }
+        return false;
+    }
+    public void HandleKeyDown(System.Windows.Forms.KeyEventArgs e)
+    {
+        if (e.Handled)
+            return;
+
+        if (this.ActiveTool is null)
+            return;
+
+        if (HotkeySettings.Press(e.KeyCode, HotkeyContextTargeting) ||
+            HotkeySettings.Press(e.KeyCode, HotkeyContextDebug))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        this.ActiveTool.HandleKeyDown(e);
+    }
+    public void HandleKeyPress(System.Windows.Forms.KeyPressEventArgs e)
+    {
+        if (e.Handled)
+            return;
+        this.ActiveTool?.HandleKeyPress(e);
+    }
+    public void HandleKeyUp(System.Windows.Forms.KeyEventArgs e)
+    {
+        if (e.Handled)
+            return;
+        if (HotkeySettings.Release(e.KeyCode))
+        {
+            e.Handled = true;
+            return;
+        }
+        this.ActiveTool?.HandleKeyUp(e);
+    }
+    public void HandleLButtonDoubleClick(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        this.ActiveTool?.HandleLButtonDoubleClick(e);
+    }
+    public void HandleLButtonDown(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        if (this.ActiveTool is null)
+            return;
+        if (this.ActiveTool.MouseLeftPressed(e) == ControlTool.Messages.Remove)
+            //this.ActiveTool = this.GetDefaultTool();
+            this.SetActiveTool(this.GetDefaultTool());
+    }
+    public void HandleLButtonUp(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        if (this.ActiveTool is null)
+            return;
+        if (this.ActiveTool.MouseLeftUp(e) == ControlTool.Messages.Remove)
+            //this.ActiveTool = this.GetDefaultTool();
+            this.SetActiveTool(this.GetDefaultTool());
+    }
+    public void HandleMButtonUp(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        if (this.ActiveTool is null)
+            return;
+        if (this.ActiveTool.MouseMiddleUp(e) == ControlTool.Messages.Remove)
+            //this.ActiveTool = this.GetDefaultTool();
+            this.SetActiveTool(this.GetDefaultTool());
+    }
+    public void HandleMiddleDown(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        if (this.ActiveTool is null)
+            return;
+        if (this.ActiveTool.MouseMiddleDown(e) == ControlTool.Messages.Remove)
+            //this.ActiveTool = this.GetDefaultTool();
+            this.SetActiveTool(this.GetDefaultTool());
+    }
+    public void HandleMiddleUp(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        if (this.ActiveTool is null)
+            return;
+        if (this.ActiveTool.MouseMiddleUp(e) == ControlTool.Messages.Remove)
+            //this.ActiveTool = this.GetDefaultTool();
+            this.SetActiveTool(this.GetDefaultTool());
+    }
+    public void HandleMouseMove(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        this.ActiveTool?.HandleMouseMove(e);
+    }
+    public void HandleMouseWheel(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        this.ActiveTool?.HandleMouseWheel(e);
+    }
+    public void HandleRButtonDown(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        if (this.ActiveTool is null)
+            return;
+        if (this.ActiveTool.MouseRightDown(e) == ControlTool.Messages.Remove)
+            //this.ActiveTool = this.GetDefaultTool();
+            this.SetActiveTool(this.GetDefaultTool());
+    }
+    public void HandleRButtonUp(System.Windows.Forms.HandledMouseEventArgs e)
+    {
+        if (this.ActiveTool is null)
+            return;
+        if (this.ActiveTool.MouseRightUp(e) == ControlTool.Messages.Remove)
+            //this.ActiveTool = this.GetDefaultTool();
+            this.SetActiveTool(this.GetDefaultTool());
+    }
+    public static void SetTool(ControlTool tool)
+    {
+        //ScreenManager.CurrentScreen.ToolManager.ActiveTool = tool;
+        ScreenManager.CurrentScreen.ToolManager.SetActiveTool(tool);
+    }
     public void Update(MapBase map, SceneState scene)
     {
         this.ActiveTool?.Update(scene);
@@ -97,11 +190,11 @@ public sealed class ToolManager : IInputEventHandler
             pl.CurrentTool?.UpdateRemote(pl.Target);
     }
 
-    internal void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
+    internal void Bind(MapBase map)
     {
-        if (this.ActiveTool is null)
-            return;
-        this.ActiveTool.DrawBeforeWorld(sb, ctx);
+        unsub?.Invoke();
+        unsub = null;
+        unsub += map.Events.ListenTo<PlayerControlActorEvent>(OnPlayerControlActor);
     }
     internal void DrawAfterWorld(MySpriteBatch sb, RenderContext ctx)
     {
@@ -110,30 +203,11 @@ public sealed class ToolManager : IInputEventHandler
         this.ActiveTool.DrawAfterWorld(sb, ctx);
         sb.Flush();
     }
-
-    private static void DrawPlayersBlockMouseover(MySpriteBatch sb, RenderContext ctx)
-    {
-        var map = ctx.Map;
-        var renderer = ctx.Renderer;
-        foreach (var pl in GetOtherPlayers(map))
-            if (pl.CurrentTool is not null)
-                if (pl.Target.Type == TargetType.Cell)
-                    renderer.DrawBlockMouseover(sb, pl.Target.Global, pl.Color);
-    }
-
-    internal void DrawUI(SpriteBatch sb, MapView viewport)
+    internal void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
     {
         if (this.ActiveTool is null)
             return;
-        sb.Begin();
-        var map = viewport.Map;
-        var camera = viewport.Camera;
-        this.DrawPlayerMousePointers(sb, viewport);
-        this.ActiveTool.DrawUI(sb, viewport);
-        foreach (var pl in GetOtherPlayers(map))
-            if (pl.CurrentTool is not null && pl.Target.Type == TargetType.Entity && pl.Target.Exists)
-                    pl.Target.Object.GetScreenBounds(viewport).DrawHighlightBorder(sb, pl.Color, camera.Zoom);
-        sb.End();
+        this.ActiveTool.DrawBeforeWorld(sb, ctx);
     }
     internal void DrawPlayerMousePointers(SpriteBatch sb, MapView viewport)
     {
@@ -153,7 +227,59 @@ public sealed class ToolManager : IInputEventHandler
             }
         }
     }
+    internal void DrawUI(SpriteBatch sb, MapView viewport)
+    {
+        if (this.ActiveTool is null)
+            return;
+        sb.Begin();
+        var map = viewport.Map;
+        var camera = viewport.Camera;
+        this.DrawPlayerMousePointers(sb, viewport);
+        this.ActiveTool.DrawUI(sb, viewport);
+        foreach (var pl in GetOtherPlayers(map))
+            if (pl.CurrentTool is not null && pl.Target.Type == TargetType.Entity && pl.Target.Exists)
+                pl.Target.Object.GetScreenBounds(viewport).DrawHighlightBorder(sb, pl.Color, camera.Zoom);
+        sb.End();
+    }
+    internal ControlTool GetDefaultTool()
+    {
+        return Activator.CreateInstance(DefaultToolType) as ControlTool;
+    }
+    internal void SetActiveTool(ControlTool tool)
+    {
+        this.ActiveTool?.CleanUp();
+        this.ActiveTool = tool ?? this.GetDefaultTool();
+        this.ActiveTool.Manager = this;
+        Ingame.Instance.Events.Post(new PlayerChangedActiveToolEvent(this.ActiveTool));
+        //ToolHelpTextGui ??= new GroupBox(256, 32);
+        ToolHelpTextGui ??= new GroupBox();// 256, 32);
+        if (!this.ActiveTool.HelpText.IsNullEmptyOrWhiteSpace())
+        {
+            // show movable window with tool help text
+            ToolHelpTextGui.ClearControls();
+            ToolHelpTextGui.AddControls(new LabelNew(this.ActiveTool.HelpText) { MouseThrough = true, BackgroundColor = Color.Black * .5f });
+            ToolHelpTextGui.AnchorTo(() => new Vector2(UIManager.Width / 2f, UIManager.Height /4f) , Vector2.One * .5f);
+            ToolHelpTextGui.MouseThrough = true;
+            //ToolHelpTextGui.FlashingBorder = true;
+            ToolHelpTextGui.Show();
+        }
+        else
+            ToolHelpTextGui.Hide();
+    }
 
+    private static void DrawPlayersBlockMouseover(MySpriteBatch sb, RenderContext ctx)
+    {
+        var map = ctx.Map;
+        var renderer = ctx.Renderer;
+        foreach (var pl in GetOtherPlayers(map))
+            if (pl.CurrentTool is not null)
+                if (pl.Target.Type == TargetType.Cell)
+                    renderer.DrawBlockMouseover(sb, pl.Target.Global, pl.Color);
+    }
+    private static IEnumerable<PlayerData> GetOtherPlayers(MapBase map)
+    {
+        return map.Net.GetPlayers();
+    }
     private static Vector2 GetSmoothedMousePosition(MapView viewport, PlayerData pl)
     {
         //Vector2 pos = camera.GetScreenPosition(pl.Target);
@@ -167,177 +293,20 @@ public sealed class ToolManager : IInputEventHandler
         pl.LastPointer = pos;
         return pos;
     }
-
-    public void HandleKeyPress(System.Windows.Forms.KeyPressEventArgs e)
+    private void OnPlayerControlActor(PlayerControlActorEvent e)
     {
-        if (e.Handled)
-            return;
-        this.ActiveTool?.HandleKeyPress(e);
-    }
-
-    public void HandleKeyUp(System.Windows.Forms.KeyEventArgs e)
-    {
-        if (e.Handled)
-            return;
-        if (HotkeySettings.Release(e.KeyCode))
-        {
-            e.Handled = true;
-            return;
-        }
-        this.ActiveTool?.HandleKeyUp(e);
-    }
-
-    public void HandleKeyDown(System.Windows.Forms.KeyEventArgs e)
-    {
-        if (e.Handled)
-            return;
-
-        if (this.ActiveTool is null)
-            return;
-
-        if (HotkeySettings.Press(e.KeyCode, HotkeyContextTargeting) ||
-            HotkeySettings.Press(e.KeyCode, HotkeyContextDebug))
-        {
-            e.Handled = true;
-            return;
-        }
-
-        this.ActiveTool.HandleKeyDown(e);
-    }
-
-    private static void ToggleEntityTargeting()
-    {
-        Controller.BlockTargeting = !Controller.BlockTargeting;
-        Client.Instance.ConsoleBox.Write("Block targeting " + (Controller.BlockTargeting ? "on" : "off"));
+        var actor = e.Actor;
+        var net = e.Actor?.Net ?? e.LastActor.Net;
+        net.MainView.ToggleFollow(actor);
+        SetTool(actor is not null ? ToolControlActor : null);
     }
     private static void ToggleDrawRegions()
     {
         Engine.DrawRegions = !Engine.DrawRegions;
     }
-    public void HandleMouseMove(System.Windows.Forms.HandledMouseEventArgs e)
+    private static void ToggleEntityTargeting()
     {
-        this.ActiveTool?.HandleMouseMove(e);
-    }
-
-    public void HandleLButtonDown(System.Windows.Forms.HandledMouseEventArgs e)
-    {
-        if (this.ActiveTool is null)
-            return;
-        if (this.ActiveTool.MouseLeftPressed(e) == ControlTool.Messages.Remove)
-            this.ActiveTool = this.GetDefaultTool();
-    }
-
-    public void HandleLButtonUp(System.Windows.Forms.HandledMouseEventArgs e)
-    {
-        if (this.ActiveTool is null)
-            return;
-        if (this.ActiveTool.MouseLeftUp(e) == ControlTool.Messages.Remove)
-            this.ActiveTool = this.GetDefaultTool();
-    }
-
-    public void HandleRButtonDown(System.Windows.Forms.HandledMouseEventArgs e)
-    {
-        if (this.ActiveTool is null)
-            return;
-        if (this.ActiveTool.MouseRightDown(e) == ControlTool.Messages.Remove)
-            this.ActiveTool = this.GetDefaultTool();
-    }
-
-    public void HandleRButtonUp(System.Windows.Forms.HandledMouseEventArgs e)
-    {
-        if (this.ActiveTool is null)
-            return;
-        if (this.ActiveTool.MouseRightUp(e) == ControlTool.Messages.Remove)
-            this.ActiveTool = this.GetDefaultTool();
-    }
-    public void HandleMButtonUp(System.Windows.Forms.HandledMouseEventArgs e)
-    {
-        if (this.ActiveTool is null)
-            return;
-        if (this.ActiveTool.MouseMiddleUp(e) == ControlTool.Messages.Remove)
-            this.ActiveTool = this.GetDefaultTool();
-    }
-    public void HandleMiddleDown(System.Windows.Forms.HandledMouseEventArgs e)
-    {
-        if (this.ActiveTool is null)
-            return;
-        if (this.ActiveTool.MouseMiddleDown(e) == ControlTool.Messages.Remove)
-            this.ActiveTool = this.GetDefaultTool();
-    }
-    public void HandleMiddleUp(System.Windows.Forms.HandledMouseEventArgs e)
-    {
-        if (this.ActiveTool is null)
-            return;
-        if (this.ActiveTool.MouseMiddleUp(e) == ControlTool.Messages.Remove)
-            this.ActiveTool = this.GetDefaultTool();
-    }
-    public void HandleMouseWheel(System.Windows.Forms.HandledMouseEventArgs e)
-    {
-        this.ActiveTool?.HandleMouseWheel(e);
-    }
-    public void HandleLButtonDoubleClick(System.Windows.Forms.HandledMouseEventArgs e)
-    {
-        this.ActiveTool?.HandleLButtonDoubleClick(e);
-    }
-
-    static readonly ToolControlActor ToolControlActor = new();
-    //internal static void OnGameEvent(WorldBase world, GameEvent e)
-    //{
-    //    Instance.ActiveTool?.OnGameEvent(e);
-    //    switch ((Message.Types)e.Type)
-    //    {
-    //        case Message.Types.PlayerControlNpc:
-    //            if (e.Parameters[0] == Client.Instance.GetPlayer())
-    //            {
-    //                var actor = e.Parameters[1] as GameObject;
-    //                if (Engine.Map != actor.Map)
-    //                    throw new Exception();
-    //                Engine.Map.Camera.ToggleFollowing(actor);
-    //                if (actor is not null)
-    //                    SetTool(ToolControlActor);
-    //            }
-    //            break;
-
-    //        default:
-    //            break;
-    //    }
-
-    //}
-    static Control ToolHelpTextGui;
-    public static void SetTool(ControlTool tool)
-    {
-        ScreenManager.CurrentScreen.ToolManager.ActiveTool = tool;
-       
-    }
-    public static bool Clear()
-    {
-        if(Instance.ActiveTool.GetType() != Instance.DefaultToolType)
-        {
-            Instance.ActiveTool = null;
-            return true;
-        }
-        return false;
-    }
-
-    public static InteractionTarget CurrentTarget => Instance.ActiveTool != null ? (Instance.ActiveTool.Target ?? InteractionTarget.Null) : InteractionTarget.Null;
-
-    public static InteractionTarget LastValidTarget
-    {
-        get
-        {
-            if (Instance.ActiveTool is not null)
-            {
-                if (Instance.ActiveTool.Target != null && Instance.ActiveTool.Target.Type != TargetType.Null)
-                    return Instance.ActiveTool.Target;
-                else
-                    return Instance.ActiveTool.TargetLast;
-            }
-            return null;
-        }
-    }
-  
-    private static IEnumerable<PlayerData> GetOtherPlayers(MapBase map)
-    {
-        return map.Net.GetPlayers();
+        Controller.BlockTargeting = !Controller.BlockTargeting;
+        Client.Instance.ConsoleBox.Write("Block targeting " + (Controller.BlockTargeting ? "on" : "off"));
     }
 }

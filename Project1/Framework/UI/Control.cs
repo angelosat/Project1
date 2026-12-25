@@ -1237,6 +1237,7 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
             this.BoundsScreen.DrawFlashingBorder(sb);
         foreach (var control in this.Controls)
             control.Draw(sb, Rectangle.Intersect(control.BoundsScreen, viewport));
+        
     }
 
     public virtual void Draw(SpriteBatch sb)

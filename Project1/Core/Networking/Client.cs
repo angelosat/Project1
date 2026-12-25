@@ -233,9 +233,10 @@ public sealed class Client : NetEndpoint
             {
                 map.Validate();
             }
+            this.MainView?.Update();
             while (this.CurrentTick + ClientTickDelay < this.TickTarget)
             {
-                this.MainView.Update(1);
+                this.MainView.Tick(1);
                 this._tick++;
                 this.HandleBufferedPackets();
                 this.HandleBufferedTimestampedNew();

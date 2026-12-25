@@ -21,6 +21,7 @@ namespace Project1.Core.Rooms;
 public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableNew<Room>
 {
     private RoomRoleDef roomRole;
+    bool MeshDirty = true;
     DrawableCellCollection Cells = [];
     public HashSet<IntVec3> Interior = [];
     public HashSet<IntVec3> Border = [];
@@ -266,6 +267,11 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
 
     internal void Draw(RenderContext ctx)
     {
+        if(this.MeshDirty)
+        {
+            this.MeshDirty = false;
+            this.Cells = [.. this.Interior];
+        }
         this.Cells.DrawBlocks(ctx);
     }
     
@@ -320,7 +326,7 @@ public sealed class Room : Inspectable, ISelectable, ISaveable//, ISerializableN
             this.DetectBorders(pos);
 
         this.Cells = [.. this.Interior];
-
+        this.MeshDirty = false;
         foreach (var pos in previousBorder.Concat(this.Border).Distinct())
             this.Map.InvalidateCell(pos);
     }

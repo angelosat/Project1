@@ -46,14 +46,16 @@ public sealed class MapView(int width, int height, MapBase map, Camera camera)//
     public const int FogZOffset = 2, FogFadeLength = 8;
     internal InteractionTarget Mouseover = Controller.Instance.Mouseover.Target;
     internal Vector2 Origin => this.Camera.Position - new Vector2(this.Width, this.Height) / 2 / this.Camera.Zoom;
-    internal void Update(int gameSpeed)
+    internal void Tick(int gameSpeed)
     {
         this.UpdateFog(gameSpeed);
-        this.Follow();
         //if (this.Mouseover is not null)
         //    this.LastZTarget = (int)this.Mouseover.Global.Z;
     }
-
+    internal void Update()
+    {
+        this.Follow();
+    }
     public int FogLevel
         => (int)Math.Max(0, this.LastZTarget - FogZOffset - FogFadeLength);
 
@@ -142,7 +144,7 @@ public sealed class MapView(int width, int height, MapBase map, Camera camera)//
         if (tracked.IsIndoors())
             this.Settings.DrawLevel = (int)(tracked.Global.CeilingZ().Z + tracked.Physics.Height - 1);
         else
-            this.Settings.DrawLevel = tracked.Map.GetMaxHeight();
+            this.Settings.DrawLevel = tracked.Map.GetMaxHeight() - 1;
         this.Camera.Follow(tracked.Global);
     }
     public float GetFarDepth()

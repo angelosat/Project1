@@ -22,13 +22,9 @@ namespace Project1.Core.Rooms;
 public sealed class RoomManager : TownComp
 {
     int RoomIDSequence;
-
     readonly Dictionary<int, Room> Rooms = [];
-
     readonly HashSet<Room> ScheduledForValidation = [];
-
     readonly Queue<Room> ToValidate = [];
-
     bool Valid = true;
 
     public RoomManager(Town town)
@@ -38,16 +34,140 @@ public sealed class RoomManager : TownComp
 
     }
 
+    public override string Name => "InsideManager";
+    // instead of selecting the room itself, add a tab when selecting a block that is contained in the room?
+
+    public override void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
+    {
+        if (!Engine.DrawRooms)
+            return;
+        foreach (var room in this.Rooms.Values)
+            room.Draw(ctx);
+    }
+    public Room GetRoomAt(IntVec3 global)
+    {
+        return this.Rooms.Values.FirstOrDefault(r => r.Contains(global));
+    }
+    public Room GetRoomBorderAt(IntVec3 global)
+    {
+        return this.Rooms.Values.FirstOrDefault(r => r.ContainsBorder(global));
+    }
+    public override void Load(SaveTag tag)
+    {
+        tag.TryGetTagValueOrDefault<int>("RoomIDSequence", out this.RoomIDSequence);
+    }
+    public override ISelectable QuerySelectable(CellSelection cell)
+        => this.GetRoomAt(cell.Global + cell.Face) is Room r ? r : null;
+    public override void Read(IDataReader r)
+    {
+        this.RoomIDSequence = r.ReadInt32();
+        var count = r.ReadInt32();
+        for (int i = 0; i < count; i++)
+        {
+            var id = r.ReadInt32();
+            var anchor = r.ReadIntVec3();
+            this.AddRoomInt(new Room(this.Map, []) { ID = id, Anchor = anchor });
+        }
+    }
+    public bool TryGetRoom(int roomID, out Room room)
+    {
+        return this.Rooms.TryGetValue(roomID, out room);
+    }
+    public bool TryGetRoomAt(IntVec3 global, out Room room)
+    {
+        room = this.Rooms.Values.FirstOrDefault(r => r.Contains(global));
+        return room != null;
+    }
+    public override void Write(IDataWriter w)
+    {
+        w.Write(this.RoomIDSequence);
+        var rooms = this.Rooms.Values.Select(r => (id: r.ID, anchor: r.Anchor)).ToArray();
+        w.Write(rooms.Length);
+        foreach (var (id, anchor) in rooms)
+        {
+            w.Write(id);
+            w.Write(anchor);
+        }
+    }
+
+    protected override void SaveExtra(SaveTag tag)
+    {
+        tag.Add(this.RoomIDSequence.Save("RoomIDSequence"));
+    }
+
+    internal void AddRoom(Room room)
+    {
+        room.ID = this.GetNextRoomID();
+        this.Rooms.Add(room.ID, room);
+    }
+    internal Room FindRoom(int actorID)
+    {
+        return this.Rooms.Values.FirstOrDefault(r => r.OwnerRef == actorID);
+    }
+    internal Room GetRoom(int roomID)
+    {
+        return this.Rooms[roomID];
+    }
+    internal IEnumerable<Room> GetRoomsByOwner(Actor actor)
+    {
+        return this.GetRoomsByOwner(actor.RefId);
+    }
+    internal IEnumerable<Room> GetRoomsByOwner(int actorID)
+    {
+        return this.Rooms.Values.Where(r => r.OwnerRef == actorID);
+    }
+    internal override IEnumerable<Control> GetTooltipControls(InteractionTarget targetArgs)
+    {
+        if (targetArgs.Type != TargetType.Cell)
+            yield break;
+        var global = targetArgs.FaceGlobal;
+        if (!this.TryGetRoomAt(global, out var room))
+            yield break;
+        var control = room.GetControl().ToPanelLabeled("Room");
+        yield return control;
+    }
+    internal void Init()
+    {
+        return;
+        var sw = Stopwatch.StartNew();
+        foreach (var r in this.Rooms.Values)
+            r.Validate();
+        sw.Stop();
+        $"rooms validated in {sw.ElapsedMilliseconds} ms".ToConsole();
+        if (!this.Valid)
+        {
+            this.Valid = true;
+            this.ScanMap();
+        }
+    }
+    internal override void OnBlocksChanged(IEnumerable<IntVec3> positions)
+    {
+        foreach (var pos in positions)
+            this.Handle(pos);
+        this.Validate();
+    }
+    internal void RemoveRoom(Room room)
+    {
+        this.Rooms.Remove(room.ID);
+        room.Remove();
+    }
+    internal override void ResolveReferences()
+    {
+        if (this.Rooms.Count != 0)
+            this.ReconstructRooms();
+        else
+            this.ScanMapDense();
+        this.Validate();
+    }
+
     void AddRoomInt(Room room)
     {
         this.Rooms.Add(room.ID, room);
     }
-
     int GetNextRoomID()
     {
         return this.RoomIDSequence++;
     }
-
     void Handle(IntVec3 global)
     {
         var map = this.Map;
@@ -102,14 +222,12 @@ public sealed class RoomManager : TownComp
             }
         }
     }
-
     void HandleBlocksChangedEvent(BlocksChangedEvent e)
     {
         foreach (var cell in e.Changes.Select(c => c.Global))
             this.Handle(cell);
         this.Validate();
     }
-
     void ReconstructRooms()
     {
         foreach (var r in this.Rooms.Values)
@@ -130,10 +248,10 @@ public sealed class RoomManager : TownComp
             }
 
             r.Interior = result.Interior;
+            r.RefreshRendering();
             //$"[CLIENT] {r} reconstructed".ToConsole();
         }
     }
-
     private void ScanMap()
     {
         var map = this.Map as StaticMap;
@@ -155,13 +273,13 @@ public sealed class RoomManager : TownComp
                 if (handled.Contains(global))
                     continue;
                 var block = chunk.GetBlockDef(i).Block;
-                if(block.IsRoomBorder)
-                //if (cell.IsRoomBorder)
+                if (block.IsRoomBorder)
+                    //if (cell.IsRoomBorder)
                     continue;
 
                 //var result = FloodFill.FloodFillRegion(map, global, (cell, pos) => !cell.IsRoomBorder);
                 var result = FloodFill.FloodFillRegion(map, global, (chunk, index) => !chunk.GetBlockDef(index).Block.IsRoomBorder);
-                
+
                 // Always mark handled
                 handled.UnionWith(result.Handled);
                 if (!result.IsEnclosed)
@@ -176,7 +294,6 @@ public sealed class RoomManager : TownComp
         sw.Stop();
         $"[{this.Map.Net}] {this.Rooms.Count} rooms found in {sw.ElapsedMilliseconds} ms".ToConsole();
     }
-
     private void ScanMapDense()
     {
         var map = this.Map as StaticMap;
@@ -225,7 +342,7 @@ public sealed class RoomManager : TownComp
 
                 //if (cell.IsRoomBorder)
                 if (chunk.GetBlock(i).IsRoomBorder)
-                        continue;
+                    continue;
 
                 component.Clear();
                 component.Add(chunkIndex * chunkVolume + i);
@@ -260,7 +377,7 @@ public sealed class RoomManager : TownComp
                         int nx = x + offset.X;
                         int ny = y + offset.Y;
                         int nz = z + offset.Z;
-                        
+
                         // Outside the vertical map bounds.
                         if (nz < 0 || nz >= maxHeight)
                         {
@@ -303,7 +420,7 @@ public sealed class RoomManager : TownComp
 
                         //if (neighborCell.IsRoomBorder)
                         if (neighborChunk.GetBlock(neighborCellIndex).IsRoomBorder)
-                                continue;
+                            continue;
 
                         component.Add(
                             neighborChunkIndex * chunkVolume + neighborCellIndex);
@@ -329,7 +446,7 @@ public sealed class RoomManager : TownComp
 
                 //    //$"[RoomScanDense] ENCLOSED Start: {start}, Interior: {component.Count}".ToConsole();
                 //}
-                
+
                 if (touchedMapEdge || touchedAboveHeight)
                     continue;
 
@@ -364,13 +481,11 @@ public sealed class RoomManager : TownComp
         //$"Enclosed: {enclosedComponents}, Rooms created: {roomsCreated}").ToConsole();
         //$"[{this.Map.Net}] {this.Rooms.Count} rooms found in {sw.ElapsedMilliseconds} ms".ToConsole();
     }
-
     private void ScheduleValidation(Room room)
     {
         if (this.ScheduledForValidation.Add(room))
             this.ToValidate.Enqueue(room);
     }
-    
     private void TryConnectRoomsAtNew(IntVec3 global)
     {
         var adjGlobals = global.GetAdjacentLazy();
@@ -424,7 +539,6 @@ public sealed class RoomManager : TownComp
             this.ScheduleValidation(largestRoom);
         }
     }
-
     private Room? TryCreateRoom(IntVec3 origin)
     {
         var map = this.Map;
@@ -452,7 +566,6 @@ public sealed class RoomManager : TownComp
             Anchor = origin
         };
     }
-
     private bool TryRemovePosition(Room room, IntVec3 global, out List<Room> newRooms)
     {
         var map = this.Map;
@@ -472,7 +585,7 @@ public sealed class RoomManager : TownComp
         room.RemovePosition(global);
 
         //foreach (var n in global.GetAdjacentLazy())
-        foreach(var offset in IntVec3.AdjacentIntVec3)
+        foreach (var offset in IntVec3.AdjacentIntVec3)
         {
             var n = global + offset;
 
@@ -525,7 +638,6 @@ public sealed class RoomManager : TownComp
 
         return newRooms.Count != 0;
     }
-
     void Validate()
     {
         while (this.ToValidate.Count > 0)
@@ -544,176 +656,4 @@ public sealed class RoomManager : TownComp
             room.RefreshRendering();
         }
     }
-
-    protected override void SaveExtra(SaveTag tag)
-    {
-        tag.Add(this.RoomIDSequence.Save("RoomIDSequence"));
-    }
-
-    internal void AddRoom(Room room)
-    {
-        room.ID = this.GetNextRoomID();
-        this.Rooms.Add(room.ID, room);
-    }
-
-    internal Room FindRoom(int actorID)
-    {
-        return this.Rooms.Values.FirstOrDefault(r => r.OwnerRef == actorID);
-    }
-
-    internal Room GetRoom(int roomID)
-    {
-        return this.Rooms[roomID];
-    }
-
-    internal IEnumerable<Room> GetRoomsByOwner(Actor actor)
-    {
-        return this.GetRoomsByOwner(actor.RefId);
-    }
-
-    internal IEnumerable<Room> GetRoomsByOwner(int actorID)
-    {
-        return this.Rooms.Values.Where(r => r.OwnerRef == actorID);
-    }
-    
-    internal override IEnumerable<Control> GetTooltipControls(InteractionTarget targetArgs)
-    {
-        if (targetArgs.Type != TargetType.Cell)
-            yield break;
-        var global = targetArgs.FaceGlobal;
-        if (!this.TryGetRoomAt(global, out var room))
-            yield break;
-        var control = room.GetControl().ToPanelLabeled("Room");
-        yield return control;
-    }
-
-    internal void Init()
-    {
-        return;
-        var sw = Stopwatch.StartNew();
-        foreach (var r in this.Rooms.Values)
-            r.Validate();
-        sw.Stop();
-        $"rooms validated in {sw.ElapsedMilliseconds} ms".ToConsole();
-        if (!this.Valid)
-        {
-            this.Valid = true;
-            this.ScanMap();
-        }
-    }
-
-    internal override void OnBlocksChanged(IEnumerable<IntVec3> positions)
-    {
-        foreach (var pos in positions)
-            this.Handle(pos);
-        this.Validate();
-    }
-
-    internal void RemoveRoom(Room room)
-    {
-        this.Rooms.Remove(room.ID);
-        room.Remove();
-    }
-
-    internal override void ResolveReferences()
-    {
-        if (this.Rooms.Any())
-        {
-            this.ReconstructRooms();
-        }
-        else
-        {
-            this.ScanMapDense();
-        }
-        this.Validate();
-    }
-    // instead of selecting the room itself, add a tab when selecting a block that is contained in the room?
-
-    public override void DrawBeforeWorld(MySpriteBatch sb, RenderContext ctx)
-    {
-        if (!Engine.DrawRooms)
-            return;
-        foreach (var room in this.Rooms.Values)
-            room.Draw(ctx);
-    }
-
-    public Room GetRoomAt(IntVec3 global)
-    {
-        return this.Rooms.Values.FirstOrDefault(r => r.Contains(global));
-    }
-
-    public Room GetRoomBorderAt(IntVec3 global)
-    {
-        return this.Rooms.Values.FirstOrDefault(r => r.ContainsBorder(global));
-    }
-
-    public override void Load(SaveTag tag)
-    {
-        tag.TryGetTagValueOrDefault<int>("RoomIDSequence", out this.RoomIDSequence);
-    }
-
-    public override ISelectable QuerySelectable(CellSelection cell)
-        => this.GetRoomAt(cell.Global + cell.Face) is Room r ? r : null;
-
-    public override void Read(IDataReader r)
-    {
-        this.RoomIDSequence = r.ReadInt32();
-        var count = r.ReadInt32();
-        for (int i = 0; i < count; i++)
-        {
-            var id = r.ReadInt32();
-            var anchor = r.ReadIntVec3();
-            this.AddRoomInt(new Room(this.Map, []) { ID = id, Anchor = anchor });
-        }
-    }
-
-    public Room ReconstructRoom(int roomId, IntVec3 anchor)
-    {
-        var result = FloodFill.FloodFillRegion(
-            this.Map,
-            anchor,
-            (chunk, cell) => !chunk.GetBlockDef(cell).Block.IsRoomBorder);
-
-        if (!result.IsEnclosed)
-        {
-            throw new InvalidOperationException(
-                $"Failed to reconstruct room {roomId} at {anchor}. " +
-                $"Touched map edge: {result.TouchedMapEdge}, " +
-                $"Touched above height: {result.TouchedAboveHeight}.");
-        }
-
-        var room = new Room(this.Map, result.Interior)
-        {
-            ID = roomId,
-            Anchor = anchor
-        };
-
-        this.AddRoomInt(room);
-        return room;
-    }
-
-    public bool TryGetRoom(int roomID, out Room room)
-    {
-        return this.Rooms.TryGetValue(roomID, out room);
-    }
-
-    public bool TryGetRoomAt(IntVec3 global, out Room room)
-    {
-        room = this.Rooms.Values.FirstOrDefault(r => r.Contains(global));
-        return room != null;
-    }
-
-    public override void Write(IDataWriter w)
-    {
-        w.Write(this.RoomIDSequence);
-        var rooms = this.Rooms.Values.Select(r => (id: r.ID, anchor: r.Anchor)).ToArray();
-        w.Write(rooms.Length);
-        foreach (var (id, anchor) in rooms)
-        {
-            w.Write(id);
-            w.Write(anchor);
-        }
-    }
-
-    public override string Name => "InsideManager";
 }

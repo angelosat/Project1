@@ -216,9 +216,10 @@ public class Server : NetEndpoint
     }
     private void TickMaps()
     {
+        this.MainView?.Update();
         for (int i = 0; i < this.Speed; i++)
         {
-            this.MainView.Update(1);
+            this.MainView.Tick(1);
             this.World.Tick();
             foreach (var map in this.World.Maps)
             {

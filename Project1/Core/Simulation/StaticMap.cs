@@ -41,7 +41,6 @@ public sealed class StaticMap : MapBase, ITooltippable
     public Color AmbientColor = Color.Blue;//Color.MidnightBlue; //Color.RoyalBlue;//Color.MidnightBlue; //Color.MediumPurple; //Color.Lerp(Color.White, Color.Cornsilk, 0.5f);
     public bool Lighting = true;
     public int TickLengthSeconds = (int)(60 * 1.44f); // one tick is 1.44 ingame minutes
-    //public const int Zenith = 14;
     public double DayTimeNormal = 0;
     public IntVec2 Global;
     public static int VisibleCellCount = 0;
@@ -126,26 +125,14 @@ public sealed class StaticMap : MapBase, ITooltippable
     public void AddTime()
     {
         this.DayTimeNormal = this.GetDayTimeNormal();
-        //this.SkyDarkness = 0;
     }
-    //public void AddTime()
-    //{
-    //    var clock = this.World.Clock;
-    //    double normal = (clock.TotalMinutes - Ticks.PerSecond * (Zenith - 12)) / 1440f;
-    //    double nn = normal * 2 * Math.PI;
-    //    nn = 3 * Math.Cos(nn);
-    //    this.DayTimeNormal = Math.Max(0, Math.Min(1, (1 + nn) / 2f));
-    //    this.SkyDarkness = 0;
-    //}
+   
     #region Updating
     public override void Validate()
     {
-        //IconOffset = (float)Math.Sin(this.Net.CurrentTick / Ticks.PerSecond);
         IconOffset = (float)Math.Sin(this.World.CurrentTick / Ticks.PerSecond);
         this.Sunlight = 1 - (float)this.GetDayTimeNormal();
         this.TryPerformQueuedRandomBlockUpdates();
-        //this.CachedAmbientColor = this.UpdateAmbientColor();
-        //this.Ambient = this.CachedAmbientColor.ToVector4();
         this.CalculateAmbientColor();
         foreach (var chunk in this.ActiveChunks.Values.ToList())
             chunk.Validate();
@@ -687,8 +674,8 @@ public sealed class StaticMap : MapBase, ITooltippable
     {
         return this.Thumb;
     }
-    //public const int Zenith = 14; // start with daylight
-    public const int Zenith = 0; // start with nightlight
+    public const int Zenith = 14; // start with daylight
+    //public const int Zenith = 0; // start with nightlight
     public static readonly ulong DayTimeOffset =
         (ulong)(Ticks.PerGameDay - Ticks.FromHours(Zenith - 12));
 

@@ -306,10 +306,10 @@ namespace Project1.Framework.UI
             }
         }
 
-        public override string ToString()
-        {
-            return "ButtonBase: " + this.Text;
-        }
+        //public override string ToString()
+        //{
+        //    return "ButtonBase: " + this.Text;
+        //}
 
         public virtual void DrawSprite(SpriteBatch sb, Rectangle destRect, Rectangle? sourceRect, Color color, float opacity) { }
 

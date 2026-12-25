@@ -388,14 +388,25 @@ public sealed class SelectionManager
     static IEnumerable<SelectionMiniButtonDef> AllMiniButtons => field ??= Def.Get<SelectionMiniButtonDef>();
     private void RefreshMiniButtons(ISelectable selected)
     {
-        this.BoxIcons.ClearControls();
-        foreach (var btn in AllMiniButtons)
-            if (btn.Worker.IsVisible(selected))
-                this.AddIcon(new IconButton(btn.Icon, () => btn.Worker.OnClick(selected))
-                {
-                    BackgroundTexture = UIManager.Icon16Background,
-                    HoverText = btn.HoverText
-                });
+        //this.BoxIcons.ClearControls();
+        //foreach (var btn in AllMiniButtons)
+        //    if (btn.Worker.IsVisible(selected))
+        //        this.AddIcon(new IconButton(btn.Icon, () => btn.Worker.OnClick(selected))
+        //        {
+        //            Name = btn.LabelReadable,
+        //            BackgroundTexture = UIManager.Icon16Background,
+        //            HoverText = btn.HoverText
+        //        });
+
+        this.AddIcons(AllMiniButtons
+            .Where(btn => btn.Worker.IsVisible(selected))
+            .Select(btn => new IconButton(btn.Icon,
+                                          () => btn.Worker.OnClick(selected))
+                                            {
+                                                Name = btn.LabelReadable,
+                                                BackgroundTexture = UIManager.Icon16Background,
+                                                HoverText = btn.HoverText
+                                            }));
     }
 
     void Show()
@@ -513,15 +524,26 @@ public sealed class SelectionManager
         Instance.SelectSingle(null);// TargetArgs.Null);
         return true;
     }
-    public void AddIcon(IconButton icon)
+    //public void AddIcon(IconButton icon)
+    //{
+    //    if (this.MultipleSelected.Count > 1)
+    //        return;
+
+    //    this.BoxIcons.Controls.Insert(0, icon);
+    //    this.RepositionsBoxIcons();
+    //}
+    public void AddIcons(IEnumerable<IconButton> icons)
     {
         if (this.MultipleSelected.Count > 1)
             return;
 
-        this.BoxIcons.Controls.Insert(0, icon);
-        this.RepositionsBoxIcons();
+        //this.BoxIcons.Controls.Insert(0, icon);
+        this.BoxIcons.ClearControls();
+        this.BoxIcons.AddControlsHorizontally(icons);
+        //this.RepositionsBoxIcons();
+        this.BoxIcons.Location = new Vector2(this.PanelInfo.ClientSize.Width, 0);
+        this.BoxIcons.Anchor = new Vector2(1, 0);
     }
-
     public void AddInfo(Control ctrl)
     {
         this.BoxInfo.AddControls(ctrl);

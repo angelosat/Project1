@@ -1250,10 +1250,11 @@ public abstract class Control : Element, IDisposable, ITooltippable, IInputEvent
             control.Draw(sb);
     }
 
-    public override string ToString()
-    {
-        return this.Name ?? base.ToString();
-    }
+    //public override string ToString()
+    //{
+    //    return this.Name ?? base.ToString();
+    //}
+    public override string ToString() => $"{this.GetType()}:{this.Name}";
 
     string _hoverText = "";
     public Func<string> HoverFunc;

@@ -1,5 +1,7 @@
 # todo 2026
 ## urgent
+- camera center doesnt work when paused
+- ensure i have zone show/hide
 - camera follow entity
 - room wall cutouts
 - ensure campfires work
@@ -10,6 +12,8 @@
 - player connection notifications
 - speed indicators for other players
 - "connecting to" before "awaiting response"
+- extract chunk meshing from the chunk and into a separate renderer class
+- remove positionqueries from lightingengine
 ## item preferences
 - fix commiting only one role from TryGetPotentialNew(); for the item chosen to be picked up in PlannerInventory
 ## encounters

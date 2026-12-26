@@ -1,5 +1,7 @@
 # todo 2026
 ## urgent
+- create interactionsystem and make all interactions finish through it so it does the client guard there
+- extract drawable cell collections from rooms and zones and make roomrenderer and zonerenderer
 - fix sword origin
 - select zone first / flash selected zone
 - room wall cutouts

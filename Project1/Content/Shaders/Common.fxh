@@ -91,7 +91,33 @@ float4 GetFogColorFromPlayer(float z)
         }
     return float4(0, 0, 0, 0);
 }
-
+float GetDepth(float depthMap, float inputDepth)
+{
+    float adjustedDepth = (depthMap - 0.5f);
+    return adjustedDepth * DepthResolution + inputDepth;
+}
+float4 mixWithMaterial(float4 color, float4 material, float shininess)
+{
+    float grayscale = (color.r + color.g + color.b) / 3.0f;
+    float shine = grayscale * shininess;
+    shine = pow(shine, 3);
+	//float4 outcol = shininess; // COOL EFFECT FOR GHOSTS (because of the alpha)
+    float4 outcol = color * shine + (color * material) * (1 - shine);
+    outcol.a = 1;
+    return outcol;
+}
+float4 mixWithMaterial(float4 color, float4 material)
+{
+    float shininess = material.a;
+    float grayscale = (color.r + color.g + color.b) / 3.0f;
+    float pixelshine = grayscale * shininess;
+    pixelshine = pow(pixelshine, 3);
+    float blend = 1;
+    float4 targetcolor = color * (1 - blend) + blend * color * float4(material.rgb, 1);
+    float4 outcol = color * pixelshine + (targetcolor) * (1 - pixelshine);
+    outcol.a = 1;
+    return outcol;
+}
 struct MyVertexInput
 {
     float4 Position : SV_Position0;

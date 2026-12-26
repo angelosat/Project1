@@ -1,5 +1,3 @@
-//#include "Common.fxh"
-
 MyVertexOutput MyChunkVertexShader(MyVertexInput input)
 {
     MyVertexOutput output;

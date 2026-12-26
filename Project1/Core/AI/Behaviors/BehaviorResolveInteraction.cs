@@ -5,6 +5,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Entities;
 using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Framework.Helpers;
+using Project1.Core.Systems.Interactions;
 
 namespace Project1.Core.AI.Behaviors
 {
@@ -80,13 +81,18 @@ namespace Project1.Core.AI.Behaviors
                     actor.MoveToggle(false);
                 return BehaviorState.Running;
             }
-
+            var plan = actor.CurrentPlan;
+            var interactiondef = plan.Def.Interaction;
             var target = this.Target;
-            int count = this.CountInd == TargetIndex.None ? -1 : actor.CurrentPlan.GetAmount(this.CountInd);
+            int count = this.CountInd == TargetIndex.None ? -1 : plan.GetAmount(this.CountInd);
 
-            this._interaction ??= actor.Work.Perform(actor.CurrentPlan.Def.Interaction, target, count);
-            
-            if(this._interaction.IsFinished)
+            //this._interaction ??= actor.Work.Perform(actor.CurrentPlan.Def.Interaction, target, count);
+            if (this._interaction is null)
+            {
+                InteractionSystem.Perform(actor, interactiondef, target, count);
+                this._interaction = actor.CurrentInteraction;
+            }
+            if (this._interaction.IsFinished)
                 return BehaviorState.Success;
             return BehaviorState.Running;
         }

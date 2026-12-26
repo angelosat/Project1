@@ -6,7 +6,6 @@ using Project1.Core.Screens;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
-using System.Windows.Forms;
 
 namespace Project1.Core.Interactions;
 
@@ -38,7 +37,7 @@ public class WorkComponent : EntityComp
     {
         var interaction = taskDef.Create(this.Owner as Actor, target, count);
         this.Start(interaction);
-        this.Owner.Map.Events.Post(new InteractionStartedEvent(this.Owner as Actor, taskDef, target));
+        //this.Owner.Map.Events.Post(new InteractionStartedEvent(this.Owner as Actor, taskDef, target));
         return interaction;
     }
     public void Start(Interaction task)

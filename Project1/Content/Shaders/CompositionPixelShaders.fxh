@@ -41,13 +41,15 @@ float4 FinalOutsideBorders(VertexShaderOutput input, out float depthBuffer : DEP
 
     return color.a * color * light * AmbientLight;
 }
+
 float4 FinalInsideBordersFunctionNoFog(VertexShaderOutput input, out float depthBuffer : DEPTH0) : COLOR0
 {
     float4 color = tex2D(s, input.TexCoord.xy);
     float4 light = tex2D(s1, input.TexCoord.xy);
     float depth = tex2D(s2, input.TexCoord.xy);
     depthBuffer = depth;
-
+    
+    
     float dtop = tex2D(s2, input.TexCoord.xy + float2(0, -BorderResolution.y));
     float dbottom = tex2D(s2, input.TexCoord.xy + float2(0, BorderResolution.y));
     float dleft = tex2D(s2, input.TexCoord.xy + float2(-BorderResolution.x, 0));
@@ -65,78 +67,120 @@ float4 FinalInsideBordersFunctionNoFog(VertexShaderOutput input, out float depth
         float4 outline = ((1 - b) * float4(0, 0, 0, 1) + (b) * color * light) * AmbientLight;
         return outline;
     }
-	
- //   float bx = BorderResolution.x * 15;
- //   float by = BorderResolution.y * 15;
- //   float offset = 16; // / DepthResolution;
- //   float2 dx = float2(BorderResolution.x * offset, 0);
- //   float2 dy = float2(0, BorderResolution.y * offset);
 
- //   float2 uv = input.TexCoord.xy;
-	/////---
- //   float c = depth.r;
- //   float d1 = tex2D(s2, uv + dx).r;
- //   float d2 = tex2D(s2, uv - dx).r;
- //   float d3 = tex2D(s2, uv + dy).r;
- //   float d4 = tex2D(s2, uv - dy).r;
- //   float eps = DepthResolution;
- //   float maxd = max(max(d1, d2), max(d3, d4));
- // //  if (maxd < c + 0.005)
-	//	//return float4(maxd, maxd, maxd, 1);
- //   float difff = maxd - c;
- //   float ao;
-  
- //       ao = 3 * difff / eps;
- //       ao = saturate(ao);
- //       ao = lerp(0.5, 1, ao);
-   
-	//---
-    //float aoo = ao;
-    //float4 aooo = float4(aoo, aoo, aoo, 1);
-	
+    return color.a * color * light;
+}
 
-	
-	
-	//---
-//// 1) pixel size in UV space (NO guessing)
-//    float2 texelSize = BorderResolution;
 
-//// 2) sampling radius in pixels (tune this)
-//    float sampleRadius = 20.0;
+float4 FinalInsideBordersFunctionNoFogAOTests(
+    VertexShaderOutput input,
+    out float depthBuffer : DEPTH0
+) : COLOR0
+{
+    float4 color = tex2D(s, input.TexCoord.xy);
+    float4 light = tex2D(s1, input.TexCoord.xy);
+    float4 depth = tex2D(s2, input.TexCoord.xy);
+    depthBuffer = depth;
 
-//// 3) build offsets (screen-space sampling directions)
-//    float2 offsetX = float2(texelSize.x * sampleRadius, 0.0);
-//    float2 offsetY = float2(0.0, texelSize.y * sampleRadius);
+    // Existing outline detection
+    float dtop = tex2D(s2, input.TexCoord.xy +
+        float2(0, -BorderResolution.y));
 
-//// 4) center depth
-//    float center = tex2D(s2, uv).r;
-//// 5) neighbor depths (4 directions)
-//    float dLeft = tex2D(s2, uv - offsetX).r;
-//    float dRight = tex2D(s2, uv + offsetX).r;
-//    float dUp = tex2D(s2, uv - offsetY).r;
-//    float dDown = tex2D(s2, uv + offsetY).r;
-//    float ao;
-//// 6) cavity signal (your original idea, stabilized)
-//    float maxNeighbor = max(max(dLeft, dRight), max(dUp, dDown));
-//    float difff = maxNeighbor - center;
-//// 7) remove tiny slope noise (IMPORTANT for “flat surface haze” issue)
-//    difff = max(difff - 0.002, 0.0);
-//    difff = max(difff, 0.0);
-//// 8) normalize by depth scale
-//    ao = saturate(difff * (2.0 / DepthResolution));
-//    ao = lerp(0.5, 1, ao);
-	//---
-	
-    //float4 aooo = float4(ao, ao, ao, 1);
-	
-    float4 beforeFog = color.a * color * light; // * aooo;
-	
-    //return float4(depth.r, depth.r, depth.r, 1);
-	//	//effect for reducing color depth
-	//	float r = round(beforeFog.r * 8) / 8;
-	//float g = round(beforeFog.g * 8) / 8;
-	//float b = round(beforeFog.b * 8) / 8; //4) / 4;
-	//beforeFog = float4(r, g, b, beforeFog.a);
-    //return occlusion;
-    return beforeFog;
+    float dbottom = tex2D(s2, input.TexCoord.xy +
+        float2(0, BorderResolution.y));
+
+    float dleft = tex2D(s2, input.TexCoord.xy +
+        float2(-BorderResolution.x, 0));
+
+    float dright = tex2D(s2, input.TexCoord.xy +
+        float2(BorderResolution.x, 0));
+
+    float diff;
+
+    diff = dtop.r - depth.r;
+    diff = max(diff, dbottom.r - depth.r);
+    diff = max(diff, dleft.r - depth.r);
+    diff = max(diff, dright.r - depth.r);
+
+    if (diff > OutlineThreshold)
+    {
+        float b = 0;
+        float4 outline =
+            ((1 - b) * float4(0, 0, 0, 1) +
+            b * color * light) * AmbientLight;
+
+        return outline;
+    }
+
+    // AO sampling setup
+    float2 uv = input.TexCoord.xy;
+    float centerDepth = depth.r;
+    float2 px = BorderResolution * 8.0;
+
+    // Neighbor depth samples
+    float d0 = tex2D(s2, uv + float2(-px.x, 0)).r;
+    float d1 = tex2D(s2, uv + float2(px.x, 0)).r;
+    float d2 = tex2D(s2, uv + float2(0, -px.y)).r;
+    float d3 = tex2D(s2, uv + float2(0, px.y)).r;
+    float d4 = tex2D(s2, uv + float2(-px.x, -px.y)).r;
+    float d5 = tex2D(s2, uv + float2(px.x, -px.y)).r;
+    float d6 = tex2D(s2, uv + float2(-px.x, px.y)).r;
+    float d7 = tex2D(s2, uv + float2(px.x, px.y)).r;
+
+    // Neighbor alpha samples
+    float4 c0 = tex2D(s, uv + float2(-px.x, 0));
+    float4 c1 = tex2D(s, uv + float2(px.x, 0));
+    float4 c2 = tex2D(s, uv + float2(0, -px.y));
+    float4 c3 = tex2D(s, uv + float2(0, px.y));
+    float4 c4 = tex2D(s, uv + float2(-px.x, -px.y));
+    float4 c5 = tex2D(s, uv + float2(px.x, -px.y));
+    float4 c6 = tex2D(s, uv + float2(-px.x, px.y));
+    float4 c7 = tex2D(s, uv + float2(px.x, px.y));
+
+    // AO parameters
+    float bias = DepthResolution * 0.1;
+    float maxDifference = DepthResolution * 2.0;
+
+    float occlusion = 0.0;
+
+    float totalWeight =
+        c0.a + c1.a + c2.a + c3.a +
+        c4.a + c5.a + c6.a + c7.a;
+
+    // Accumulate occlusion using the opposite depth comparison
+    occlusion += c0.a *
+        saturate((d0 - centerDepth - bias) / maxDifference);
+
+    occlusion += c1.a *
+        saturate((d1 - centerDepth - bias) / maxDifference);
+
+    occlusion += c2.a *
+        saturate((d2 - centerDepth - bias) / maxDifference);
+
+    occlusion += c3.a *
+        saturate((d3 - centerDepth - bias) / maxDifference);
+
+    occlusion += c4.a *
+        saturate((d4 - centerDepth - bias) / maxDifference);
+
+    occlusion += c5.a *
+        saturate((d5 - centerDepth - bias) / maxDifference);
+
+    occlusion += c6.a *
+        saturate((d6 - centerDepth - bias) / maxDifference);
+
+    occlusion += c7.a *
+        saturate((d7 - centerDepth - bias) / maxDifference);
+
+    occlusion = totalWeight > 0.0
+        ? saturate(occlusion / totalWeight)
+        : 0.0;
+
+    // Grayscale AO diagnostic
+    float ao = 1.0 - saturate(occlusion * 3.0);
+
+    float4 result = color.a * color * light;
+    result.rgb *= ao;
+
+    return result;
 }

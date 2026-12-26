@@ -4,7 +4,7 @@ using Project1.Core.Blocks.Doors;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Interactions;
-using Project1.Core.Simulation;
+using Project1.Core.Systems.Interactions;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
@@ -15,9 +15,13 @@ namespace Project1.Core.AI.Behaviors.Pathing;
 
 class BehaviorResolveDoors : Behavior
 {
-    readonly HashSet<IntVec3> OpenedDoors = [];
     readonly Dictionary<IntVec3, BlockDoorComp> CellsToComps = [];
+    readonly HashSet<IntVec3> OpenedDoors = [];
 
+    public override object Clone()
+    {
+        throw new NotImplementedException();
+    }
     public override BehaviorState Tick(Actor parent, AIState state)
     {
         var actorBox = parent.Physics.NextAABB;
@@ -30,12 +34,23 @@ class BehaviorResolveDoors : Behavior
                 var comp = this.CellsToComps[door];
                 comp.OnActorExited(parent);
                 this.CellsToComps.Remove(door);
-                if(comp.CanClose())
-                    parent.Work.Perform(InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door));
+                if (comp.CanClose())
+                    InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door));
             }
         }
         return HandleByCorners(parent);
     }
+
+    protected override void AddSaveData(SaveTag tag)
+    {
+        this.OpenedDoors.Save(tag, "OpenedDoors");
+    }
+
+    internal override void Load(SaveTag tag)
+    {
+        this.OpenedDoors.Load(tag, "OpenedDoors");
+    }
+
     private BehaviorState HandleByCorners(Actor parent)
     {
         // THE CHECKS TO OPEN OR CLOSE DOOR MUST BE THE SAME
@@ -69,23 +84,10 @@ class BehaviorResolveDoors : Behavior
             this.CellsToComps.Add(door, doorComp);
             doorComp.OnActorEntered(parent);
             if (!open)
-                parent.Work.Perform(InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door));
+                InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door));
+
             return BehaviorState.Fail;
         }
         return BehaviorState.Fail;
-    }
-
-    public override object Clone()
-    {
-        throw new NotImplementedException();
-    }
-
-    protected override void AddSaveData(SaveTag tag)
-    {
-        this.OpenedDoors.Save(tag, "OpenedDoors");
-    }
-    internal override void Load(SaveTag tag)
-    {
-        this.OpenedDoors.Load(tag, "OpenedDoors");
     }
 }

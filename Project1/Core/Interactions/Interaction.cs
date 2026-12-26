@@ -6,6 +6,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Screens;
 using Project1.Core.Systems.Attributes;
 using Project1.Core.Systems.Gear;
+using Project1.Core.Systems.Interactions;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Tools;
@@ -120,7 +121,8 @@ public sealed class Interaction : Inspectable
             if (this.Actor.Net.IsServer)
             {
                 this.Finish();
-                this.Actor.Map.Events.Post(new InteractionFinishedEvent(this.Actor));
+                //this.Actor.Map.Events.Post(new InteractionFinishedEvent(this.Actor));
+                InteractionSystem.Finish(this.Actor);
             }
             return;
         }

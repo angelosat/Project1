@@ -1,5 +1,4 @@
 ﻿using Project1.Core.Entities.Actors;
-using Project1.Core.Helpers;
 using Project1.Core.Networking;
 using Project1.Framework;
 
@@ -8,41 +7,17 @@ namespace Project1.Core.Interactions;
 [EnsureStaticCtorCall]
 internal static class PacketsInteractions
 {
-    static readonly PacketId _pStop, _pProgress, _pStarted, _pSpeed, _pFinished;
+    static readonly PacketId _pStop, _pProgress, _pSpeed;
     static PacketsInteractions()
     {
         _pStop = Registry.PacketHandlers.Register(OnInteractionStopped);
         _pProgress = Registry.PacketHandlers.Register(OnInteractionProgress);
-        _pStarted = Registry.PacketHandlers.Register(OnInteractionStarted);
-        _pFinished = Registry.PacketHandlers.Register(OnInteractionFinished);
         _pSpeed = Registry.PacketHandlers.Register(OnInteractionSpeed);
         Registry.MapEventHooksServer.Register<InteractionStoppedEvent>(SendInteractionStopped);
         Registry.MapEventHooksServer.Register<InteractionProgressEvent>(SendInteractionProgress);
         Registry.MapEventHooksServer.Register<InteractionNextSwingSpeedEvent>(SendInteractionNextSwingSpeed);
-        Registry.MapEventHooksServer.Register<InteractionStartedEvent>(SendInteractionStarted);
-        Registry.MapEventHooksServer.Register<InteractionFinishedEvent>(SendInteractionFinished);
     }
-    private static void SendInteractionFinished(InteractionFinishedEvent e)
-    {
-        Server.Instance.BeginPacket(_pFinished)
-            .Write(e.Actor.RefId);
-    }
-    private static void SendInteractionStarted(InteractionStartedEvent e)
-    {
-        Server.Instance.BeginPacket(_pStarted)
-            .Write(e.Actor.RefId)
-            .Write(e.InteractionDef)
-            .Write(e.Target);
-    }
-    private static void OnInteractionStarted(NetEndpoint endpoint, Packet packet)
-    {
-        var client = endpoint as Client;
-        var r = packet.PacketReader;
-        var actor = client.World.Resolve<Actor>(r.ReadInt32());
-        var interaction = r.ReadDef<InteractionDef>();
-        var target = r.ReadTarget(endpoint.World);
-        actor.Work.Perform(interaction, target);
-    }
+
     private static void OnInteractionFinished(NetEndpoint endpoint, Packet packet)
     {
         var client = endpoint as Client;

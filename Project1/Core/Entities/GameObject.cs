@@ -398,7 +398,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
             return true;
 
         if (this.StackSize + amount > this.StackMax)
-            throw new Exception();
+            throw new InvalidOperationException("Amount exceeding stack capacity");
 
         return true;
     }

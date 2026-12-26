@@ -68,7 +68,7 @@ public class BehaviorExecutePlanNew : PlanExecutor
     {
         if (this.Plan.IsCancelled)
         {
-            parent.Work.Task?.Abort();
+            //parent.Work.Task?.Abort();
             return BehaviorState.Fail;
         }
         if (this.HasFailedOrEnded())

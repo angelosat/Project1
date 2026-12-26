@@ -39,7 +39,6 @@ public sealed class AIState : EventOwner// Inspectable
     public ItemPreferenceManager ItemPreferences => field ??= new(this.Owner);
     public int JobFindTimer;
     internal Knowledge Knowledge;
-    public BehaviorExecutePlan LastBehavior;
     public Vector3? Leash;
     public Queue<InteractionTarget> MoveOrders = new();
     public Actor Owner;

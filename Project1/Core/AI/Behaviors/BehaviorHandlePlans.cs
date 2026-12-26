@@ -109,7 +109,7 @@ sealed class BehaviorHandlePlans : Behavior
     {
         this.Timer = r.ReadInt32();
     }
-
+    private Behavior previousBehavior;
     public override BehaviorState Tick(Actor parent, AIState state)
     {
        
@@ -154,7 +154,11 @@ sealed class BehaviorHandlePlans : Behavior
         if (state.Behavior is not null)
         {
             var currentBhav = state.Behavior;
-
+            if (currentBhav != previousBehavior)
+            {
+                state.Path = null;
+                previousBehavior = currentBhav;
+            }
             var (result, source) = currentBhav.TickNew(parent, state);
 
             if (parent.Resources.View(ResourceDefOf.Stamina).Value == 0)
@@ -166,15 +170,54 @@ sealed class BehaviorHandlePlans : Behavior
                     return BehaviorState.Success;
 
                 case BehaviorState.Fail:
+                    {
+                        var failedPlan = currentBhav.Plan;
+                        //var wasCancelled = failedPlan.IsCancelled;
+                        var sourcePlanner = failedPlan.Source;
+
+                        parent.MoveToggle(false);
+                        parent.Work.Task?.Abort();
+                        parent.Unreserve();
+
+                        state.NextTask();
+                        state.Path = null;
+
+                        if (/*wasCancelled && */sourcePlanner is not null)
+                        {
+                            var retry = sourcePlanner.Worker.FindPlanNew(parent);
+
+                            if (retry is not null && state.TryAssign(retry, sourcePlanner))
+                                return BehaviorState.Running;
+                        }
+
+                        if (parent.CurrentInteraction is not null)
+                            return BehaviorState.Running;
+
+                        return BehaviorState.Fail;
+                    }
+
                 case BehaviorState.Success:
                     parent.MoveToggle(false);
-                    //parent.EndInteraction();
                     parent.Unreserve();
                     state.NextTask();
                     state.Path = null;
-                    if (parent.CurrentInteraction is not null) 
-                        return BehaviorState.Running; 
+
+                    if (parent.CurrentInteraction is not null)
+                        return BehaviorState.Running;
+
                     return BehaviorState.Fail;
+
+
+                //case BehaviorState.Fail:
+                //case BehaviorState.Success:
+                //    parent.MoveToggle(false);
+                //    //parent.EndInteraction();
+                //    parent.Unreserve();
+                //    state.NextTask();
+                //    state.Path = null;
+                //    if (parent.CurrentInteraction is not null) 
+                //        return BehaviorState.Running; 
+                //    return BehaviorState.Fail;
 
                 default:
                     break;

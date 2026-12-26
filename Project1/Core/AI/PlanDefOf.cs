@@ -60,7 +60,7 @@ public static class PlanDefOf
     static public readonly PlanDef Deposit = new("Depositing", typeof(BehaviorExecutePlanNew), InteractionDefOf.DepositResource);
     static public readonly PlanDef Withdraw = new("Withdrawing", typeof(BehaviorExecutePlanNew), InteractionDefOf.WithdrawCash);
     static public readonly PlanDef RetrieveFromInventory = new("FetchingFromInv", typeof(TaskBehaviorHaulFromInventory), InteractionDefOf.Pick);
-    static public readonly PlanDef GoPlace = new("Placing", typeof(BehaviorPlace), InteractionDefOf.Place);
+    static public readonly PlanDef GoPlace = new("Placing", typeof(BehaviorExecutePlanNew), InteractionDefOf.Place);
     static public readonly PlanDef StoreInInventory = new("Storing", typeof(TaskBehaviorStoreInInventory), InteractionDefOf.Store);
     static public readonly PlanDef Construct = new("Constructing", typeof(TaskBehaviorGoConstruct), InteractionDefOf.Construct);
     static public readonly PlanDef Till = new("Tilling", typeof(TaskBehaviorTilling), InteractionDefOf.Till);

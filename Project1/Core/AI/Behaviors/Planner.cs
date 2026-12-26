@@ -30,7 +30,7 @@ abstract public class Planner
         PlannerDefOf.Inventory
     ];
     static readonly public Planner Idle = PlannerDefOf.Idle.Worker;
-    static readonly public List<PlannerDef> UrgentPlanners = [ConsumableDefOf.PlannerConsumables, PlannerDefOf.SmartEquip];
+    static readonly public List<PlannerDef> UrgentPlanners = [PlannerDefOf.Eating, ConsumableDefOf.PlannerConsumables, PlannerDefOf.SmartEquip];
     static readonly public List<PlannerDef> VisitorPlanners =
     [
         PlannerDefOf.SeekHealing,

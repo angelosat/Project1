@@ -174,7 +174,7 @@ public sealed class ReservationManager : TownComp
         {
             this.Reservations.Remove(res);
             this.MarkedConsumedByPlan.Remove(res.Target.Entity);
-            this.Map.Events.Post(new ReservationInvalidatedEvent(res));
+            //this.Map.Events.Post(new ReservationInvalidatedEvent(res));
             var listbytarget = this.ByTarget[res.Target];
             listbytarget.Remove(res);
             if (listbytarget.Count == 0)

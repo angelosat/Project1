@@ -22,7 +22,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-#nullable enable
 namespace Project1.Core.AI;
 
 public enum PlanContinuationPolicy { Continue, Yield }

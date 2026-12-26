@@ -6,7 +6,7 @@ using Project1.Core.Systems;
 
 namespace Project1.Core.Towns.AI.Behaviors;
 
-internal class Planner_SmartEquip : Planner
+internal sealed class Planner_SmartEquip : Planner
 {
     protected override Plan TryPlan(Actor actor)
     {
@@ -35,8 +35,16 @@ internal class Planner_SmartEquip : Planner
             best.score = score;
         }
         if (best.item is not null)
+        {
+            // first check if there's already an irrelevant carried item and place it down,
+            // or return and let the fallback planner place it down?
+            if (actor.Hauled is Entity carried)
+            {
+                //return null;
+                return new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, actor.Cell));
+            }
             return new Plan(PlanDefOf.RetrieveFromInventory, best.item) { Continuation = PlanContinuationPolicy.Yield };
-
+        }
         return null;
     }
 }

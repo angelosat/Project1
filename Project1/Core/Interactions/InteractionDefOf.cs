@@ -128,7 +128,7 @@ internal static class InteractionDefOf
     {
         Animation = AnimationDefOf.TouchItem,
         Controller = InteractionControllers.FirstContact,// new InteractionProgressFirstContact(),
-        Range = InteractionRange.Any
+        //Range = InteractionRange.Any
     };
     public static readonly InteractionDef Plant = new("Planting", typeof(Interaction_Plant))
     {

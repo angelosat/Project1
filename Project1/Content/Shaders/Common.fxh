@@ -28,10 +28,7 @@ float2 BorderResolution;
 float OutlineThreshold = 0.02; // if depth difference between target and surrounding pixels is larger than this, shade the pixel as part of the sprite's outline
 float Zoom = 1;
 float2 OutlineTolerance;
-float2 GetBorderThickness()
-{
-    return float2(BorderThicknessPx / Viewport.x, BorderThickness / Viewport.y) * Zoom;
-}
+
 bool PlayerOcclusion;
 float3 PlayerGlobal;
 float4 PlayerBoundingBox;
@@ -60,6 +57,11 @@ float TileVertEnsureDraw; //for irregular blocks that extend upwards outside the
 
 float4 ZoneTint = float4(1, 1, 1, 1);
 float Opacity = 1.0f;
+
+float2 GetBorderThickness()
+{
+    return float2(BorderThicknessPx / Viewport.x, BorderThickness / Viewport.y) * Zoom;
+}
 
 float4 GetFogColor(float z)
 {

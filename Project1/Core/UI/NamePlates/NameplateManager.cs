@@ -4,17 +4,35 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Input;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Entities;
+using Project1.Framework;
 using Project1.Framework.UI;
+using System;
 using System.Collections.Generic;
 
 namespace Project1.Core.UI.NamePlates;
 
+[EnsureStaticCtorCall]
 class NameplateManager : Control
 {
     static NameplateManager()
     {
         HotkeySettings.RegisterHotkey(Ingame.HotkeyContextInterface, "Toggle nameplates", ToggleNameplates, System.Windows.Forms.Keys.N);
+
+        Registry.Register<EntitySpawnedNewEvent>(OnEntitySpawned);
+        Registry.Register<EntityDespawnedNewEvent>(OnEntityDepawned);
     }
+
+    private static void OnEntityDepawned(EntityDespawnedNewEvent e)
+    {
+        Ingame.Instance.NameplateManager.DisposeNameplate(e.Entity);
+    }
+
+    private static void OnEntitySpawned(EntitySpawnedNewEvent e)
+    {
+        Ingame.Instance.NameplateManager.CreateNameplateFor(e.Entity);
+    }
+
     static NameplateManager Instance;
     public bool NameplatesEnabled => this.Controls.Contains(this.Container);
     readonly Dictionary<INameplateable, Nameplate> Cache = [];
@@ -29,8 +47,6 @@ class NameplateManager : Control
         Instance = this;
         this.AddControls(this.ContainerActors);
         this.MouseThrough = true;
-        map.Events.ListenTo<EntityDespawnedEvent>(OnEntityDespawned);
-        map.Events.ListenTo<EntitySpawnedEvent>(OnEntitySpawned);
         foreach (var entity in map.Entities)
             this.CreateNameplateFor(entity);
     }
@@ -45,7 +61,7 @@ class NameplateManager : Control
         CreateNameplateFor(entity);
     }
 
-    private void CreateNameplateFor(Entity entity)
+    internal void CreateNameplateFor(Entity entity)
     {
         var plate = Nameplate.Create(entity);
         var targetContainer = entity is Actor ? this.ContainerActors : this.Container;
@@ -53,7 +69,7 @@ class NameplateManager : Control
         this.Cache.Add(entity, plate);
     }
 
-    private void DisposeNameplate(GameObject entity)
+    internal void DisposeNameplate(GameObject entity)
     {
         if (!this.Cache.TryGetValue(entity, out var plate))
             return;

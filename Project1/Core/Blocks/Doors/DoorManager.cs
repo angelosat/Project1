@@ -1,9 +1,12 @@
-﻿using System.Collections.Generic;
-using Project1.Core.Simulation;
+﻿using Project1.Core.Simulation;
 using Project1.Framework;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace Project1.Core.Blocks.Doors;
 
+[Obsolete]
 internal sealed class DoorManager : MapComponent
 {
     readonly HashSet<BlockDoorComp> Comps = [];

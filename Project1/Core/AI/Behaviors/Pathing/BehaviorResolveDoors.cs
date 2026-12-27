@@ -37,33 +37,61 @@ sealed class BehaviorResolveDoors : Behavior
         //    if (comp.CanClose())
         //        InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door));
         //}
-        foreach (var door in this.OpenedDoors.ToArray())
+        var relevantDoors = parent.Map.Doors.DoorsOccupiedBy(parent);
+        foreach (var door in relevantDoors.ToArray())
         {
             //var doorBox = this.CellsToComps[door].AABB;
-            var doorBox = DoorSystem.GetBBox(parent.Map, door);
+            var doorBox = DoorSystem.GetBBox(door);
             if (!actorBox.Intersects(doorBox))
             {
-                this.OpenedDoors.Remove(door);
-                var comp = this.CellsToComps[door];
-                comp.OnActorExited(parent);
-                this.CellsToComps.Remove(door);
-                if (comp.CanClose())
-                    InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door));
+                parent.Map.Doors.Exiting(parent, door);
+                //door.OnActorExited(parent);
+                //this.CellsToComps.Remove(door);
+                if (door.CanClose())
+                    InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door.Parent.OriginGlobal));
             }
         }
+        //foreach (var door in this.OpenedDoors.ToArray())
+        //{
+        //    //var doorBox = this.CellsToComps[door].AABB;
+        //    var doorBox = DoorSystem.GetBBox(parent.Map, door);
+        //    if (!actorBox.Intersects(doorBox))
+        //    {
+        //        this.OpenedDoors.Remove(door);
+        //        var comp = this.CellsToComps[door];
+        //        comp.OnActorExited(parent);
+        //        this.CellsToComps.Remove(door);
+        //        if (comp.CanClose())
+        //            InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door));
+        //    }
+        //}
+        if (TryUnstuck(parent))
+            return BehaviorState.Fail;
         return HandleByCorners(parent);
     }
 
     protected override void AddSaveData(SaveTag tag)
     {
-        this.OpenedDoors.Save(tag, "OpenedDoors");
+        //this.OpenedDoors.Save(tag, "OpenedDoors");
     }
 
     internal override void Load(SaveTag tag)
     {
-        this.OpenedDoors.Load(tag, "OpenedDoors");
+        //this.OpenedDoors.Load(tag, "OpenedDoors");
     }
-
+    static bool TryUnstuck(Actor parent)
+    {
+        var relevantDoors = parent.Map.Doors.DoorsOccupiedBy(parent);
+        foreach(var door in relevantDoors)
+        {
+            if (!door.IsOpen)
+            {
+                InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door.Parent.OriginGlobal));
+                return true;
+            }
+        }
+        return false;
+    }
     private BehaviorState HandleByCorners(Actor parent)
     {
         // THE CHECKS TO OPEN OR CLOSE DOOR MUST BE THE SAME
@@ -91,14 +119,18 @@ sealed class BehaviorResolveDoors : Behavior
             // TODO if the door was for any reason closed by someone else while the actor is in the cell it occypies,
             // the actor will get stuck and he won't attempt to reopen the door because it is still in openeddoors
             // and will get skipped
-            if (this.OpenedDoors.Contains(door)) 
+            var relevantDoors = parent.Map.Doors.DoorsOccupiedBy(parent);
+            if (relevantDoors.Any(comp=>comp.Parent.CellsOccupied.Contains(door)))
                 continue;
+            //if (this.OpenedDoors.Contains(door)) 
+            //    continue;
             var blockData = dChunk.GetBlockData(dIndex);
             var (open, locked) = BlockDoor.GetState(blockData);
             var doorComp = map.GetBlockComp<BlockDoorComp>(cellVec);
-            this.OpenedDoors.Add(door);
-            this.CellsToComps.Add(door, doorComp);
-            doorComp.OnActorEntered(parent);
+            //this.OpenedDoors.Add(door);
+            map.Doors.Traversing(parent, doorComp);
+            //this.CellsToComps.Add(door, doorComp);
+            //doorComp.OnActorEntered(parent);
             if (!open)
                 InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door));
 

@@ -14,6 +14,7 @@ using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation.Lighting;
 using Project1.Core.Simulation.Physics;
+using Project1.Core.Systems.Doors;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.WorldGen;
@@ -107,6 +108,7 @@ public abstract class MapBase : Inspectable
 
     protected int[] _randomOrderedChunkIndices;
     //public ConversationSystem Conversations;
+    internal DoorManagerNew Doors;
     protected EntityTrackerPerCell EntityTracker;
     protected LightingEngineBucket LightingEngineBucket;
     protected Queue<IntVec3> RandomBlockUpdateQueue = new();

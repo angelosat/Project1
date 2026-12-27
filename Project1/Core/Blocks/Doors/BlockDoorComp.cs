@@ -4,6 +4,7 @@ using Project1.Core.Entities;
 using Project1.Core.Simulation;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Project1.Core.Blocks.Doors;
 
@@ -49,5 +50,10 @@ internal sealed class BlockDoorComp : BlockComp
         }
         this.CurrentlyOccupying = nextEntities;
     }
-    public bool CanClose() => this.CurrentlyOccupying.Count == 0;
+    //public bool CanClose() => this.CurrentlyOccupying.Count == 0;
+    //public bool CanClose() => this.Parent.CellsOccupied.All(cell=>this.Parent.Map.get);
+    public bool CanClose() => this.Parent.Map.Doors.GetActorsIntersecting(this).Count == 0;
+
+    public bool IsOpen
+        => BlockDoor.GetState(this.Map, this.Parent.OriginGlobal).open;
 }

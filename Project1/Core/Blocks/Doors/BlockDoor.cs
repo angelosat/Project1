@@ -61,7 +61,11 @@ public sealed class BlockDoor : Block
     {
         return ((data & MaskOpen) == MaskOpen, (data & MaskLocked) == MaskLocked);
     }
-
+    public static (bool open, bool locked) GetState(MapBase map, IntVec3 cell)
+    {
+        var data = map.GetBlockData(cell);
+        return ((data & MaskOpen) == MaskOpen, (data & MaskLocked) == MaskLocked);
+    }
     public static void Read(byte data, out bool locked, out bool open/*, out int part*/)
     {
         locked = IsLocked(data);

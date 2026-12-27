@@ -82,6 +82,7 @@ public sealed class StaticMap : MapBase, ITooltippable
         //this.Stockpiles = new(this);
         this.Hauling = new(this);
         this.EntityTracker = new(this);
+        this.Doors = new(this);
         //this.Conversations = new(this);
         this.UndiscoveredAreaManager = new UndiscoveredAreaManager(this);
         this.ParticleManager = new Graphics.Particles.ParticleManager(this);
@@ -89,7 +90,8 @@ public sealed class StaticMap : MapBase, ITooltippable
         this.Comps.AddRange(
             //this.Stockpiles,
             this.Hauling,
-            this.EntityTracker
+            this.EntityTracker,
+            this.Doors
             );
 
         //this.Comps.AddRange(this.Conversations);

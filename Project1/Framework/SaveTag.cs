@@ -661,8 +661,19 @@ namespace Project1.Framework
         }
 
         internal List<SaveTag> GetList(string v) => this[v].Value as List<SaveTag>;
+        internal bool TryGetList(string v, out List<SaveTag> list)
+        {
+            list = this[v].Value as List<SaveTag>;
+            return list is not null;
+        }
         internal List<SaveTag> GetList() => this.Value as List<SaveTag>;
         internal Dictionary<string, SaveTag> GetCompound(string v) => this[v].Value as Dictionary<string, SaveTag>;
+        internal bool TryGetCompound(string v, out Dictionary<string, SaveTag> dic)
+        {
+            dic = this[v].Value as Dictionary<string, SaveTag>;
+            return dic is not null;
+        }
+
         internal int GetInt(string v) => (int)this[v].Value;
         internal int GetInt() => (int)this.Value;
         internal bool GetBool(string v) => (bool)this[v].Value;

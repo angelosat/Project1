@@ -21,4 +21,9 @@
         SaveTag Save(string name = "");
         static abstract public T Create(SaveTag tag);
     }
+    public interface ISaveableFinal
+    {
+        void Save(SaveTag tag);
+        void Load(SaveTag tag);
+    }
 }

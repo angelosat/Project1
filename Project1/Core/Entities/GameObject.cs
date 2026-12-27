@@ -326,6 +326,29 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
         return data;
     }
 
+    void SaveChildren(SaveTag tag)
+    {
+        var slotsTag = new SaveTag(SaveTag.Types.Compound, "Children");
+        //var slotsTag = new SaveTag(SaveTag.Types.List, "Children", SaveTag.Types.Compound);
+        var occupiedSlots = this.GetChildren().Where(slot => slot.HasValue);
+        foreach (var slot in occupiedSlots)
+            slotsTag.Save(slot.ID.ToString(), slot);
+        tag.Add(slotsTag);
+    }
+    void LoadChildren(SaveTag tag)
+    {
+        //if (!tag.TryGetList("Children", out var slotsTagList))
+        //    return;
+        if (!tag.TryGetCompound("Children", out var slotsDic))
+            return;
+        foreach (var (indexString, slotTag) in slotsDic)
+        {
+            var index = int.Parse(indexString);
+            var slot = this.GetSlot(index);
+            slot.Load(slotTag);
+        }
+    }
+
     internal void SetOwner(GameObject actor) => this.SetOwner(actor != null ? actor.RefId : -1);
 
     internal void SetOwner(int actorID) => this.TryGetComponent<OwnershipComponent>(c => c.SetOwner(this, actorID));
@@ -402,7 +425,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
         return true;
     }
-    public GameObject Clone(int amount = -1)
+    public Entity Clone(int amount = -1)
     {
         //var obj = this.Def.Create(this.Profile);
         var obj = this.Def.Create(this.BodyDef, this.Profile);
@@ -713,7 +736,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
     public Memory ToMemory(GameObject actor) => new(this, 100, 100, 1, actor);
 
-    public GameObjectSlot ToSlotLink(int amount = 1) => new() { Link = this };
+    //public GameObjectSlot ToSlotLink(int amount = 1) => new() { Link = (Entity)this };
 
     public override string ToString()
         => $"{this.Net?.ToString()} [{this.RefId}] {this.Name}";

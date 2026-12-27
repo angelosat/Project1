@@ -6,21 +6,16 @@ using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
-using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
-#nullable enable
 
 namespace Project1.Core.Systems.Gear;
 
 [EnsureStaticCtorCall]
 public sealed class GearComp : EntityComp
 {
-    Actor Actor => field ??= (Actor)this.Owner;
-
     public override EntityCompDef CompDef => EntityCompDefOf.Gear;
 
     GearContainer Gear;
@@ -72,27 +67,27 @@ public sealed class GearComp : EntityComp
         return text.TrimEnd('\n');
     }
 
-    public override void Write(IDataWriter writer)
-    {
-        this.Equipment.Write(writer);
-    }
+    //public override void Write(IDataWriter writer)
+    //{
+    //    this.Equipment.Write(writer);
+    //}
 
-    public override void Read(IDataReader reader)
-    {
-        this.Equipment.Read(reader);
-    }
+    //public override void Read(IDataReader reader)
+    //{
+    //    this.Equipment.Read(reader);
+    //}
 
-    internal override List<SaveTag> Save()
-    {
-        var save = new List<SaveTag>();
-        save.Add(new SaveTag(SaveTag.Types.Compound, "Equipment", this.Equipment.Save()));
-        return save;
-    }
+    //internal override List<SaveTag> Save()
+    //{
+    //    var save = new List<SaveTag>();
+    //    save.Add(new SaveTag(SaveTag.Types.Compound, "Equipment", this.Equipment.Save()));
+    //    return save;
+    //}
 
-    internal override void LoadExtra(SaveTag compTag)
-    {
-        compTag.TryGetTag("Equipment", tag => this.Equipment.Load(tag));
-    }
+    //internal override void LoadExtra(SaveTag compTag)
+    //{
+    //    compTag.TryGetTag("Equipment", tag => this.Equipment.Load(tag));
+    //}
 
     public Entity? GetGear(GearSlotDef slot) 
         => this.Gear.GetSlotContent(slot);
@@ -129,7 +124,9 @@ public sealed class GearComp : EntityComp
         var slot = this.GetSlot(slotType);
 
         // the slot implictly removes the new item from the inventory or despawns it from the map and outputs the previous item that occupied the slot
-        slot.Assign(item, out var previousItem);
+        //slot.Assign(item, out var previousItem);
+        var previousItem = slot.Object;
+        InventorySystem.SlotAssign(slot, item);
 
         // the previousItem is currently detached from a parent but still exists, so we have to explicitly insert it in the inventory
         if(previousItem is not null)

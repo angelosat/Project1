@@ -20,7 +20,7 @@ public static class ItemRoleSystem
         Registry.Register<InventoryItemAddedNewEvent>(OnInventoryItemAdded);
         Registry.Register<EntityDisposedNewEvent>(OnEntityDisposed);
         //Registry.Register<ActorCarriedItemEvent>(OnActorCarriedItem);
-        Registry.Register<SlotUpdatedEvent>(OnSlotUpdated);
+        Registry.Register<SlotUpdatedNewEvent>(OnSlotUpdated);
         Registry.WorldEventHooksServer.Register<EntityRegisteredNewEvent>(OnEntityRegistered);
         Registry.WorldEventHooksServer.Register<EntitySpawnedNewEvent>(OnEntitySpawned);
         Registry.WorldEventHooksServer.Register<WorldLoadedEvent>(OnWorldLoaded);
@@ -53,8 +53,10 @@ public static class ItemRoleSystem
         }
     }
 
-    private static void OnSlotUpdated(SlotUpdatedEvent e)
+    private static void OnSlotUpdated(SlotUpdatedNewEvent e)
     {
+        //var owner = e.World.Resolve(e.Owner);
+        //var slot = owner.GetSlot(e.SlotIndex);
         var slot = e.Slot;
 
         if (slot.Owner is not Actor actor)

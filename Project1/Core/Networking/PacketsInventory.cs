@@ -25,7 +25,7 @@ internal static class PacketsInventory
         _pPlayerForcedDropInventoryItem = Registry.PacketHandlers.Register(OnReceivePlayerForcedDropInventoryItem);
 
         Registry.WorldEventHooksServer.Register<InventoryUpdatedEvent>(SendInventoryUpdated);
-        Registry.WorldEventHooksServer.Register<SlotUpdatedEvent>(SendSlotUpdated);
+        //Registry.WorldEventHooksServer.Register<SlotUpdatingEvent>(SendSlotUpdated);
 
         Registry.PlayerInputEventHooks.Register<PlayerForcedDropInventoryItemEvent>(HandlePlayerForcedDropInventoryItem);
 
@@ -138,7 +138,7 @@ internal static class PacketsInventory
             .Write(count);
     }
 
-    private static void SendSlotUpdated(SlotUpdatedEvent e)
+    private static void SendSlotUpdated(SlotUpdatingEvent e)
     {
         e.Write(Server.Instance.BeginPacket(_pSlot));
     }
@@ -146,12 +146,12 @@ internal static class PacketsInventory
     {
         var client = endpoint as Client;
         var r = packet.PacketReader;
-        var e = SlotUpdatedEvent.Create(r);
-        var entity = client.World.Resolve(e.Owner);
+        var e = SlotUpdatingEvent.Create(r);
+        var entity = client.World.Resolve(e.OwnerId);
         if (entity is null)
             return; // probably received an immediate dispose/despawn entity prior to handling this
         var slot = entity.GetSlot(e.SlotIndex);
-        slot.Assign(e.Content);
+        slot.Assign(e.NewContentId);
     }
 
     

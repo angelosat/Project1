@@ -3,6 +3,7 @@ using Project1.Core.Entities;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Inventory;
 using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Serialization;
@@ -96,7 +97,11 @@ internal static class EntitySystem
     }
 
     internal static void Despawn(Entity entity)
-        => entity.World.Events.Post(new EntityDespawnNewEvent((StaticWorld)entity.World, entity.RefId));
+    {
+        if (entity.Net.IsClient)
+            return;
+        entity.World.Events.Post(new EntityDespawnNewEvent((StaticWorld)entity.World, entity.RefId));
+    }
 
     internal static void DespawnDebug(Entity entity)
         => entity.World.Events.Post(new EntityDespawnNewDebugEvent((StaticWorld)entity.World, entity.RefId));
@@ -107,8 +112,11 @@ internal static class EntitySystem
         entity.ContainerNew = null;
         entity.Container?.RemoveInternal(entity);
         entity.Container = null;
-        entity.Slot?.Assign(null, out var _);
-        entity.Slot = null;
+        entity.Slot?.Assign(EntityRefId.Null);
+        //if (entity.Slot is not null)
+        //    InventorySystem.SlotAssign(entity.Slot, null);
+
+        //entity.Slot = null;
         entity.Transform.Anchor = null;
         if (entity.Map is not null)
             Despawn(entity);

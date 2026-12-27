@@ -6,6 +6,7 @@ using Project1.Core.Networking.Simulation;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Entities;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.UI;
 using Project1.Framework;
 using Project1.Framework.Events;
@@ -644,7 +645,8 @@ public class Server : NetEndpoint
         switch (target.Type)
         {
             case TargetType.Slot:
-                target.Slot.Assign(entity);
+                //target.Slot.Assign(entity);
+                InventorySystem.SlotAssign(target.Slot, entity);
                 break;
 
             case TargetType.Cell:

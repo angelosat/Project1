@@ -16,7 +16,8 @@ using System.Linq;
 
 namespace Project1.Core.Systems.Inventory;
 
-public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializableNew<ContainerList>, ISaveable
+public sealed class ContainerList 
+    : Inspectable, IEnumerable<Entity>, ISerializableNew<ContainerList>, ISaveableFinal//, ISaveableNewNew<ContainerList>
 {
     TableObservable<Entity> _gui;
 
@@ -172,22 +173,20 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
     }
     #endregion
     #region ISaveable implementations
-    public SaveTag Save(string name = "")
+    public void Save(SaveTag tag)
     {
-        var save = new SaveTag(SaveTag.Types.Compound, name);
-        save.Save("Contents", this.Contents.Select(e => e.RefId).ToList());
-        return save;
+        tag.Save("Contents", this.Contents.Select(e => e.RefId).ToList());
     }
-    public ISaveable Load(SaveTag tag)
+    public void Load(SaveTag tag)
     {
         if (tag.TryLoadListInt("Contents", out var list))
             foreach (var id in list)
                 this.ContentsIds.Add(id);
-
-        return this;
     }
+    //    return this;
+    //}
     #endregion
-    #region ISerializableNew implementations
+        #region ISerializableNew implementations
     public void Write(IDataWriter w)
     {
         w.Write(this.Contents.Count);
@@ -220,6 +219,15 @@ public sealed class ContainerList : Inspectable, IEnumerable<Entity>, ISerializa
             entity.Parent = this.Parent;
         }
         this.ContentsIds.Clear();
+    }
+
+    public static ContainerList Create(SaveTag tag)
+    {
+        var container = new ContainerList();
+        if (tag.TryLoadListInt("Contents", out var list))
+            foreach (var id in list)
+                container.ContentsIds.Add(id);
+        return container;
     }
     #endregion
 }

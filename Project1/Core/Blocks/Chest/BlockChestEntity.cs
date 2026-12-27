@@ -35,22 +35,22 @@ namespace Project1.Core
                     LootSystem.PopLoot([(Entity)slot.Object], map, global, Vector3.Zero);
                 }
             }
-            protected override void AddSaveData(SaveTag tag)
-            {
-                tag.Add(new SaveTag(SaveTag.Types.Compound, "Container", this.Container.Save()));
-            }
-            protected override void LoadExtra(SaveTag tag)
-            {
-                tag.TryGetTag("Container", t => this.Container.Load(t));
-            }
-            protected override void WriteExtra(IDataWriter io)
-            {
-                this.Container.Write(io);
-            }
-            protected override void ReadExtra(IDataReader io)
-            {
-                this.Container.Read(io);
-            }
+            //protected override void AddSaveData(SaveTag tag)
+            //{
+            //    tag.Add(new SaveTag(SaveTag.Types.Compound, "Container", this.Container.Save()));
+            //}
+            //protected override void LoadExtra(SaveTag tag)
+            //{
+            //    tag.TryGetTag("Container", t => this.Container.Load(t));
+            //}
+            //protected override void WriteExtra(IDataWriter io)
+            //{
+            //    this.Container.Write(io);
+            //}
+            //protected override void ReadExtra(IDataReader io)
+            //{
+            //    this.Container.Read(io);
+            //}
         }
     }
 }

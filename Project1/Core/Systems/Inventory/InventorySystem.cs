@@ -22,12 +22,23 @@ internal static class InventorySystem
         //Registry.WorldRegister<ActorCarriedItemEvent>(OnActorCarryingItem);
         Registry.WorldRegister<InventoryAddItemEvent>(OnInventoryAddItem);
         Registry.WorldRegister<InventoryRemoveItemEvent>(OnInventoryRemoveItem);
+        Registry.Register<SlotUpdatingEvent>(OnSlotUpdatingEvent);
     }
 
-    //private static void OnActorCarryingItem(ActorCarriedItemEvent @event)
-    //{
-    //    throw new NotImplementedException();
-    //}
+    private static void OnSlotUpdatingEvent(SlotUpdatingEvent e)
+    {
+        var world = e.World;
+        var owner = world.Resolve(e.OwnerId);
+        var slot = owner.GetSlot(e.SlotIndex);
+        var oldContent = slot.Object;
+        var newContent = world.Resolve(e.NewContentId);
+        slot.Assign(e.NewContentId);
+        if (oldContent != newContent)
+            world.Events.Post(new SlotUpdatedNewEvent(slot, newContent, oldContent));
+    }
+
+    internal static void SlotAssign(GameObjectSlot slot, Entity item)
+        => item.World.Events.Post(new SlotUpdatingEvent((StaticWorld)item.World, slot.Owner.RefId, slot.ID, item.RefId));
 
     private static void OnInventoryAddItem(InventoryAddItemEvent e)
     {
@@ -98,7 +109,8 @@ internal static class InventorySystem
         // if currently hauling something else, it must be made sure that it's of the same type so we can increase its stacksize. otherwise there has been a bug earlier
         if (actor.Inventory.HaulSlot.Object is not GameObject existing)
         {
-            actor.Inventory.HaulSlot.Assign(finalItem, out var _);
+            //actor.Inventory.HaulSlot.Assign(finalItem, out var _);
+            SlotAssign(actor.Inventory.HaulSlot, finalItem);
             //actor.Map.Events.Post(new ActorHaulingNewItemEvent(actor, target));
             //actor.World.Events.Post(new ActorCarriedItemEvent((StaticWorld)actor.World, actor.RefId, target.RefId));
             return;

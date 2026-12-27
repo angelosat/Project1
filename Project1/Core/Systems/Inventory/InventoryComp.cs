@@ -148,7 +148,8 @@ public sealed class InventoryComp : EntityComp
         // if currently hauling something else, it must be made sure that it's of the same type so we can increase its stacksize. otherwise there has been a bug earlier
         if (actor.Inventory.HaulSlot.Object is not GameObject existing)
         {
-            actor.Inventory.HaulSlot.Assign(finalItem, out var _);
+            //actor.Inventory.HaulSlot.Assign(finalItem, out var _);
+            InventorySystem.SlotAssign(actor.Inventory.HaulSlot, finalItem);
             actor.Map.Events.Post(new ActorHaulingNewItemEvent(actor, target));
             return;
         }
@@ -320,7 +321,8 @@ public sealed class InventoryComp : EntityComp
 
         this.Throw(Vector3.Zero, true); //or store carried object in backpack? (if available)
 
-        this.HaulSlot.Assign(obj);
+        //this.HaulSlot.Assign(obj);
+        InventorySystem.SlotAssign(this.HaulSlot, obj);
         return true;
     }
 
@@ -382,32 +384,33 @@ public sealed class InventoryComp : EntityComp
         this.Contents.ResolveItems(this.World);
         this.HaulSlot.Resolve(this.World);
     }
+    //internal override List<SaveTag> Save()
+    //{
 
-    internal override List<SaveTag> Save()
+    //    var data = new List<SaveTag>();
+    //    data.Add(this.Contents.Save("Contents"));
+    //    var isHauling = this.HaulSlot.Object != null;
+    //    data.Add(new SaveTag(SaveTag.Types.Bool, "IsHauling", isHauling));
+    //    //if (isHauling)
+    //    //    data.Add(new SaveTag(SaveTag.Types.Compound, "Hauling", this.HaulSlot.Save()));
+    //    if (isHauling)
+    //        //((int)this.HaulSlot.Object.RefId).Save()
+    //        data.Add(new SaveTag(SaveTag.Types.Int, "Hauling", (int)this.HaulSlot.Object.RefId));
+    //    return data;
+    //}
+    internal override void SaveExtra(SaveTag tag)
     {
-        var data = new List<SaveTag>();
-        data.Add(this.Contents.Save("Contents"));
         var isHauling = this.HaulSlot.Object != null;
-        data.Add(new SaveTag(SaveTag.Types.Bool, "IsHauling", isHauling));
-        //if (isHauling)
-        //    data.Add(new SaveTag(SaveTag.Types.Compound, "Hauling", this.HaulSlot.Save()));
         if (isHauling)
-            //((int)this.HaulSlot.Object.RefId).Save()
-            data.Add(new SaveTag(SaveTag.Types.Int, "Hauling", (int)this.HaulSlot.Object.RefId));
-        return data;
+            tag.Save("Hauling", (int)this.HaulSlot.Object.RefId);
+        tag.Save("Contents", this.Contents);
     }
     internal override void LoadExtra(SaveTag data)
     {
-        var container = new Container(16);
-        if (!data.TryGetTag("Contents", t => this.Contents.Load(t)))
-        {
-            var tmpslots = new Container(16);
-            data.TryGetTag("Inventory", tag => tmpslots.Load(tag));
-
-            /// temp
-            foreach (var i in tmpslots.Slots.Where(s => s.HasValue).Select(s => s.Object as Entity))
-                this.Contents.Add(i);
-        }
+        // HACK commented out because of migration
+        //if (data.TryLoad<ContainerList>("Contents", out var contents))
+        //    this.Contents = contents;
+        data.TryLoad("Contents", this.Contents);
         if (data.TryGetTagValueOrDefault("IsHauling", out bool isHauling) && isHauling)
             //data.TryGetTag("Hauling", tag => this.HaulSlot.Load(tag));
             data.TryGetTagValue<int>("Hauling", hauledId => this.HaulSlot.PendingRefId = hauledId);

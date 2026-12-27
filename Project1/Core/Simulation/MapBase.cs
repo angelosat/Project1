@@ -108,7 +108,7 @@ public abstract class MapBase : Inspectable
 
     protected int[] _randomOrderedChunkIndices;
     //public ConversationSystem Conversations;
-    internal DoorManagerNew Doors;
+    internal DoorManager Doors;
     protected EntityTrackerPerCell EntityTracker;
     protected LightingEngineBucket LightingEngineBucket;
     protected Queue<IntVec3> RandomBlockUpdateQueue = new();

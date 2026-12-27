@@ -15,13 +15,10 @@ sealed class Planner_Hauling : Planner
         var map = actor.Map;
         var town = map.Town;
         var stockpiles = map.Hauling.AllTargets.OrderByDescending(i => i.Priority);//  map.Town.ZoneManager.GetZones<Stockpile>().OrderByDescending(i => i.Priority);
-        var mapItems = map.Haulables
+        var mapItems = map.Haulables.Union(map.Hauling.InventoryItems)
             .Where(actor.CanReachAndReserve)
-            .Where(i => 
-                i.OwnerId == EntityRefId.Null && 
-                !town.IsClaimedBySystem(i))
+            .Where(i => !i.IsOwned && !town.IsClaimedBySystem(i))
             .SortByReachableRegionDistance(actor)
-            .Union(map.Hauling.InventoryItems)
             .ToList();
 
         // if actor is currently carrying something and doesn't own it
@@ -88,8 +85,6 @@ sealed class Planner_Hauling : Planner
         // iterate map items
         foreach (var item in mapItems)
         {
-            if (item.HasOwner)
-                continue;
             var currentStockpile = stockpiles.FirstOrDefault(s => s.Contains(item));
             // iterate map stockpiles sorted by priority
             foreach (var stockpile in stockpiles)

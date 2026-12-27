@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Systems.ItemRoles;
+using Project1.Core.Systems.Ownership;
 using Project1.Core.Towns.Services.Shops;
 
 namespace Project1.Core.AI.Thought;
@@ -20,7 +21,7 @@ internal sealed class ThoughtProcess_ItemEvaluatorTownMember : ThoughtProcess
         {
             if (item.Map is null) // item has despawned since being enqueued for evaluation
                 return;
-            if (item.OwnerId != EntityRefId.Null)
+            if (item.IsOwned)
                 return;
             if (item.IsForSale)
                 return;

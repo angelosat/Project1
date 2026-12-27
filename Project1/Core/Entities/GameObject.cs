@@ -862,13 +862,8 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     }
     public override string LabelReadable => this.Name;
 
-
     internal EntityRefId OwnerId { get; set; } = EntityRefId.Null;
 
-    public bool HasOwner => this.OwnerId != EntityRefId.Null;
-
-    public void SetOwnerNew(Entity actor)
-        => this.SetOwnerNew(actor.RefId);
 
     internal void SetOwnerNew(EntityRefId actorId)
     {

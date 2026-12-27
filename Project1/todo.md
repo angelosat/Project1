@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- nameplate retained when disposing during pause, crashes when unpaused
 - stuck inside door
 - evaluate whether the item in the haul slot should be stored in the inventory
 - migrate reservationmanager to system

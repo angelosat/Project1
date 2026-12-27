@@ -63,7 +63,7 @@ public static class ItemRoleSystem
         if (slot.Object is not Entity item)
             return;
 
-        if (item.OwnerId == actor.RefId)
+        if (actor.Owns(item))
             return;
 
         if (!actor.AI.State.ItemPreferences.Keep(item))

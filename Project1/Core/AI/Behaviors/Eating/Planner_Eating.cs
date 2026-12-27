@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Needs;
+using Project1.Core.Systems.Ownership;
 
 namespace Project1.Core.AI.Behaviors.Eating;
 
@@ -14,7 +15,7 @@ class Planner_Eating : Planner
         // if food in hands, eat it
         if (actor.Hauled is not Entity carried)
             return null;
-        if (carried.OwnerId != actor.RefId)
+        if (!actor.Owns(carried))
             return null;
         //// if carrying non-consumable, exit
         //if (!carried.TryGetComponent<ConsumableComponent>(out var comp))

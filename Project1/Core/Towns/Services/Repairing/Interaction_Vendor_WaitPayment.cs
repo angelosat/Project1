@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Interactions;
+using Project1.Core.Systems.Ownership;
 using System;
 
 namespace Project1.Core.Towns.Services.Repairing;
@@ -16,7 +17,7 @@ sealed class Interaction_Vendor_WaitPayment : InteractionWorker<InteractionConte
         var money = i.Actor.World.Resolve(typed.Request.Money);
         if (money is null)
             return false;
-        if (money.HasOwner)
+        if (money.IsOwned)
             throw new InvalidOperationException("money entity shouldn't have ended up on the counter without its owner set to null");
         //return false;
         if (!money.IsSpawned)

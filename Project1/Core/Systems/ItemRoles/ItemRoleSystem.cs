@@ -66,7 +66,7 @@ public static class ItemRoleSystem
         if (actor.Owns(item))
             return;
 
-        if (!actor.AI.State.ItemPreferences.Keep(item))
+        if (!actor.AI.State.ItemPreferences.MatchesWishlist(item))
             return;
 
         OwnershipSystem.Claim(actor, item);
@@ -100,7 +100,7 @@ public static class ItemRoleSystem
         if (item.RefId != e.ItemId)
             throw new InvalidOperationException();
         var manager = actor.AI.State.ItemPreferences;
-        if(manager.Keep(item))
+        if(manager.MatchesWishlist(item))
             OwnershipSystem.Claim(actor, item);
     }
 

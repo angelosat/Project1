@@ -38,7 +38,7 @@ sealed class Planner_Inventory : Planner
         if (actor.Hauled is Entity carried)
         {
             //if (manager.IsUseful(carried))
-            if (manager.Keep(carried))
+            if (manager.MatchesWishlist(carried))
             {
                 return new Plan(PlanDefOf.StoreInInventory) { Continuation = PlanContinuationPolicy.Yield };
             }

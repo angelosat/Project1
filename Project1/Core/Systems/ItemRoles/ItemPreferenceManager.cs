@@ -234,7 +234,7 @@ public sealed class ItemPreferenceManager : EventOwner, ISaveable, ISerializable
         => this.WishlistByItem.ContainsKey(item.RefId);
     internal bool IsIgnored(Entity item)
         => this.TempIgnore.ContainsKey(item.RefId);
-    internal bool Keep(Entity item)
+    internal bool MatchesWishlist(Entity item)
         => this.WishlistByItem.ContainsKey(item.RefId) || this.PrefsByItem.ContainsKey(item.RefId);
     internal void RemoveFromWishlist(EntityRefId itemId)
     {

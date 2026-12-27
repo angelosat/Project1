@@ -67,7 +67,8 @@ sealed class BehaviorResolveDoors : Behavior
         //}
         if (TryUnstuck(parent))
             return BehaviorState.Fail;
-        return HandleByCorners(parent);
+        //return HandleByCorners(parent);
+        return HandleByBounds(parent);
     }
 
     protected override void AddSaveData(SaveTag tag)
@@ -91,6 +92,32 @@ sealed class BehaviorResolveDoors : Behavior
             }
         }
         return false;
+    }
+    private BehaviorState HandleByBounds(Actor parent)
+    {
+        var actorBox = parent.Physics.NextAABB;
+        var map = parent.Map;
+
+        var relevantDoors = map.Doors.GetDoorsIntersecting(actorBox);
+        var traversingDoors = map.Doors.DoorsOccupiedBy(parent);
+
+        foreach (var door in relevantDoors)
+        {
+            if (traversingDoors.Contains(door))
+                continue;
+
+            map.Doors.Traversing(parent, door);
+
+            if (!door.IsOpen)
+                InteractionSystem.Perform(
+                    parent,
+                    InteractionDefOf.ToggleDoor,
+                    new InteractionTarget(map, door.Parent.OriginGlobal));
+
+            return BehaviorState.Fail;
+        }
+
+        return BehaviorState.Fail;
     }
     private BehaviorState HandleByCorners(Actor parent)
     {

@@ -169,11 +169,12 @@ class GuiNewGame : GroupBox
 
     private static void OnMapGenerated(Actor[] actors, StaticWorld world, StaticMap map)
     {
-        world.AddMap(map);
+        //world.AddMap(map);
         string localHost = "127.0.0.1";
         UIConnecting.Create(localHost);
         Server.Start();
         Server.Instance.SetWorld(world);
+        world.AddMap(map);
 
         foreach (var actor in actors)
             EntitySystem.Register(actor, world);

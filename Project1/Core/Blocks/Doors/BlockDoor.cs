@@ -189,6 +189,9 @@ public sealed class BlockDoor : Block
     {
         var children = BlockDefOf.Door.Block.GetChildren(map, global).ToArray();
 
+        if (children.Any(c => map.GetEntitiesAt(c).Count > 0))
+            return;
+
         foreach (var g in children)
         {
             if (map.GetBlockDef(g) != BlockDefOf.Door)

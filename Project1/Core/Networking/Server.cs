@@ -702,6 +702,8 @@ public class Server : NetEndpoint
         map.ResolveReferences();
         Random = new RandomThreaded(map.Random);
         map.Validate();
+        map.World.Events.Post(new MapAttachedToWorldEvent(map));
+
     }
     internal void UnloadMap(MapId mapid)
     {

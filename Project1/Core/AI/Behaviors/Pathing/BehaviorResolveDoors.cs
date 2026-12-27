@@ -4,6 +4,7 @@ using Project1.Core.Blocks.Doors;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Interactions;
+using Project1.Core.Systems.Doors;
 using Project1.Core.Systems.Interactions;
 using Project1.Framework;
 using Project1.Framework.Serialization;
@@ -13,7 +14,7 @@ using System.Linq;
 
 namespace Project1.Core.AI.Behaviors.Pathing;
 
-class BehaviorResolveDoors : Behavior
+sealed class BehaviorResolveDoors : Behavior
 {
     readonly Dictionary<IntVec3, BlockDoorComp> CellsToComps = [];
     readonly HashSet<IntVec3> OpenedDoors = [];
@@ -25,9 +26,21 @@ class BehaviorResolveDoors : Behavior
     public override BehaviorState Tick(Actor parent, AIState state)
     {
         var actorBox = parent.Physics.NextAABB;
+        //var map = parent.Map;
+        //if (parent.Cell != parent.LastCell && map.GetBlockDef(parent.LastCell) == BlockDefOf.Door)
+        //{
+        //    var door = parent.LastCell;
+        //    var comp = map.GetBlockEntity(door).GetComp<BlockDoorComp>();
+        //    this.OpenedDoors.Remove(door);
+        //    this.CellsToComps.Remove(door);
+        //    comp.OnActorExited(parent);
+        //    if (comp.CanClose())
+        //        InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door));
+        //}
         foreach (var door in this.OpenedDoors.ToArray())
         {
-            var doorBox = this.CellsToComps[door].AABB;
+            //var doorBox = this.CellsToComps[door].AABB;
+            var doorBox = DoorSystem.GetBBox(parent.Map, door);
             if (!actorBox.Intersects(doorBox))
             {
                 this.OpenedDoors.Remove(door);
@@ -75,7 +88,10 @@ class BehaviorResolveDoors : Behavior
             var block = dChunk.GetBlockDef(dIndex);
             if (block != BlockDefOf.Door)
                 continue;
-            if (this.OpenedDoors.Contains(door))
+            // TODO if the door was for any reason closed by someone else while the actor is in the cell it occypies,
+            // the actor will get stuck and he won't attempt to reopen the door because it is still in openeddoors
+            // and will get skipped
+            if (this.OpenedDoors.Contains(door)) 
                 continue;
             var blockData = dChunk.GetBlockData(dIndex);
             var (open, locked) = BlockDoor.GetState(blockData);

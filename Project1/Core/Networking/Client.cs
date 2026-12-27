@@ -871,6 +871,7 @@ public sealed class Client : NetEndpoint
         this.World.AddMap(map);
         Registry.MapEventHooksClient.HookTo(map.Events);
         map.Validate();
+        map.World.Events.Post(new MapAttachedToWorldEvent(map));
     }
     internal void UnloadMap(MapId mapid)
     {

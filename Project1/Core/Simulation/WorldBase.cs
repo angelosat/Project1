@@ -220,3 +220,5 @@ public abstract class WorldBase : Inspectable, IEntityProvider
     internal T GetComp<T>() where T : WorldComp =>
         (T)this.Comps.First(c => c is T);
 }
+
+internal record struct MapAttachedToWorldEvent(MapBase Map) : IEventPayload;

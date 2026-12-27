@@ -245,9 +245,9 @@ public class Entity : GameObject
         var lastCell = this.Global.ToCell();
         var nextCell = nextGlobal.ToCell();
         this.Global = nextGlobal;
-        if (LastCell != nextCell)
+        if (this.LastCell != nextCell)
         {
-            this.Map.EntityChangedCell(this, LastCell, nextCell);
+            this.Map.EntityChangedCell(this, this.LastCell, nextCell);
         }
         if (nextChunk != lastChunk)
         {

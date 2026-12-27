@@ -1,5 +1,7 @@
 # todo 2026
 ## urgent
+- stuck inside door
+- evaluate whether the item in the haul slot should be stored in the inventory
 - migrate reservationmanager to system
 - optimize save/load
 - create interactionsystem and make all interactions finish through it so it does the client guard there

@@ -358,15 +358,6 @@ public sealed class Actor : Entity
                 yield return (taskDef, planner);
     }
 
-    internal bool OwnsOrCanClaim(Entity item)
-    {
-        return this.GetPossesions().Contains(item) || (!this.Map?.Town.GetMembers().Any(a => a.Owns(item)) ?? false);
-    }
-    internal bool Owns(Entity item)
-    {
-        return this.GetPossesions().Contains(item);
-    }
-
     internal GearSlotDef[] GetGearTypes()
     {
         var profile = this.Profile as ActorDnaDef;
@@ -382,13 +373,6 @@ public sealed class Actor : Entity
         return ButtonNew.CreateBig(onLeftClick, width, this.RenderIcon(), () => this.Name, bottomText);
     }
    
-    //internal override void OnSpawn(MapBase map)
-    //{
-    //    base.OnSpawn(map);
-    //    if (this.GetVisitorProperties() is WorldInhabitantView props)
-    //        props.OffsiteArea = null;
-    //}
-
     public bool TryChoosePosition(IEnumerable<IntVec3> positions, out IntVec3 foundPosition)
     {
         var validPosition = false;

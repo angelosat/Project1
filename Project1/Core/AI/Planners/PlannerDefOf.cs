@@ -18,7 +18,7 @@ namespace Project1.Core.AI.Planners
 {
     static class PlannerDefOf
     {
-        static public readonly PlannerDef Eating = new("Eating", typeof(PlannerEating));
+        static public readonly PlannerDef Eating = new("Eating", typeof(Planner_Eating));
         static public readonly PlannerDef Hauling = new("Hauling", typeof(Planner_Hauling));
         static public readonly PlannerDef Crafting = new("Crafting", typeof(Planner_Crafting));
         static public readonly PlannerDef Building = new("Building", typeof(Planner_Construction));

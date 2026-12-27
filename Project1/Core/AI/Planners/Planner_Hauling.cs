@@ -1,7 +1,7 @@
 ﻿using Project1.Core.AI.Behaviors;
 using Project1.Core.AI.Behaviors.Pathing;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Towns.Stockpiles;
+using Project1.Core.Systems.Ownership;
 using System;
 using System.Linq;
 
@@ -9,7 +9,7 @@ namespace Project1.Core.AI.Planners;
 
 sealed class Planner_Hauling : Planner
 {
-    protected override Plan TryPlan(Actor actor)
+    protected override Plan? TryPlan(Actor actor)
     {
         var carried = actor.Hauled;
         var map = actor.Map;
@@ -24,9 +24,11 @@ sealed class Planner_Hauling : Planner
             .Union(map.Hauling.InventoryItems)
             .ToList();
 
-        // if actor is currently carrying something
+        // if actor is currently carrying something and doesn't own it
         if (carried is not null)
         {
+            if (actor.Owns(carried))
+                return null;
             // if stack = stackmax
             if (carried.IsStackFull)
             {
@@ -86,6 +88,8 @@ sealed class Planner_Hauling : Planner
         // iterate map items
         foreach (var item in mapItems)
         {
+            if (item.HasOwner)
+                continue;
             var currentStockpile = stockpiles.FirstOrDefault(s => s.Contains(item));
             // iterate map stockpiles sorted by priority
             foreach (var stockpile in stockpiles)

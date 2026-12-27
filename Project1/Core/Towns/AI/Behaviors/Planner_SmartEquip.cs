@@ -45,6 +45,7 @@ internal sealed class Planner_SmartEquip : Planner
             }
             return new Plan(PlanDefOf.RetrieveFromInventory, best.item) { Continuation = PlanContinuationPolicy.Yield };
         }
+        // evaluate whether the item in the haul slot should be stored in the inventory
         return null;
     }
 }

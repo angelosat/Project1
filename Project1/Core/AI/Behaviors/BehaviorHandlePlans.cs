@@ -136,20 +136,20 @@ sealed class BehaviorHandlePlans : Behavior
             this.CleanUp(parent);
             this.TryForcePlan(parent, task, state);
         }
-        else if (!state.Behavior?.Plan.IsUrgent ?? true)
-        {
-            if (parent.CurrentInteraction is not Interaction i || i.State == Interaction.States.Running)
-                foreach (var planner in Planner.UrgentPlanners)
-                {
-                    var task = planner.Worker.FindPlanNew(parent);
-                    if (task is null)
-                        continue;
-                    this.Actor.CurrentPlan?.Cancel();
-                    task.IsUrgent = true;
-                    state.TryAssign(task, planner);
-                    break;
-                }
-        }
+        //else if (!state.Behavior?.Plan.IsUrgent ?? true)
+        //{
+        //    if (parent.CurrentInteraction is not Interaction i || i.State == Interaction.States.Running)
+        //        foreach (var planner in Planner.UrgentPlanners)
+        //        {
+        //            var task = planner.Worker.FindPlanNew(parent);
+        //            if (task is null)
+        //                continue;
+        //            this.Actor.CurrentPlan?.Cancel();
+        //            task.IsUrgent = true;
+        //            state.TryAssign(task, planner);
+        //            break;
+        //        }
+        //}
      
         if (state.Behavior is not null)
         {
@@ -167,6 +167,7 @@ sealed class BehaviorHandlePlans : Behavior
             switch (result)
             {
                 case BehaviorState.Running:
+                    this.TryAssignUrgentPlan(parent, state);
                     return BehaviorState.Success;
 
                 case BehaviorState.Fail:
@@ -227,8 +228,9 @@ sealed class BehaviorHandlePlans : Behavior
         {
            
             if (parent.CurrentInteraction is not null) 
-                return BehaviorState.Running; 
-
+                return BehaviorState.Running;
+            if (this.TryAssignUrgentPlan(parent, state))
+                return BehaviorState.Success;
             var stamina = parent.GetResource(ResourceDefOf.Stamina);
             var staminaTaskThreshold = 20;
             var tired = stamina.Value <= staminaTaskThreshold;
@@ -286,4 +288,33 @@ sealed class BehaviorHandlePlans : Behavior
     {
         w.Write(this.Timer);
     }
+
+    private bool TryAssignUrgentPlan(Actor parent, AIState state)
+{
+    if (state.Behavior?.Plan.IsUrgent == true)
+        return false;
+
+    if (parent.CurrentInteraction is Interaction i &&
+        i.State != Interaction.States.Running)
+        return false;
+
+    foreach (var planner in Planner.UrgentPlanners)
+    {
+        var task = planner.Worker.FindPlanNew(parent);
+        if (task is null)
+            continue;
+
+        var currentPlan = state.Behavior?.Plan;
+
+        task.IsUrgent = true;
+
+        if (!state.TryAssign(task, planner))
+            continue;
+
+        currentPlan?.Cancel();
+        return true;
+    }
+
+    return false;
+}
 }

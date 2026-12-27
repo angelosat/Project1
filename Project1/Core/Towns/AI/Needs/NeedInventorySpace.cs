@@ -1,4 +1,6 @@
-﻿using Project1.Core.Systems.Needs;
+﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Inventory;
+using Project1.Core.Systems.Needs;
 
 namespace Project1.Core.Towns.AI.Needs
 {
@@ -6,7 +8,7 @@ namespace Project1.Core.Towns.AI.Needs
     {
         protected override void TickExtra(NeedRuntime need)
         {
-            var actor = need.Owner;
+            var actor = (Actor)need.Owner;
             var inv = actor.Inventory;
             var p = inv.PercentageFull;
             need.Value = (int)(need.Max * (1 - p * p));

@@ -162,7 +162,7 @@ static class ItemDefOf
         StorageFilterVariations = Def.Get<GearProfileDef>(),
         VariationGetter = e => e.Def,
         Comps = [typeof(ToolComp), typeof(OwnershipComponent), typeof(ResourcesComp), typeof(StatsComp)],
-        CompDefs = [EntityCompDefOf.Tool, EntityCompDefOf.Ownership, EntityCompDefOf.Resources, EntityCompDefOf.Stats, QualitiesDefOf.Comp],
+        CompDefs = [EntityCompDefOf.Tool, EntityCompDefOf.Ownership, EntityCompDefOf.Resources, /*EntityCompDefOf.Stats,*/ QualitiesDefOf.Comp],
         Body = new Bone(BoneDefOf.ToolHandle, ItemContent.LogsGrayscale, Vector2.Zero, 0.001f) { DrawMaterialColor = true, OriginGroundOffset = new Vector2(0, -16) }
                         .AddJoint(Vector2.Zero, new Bone(BoneDefOf.ToolHead, ItemContent.LogsGrayscale) { DrawMaterialColor = true })
     }

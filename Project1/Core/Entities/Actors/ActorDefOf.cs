@@ -57,7 +57,7 @@ namespace Project1.Core.Entities.Actors
                 EntityCompDefOf.Haul,
                 EntityCompDefOf.Npc,
                 EntityCompDefOf.Inventory,
-                EntityCompDefOf.Stats,
+                //EntityCompDefOf.Stats,
                 EntityCompDefOf.Mobile,
                 EntityCompDefOf.Mood,
                 EntityCompDefOf.Work,

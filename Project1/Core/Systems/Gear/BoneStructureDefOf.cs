@@ -2,10 +2,10 @@
 using Project1.Core.Animations;
 using Project1.Core.Assets;
 using Project1.Core.Entities;
+using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Inventory;
 using Project1.Framework;
 using System;
-
-#nullable enable
 
 namespace Project1.Core.Systems.Gear;
 
@@ -30,7 +30,7 @@ public static class BoneStructureDefOf
                 .AddJoint(BoneDefOf.Offhand, new Joint(0, 4) { Angle = 5 * (float)Math.PI / 4f, AttachmentFunc = o => o[GearSlotDefOf.Offhand] }))
             .AddJoint(new Vector2(-4, -9), new Bone(BoneDefOf.RightHand, BodyDef.rhand, -.004f)
                 .AddJoint(BoneDefOf.Mainhand, new Joint(-2, 11) { Angle = 5 * (float)Math.PI / 4f, AttachmentFunc = o => o[GearSlotDefOf.Mainhand] })
-                .AddJoint(BoneDefOf.Hauled, new Joint(-2, 11) { Angle = (float)Math.PI, AttachmentFunc = o => o.Hauled }))));
+                .AddJoint(BoneDefOf.Hauled, new Joint(-2, 11) { Angle = (float)Math.PI, AttachmentFunc = o => (o as Actor).Hauled }))));
 
     static public readonly BoneStructureDef Tree = new("Tree", new Bone(BoneDefOf.TreeTrunk, ItemContent.TreeFull).AddJoint(new Bone(BoneDefOf.PlantFruit) { DrawMaterialColor = true }));
     static public readonly BoneStructureDef Bush = new("Bush", new Bone(BoneDefOf.PlantStem, ItemContent.BerryBushGrowing).AddJoint(new Bone(BoneDefOf.PlantFruit) { DrawMaterialColor = true }));

@@ -1,9 +1,10 @@
-﻿using System;
-using Microsoft.Xna.Framework;
-using Project1.Core.Graphics;
-using Project1.Core;
+﻿using Microsoft.Xna.Framework;
 using Project1.Core.Animations;
+using Project1.Core.Entities.Actors;
+using Project1.Core.Graphics;
 using Project1.Core.Systems.Gear;
+using Project1.Core.Systems.Inventory;
+using System;
 
 namespace Project1.Core.Entities
 {
@@ -33,7 +34,7 @@ namespace Project1.Core.Entities
                 .AddJoint(new Vector2(0, -12), new Bone(BoneDefOf.Head, spriteSkull, -.002f))
                 .AddJoint(new Vector2(-7, -7), new Bone(BoneDefOf.RightHand, spriteArm, -0.003f)
                     .AddJoint(BoneDefOf.Mainhand, new Joint(-2, 11) { Angle = 5 * (float)Math.PI / 4f, AttachmentFunc = o => o[GearSlotDefOf.Mainhand] })
-                    .AddJoint(BoneDefOf.Hauled, new Joint(-2, 11) { Angle = (float)Math.PI, AttachmentFunc = o => o.Hauled }))
+                    .AddJoint(BoneDefOf.Hauled, new Joint(-2, 11) { Angle = (float)Math.PI, AttachmentFunc = o => (o as Actor).Hauled }))
                 .AddJoint(new Vector2(6, -8), new Bone(BoneDefOf.LeftHand, spriteArm, 0.002f))
                 .AddJoint(new Vector2(-3, 1), new Bone(BoneDefOf.RightFoot, spriteLeg,  0.001f))
                 .AddJoint(new Vector2(2, 0), new Bone(BoneDefOf.LeftFoot, spriteLeg,0.002f));
@@ -44,7 +45,7 @@ namespace Project1.Core.Entities
                     .AddJoint(new Vector2(0, -12), new Bone(BoneDefOf.Head, spriteSkull, -.002f))
                     .AddJoint(new Vector2(-7, -7), new Bone(BoneDefOf.RightHand, spriteArm, -0.003f)
                         .AddJoint(BoneDefOf.Mainhand, new Joint(-2, 11) { Angle = 5 * (float)Math.PI / 4f, AttachmentFunc = o => o[GearSlotDefOf.Mainhand] })
-                        .AddJoint(BoneDefOf.Hauled, new Joint(-2, 11) { Angle = (float)Math.PI, AttachmentFunc = o => o.Hauled }))
+                        .AddJoint(BoneDefOf.Hauled, new Joint(-2, 11) { Angle = (float)Math.PI, AttachmentFunc = o => (o as Actor).Hauled }))
                     .AddJoint(new Vector2(6, -8), new Bone(BoneDefOf.LeftHand, spriteArm, 0.002f)))
                 .AddJoint(new Vector2(-3, 1), new Bone(BoneDefOf.RightFoot, spriteLeg, 0.001f))
                 .AddJoint(new Vector2(2, 0), new Bone(BoneDefOf.LeftFoot, spriteLeg, 0.002f));

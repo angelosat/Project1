@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Inventory;
 using Project1.Framework;
 using System;
 
@@ -110,7 +111,7 @@ namespace Project1.Core.Animations
         static public readonly AnimationDef Crouch = new AnimationDef("AnimationCrouch", layer: 4) { Speed = 0 } //  layer: 2
             .AddClip(BoneDefOf.Torso, new Keyframe(0, Vector2.Zero, (float)Math.PI / 2f));
 
-        static public readonly AnimationDef Haul = new AnimationDef("AnimationHaul", 3) { WeightChangeFunc = actor => actor.Hauled != null ? .1f : -1f }
+        static public readonly AnimationDef Haul = new AnimationDef("AnimationHaul", 3) { WeightChangeFunc = actor => (actor as Actor).Hauled != null ? .1f : -1f }
             .AddClip(BoneDefOf.RightHand, new AnimationClip(WarpMode.Once,
                 new Keyframe(0, Vector2.Zero, -(float)Math.PI)
                 ))

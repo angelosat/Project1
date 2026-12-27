@@ -17,7 +17,7 @@ interface IUpdatable
     IDisposable Subscribe(Action handler);
 }
 
-public class GameObjectSlot : ITooltippable, IUpdatable, ISaveableFinal
+public sealed class GameObjectSlot : ITooltippable, IUpdatable, ISaveableFinal
 {
     Func<GameObject, bool> _Filter = o => true;
     GameObject _parent;
@@ -60,7 +60,7 @@ public class GameObjectSlot : ITooltippable, IUpdatable, ISaveableFinal
     /// <summary>
     /// If the object is in another container, setting the slot will remove it from the other container.
     /// </summary>
-    public virtual Entity? Object
+    public /*virtual*/ Entity? Object
     {
         get => this.Link ?? field;
         private set
@@ -117,35 +117,13 @@ public class GameObjectSlot : ITooltippable, IUpdatable, ISaveableFinal
             item.Transform.Anchor = this.Owner;
         }
         this.Object = item;
+        this.OnObjectChanged();
+
         //if (item != prevItem)
         //{
         //    this.Owner.World.Events.Post(new SlotUpdatedNewEvent(this, item, prevItem));
         //    //this.Owner.World.Events.Post(new SlotUpdatedNewEvent(this));
         //}
-    }
-    public bool Assign(Entity newItem, out Entity prevItem)
-    {
-        prevItem = this.Object;
-        if (newItem is not null && !this.Filter(newItem))
-            return false;
-        if (prevItem is not null)
-        {
-            prevItem.Slot = null;
-            prevItem.Parent = null;
-        }
-        this.Object = newItem;
-        this.OnObjectChanged();
-        if (newItem is not null)
-        {
-            var prevSlot = newItem.Slot;
-            EntitySystem.Detach(newItem);
-            prevSlot?.Object = prevItem;
-            newItem.Slot = this;
-            //newItem.Transform.Anchor = this.Owner;
-            newItem.Parent = this.Owner;
-        }
-        //this.Owner.World.Events.Post(new SlotUpdatedNewEvent(this));
-        return true;
     }
     /// <summary>
     /// Sets Object to null and returns true if Object was non-null.
@@ -154,19 +132,10 @@ public class GameObjectSlot : ITooltippable, IUpdatable, ISaveableFinal
     public bool Clear()
     {
         bool had = HasValue;
-        Object = null;
-        StackSize = 0; // WARNING! i had this commented out for some reason
+        this.Object = null;
+        this.StackSize = 0; // WARNING! i had this commented out for some reason
         this.Link = null;
         return had;
-    }
-    public void Save(SaveTag tag)
-    {
-        //tag.Save("Index", this.ID);
-        tag.Save("Content", this.Object.RefId);
-    }
-    public void Load(SaveTag tag)
-    {
-        this.PendingRefId = tag.LoadEntityRefId("Content");
     }
     //public List<SaveTag> Save()
     //{
@@ -231,6 +200,10 @@ public class GameObjectSlot : ITooltippable, IUpdatable, ISaveableFinal
         yield return new Label(this.ToString());
     }
     public ITooltippable GetTooltipTarget() => this.Object;
+    public void Load(SaveTag tag)
+    {
+        this.PendingRefId = tag.LoadEntityRefId("Content");
+    }
     public void Read(IDataReader r)
     {
         this.ID = r.ReadInt32();
@@ -244,6 +217,11 @@ public class GameObjectSlot : ITooltippable, IUpdatable, ISaveableFinal
         //this._object.Slot = this;
         //// no need to set stacksize here since it's saved along with the object
         //// PLUS i don't want to raise inventorychanged event that's raised in the property setter
+    }
+    public void Save(SaveTag tag)
+    {
+        //tag.Save("Index", this.ID);
+        tag.Save("Content", this.Object.RefId);
     }
     public IDisposable Subscribe(Action h) => this._updated.Subscribe(h);
     public bool Swap(GameObjectSlot otherSlot)

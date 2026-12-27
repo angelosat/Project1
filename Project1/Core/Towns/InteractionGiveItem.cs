@@ -1,7 +1,7 @@
-﻿using Project1.Framework.Serialization;
-using Project1.Core.Entities;
+﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Interactions;
+using Project1.Core.Systems.Inventory;
 using System;
 
 namespace Project1.Core.Towns

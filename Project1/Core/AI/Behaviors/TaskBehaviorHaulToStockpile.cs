@@ -1,11 +1,12 @@
-﻿using System.Collections.Generic;
-using Project1.Core.AI.Behaviors.Pathing;
+﻿using Project1.Core.AI;
 using Project1.Core.AI.Behaviors;
-using Project1.Core.Entities;
-using Project1.Core.AI;
 using Project1.Core.AI.Behaviors.NodeTypes;
-using Project1.Framework;
+using Project1.Core.AI.Behaviors.Pathing;
+using Project1.Core.Entities;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Towns.Stockpiles;
+using Project1.Framework;
+using System.Collections.Generic;
 
 namespace Project1.Core
 {

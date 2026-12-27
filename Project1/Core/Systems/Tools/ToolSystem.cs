@@ -117,7 +117,7 @@ internal static class ToolSystem
     {
         var comp = tool.GetComponent<StatsComp>();
         //comp.Bake(StatDefOf.ItemSpeed, BoneDefOf.ToolHandle);
-        comp.Bake(StatDefOf.ItemPower, BoneDefOf.ToolHead);
+        //comp.Bake(StatDefOf.ItemPower, BoneDefOf.ToolHead);
     }
 
     internal static void CancelUnfinished(Entity entity)

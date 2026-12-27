@@ -1,12 +1,14 @@
-﻿using System;
-using Microsoft.Xna.Framework;
-using Project1.Framework.Input;
-using Project1.Core.Networking;
+﻿using Microsoft.Xna.Framework;
 using Project1.Core.Entities;
+using Project1.Core.Entities.Actors;
 using Project1.Core.Graphics;
-using Project1.Core.UI;
-using Project1.Core.Screens;
+using Project1.Core.Networking;
 using Project1.Core.Rendering;
+using Project1.Core.Screens;
+using Project1.Core.Systems.Inventory;
+using Project1.Core.UI;
+using Project1.Framework.Input;
+using System;
 
 namespace Project1.Core.Input;
 
@@ -16,7 +18,7 @@ public class DefaultTool : ControlTool
     bool RButtonDown = false;
 
     bool MouseMove = true;
-    GameObject Actor => Client.Instance.GetPlayer().ControllingEntity;
+    static Actor Actor => Client.Instance.GetPlayer().ControllingEntity;
     public DefaultTool()
     {
     }
@@ -74,7 +76,7 @@ public class DefaultTool : ControlTool
       
         if (xx != 0 || yy != 0)
         {
-            var actor = this.Actor;
+            var actor = Actor;
             var cam = Ingame.MainView.Camera;
 
             double rx, ry;
@@ -250,7 +252,7 @@ public class DefaultTool : ControlTool
     {
         if (this.Target is null)
             return;
-        var action = this.Target.GetContextRB(this.Actor);
+        var action = this.Target.GetContextRB(Actor);
 
         if (action is not null)
             if (action.Action is not null)
@@ -264,14 +266,14 @@ public class DefaultTool : ControlTool
 
     internal override void GetContextActions(ContextArgs args)
     {
-        this.Target.GetContextAll(this.Actor, args);
+        this.Target.GetContextAll(Actor, args);
     }
 
     internal override void DrawAfterWorld(MySpriteBatch sb, RenderContext ctx)
     {
         var view = ctx.View;
         base.DrawAfterWorld(sb, ctx);
-        var haul = this.Actor.Inventory.HaulSlot.Object;
+        var haul = Actor.Inventory.HaulSlot.Object;
         if (haul is not null)
         {
             if (this.Target is null)

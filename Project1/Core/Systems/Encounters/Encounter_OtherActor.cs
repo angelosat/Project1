@@ -5,6 +5,7 @@ using Project1.Core.Systems.Biology;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Factions;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Thoughts;
 using Project1.Core.Towns.Services.Spells;

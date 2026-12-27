@@ -8,6 +8,7 @@ using Project1.Core.Systems.Encounters;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Gear;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Quality;

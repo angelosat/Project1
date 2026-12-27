@@ -18,7 +18,7 @@ using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.ItemRoles;
 using Project1.Core.Systems.Personality;
 using Project1.Core.Systems.Relationships;
-using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Skills;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Towns;
@@ -275,17 +275,17 @@ public sealed class Actor : Entity
     {
         return entity.CellsOccupied.All(pos => this.CanReach(pos) && this.CanReserve(pos));
     }
-    internal int GetHaulStackLimitFromEndurance(ItemDef def)
-    {
-        var maxHaulWeight = StatDefOf.MaxHaulWeight.CalculateFor(this);
-        //var activityLevel = this.GetTrait(TraitDefOf.Drive)?.Normalized ?? 0;
-        var activityLevel = this[TraitDefOf.Drive];
-        var maxDesiredEncumberance = maxHaulWeight + maxHaulWeight * activityLevel * .5f;
-        var unitWeight = def.Weight;
-        int stackEnduranceLimit = (int)Math.Floor(maxDesiredEncumberance / unitWeight);
-        var max = Math.Min(def.StackCapacity, stackEnduranceLimit); // this was missing and i was calculating it when i was calling this func
-        return max;
-    }
+    //internal int GetHaulStackLimitFromEndurance(ItemDef def)
+    //{
+    //    var maxHaulWeight = StatDefOf.MaxHaulWeight.CalculateFor(this);
+    //    //var activityLevel = this.GetTrait(TraitDefOf.Drive)?.Normalized ?? 0;
+    //    var activityLevel = this[TraitDefOf.Drive];
+    //    var maxDesiredEncumberance = maxHaulWeight + maxHaulWeight * activityLevel * .5f;
+    //    var unitWeight = def.Weight;
+    //    int stackEnduranceLimit = (int)Math.Floor(maxDesiredEncumberance / unitWeight);
+    //    var max = Math.Min(def.StackCapacity, stackEnduranceLimit); // this was missing and i was calculating it when i was calling this func
+    //    return max;
+    //}
 
     //internal int GetHaulStackLimitFromEndurance(GameObject haulable)
     //{
@@ -363,10 +363,10 @@ public sealed class Actor : Entity
         var profile = this.Profile as ActorDnaDef;
         return profile.Gear;
     }
-    internal Entity[] GetGear()
-    {
-        return this.GetComponent<GearComp>().Equipment.Slots.Where(sl => sl.Object != null).Select(sl => sl.Object as Entity).ToArray();
-    }
+    //internal Entity[] GetGear()
+    //{
+    //    return this.GetComponent<GearComp>().Equipment.Slots.Where(sl => sl.Object != null).Select(sl => sl.Object as Entity).ToArray();
+    //}
 
     public ButtonNew GetButton(int width, Func<string> bottomText, Action onLeftClick)
     {

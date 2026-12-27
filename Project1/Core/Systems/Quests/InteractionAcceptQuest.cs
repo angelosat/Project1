@@ -1,4 +1,5 @@
 ﻿using Project1.Core.Interactions;
+using Project1.Core.Systems.Inventory;
 
 namespace Project1.Core.Systems.Quests;
 

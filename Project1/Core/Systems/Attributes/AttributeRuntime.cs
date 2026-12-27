@@ -58,7 +58,7 @@ public sealed class AttributeRuntime : Inspectable, ITooltippable, ISaveableNewN
     {
         this.Progress = new ProgressLeveledExp(BaseXpToLevel, 10);
     }
-    public void Update(Entity parent)
+    public void Update(Actor parent)
     {
         this.AttributeDef.Worker.Tick(parent, this);
     }
@@ -67,10 +67,10 @@ public sealed class AttributeRuntime : Inspectable, ITooltippable, ISaveableNewN
     {
         return this.AttributeDef.Name + ": " + this.Level;
     }
-    public void Award(Entity parent, float p)
+    public void Award(Actor parent, float p)
     {
         this.AttributeDef.Worker.Award(parent, this, p);
-        parent.Map.Events.Post(new AttributeAdjustedEvent(parent as Actor, this.Def, this.Progress.Value));
+        parent.Map.Events.Post(new AttributeAdjustedEvent(parent, this.Def, this.Progress.Value));
     }
     internal void AddToProgress(float p)
     {

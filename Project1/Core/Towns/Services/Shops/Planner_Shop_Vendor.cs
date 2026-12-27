@@ -2,13 +2,14 @@
 using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Inventory;
 using System;
 
 namespace Project1.Core.Towns.Services.Shops;
 
-class Planner_Shop_Vendor : Planner
+sealed class Planner_Shop_Vendor : Planner
 {
-    protected override Plan TryPlan(Actor actor)
+    protected override Plan? TryPlan(Actor actor)
     {
         if (!actor.IsTownMember)
             return null;

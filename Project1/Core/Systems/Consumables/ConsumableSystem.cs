@@ -4,6 +4,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Entities;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Quality;

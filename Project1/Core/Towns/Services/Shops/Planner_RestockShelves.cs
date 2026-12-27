@@ -1,13 +1,13 @@
 ﻿using Project1.Core.AI;
 using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities.Actors;
-using System.Linq;
+using Project1.Core.Systems.Inventory;
 
 namespace Project1.Core.Towns.Services.Shops;
 
 internal class Planner_RestockShelves : Planner
 {
-    protected override Plan TryPlan(Actor actor)
+    protected override Plan? TryPlan(Actor actor)
     {
         var map = actor.Map;
         var manager = map.Town.Shops;

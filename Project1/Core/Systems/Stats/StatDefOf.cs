@@ -24,10 +24,10 @@ public static class StatDefOf
     //    Type = StatDef.Types.Percentile,
     //};
 
-public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(StatResolver_WorkEffectiveness), typeof(InventoryComp))
-    {
-        Description = "Exceeding the limit will drain stamina",
-    };
+//public static readonly StatDef MaxHaulWeight = new("Max Haul Weight", typeof(StatResolver_WorkEffectiveness), typeof(InventoryComp))
+//    {
+//        Description = "Exceeding the limit will drain stamina",
+//    };
 
     public static readonly StatDef Encumberance = new("Encumberance", typeof(StatResolver_Encumberance), typeof(InventoryComp))
     {

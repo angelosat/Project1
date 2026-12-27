@@ -20,7 +20,7 @@ public sealed class GearComp : EntityComp
 
     GearContainer Gear;
 
-    public Container Equipment = new() { Name = "Equipment" };
+    //public Container Equipment = new() { Name = "Equipment" };
 
     public override string Name { get; } = "Gear";
 
@@ -37,7 +37,7 @@ public sealed class GearComp : EntityComp
         this.Gear = new(this.Owner as Actor);
         foreach (var slot in profile.Gear)
             this.Gear.Register(slot);
-        this.Owner.RegisterContainer(this.Equipment);
+        //this.Owner.RegisterContainer(this.Equipment);
         foreach(var slot in this.GetSlots())
             slot.Subscribe(OnSlotItemChanged);
     }
@@ -54,18 +54,18 @@ public sealed class GearComp : EntityComp
     public override IEnumerable<Entity> GetChildren() =>
         this.GetItems();
 
-    public override void GetContainers(List<Container> list)
-    {
-        list.Add(this.Equipment);
-    }
+    //public override void GetContainers(List<Container> list)
+    //{
+    //    list.Add(this.Equipment);
+    //}
 
-    public override string ToString()
-    {
-        string text = "";
-        foreach (var slot in this.Equipment.Slots)
-            text += $"{slot.ID}: {(slot.HasValue ? slot.Object.Name : "<empty>")}\n";
-        return text.TrimEnd('\n');
-    }
+    //public override string ToString()
+    //{
+    //    string text = "";
+    //    foreach (var slot in this.Equipment.Slots)
+    //        text += $"{slot.ID}: {(slot.HasValue ? slot.Object.Name : "<empty>")}\n";
+    //    return text.TrimEnd('\n');
+    //}
 
     //public override void Write(IDataWriter writer)
     //{

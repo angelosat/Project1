@@ -1,12 +1,11 @@
-﻿using Project1.Core.Entities;
-using Project1.Core.Entities.Stats;
+﻿using Project1.Core.Entities.Actors;
 
 namespace Project1.Core.Systems.Attributes;
 
 public abstract class AttributeWorker
 {
-    public abstract void Tick(Entity obj, AttributeRuntime attributeStat);
-    internal virtual void Award(Entity obj, AttributeRuntime attributeStat, float p)
+    public abstract void Tick(Actor obj, AttributeRuntime attributeStat);
+    internal virtual void Award(Actor obj, AttributeRuntime attributeStat, float p)
     {
         attributeStat.AddToProgress(p);
     }

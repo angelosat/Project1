@@ -44,7 +44,7 @@ class AttributesComp : EntityComp<AttributesComp.Spec>, IGuiNew
     public override void Tick()
     {
         foreach (var a in this.Attributes.Values)
-            a.Update(this.Owner);
+            a.Update(this.Owner as Actor);
     }
 
     public AttributeRuntime GetAttribute(AttributeDef def)
@@ -154,7 +154,7 @@ class AttributesComp : EntityComp<AttributesComp.Spec>, IGuiNew
 
     internal void ApplyDelta(AttributeDef def, float energyConsumption)
     {
-        this.GetAttribute(def).Award(this.Owner, energyConsumption);
+        this.GetAttribute(def).Award(this.Owner as Actor, energyConsumption);
     }
     internal void SetValue(AttributeDef def, float value)
     {

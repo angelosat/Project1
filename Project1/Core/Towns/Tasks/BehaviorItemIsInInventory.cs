@@ -1,7 +1,8 @@
-﻿using System;
-using Project1.Core.Entities.Actors;
-using Project1.Core.AI;
+﻿using Project1.Core.AI;
 using Project1.Core.AI.Behaviors.NodeTypes;
+using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Inventory;
+using System;
 
 namespace Project1.Core.Towns.Tasks
 {

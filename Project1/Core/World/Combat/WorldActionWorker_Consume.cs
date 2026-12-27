@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Consumables;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.World.Actions;
 using System;
 

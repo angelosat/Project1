@@ -3,17 +3,17 @@ using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Towns.Duties;
 using System.Diagnostics;
 using System.Linq;
-using System.Numerics;
 
 namespace Project1.Core.Towns.Services.Repairing;
 
 internal sealed class Planner_Repairs_Vendor : Planner
 {
-    protected override Plan TryPlan(Actor actor)
+    protected override Plan? TryPlan(Actor actor)
     {
         if (!actor.HasDuty(DutyDefOf.Repairsmith))
             return null;

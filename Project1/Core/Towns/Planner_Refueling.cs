@@ -5,6 +5,7 @@ using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Resources;
 using System;
 using System.Collections.Generic;

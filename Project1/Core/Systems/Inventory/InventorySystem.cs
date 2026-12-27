@@ -156,6 +156,13 @@ internal static class InventorySystem
         //actor.World?.Events.Post(new InventoryItemAddedEvent(actor, item));
         destinationStack = item;
     }
+
+    extension(Entity actor)
+    {
+        public InventoryComp Inventory => actor.GetComponent<InventoryComp>();
+        public Entity Hauled => actor.Inventory.HaulSlot.Object;
+        public bool IsHauling => actor.Hauled is not null;
+    }
 }
 
 internal record struct InventoryItemAddedNewEvent(StaticWorld World, EntityRefId ActorId, EntityRefId ItemId) : IWorldEvent;

@@ -1,4 +1,6 @@
 ﻿using Project1.Core.Entities;
+using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Stats;
 using System;
 
@@ -8,7 +10,7 @@ namespace Project1.Core.Entities.Stats
     sealed class StatModifierDef : Def
     {
         public StatDef Source;
-        public Func<Entity, float, float> Mod;
+        public Func<Actor, float, float> Mod;
         public DurationTypes DurationType;
         public int BaseDurationInTicks = 0;
         public StatModifierDef(string name, StatDef source) : base(name)

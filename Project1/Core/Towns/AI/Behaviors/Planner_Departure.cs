@@ -6,6 +6,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Framework.Helpers;
 using Project1.Framework.Events;
+using Project1.Core.Systems.Inventory;
 
 namespace Project1.Core.Towns.AI.Behaviors;
 

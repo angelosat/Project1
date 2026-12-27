@@ -2,6 +2,7 @@
 using Project1.Core.AI.Behaviors;
 using Project1.Core.Blocks.Comps;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Towns;

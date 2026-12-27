@@ -2,6 +2,7 @@
 using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Systems.Inventory;
 using System;
 using System.Linq;
 
@@ -9,7 +10,7 @@ namespace Project1.Core.Towns.Services.Shops;
 
 sealed class Planner_Shop_Browse : Planner
 {
-    protected override Plan TryPlan(Actor actor)
+    protected override Plan? TryPlan(Actor actor)
     {
         if (actor.IsTownMember)
             throw new Exception();

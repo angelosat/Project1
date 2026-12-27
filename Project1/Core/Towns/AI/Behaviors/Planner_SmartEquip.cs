@@ -3,6 +3,7 @@ using Project1.Core.AI.Behaviors;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems;
+using Project1.Core.Systems.Inventory;
 
 namespace Project1.Core.Towns.AI.Behaviors;
 

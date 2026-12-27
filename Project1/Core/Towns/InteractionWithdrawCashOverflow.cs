@@ -2,6 +2,7 @@
 using Project1.Core.Entities;
 using Project1.Core.Interactions;
 using Project1.Core.Systems.Entities;
+using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Resources;
 
 namespace Project1.Core.Towns;

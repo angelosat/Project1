@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Helpers;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Inventory;
 using Project1.Framework;
 using System;
 

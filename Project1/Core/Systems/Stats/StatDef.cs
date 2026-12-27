@@ -50,7 +50,7 @@ public sealed class StatDef : Def
         this.CompRequired = compRequired;
     }
     
-    float ApplyModifiers(Entity parent, float value)
+    float ApplyModifiers(Actor parent, float value)
     {
         var mods = parent.GetStatModifiers(this);
         if (mods is not null)
@@ -58,7 +58,7 @@ public sealed class StatDef : Def
                 value = mod.Def.Mod(parent, value);
         return value;
     }
-    public float CalculateFor(Entity item)
+    public float CalculateFor(Actor item)
     {
         //var value = this.Worker.CalculateStat(item);
         var value = this.Worker.CalculateActorStat(this, item as Actor);

@@ -1,5 +1,7 @@
 ﻿using Project1.Core.Animations;
+using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
+using Project1.Core.Systems.Stats;
 using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System.Collections.Generic;
@@ -33,7 +35,7 @@ class StatsComp : EntityComp, IGuiNew
             .AddColumn("name", 96, a => new Label(a.LabelReadable), 1)
             //.AddColumn("value", (int)UIManager.Font.MeasureString("###").X, a => new Label(() => a.CalculateFor(this.Owner).ToString()));
             .AddColumn("divider", 8, s => new Label(""))
-            .AddColumn("value", 96, a => new Label(() => a.CalculateFor(this.Owner).ToString()));
+            .AddColumn("value", 96, a => new Label(() => a.CalculateFor(this.Owner as Actor).ToString()));
         //gui.AddItems(StatDef.NpcStatPackage);
         return gui;
     }
@@ -41,7 +43,7 @@ class StatsComp : EntityComp, IGuiNew
     {
         var gui = GUITable ??= new TableScrollableCompact<StatDef>()
             .AddColumn("name", "", 64, a => new Label(a.LabelReadable), 1)
-            .AddColumn("value", "", (int)UIManager.Font.MeasureString("###").X, a => new Label(() => a.CalculateFor(this.Owner).ToString()));
+            .AddColumn("value", "", (int)UIManager.Font.MeasureString("###").X, a => new Label(() => a.CalculateFor(this.Owner as Actor).ToString()));
         gui.ClearItems();
         //gui.AddItems(StatDef.NpcStatPackage);
         return GUITable;
@@ -107,14 +109,14 @@ class StatsComp : EntityComp, IGuiNew
             var newlist = new List<StatContribution>();
             this.ContributionsBySource[bone] = newlist;
             foreach (var stat in list)
-                newlist.Add(new StatContribution(this.Owner, stat.Def, bone));
+                newlist.Add(new StatContribution(this.Owner as Actor, stat.Def, bone));
         }
     }
     internal override void GetInterface(GameObject gameObject, Control box)
     {
         var gui = GUITable ??= new TableScrollableCompact<StatDef>()
             .AddColumn("name", "", 128, a => new Label(a.LabelReadable) { HoverText = a.Description })
-            .AddColumn("value", "", (int)UIManager.Font.MeasureString("###").X, a => new Label(() => a.CalculateFor(this.Owner).ToString()));
+            .AddColumn("value", "", (int)UIManager.Font.MeasureString("###").X, a => new Label(() => a.CalculateFor(this.Owner as Actor).ToString()));
         gui.ClearItems();
         //gui.AddItems(StatDef.NpcStatPackage);
         box.AddControlsBottomLeft(gui);
@@ -127,7 +129,7 @@ class StatsComp : EntityComp, IGuiNew
 
     void Register(StatDef def, BoneDef source, float? value = null)
     {
-        var c = new StatContribution(this.Owner, def, source);
+        var c = new StatContribution(this.Owner as Actor, def, source);
         if (value.HasValue)
             c.SetValue(value.Value);
         if (!this.ContributionsBySource.TryGetValue(source, out var list))

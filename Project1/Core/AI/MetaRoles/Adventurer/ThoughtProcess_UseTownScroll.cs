@@ -2,10 +2,11 @@
 using Project1.Core.Entities;
 using Project1.Core.Systems.Consumables;
 using Project1.Core.Systems.Entities;
+using Project1.Core.Systems.Inventory;
 
 namespace Project1.Core.AI.MetaRoles.Adventurer;
 
-internal class ThoughtProcess_UseTownScroll : ThoughtProcess
+internal sealed class ThoughtProcess_UseTownScroll : ThoughtProcess
 {
     internal override void TickOffMap(AIState state)
     {

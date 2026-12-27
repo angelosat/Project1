@@ -37,7 +37,7 @@ namespace Project1.Core.Components
         internal override void InitializeOnce()
         {
             this.Owner.AddResourceModifier(new ResourceRateModifier(ResourceRateModifierDef.HaulingStaminaDrain));
-            this.Owner.AddStatModifier(new StatNewModifier(StatModifierDef.WalkSpeedHaulingWeight));
+            //this.Owner.AddStatModifier(new StatNewModifier(StatModifierDef.WalkSpeedHaulingWeight));
             this.AnimationHaul = this.Owner.SpriteComp.AddAnimation(AnimationDefOf.Haul, weight: 0);
         }
         public override void Write(IDataWriter w)

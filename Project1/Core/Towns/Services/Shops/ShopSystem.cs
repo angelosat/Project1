@@ -1,9 +1,7 @@
 ﻿using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.Towns.Stockpiles;
+using Project1.Core.Systems.Inventory;
 using System.Collections.Generic;
-
-#nullable enable
 
 namespace Project1.Core.Towns.Services.Shops;
 internal sealed class ShopsComp : TownComp

@@ -86,14 +86,6 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     internal void AddStatModifier(StatNewModifier statNewModifier)
         => this.GetComponent<StatsComp>().AddModifier(statNewModifier);
 
-    internal GameObject ClearCarried()
-    {
-        var carried = this.Inventory.HaulSlot;
-        var obj = carried.Object;
-        carried.Clear();
-        return obj;
-    }
-
     internal static GameObject CloneTemplate(int templateID) => Templates[templateID].Clone();
 
     internal void DrawAfter(MySpriteBatch sb, RenderContext ctx)
@@ -781,7 +773,7 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     [InspectorHidden]
     public DefComponent DefComponent => field ??= this.GetComponent<DefComponent>();
 
-    public InventoryComp Inventory => this.GetComponent<InventoryComp>();
+    //public InventoryComp Inventory => this.GetComponent<InventoryComp>();
 
     public bool IsDisposed { get; private set; }
 
@@ -1079,8 +1071,6 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
     public bool IsReserved => this.Map?.Town.ReservationManager.IsReserved(this) ?? false;
     public bool IsPlayerControlled => this.Net.GetPlayers().Any(p => p.ControllingEntity == this);
     public virtual bool IsHaulable => this.Def.IsHaulable;
-    public Entity Hauled => this.Inventory?.HaulSlot.Object as Entity;
-    public bool IsHauling => this.Hauled is not null;
     public GameObjectSlot Slot;
     #endregion
 

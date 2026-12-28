@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using Project1.Core.Entities.Actors;
 using Project1.Core.Input;
 using Project1.Core.Rendering;
 using Project1.Core.Screens;
@@ -160,5 +161,10 @@ public static class ZoneSystem
         }
 
         zone.Cells.DrawBlocks(ctx, tint);
+    }
+
+    extension(Actor actor)
+    {
+        public bool CanReach(Zone zone) => actor.CanReach(zone[0]);
     }
 }

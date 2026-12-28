@@ -141,7 +141,7 @@ internal static class ReservationSystem
 
         return amount <= GetUnreservedAmount(target);
     }
-    internal static bool CanReserveItem(
+    internal static bool CanReserve(
         Actor actor,
         Entity item,
         int amount = -1,
@@ -214,7 +214,7 @@ internal static class ReservationSystem
         if (target.Type == TargetType.Null)
             throw new ArgumentException("Cannot reserve a null target.");
 
-        if (actor.Map != target.Map)
+        if (target.Map is MapBase targetMap && actor.Map != targetMap)
             throw new InvalidOperationException(
                 "Actor and reservation target must belong to the same map.");
 
@@ -242,8 +242,12 @@ internal static class ReservationSystem
             throw new InvalidOperationException(
                 "Plan already has a reservation owned by another actor.");
 
-        var available = GetUnreservedAmount(target)
-            + (existing?.Amount ?? 0);
+        var totalAmount = target.HasObject ? target.Object.StackSize : 1;
+
+        var available = GetUnreservedAmount(
+            manager,
+            key,
+            totalAmount) + (existing?.Amount ?? 0);
 
         if (amount > available)
             return false;
@@ -344,10 +348,12 @@ internal static class ReservationSystem
         Invalidate(e.Entity.Map.Reservations, new ReservationKey(e.Entity));
     }
 
-    extension(Entity item)
-    {
-        public bool IsReserved => ReservationSystem.IsReserved(item);
-    }
+    
+   
+}
+
+public static class ReservationExtensions
+{
     extension(Actor actor)
     {
         public bool CanReserve(BlockEntity target)
@@ -357,7 +363,11 @@ internal static class ReservationSystem
         public bool CanReserve(InteractionTarget target, int stackcount = -1, bool force = false)
             => ReservationSystem.CanReserve(actor, target, stackcount, force);
         public bool CanReserve(Entity target, int stackcount = -1, bool force = false)
-            => ReservationSystem.CanReserveItem(actor, target, stackcount, force);
+            => ReservationSystem.CanReserve(actor, target, stackcount, force);
+    }
+    extension(Entity item)
+    {
+        public bool IsReserved => ReservationSystem.IsReserved(item);
     }
 }
 

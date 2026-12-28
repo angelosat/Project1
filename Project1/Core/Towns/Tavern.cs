@@ -5,6 +5,7 @@ using Project1.Core.Helpers;
 using Project1.Core.Legacy.Crafting;
 using Project1.Core.Rooms;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Reservations;
 using Project1.Core.Towns.Duties;
 using Project1.Core.Towns.Services.Shops;
 using Project1.Framework;
@@ -188,9 +189,8 @@ namespace Project1.Core.Towns
                 yield return o;
         }
         public IntVec3? GetAvailableKitchen()
-        {
-            return this.Workstations.FirstOrDefault(this.Town.ReservationManager.IsReserved);
-        }
+            => this.Workstations.FirstOrDefault(position => ReservationSystem.IsReserved(this.Town.Map, position));
+
         public override bool IsAllowed(Block block)
         {
             return (block == BlockDefOf.Kitchen.Block) || block is BlockStool || block is BlockShopCounter;

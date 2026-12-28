@@ -832,11 +832,9 @@ public sealed class InteractionTarget
         }
     }
 
-    public static implicit operator Entity(InteractionTarget b) => b.Object;
-    public static implicit operator Actor(InteractionTarget b) => b.Object as Actor;
-
+    //public static implicit operator Entity(InteractionTarget b) => b.Object;
+    //public static implicit operator Actor(InteractionTarget b) => b.Object as Actor;
     public static implicit operator InteractionTarget(Entity obj) => new(obj);
-
     public static implicit operator InteractionTarget((MapBase map, Vector3 global) location)
          => new(location.map, location.global);
 }

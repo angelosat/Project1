@@ -103,7 +103,7 @@ sealed class Planner_Hauling : Planner
                     !currentStockpile.Accepts(item) ||
                     stockpile.Priority > currentStockpile.Priority)
                 {
-                    var unreservedAmount = ReservationSystem.GetUnreservedAmount(item);
+                    var unreservedAmount = ReservationSystem.GetUnreservedAmount(actor, item);
                     return new Plan(PlanDefOf.GoHaul, item) { AmountA = Math.Min(unreservedAmount, availableCapacity) };
                 }
             }

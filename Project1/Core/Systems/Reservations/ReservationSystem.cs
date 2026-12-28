@@ -136,10 +136,18 @@ internal static class ReservationSystem
         if (ignoreOtherReservations)
             return true;
 
-        if (amount == -1)
-            amount = target.HasObject ? target.Object.StackSize : 1;
+        var totalAmount = target.Type switch
+        {
+            TargetType.Entity => target.Object.StackSize,
+            TargetType.Cell or TargetType.BlockEntity => 1,
+            _ => throw new NotSupportedException(
+                $"Cannot calculate reservation amount for target type {target.Type}.")
+        };
 
-        return amount <= GetUnreservedAmount(target);
+        return amount <= GetUnreservedAmount(
+            GetManager(actor.Map),
+            new ReservationKey(target),
+            totalAmount);
     }
     internal static bool CanReserve(
         Actor actor,
@@ -161,7 +169,9 @@ internal static class ReservationSystem
         if (amount == -1)
             amount = item.StackSize;
 
-        return amount <= GetUnreservedAmount(item);
+        return amount <= GetUnreservedAmount(GetManager(actor),
+                                             new ReservationKey(item),
+                                             item.StackSize);
     }
     internal static int GetReservedAmount(Actor actor, Entity item)
     {
@@ -171,37 +181,46 @@ internal static class ReservationSystem
             .Where(r => r.Actor == actor)
             .Sum(r => r.Amount);
     }
-    internal static int GetUnreservedAmount(InteractionTarget target)
-    {
-        var totalAmount = target.Type switch
-        {
-            TargetType.Entity => target.Object.StackSize,
-            TargetType.Cell or TargetType.BlockEntity => 1,
-            _ => throw new NotSupportedException(
-                $"Cannot calculate reservation amount for target type {target.Type}.")
-        };
+    //internal static int GetUnreservedAmount(InteractionTarget target)
+    //{
+    //    var totalAmount = target.Type switch
+    //    {
+    //        TargetType.Entity => target.Object.StackSize,
+    //        TargetType.Cell or TargetType.BlockEntity => 1,
+    //        _ => throw new NotSupportedException(
+    //            $"Cannot calculate reservation amount for target type {target.Type}.")
+    //    };
 
-        return GetUnreservedAmount(
-            target.Map,
-            new ReservationKey(target),
-            totalAmount);
-    }
-    internal static int GetUnreservedAmount(Entity entity)
+    //    return GetUnreservedAmount(
+    //        target.Map,
+    //        new ReservationKey(target),
+    //        totalAmount);
+    //}
+    //internal static int GetUnreservedAmount(Entity entity)
+    //{
+    //    ArgumentNullException.ThrowIfNull(entity);
+
+    //    return GetUnreservedAmount(
+    //        entity.Map.Reservations,
+    //        new ReservationKey(entity),
+    //        entity.StackSize);
+    //}
+    internal static int GetUnreservedAmount(Actor actor, Entity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
 
         return GetUnreservedAmount(
-            entity.Map.Reservations,
+            GetManager(actor),
             new ReservationKey(entity),
             entity.StackSize);
     }
-    internal static int GetUnreservedAmount(
-        MapBase map,
-        ReservationKey key,
-        int totalAmount)
-    {
-        return GetUnreservedAmount(map.Reservations, key, totalAmount);
-    }
+    //internal static int GetUnreservedAmount(
+    //    MapBase map,
+    //    ReservationKey key,
+    //    int totalAmount)
+    //{
+    //    return GetUnreservedAmount(map.Reservations, key, totalAmount);
+    //}
     internal static bool IsReserved(Entity item)
     => GetManager(item).GetByTarget(new ReservationKey(item)).Count > 0;
     internal static bool IsReserved(MapBase map, IntVec3 global)

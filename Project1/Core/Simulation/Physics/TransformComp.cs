@@ -13,6 +13,8 @@ public sealed class TransformComp : EntityComp
     public override EntityCompDef CompDef => EntityCompDefOf.Transform;
     public override string Name { get; } = "Position";
 
+
+    // TODO i'm setting this whenever i assign the entity to a gameobjectslot
     public ITransformAnchor Anchor;
     public GameObject ParentEntity;
     public Vector2 Direction;

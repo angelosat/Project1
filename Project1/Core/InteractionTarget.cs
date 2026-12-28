@@ -40,11 +40,20 @@ public sealed class InteractionTarget
     public WorldBase World;
 
     InteractionTarget() { }
+    //public InteractionTarget(BlockEntity blockEntity)
+    //{
+    //    this.BlockEntity = blockEntity;
+    //    this.Type = TargetType.BlockEntity;
+    //}
     public InteractionTarget(BlockEntity blockEntity)
     {
         this.BlockEntity = blockEntity;
         this.Type = TargetType.BlockEntity;
+        this.Global = blockEntity.OriginGlobal;
+        this.Map = blockEntity.Map;
+        this.World = blockEntity.Map.World;
     }
+
     public InteractionTarget(Entity obj)
     {
         this.Type = TargetType.Entity;

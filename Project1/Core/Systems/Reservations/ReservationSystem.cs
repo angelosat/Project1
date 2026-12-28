@@ -1,4 +1,5 @@
 ﻿using Project1.Core.AI;
+using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
@@ -59,15 +60,6 @@ internal sealed class ReservationManagerNew(MapBase map) : MapComponent(map)
         RemoveFromIndex(this.ByActor, reservation.Actor, reservation);
         RemoveFromIndex(this.ByPlan, reservation.Plan, reservation);
     }
-    static bool ContainsInIndex<TKey>(
-    Dictionary<TKey, List<ReservationNew>> index,
-    TKey key,
-    ReservationNew reservation)
-    where TKey : notnull
-    {
-        return index.TryGetValue(key, out var list)
-            && list.Contains(reservation);
-    }
 
     static void AddToIndex<TKey>(
         Dictionary<TKey, List<ReservationNew>> index,
@@ -79,6 +71,15 @@ internal sealed class ReservationManagerNew(MapBase map) : MapComponent(map)
             index.Add(key, list = []);
 
         list.Add(reservation);
+    }
+    static bool ContainsInIndex<TKey>(
+    Dictionary<TKey, List<ReservationNew>> index,
+    TKey key,
+    ReservationNew reservation)
+    where TKey : notnull
+    {
+        return index.TryGetValue(key, out var list)
+            && list.Contains(reservation);
     }
     static void RemoveFromIndex<TKey>(
         Dictionary<TKey, List<ReservationNew>> index,
@@ -140,6 +141,28 @@ internal static class ReservationSystem
 
         return amount <= GetUnreservedAmount(target);
     }
+    internal static bool CanReserveItem(
+        Actor actor,
+        Entity item,
+        int amount = -1,
+        bool ignoreOtherReservations = false)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        if (item.Parent == actor)
+            return true;
+
+        if (item.IsForbidden)
+            return false;
+
+        if (ignoreOtherReservations)
+            return true;
+
+        if (amount == -1)
+            amount = item.StackSize;
+
+        return amount <= GetUnreservedAmount(item);
+    }
     internal static int GetReservedAmount(Actor actor, Entity item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -148,49 +171,41 @@ internal static class ReservationSystem
             .Where(r => r.Actor == actor)
             .Sum(r => r.Amount);
     }
-    static ReservationManagerNew GetManager(Entity entity) => entity.Map.Reservations;
-    static ReservationManagerNew GetManager(MapBase map) => map.Reservations;
     internal static int GetUnreservedAmount(InteractionTarget target)
     {
-        var reservedAmount = 0;
-        var manager = GetManager(target.Map);
-        foreach (var reservation in manager.GetByTarget(new ReservationKey(target)))
+        var totalAmount = target.Type switch
         {
-            if (reservation.Amount == -1)
-                return 0;
-
-            reservedAmount += reservation.Amount;
-        }
-
-        var availableAmount = target.Type switch
-        {
-            TargetType.Entity => target.Object.StackSize - reservedAmount,
-            TargetType.Cell => 1 - reservedAmount,
-            TargetType.BlockEntity => 1 - reservedAmount,
+            TargetType.Entity => target.Object.StackSize,
+            TargetType.Cell or TargetType.BlockEntity => 1,
             _ => throw new NotSupportedException(
                 $"Cannot calculate reservation amount for target type {target.Type}.")
         };
 
-        if (availableAmount < 0)
-            throw new InvalidOperationException(
-                $"Reservations exceed the available amount for target {target}.");
+        return GetUnreservedAmount(
+            target.Map,
+            new ReservationKey(target),
+            totalAmount);
+    }
+    internal static int GetUnreservedAmount(Entity entity)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
 
-        return availableAmount;
+        return GetUnreservedAmount(
+            entity.Map.Reservations,
+            new ReservationKey(entity),
+            entity.StackSize);
+    }
+    internal static int GetUnreservedAmount(
+        MapBase map,
+        ReservationKey key,
+        int totalAmount)
+    {
+        return GetUnreservedAmount(map.Reservations, key, totalAmount);
     }
     internal static bool IsReserved(Entity item)
-        => GetManager(item).GetByTarget(new ReservationKey(item)).Count > 0;
+    => GetManager(item).GetByTarget(new ReservationKey(item)).Count > 0;
     internal static bool IsReserved(MapBase map, IntVec3 global)
         => GetManager(map).GetByTarget(new ReservationKey(global)).Count > 0;
-    static void Invalidate(ReservationManagerNew manager, ReservationKey key)
-    {
-        var reservations = manager.GetByTarget(key).ToList();
-
-        foreach (var reservation in reservations)
-            manager.Remove(reservation);
-
-        foreach (var plan in reservations.Select(r => r.Plan).Distinct())
-            plan.Cancel();
-    }
     internal static bool Reserve(Actor actor,
                                  Plan plan,
                                  InteractionTarget target,
@@ -208,8 +223,7 @@ internal static class ReservationSystem
         else if (amount == -1)
             amount = target.HasObject ? target.Object.StackSize : 1;
 
-        if (amount <= 0)
-            throw new ArgumentOutOfRangeException(nameof(amount));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
 
         if (target.HasObject && target.Object.IsForbidden)
             return false;
@@ -220,7 +234,7 @@ internal static class ReservationSystem
 
         var key = new ReservationKey(target);
         var manager = GetManager(actor);
-        
+
         var existing = manager.GetByPlan(plan)
             .FirstOrDefault(r => r.Key == key);
 
@@ -262,7 +276,49 @@ internal static class ReservationSystem
         foreach (var reservation in manager.GetByTarget(key).ToList())
             manager.Remove(reservation);
     }
+    internal static void Unreserve(Actor actor, Plan plan)
+    {
+        var manager = GetManager(actor);
 
+        foreach (var reservation in manager.GetByPlan(plan).ToList())
+            manager.Remove(reservation);
+    }
+
+    static ReservationManagerNew GetManager(Entity entity) => entity.Map.Reservations;
+    static ReservationManagerNew GetManager(MapBase map) => map.Reservations;
+    private static int GetUnreservedAmount(
+        ReservationManagerNew manager,
+        ReservationKey key,
+        int totalAmount)
+    {
+        var reservedAmount = 0;
+
+        foreach (var reservation in manager.GetByTarget(key))
+        {
+            if (reservation.Amount == -1)
+                return 0;
+
+            reservedAmount += reservation.Amount;
+        }
+
+        var availableAmount = totalAmount - reservedAmount;
+
+        if (availableAmount < 0)
+            throw new InvalidOperationException(
+                $"Reservations exceed the available amount for target {key}.");
+
+        return availableAmount;
+    }
+    static void Invalidate(ReservationManagerNew manager, ReservationKey key)
+    {
+        var reservations = manager.GetByTarget(key).ToList();
+
+        foreach (var reservation in reservations)
+            manager.Remove(reservation);
+
+        foreach (var plan in reservations.Select(r => r.Plan).Distinct())
+            plan.Cancel();
+    }
     private static void OnActorCarriedNewItem(ActorCarriedNewItemEvent e)
     {
         var manager = e.Actor.Map.Reservations;
@@ -279,22 +335,29 @@ internal static class ReservationSystem
         foreach (var cell in e.Positions)
             Invalidate(e.Map.Reservations, new ReservationKey(cell));
     }
-
     private static void OnEntityDespawned(EntityDespawnedEvent e)
     {
         Invalidate(e.Entity.Map.Reservations, new ReservationKey(e.Entity));
     }
-
     private static void OnEntityForbidden(EntityForbiddenEvent e)
     {
         Invalidate(e.Entity.Map.Reservations, new ReservationKey(e.Entity));
     }
-    internal static void Unreserve(Actor actor, Plan plan)
-    {
-        var manager = GetManager(actor);
 
-        foreach (var reservation in manager.GetByPlan(plan).ToList())
-            manager.Remove(reservation);
+    extension(Entity item)
+    {
+        public bool IsReserved => ReservationSystem.IsReserved(item);
+    }
+    extension(Actor actor)
+    {
+        public bool CanReserve(BlockEntity target)
+            => ReservationSystem.CanReserve(actor, new InteractionTarget(target), 1, false);
+        public bool CanReserve(IntVec3 target)
+            => ReservationSystem.CanReserve(actor, new InteractionTarget(actor.Map, target), 1, false);
+        public bool CanReserve(InteractionTarget target, int stackcount = -1, bool force = false)
+            => ReservationSystem.CanReserve(actor, target, stackcount, force);
+        public bool CanReserve(Entity target, int stackcount = -1, bool force = false)
+            => ReservationSystem.CanReserveItem(actor, target, stackcount, force);
     }
 }
 

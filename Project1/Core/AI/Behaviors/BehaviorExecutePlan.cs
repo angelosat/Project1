@@ -154,20 +154,37 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     }
     internal bool Reserve(TargetIndex index)
     {
-        return this.Actor.Map.Town.ReservationManager.Reserve(this.Actor, this.Plan, this.Plan.GetTarget(index), this.Plan.GetAmount(index));
+        var amount = this.Plan.GetAmount(index);
+        return this.Reserve(
+            this.Plan.GetTarget(index),
+            amount > 0 ? amount : -1);
     }
+
     internal bool Reserve(TargetIndex index, int amount)
     {
-        return this.Actor.Map.Town.ReservationManager.Reserve(this.Actor, this.Plan, this.Plan.GetTarget(index), amount);
+        return ReservationSystem.Reserve(
+            this.Actor,
+            this.Plan,
+            this.Plan.GetTarget(index),
+            amount);
     }
+
     internal bool Reserve(InteractionTarget target, int amount = -1)
     {
-        return this.Actor.Map.Town.ReservationManager.Reserve(this.Actor, this.Plan, target, amount);
+        return ReservationSystem.Reserve(
+            this.Actor,
+            this.Plan,
+            target,
+            amount);
     }
+
     internal bool Reserve(IntVec3 global)
     {
-        return this.Actor.Map.Town.ReservationManager.Reserve(this.Actor, this.Plan, new InteractionTarget(this.Actor.Map, global), 1);
+        return this.Reserve(
+            new InteractionTarget(this.Actor.Map, global),
+            1);
     }
+
     internal bool ReserveAll()
     {
         return
@@ -175,25 +192,15 @@ abstract public class BehaviorExecutePlan : PlanExecutor
             this.ReserveAll(TargetIndex.B) &&
             this.ReserveAll(TargetIndex.C);
     }
+
     internal bool ReserveAll(TargetIndex sourceIndex)
     {
         if (this.Plan.GetTarget(sourceIndex) is InteractionTarget singleTarget &&
             singleTarget != InteractionTarget.Null)
         {
-            var amountSpecified = this.Plan.GetAmount(sourceIndex);
-            var amountToReserve = singleTarget.Type switch
-            {
-                TargetType.Entity => amountSpecified > 0
-                    ? amountSpecified
-                    : singleTarget.Object.StackSize,
-                _ => 1
-            };
+            var amount = this.Plan.GetAmount(sourceIndex);
 
-            if (!ReservationSystem.Reserve(
-                this.Actor,
-                this.Plan,
-                singleTarget,
-                amountToReserve))
+            if (!this.Reserve(singleTarget, amount > 0 ? amount : -1))
                 return false;
         }
 
@@ -201,15 +208,12 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         var amounts = this.Plan.GetAmountQueue(sourceIndex);
 
         if (targets.Count != amounts.Count)
-            throw new InvalidOperationException("Target and amount queues have different lengths.");
+            throw new InvalidOperationException(
+                "Target and amount queues have different lengths.");
 
         for (int i = 0; i < targets.Count; i++)
         {
-            if (!ReservationSystem.Reserve(
-                this.Actor,
-                this.Plan,
-                targets[i],
-                amounts[i]))
+            if (!this.Reserve(targets[i], amounts[i]))
                 return false;
         }
 

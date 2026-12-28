@@ -124,7 +124,7 @@ public abstract class MapBase : Inspectable
     protected Queue<IntVec3> RandomBlockUpdateQueue = new();
     int RandomChunkIndex, RandomCellIndex;
     public RegionManager Regions;
-    internal readonly ReservationManagerNew Reservations;
+    internal ReservationManagerNew Reservations { get; set; }
     internal List<SimulationSystem> SimulationSystems = [];
     //public Block GetBlock(IntVec3 global)
     //{

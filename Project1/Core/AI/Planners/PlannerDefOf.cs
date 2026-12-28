@@ -27,7 +27,7 @@ namespace Project1.Core.AI.Planners
         static public readonly PlannerDef Tilling = new("Tilling", typeof(PlannerTilling));
         static public readonly PlannerDef Sowing = new("Sowing", typeof(PlannerPlanting));
         static public readonly PlannerDef Harvesting = new("Harvesting", typeof(PlannerHarvesting));
-        static public readonly PlannerDef Foraging = new("Foraging", typeof(PlannerForaging));
+        static public readonly PlannerDef Foraging = new("Foraging", typeof(Planner_Foraging));
         static public readonly PlannerDef Digging = new("Digging", typeof(PlannerDigging));
         static public readonly PlannerDef Sleeping = new("Sleeping", typeof(PlannerSleeping));
         static public readonly PlannerDef Refueling = new("Refueling", typeof(Planner_Refueling));

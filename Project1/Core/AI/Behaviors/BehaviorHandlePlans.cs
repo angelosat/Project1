@@ -75,13 +75,14 @@ sealed class BehaviorHandlePlans : Behavior
 
     bool TryForcePlan(Actor parent, Plan plan, AIState state)
     {
-        if (!plan.ReserveAll())
-            return false;
         var bhav = plan.CreateBehavior(parent);
+
+        if (!bhav.CommitReservations())
+            return false;
+
         plan.IsImmediate = true;
+
         throw new NotImplementedException();
-        //state.Assign(bhav);
-        return true;
     }
 
     protected override void AddSaveData(SaveTag tag)

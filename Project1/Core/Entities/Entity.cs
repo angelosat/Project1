@@ -50,11 +50,6 @@ public class Entity : GameObject
         return this.Sprite.GetMaterial(def);
     }
 
-    internal int GetUnreservedAmount()
-    {
-        return this.Map.Town.ReservationManager.GetUnreservedAmount(this);
-    }
-
     internal void HitTest(MapView viewport)
     {
         this.SpriteComp.HitTest(this, viewport);

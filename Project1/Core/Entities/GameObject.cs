@@ -1068,7 +1068,6 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
     public bool IsForbidden;
     public bool IsSpawned => this.Transform.IsSpawned;
-    public bool IsReserved => this.Map?.Town.ReservationManager.IsReserved(this) ?? false;
     public bool IsPlayerControlled => this.Net.GetPlayers().Any(p => p.ControllingEntity == this);
     public virtual bool IsHaulable => this.Def.IsHaulable;
     public GameObjectSlot Slot;

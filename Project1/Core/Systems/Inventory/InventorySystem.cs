@@ -6,6 +6,7 @@ using Project1.Core.Simulation;
 using Project1.Core.Systems.Entities;
 using Project1.Core.UI;
 using Project1.Framework;
+using Project1.Framework.Events;
 using Project1.Framework.Serialization;
 using System;
 using System.Linq;
@@ -84,33 +85,34 @@ internal static class InventorySystem
     //    destinationStack = item;
     //}
 
-    internal static void Carry(Actor actor, Entity target, int amount)
+    internal static void Carry(Actor actor, Entity source, int amount)
     {
         Entity finalItem;
-        if (target == actor.Hauled)
+        if (source == actor.Hauled)
             throw new Exception();
 
-        if (!target.IsHaulable)
+        if (!source.IsHaulable)
             throw new Exception();
         if (amount == 0)
             throw new Exception("Amount must be specified");
         if (amount < 0)
-            amount = target.StackSize;
-        if (amount > target.StackSize)
+            amount = source.StackSize;
+        if (amount > source.StackSize)
             throw new Exception("Cannot take more than stack size");
-        if (amount < target.StackSize)
+        if (amount < source.StackSize)
         {
-            finalItem = target.Split(amount); // this creates a new entity
+            finalItem = source.Split(amount); // this creates a new entity
             // TODO: dont create a new entity when extracting from the target stack to merge with the currently carried stack
         }
         else
-            finalItem = target;
+            finalItem = source;
 
         // if currently hauling something else, it must be made sure that it's of the same type so we can increase its stacksize. otherwise there has been a bug earlier
         if (actor.Inventory.HaulSlot.Object is not GameObject existing)
         {
             //actor.Inventory.HaulSlot.Assign(finalItem, out var _);
             SlotAssign(actor.Inventory.HaulSlot, finalItem);
+            actor.World.Events.Post(new ActorCarriedNewItemEvent(actor, finalItem, source));
             //actor.Map.Events.Post(new ActorHaulingNewItemEvent(actor, target));
             //actor.World.Events.Post(new ActorCarriedItemEvent((StaticWorld)actor.World, actor.RefId, target.RefId));
             return;
@@ -167,6 +169,7 @@ internal static class InventorySystem
 
 internal record struct InventoryItemAddedNewEvent(StaticWorld World, EntityRefId ActorId, EntityRefId ItemId) : IWorldEvent;
 
+internal record struct ActorCarriedNewItemEvent(Actor Actor, Entity Current, Entity Source) : IEventPayload;
 //[NetworkReplicate]
 internal record struct ActorCarriedItemEvent(StaticWorld World, EntityRefId ActorId, EntityRefId ItemId)
     : IWorldEvent, ISerializableNewNew<ActorCarriedItemEvent>

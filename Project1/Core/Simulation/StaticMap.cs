@@ -15,6 +15,7 @@ using Project1.Core.Screens;
 using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Plants;
+using Project1.Core.Systems.Reservations;
 using Project1.Core.Towns;
 using Project1.Core.UI.Hud;
 using Project1.Framework;
@@ -86,12 +87,14 @@ public sealed class StaticMap : MapBase, ITooltippable
         //this.Conversations = new(this);
         this.UndiscoveredAreaManager = new UndiscoveredAreaManager(this);
         this.ParticleManager = new Graphics.Particles.ParticleManager(this);
+        this.Reservations = new(this);
 
         this.Comps.AddRange(
             //this.Stockpiles,
             this.Hauling,
             this.EntityTracker,
-            this.Doors
+            this.Doors,
+            this.Reservations
             );
 
         //this.Comps.AddRange(this.Conversations);

@@ -5,7 +5,7 @@ namespace Project1.Core.Simulation
 {
     public abstract class MapComponent(MapBase map)
     {
-        readonly protected MapBase Map = map;
+        internal MapBase Map { get; } = map;
 
         public virtual void Tick() { }
         protected virtual internal void ResolveReferences() { }
@@ -13,6 +13,5 @@ namespace Project1.Core.Simulation
         internal virtual void Scan(BlockEntity be) { }
 
         internal virtual void Scan(Entity entity) { }
-        
     }
 }

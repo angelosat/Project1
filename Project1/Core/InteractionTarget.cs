@@ -19,7 +19,8 @@ using System.Linq;
 
 namespace Project1.Core;
 
-public sealed class InteractionTarget : Inspectable, ITooltippable, IContextable, ISelectable, ILabeled, ISerializableNewNew<InteractionTarget>
+public sealed class InteractionTarget
+    : Inspectable, ITooltippable, IContextable, ISelectable, ILabeled, ISerializableNewNew<InteractionTarget>
 {
     static readonly public InteractionTarget Null = new();
 
@@ -285,7 +286,7 @@ public sealed class InteractionTarget : Inspectable, ITooltippable, IContextable
         }
     }
     public RegionNode Node => this.Map.Regions.GetNodeAt(this.Global);
-    public GameObject Object
+    public Entity Object
     {
         get
         {
@@ -300,7 +301,7 @@ public sealed class InteractionTarget : Inspectable, ITooltippable, IContextable
             else if (this.Type == TargetType.Slot || this.Type == TargetType.BlockEntitySlot)
             {
                 if (this._resolvedEntity == null)
-                    this._resolvedEntity = this.Slot.Object as Entity;
+                    this._resolvedEntity = this.Slot.Object;
             }
             return this._resolvedEntity;
         }
@@ -831,16 +832,11 @@ public sealed class InteractionTarget : Inspectable, ITooltippable, IContextable
         }
     }
 
-    public static implicit operator GameObject(InteractionTarget b) => b.Object;
-    public static implicit operator Entity(InteractionTarget b) => b.Object as Entity;
+    public static implicit operator Entity(InteractionTarget b) => b.Object;
     public static implicit operator Actor(InteractionTarget b) => b.Object as Actor;
 
-    public static implicit operator InteractionTarget(Entity obj)
-    {
-        return new InteractionTarget(obj);
-    }
+    public static implicit operator InteractionTarget(Entity obj) => new(obj);
+
     public static implicit operator InteractionTarget((MapBase map, Vector3 global) location)
-    {
-        return new InteractionTarget(location.map, location.global);
-    }
+         => new(location.map, location.global);
 }

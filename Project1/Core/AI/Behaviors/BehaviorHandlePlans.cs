@@ -23,13 +23,13 @@ sealed class BehaviorHandlePlans : Behavior
 
     private void CleanUp(Actor parent)
     {
-        this.CleanUp(parent, parent.AI.State);
+        CleanUp(parent, parent.AI.State);
     }
-    private void CleanUp(Actor parent, AIState state)
+    private static void CleanUp(Actor actor, AIState state)
     {
-        parent.Unreserve();
+        ReservationSystem.Unreserve(actor);
         state.Reset();
-        parent.AI.State.CurrentPlanner = null;
+        actor.AI.State.CurrentPlanner = null;
     }
     static IEnumerable<PlannerDef> GetPlanners(Actor actor)
     {
@@ -44,7 +44,7 @@ sealed class BehaviorHandlePlans : Behavior
         planners = planners.Append(PlannerDefOf.Idle);
         return planners;
     }
-    Plan FindNewPlan(Actor parent, AIState state)
+    Plan? FindNewPlan(Actor parent, AIState state)
     {
         var planners = GetPlanners(parent);
 
@@ -61,7 +61,8 @@ sealed class BehaviorHandlePlans : Behavior
 
             if (!bhav.CommitReservations())
             {
-                parent.Unreserve();
+                //parent.Unreserve();
+                ReservationSystem.Unreserve(parent, plan);
                 continue;
             }
             state.Assign(bhav, planner);
@@ -178,8 +179,8 @@ sealed class BehaviorHandlePlans : Behavior
 
                         parent.MoveToggle(false);
                         parent.Work.Task?.Abort();
-                        parent.Unreserve();
-
+                        //parent.Unreserve();
+                        ReservationSystem.Unreserve(parent, failedPlan);
                         state.NextTask();
                         state.Path = null;
 
@@ -198,8 +199,10 @@ sealed class BehaviorHandlePlans : Behavior
                     }
 
                 case BehaviorState.Success:
+                    var successfulPlan = currentBhav.Plan;
                     parent.MoveToggle(false);
-                    parent.Unreserve();
+                    //parent.Unreserve();
+                    ReservationSystem.Unreserve(parent, successfulPlan);
                     state.NextTask();
                     state.Path = null;
 
@@ -240,7 +243,7 @@ sealed class BehaviorHandlePlans : Behavior
             {
                 if (tired)
                 {
-                    this.CleanUp(parent, state);
+                    CleanUp(parent, state);
                     return BehaviorState.Fail;
                 }
                 var next = currentPlanner.Worker.FindPlan(parent);
@@ -256,11 +259,11 @@ sealed class BehaviorHandlePlans : Behavior
                         return BehaviorState.Success;
                     }
                     else
-                        this.CleanUp(parent, state);
+                        CleanUp(parent, state);
                 }
                 else
                 {
-                    this.CleanUp(parent, state);
+                    CleanUp(parent, state);
                     return BehaviorState.Running;
                 }
             }

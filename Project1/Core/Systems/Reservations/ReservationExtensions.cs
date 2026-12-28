@@ -33,10 +33,10 @@ static public class ReservationExtensions
     {
         return !target.IsForbidden && obj.Map.Town.ReservationManager.CanReserve(obj, new InteractionTarget(target), stackcount, force);
     }
-    static public void Unreserve(this Actor obj)
-    {
-        obj.LastMap.Town.ReservationManager.Unreserve(obj);
-    }
+    //static public void Unreserve(this Actor obj)
+    //{
+    //    obj.LastMap.Town.ReservationManager.Unreserve(obj);
+    //}
 
     static public int GetUnreservedAmount(this Actor obj, InteractionTarget i)
     {

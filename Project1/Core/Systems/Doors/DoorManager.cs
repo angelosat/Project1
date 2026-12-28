@@ -23,15 +23,30 @@ sealed class DoorManager(MapBase map) : MapComponent(map)
             return list;
         return [];
     }
-    internal void Exiting(Actor parent, BlockDoorComp doorComp)
+    internal void Exiting(Actor actor, BlockDoorComp doorComp)
     {
-        //this.ActorsTraversing.Remove(parent);
-        this.IntersectionsByActor.TryGetValue(parent, out var doorlist);
+        if (!this.IntersectionsByActor.TryGetValue(actor, out var doorlist))
+            throw new InvalidOperationException(
+                $"Actor {actor} is not registered as intersecting door {doorComp}.");
+
+        if (!doorlist.Contains(doorComp))
+            throw new InvalidOperationException(
+                $"Actor {actor} has no intersection entry for door {doorComp}.");
+
+        if (!this.IntersectionsByDoor.TryGetValue(doorComp, out var actorlist))
+            throw new InvalidOperationException(
+                $"Door {doorComp} has no intersection registry.");
+
+        if (!actorlist.Contains(actor))
+            throw new InvalidOperationException(
+                $"Door {doorComp} has no intersection entry for actor {actor}.");
+
         doorlist.Remove(doorComp);
+        actorlist.Remove(actor);
+
         if (doorlist.Count == 0)
-            this.IntersectionsByActor.Remove(parent);
-        this.IntersectionsByDoor.TryGetValue(doorComp, out var actorlist);
-        actorlist.Remove(parent);
+            this.IntersectionsByActor.Remove(actor);
+
         if (actorlist.Count == 0)
             this.IntersectionsByDoor.Remove(doorComp);
     }

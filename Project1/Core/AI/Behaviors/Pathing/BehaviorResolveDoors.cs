@@ -31,14 +31,18 @@ sealed class BehaviorResolveDoors : Behavior
 
             DoorSystem.Exiting(actor, door);
 
+            if (!door.CanClose())
+                continue;
+
             if (!DecideClose(actor))
             {
                 actor.World.Events.Post(new ActorLeftDoorOpenEvent(actor.World as StaticWorld, actor.RefId, door.Parent.OriginGlobal));
                 continue;
             }
-
-            if (door.CanClose())
-                InteractionSystem.Perform(actor, InteractionDefOf.ToggleDoor, new InteractionTarget(actor.Map, door.Parent.OriginGlobal));
+         
+            InteractionSystem.Perform(actor,
+                                      InteractionDefOf.ToggleDoor,
+                                      new InteractionTarget(actor.Map, door.Parent.OriginGlobal));
         }
 
         if (TryUnstuck(actor))

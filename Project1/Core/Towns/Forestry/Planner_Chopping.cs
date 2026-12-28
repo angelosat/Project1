@@ -1,9 +1,9 @@
 ﻿using Project1.Core.AI;
 using Project1.Core.AI.Behaviors;
 using Project1.Core.AI.Behaviors.Pathing;
-using Project1.Core.AI.Reservations;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Inventory;
+using Project1.Core.Systems.Reservations;
 using Project1.Core.Towns.Designations;
 using System.Linq;
 

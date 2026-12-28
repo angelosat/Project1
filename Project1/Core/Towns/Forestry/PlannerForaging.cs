@@ -5,8 +5,8 @@ using Project1.Core.AI.Behaviors.Pathing;
 using Project1.Core.Towns.Designations;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Towns.Farming;
-using Project1.Core.AI.Reservations;
 using Project1.Core.Towns.Duties;
+using Project1.Core.Systems.Reservations;
 
 namespace Project1.Core.Towns.Forestry
 {

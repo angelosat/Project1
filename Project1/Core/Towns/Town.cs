@@ -2,7 +2,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.AI;
 using Project1.Core.AI.MetaRoles;
-using Project1.Core.AI.Reservations;
 using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
@@ -17,6 +16,7 @@ using Project1.Core.Systems.Conversations;
 using Project1.Core.Systems.Crafting;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Systems.Quests;
+using Project1.Core.Systems.Reservations;
 using Project1.Core.Systems.Trading;
 using Project1.Core.Towns.Constructions;
 using Project1.Core.Towns.Designations;

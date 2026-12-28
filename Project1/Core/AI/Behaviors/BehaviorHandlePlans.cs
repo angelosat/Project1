@@ -1,9 +1,9 @@
 ﻿using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Core.AI.Planners;
-using Project1.Core.AI.Reservations;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Interactions;
 using Project1.Core.Systems.Needs;
+using Project1.Core.Systems.Reservations;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Towns.Duties;
 using Project1.Framework;

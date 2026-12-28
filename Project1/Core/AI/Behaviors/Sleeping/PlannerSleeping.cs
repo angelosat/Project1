@@ -1,8 +1,8 @@
-﻿using Project1.Core.AI.Reservations;
-using Project1.Core.Blocks;
+﻿using Project1.Core.Blocks;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Needs;
+using Project1.Core.Systems.Reservations;
 using System.Linq;
 
 namespace Project1.Core.AI.Behaviors.Sleeping

@@ -3,7 +3,6 @@ using Project1.Core.AI;
 using Project1.Core.AI.Behaviors;
 using Project1.Core.AI.Behaviors.Conversation;
 using Project1.Core.AI.Planners;
-using Project1.Core.AI.Reservations;
 using Project1.Core.Blocks;
 using Project1.Core.Interactions;
 using Project1.Core.Mood;
@@ -30,6 +29,7 @@ using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Project1.Core.Systems.Reservations;
 
 namespace Project1.Core.Entities.Actors;
 

@@ -7,7 +7,7 @@ using Project1.Framework.Serialization;
 using System;
 using System.IO;
 
-namespace Project1.Core.AI.Reservations;
+namespace Project1.Core.Systems.Reservations;
 
 public sealed class Reservation
 {

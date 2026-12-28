@@ -73,8 +73,8 @@ namespace Project1.Core.AI.Behaviors.NodeTypes
         }
         public Actor Actor;
 
-        public abstract BehaviorState Tick(Actor parent, AIState state);
-        public virtual (BehaviorState result, Behavior source) TickNew(Actor parent, AIState state) => throw new NotImplementedException();
+        public abstract BehaviorState Tick(Actor actor, AIState state);
+        public virtual (BehaviorState result, Behavior source) TickNew(Actor actor, AIState state) => throw new NotImplementedException();
 
         public virtual void Write(IDataWriter w)
         {

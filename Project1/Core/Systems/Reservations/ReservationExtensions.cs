@@ -5,7 +5,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Towns.Zones;
 using Project1.Framework;
 
-namespace Project1.Core.AI.Reservations;
+namespace Project1.Core.Systems.Reservations;
 
 static public class ReservationExtensions
 {

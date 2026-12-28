@@ -79,7 +79,8 @@ public class ActorDnaDefOf
             TraitDefOf.Manners,
             TraitDefOf.Selflessness,
             TraitDefOf.Sociability,
-            TraitDefOf.Activity],
+            TraitDefOf.Activity,
+            TraitDefOf.Thoughtfulness],
         Diet = [
             MaterialTypeDefOf.Fruit,
             MaterialTypeDefOf.Flesh,

@@ -1,8 +1,9 @@
 # todo 2026
 ## urgent
-- nameplate retained when disposing during pause, crashes when unpaused
-- evaluate whether the item in the haul slot should be stored in the inventory
 - migrate reservationmanager to system
+- plans
+- -maybe i dont need a taskstack for urgent plans if urgent plans cancel the previous plans
+- -the queue on the other hand would be useful for player-forced enqueued plans
 - optimize save/load
 - create interactionsystem and make all interactions finish through it so it does the client guard there
 - extract drawable cell collections from rooms and zones and make roomrenderer and zonerenderer

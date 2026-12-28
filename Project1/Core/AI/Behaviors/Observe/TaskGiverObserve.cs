@@ -3,8 +3,8 @@ using System.Linq;
 using Project1.Framework.Helpers;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
-using Project1.Core.AI.Reservations;
 using Project1.Core.Systems.Needs;
+using Project1.Core.Systems.Reservations;
 
 namespace Project1.Core.AI.Behaviors.Observe
 {

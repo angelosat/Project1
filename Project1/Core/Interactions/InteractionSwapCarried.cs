@@ -8,7 +8,7 @@ namespace Project1.Core.Interactions;
 
 sealed class InteractionSwapCarried : InteractionWorker
 {
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var a = i.Actor;
         var t = i.Target; 

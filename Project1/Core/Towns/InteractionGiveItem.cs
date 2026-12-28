@@ -19,7 +19,7 @@ namespace Project1.Core.Towns
         //{
         //}
 
-        internal override void OnFinish(Interaction i)
+        internal override void Execute(Interaction i)
         {
             var a = i.Actor;
             var t = i.Target;

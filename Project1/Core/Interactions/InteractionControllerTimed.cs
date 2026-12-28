@@ -32,7 +32,7 @@
             {
                 interaction.Progress.ApplyWorkDelta(1);// interaction.AddProgress(1);
                 if (interaction.Actor.Net.IsServer)
-                    interaction.Def.Logic.OnTick(interaction);
+                    interaction.Def.Worker.OnTick(interaction);
             }
             public void AddWorkFromToolSwing(Interaction interaction, int progress) { }
             public bool IsFinished(Interaction interaction) => interaction.Progress.IsFinished;
@@ -51,13 +51,13 @@
             {
                 if (interaction.Actor.Net.IsClient)
                     return;
-                interaction.Def.Logic.OnTick(interaction);
+                interaction.Def.Worker.OnTick(interaction);
             }
             public void AddWorkFromToolSwing(Interaction interaction, int progress)// => interaction.Def.Logic.ApplyWork(interaction.Context, progress);
             {
                 if (interaction.Actor.Net.IsClient)
                     return;
-                interaction.Def.Logic.ApplyWork(interaction.Context, progress);
+                interaction.Def.Worker.ApplyWork(interaction.Context, progress);
             }
             public bool IsFinished(Interaction interaction) => interaction.Context.ProgressBarPercentage >= 1;
         }
@@ -76,7 +76,7 @@
             {
                 if (i.Actor.Net.IsClient)
                     return;
-                var logic = i.Def.Logic;
+                var logic = i.Def.Worker;
                 logic.OnTick(i);
             }
             public void AddWorkFromToolSwing(Interaction interaction, int progress) { }

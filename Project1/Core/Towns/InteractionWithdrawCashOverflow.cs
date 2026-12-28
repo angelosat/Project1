@@ -9,7 +9,7 @@ namespace Project1.Core.Towns;
 
 sealed class InteractionWithdrawCashOverflow : InteractionWorker
 {
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)

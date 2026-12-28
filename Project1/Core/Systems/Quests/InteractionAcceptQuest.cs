@@ -5,7 +5,7 @@ namespace Project1.Core.Systems.Quests;
 
 sealed class Interaction_CompleteQuest : InteractionWorker
 {
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)
@@ -19,7 +19,7 @@ sealed class Interaction_CompleteQuest : InteractionWorker
 }
 sealed class InteractionAcceptQuest : InteractionWorker
 {
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)

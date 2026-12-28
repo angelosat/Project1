@@ -14,7 +14,7 @@ namespace Project1.Core.AI.Behaviors.NodeTypes
         public Behavior FailOnInvalidInteraction(Actor actor, Plan plan) //FailOnInvalidInteraction()
         {
             var ctx = plan.Def.Interaction.CreateContext(actor, plan.TargetA, plan.AmountA);
-            return this.FailOn(() => !plan.Def.Interaction.Logic.CanPerform(ctx));
+            return this.FailOn(() => !plan.Def.Interaction.Worker.CanPerform(ctx));
         }
         public Plan Plan; //putting this to the base behavior class temporarily to migrate to a new plan executor behavior
         public virtual void CleanUp() { }

@@ -15,7 +15,7 @@ sealed class Interaction_Plant : InteractionWorker<Interaction_Plant.Context>
         return true;
     }
 
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         InteractionHelpers.TryDepositCarriedItemInsideBlockOrSpawn(i);
     }

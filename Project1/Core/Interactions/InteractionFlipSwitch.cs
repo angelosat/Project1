@@ -12,7 +12,7 @@ namespace Project1.Core.Interactions
         //    e.GetComp<BlockEntityCompSwitchable>().Toggle(a, t);
         //    this.Finish();
         //}
-        internal override void OnFinish(Interaction i)
+        internal override void Execute(Interaction i)
         {
             var target = i.Target;
             var global = target.Global;

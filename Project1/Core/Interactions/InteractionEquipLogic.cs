@@ -4,7 +4,7 @@ namespace Project1.Core.Interactions;
 
 internal sealed class InteractionEquipLogic : InteractionWorker
 {
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var a = i.Context.Actor;
         if (a.Net.IsClient)

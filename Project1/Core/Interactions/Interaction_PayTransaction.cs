@@ -10,7 +10,7 @@ sealed class Interaction_PayTransaction : InteractionWorker<Interaction_PayTrans
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => !ctx.Transaction.IsFailed;
 
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var ctx = i.Context;
         var actor = ctx.Actor;

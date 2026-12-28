@@ -13,7 +13,7 @@ sealed class Interaction_Crafting : InteractionWorker<Interaction_Crafting.Conte
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => ctx.Comp.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
 
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)

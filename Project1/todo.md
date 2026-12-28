@@ -1,7 +1,5 @@
 # todo 2026
 ## urgent
-- interactiontarget made to a record?
-- migrate reservationmanager to system
 - plans
 - -maybe i dont need a taskstack for urgent plans if urgent plans cancel the previous plans
 - -the queue on the other hand would be useful for player-forced enqueued plans

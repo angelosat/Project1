@@ -13,7 +13,7 @@ sealed class Interaction_CommitUnfinished : InteractionWorker<Interaction_Commit
 {
     protected override bool CanPerform(Context ctx) => ctx.Workstation.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
 
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)

@@ -115,7 +115,7 @@ internal static class ReservationSystem
         Registry.Register<ActorCarriedNewItemEvent>(OnActorCarriedNewItem);
     }
 
-    internal static bool CanReserve(GameObject actor,
+    internal static bool CanReserve(Actor actor,
                                     InteractionTarget target,
                                     int amount = -1,
                                     bool ignoreOtherReservations = false)
@@ -135,6 +135,11 @@ internal static class ReservationSystem
 
         if (ignoreOtherReservations)
             return true;
+
+        if (amount == -1)
+            amount = target.HasObject ? target.Object.StackSize : 1;
+
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
 
         var totalAmount = target.Type switch
         {
@@ -168,6 +173,8 @@ internal static class ReservationSystem
 
         if (amount == -1)
             amount = item.StackSize;
+
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);
 
         return amount <= GetUnreservedAmount(GetManager(actor),
                                              new ReservationKey(item),

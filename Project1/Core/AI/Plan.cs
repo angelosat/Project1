@@ -151,7 +151,7 @@ public sealed class Plan
     Func<bool> Evaluator => _evaluator ??= () =>
             {
                 var ctx = this.EndGoal.CreateContext(this.Actor, this.TargetA, this.AmountA);
-                return this.EndGoal.Logic.CanPerform(ctx);
+                return this.EndGoal.Worker.CanPerform(ctx);
             };
     public bool IsCancelled => this.Cancelled;
     //public int ID { get; internal set; }

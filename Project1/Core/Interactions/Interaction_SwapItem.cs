@@ -9,7 +9,7 @@ sealed class Interaction_SwapItem : InteractionWorker<Interaction_SwapItem.Conte
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => ((Context)ctx).Chunk.IsSolid(((Context)ctx).CellIndex);
 
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var ctx = i.Context;
         var actor = ctx.Actor;

@@ -4,7 +4,6 @@ using Project1.Core.Interactions;
 using Project1.Core.Simulation;
 using Project1.Framework;
 using System;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace Project1.Core.Systems.Interactions;
 
@@ -14,6 +13,12 @@ internal static class InteractionSystem
     static InteractionSystem()
     {
         Registry.Register<InteractionStartingEvent>(OnInteractionStarting);
+        Registry.Register<InteractionFinishingEvent>(OnInteractionFinishing);
+    }
+
+    private static void OnInteractionFinishing(InteractionFinishingEvent e)
+    {
+        throw new NotImplementedException();
     }
 
     private static void OnInteractionStarting(InteractionStartingEvent e)

@@ -8,7 +8,7 @@ internal class InteractionConversationTalk : InteractionWorker<InteractionContex
     internal override bool HasFailed(Interaction i)
         => !TypedContext(i).Conversation.IsRunning;
 
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         if (i.Actor.Net.IsClient)
             return;

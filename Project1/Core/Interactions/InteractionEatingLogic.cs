@@ -5,7 +5,7 @@ namespace Project1.Core.Interactions
 {
     class InteractionEatingLogic : InteractionWorker 
     {
-        internal override void OnFinish(Interaction i)
+        internal override void Execute(Interaction i)
         {
             var actor = i.Context.Actor;
             if (actor.Net.IsClient) return;

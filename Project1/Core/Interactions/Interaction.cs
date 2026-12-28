@@ -26,8 +26,8 @@ public sealed class Interaction : Inspectable
     public override string LabelReadable => this.Name;
     public static readonly float DefaultRange = (float)Math.Sqrt(2);
     public bool IsFinished => this.State == States.Finished || this.State == States.Failed;
-    bool CanPerform() => this.Def.Logic.CanPerform(this.Context);
-    bool CanFinish() => this.Def.Logic.CanFinish(this.Context);
+    bool CanPerform() => this.Def.Worker.CanPerform(this.Context);
+    bool CanFinish() => this.Def.Worker.CanFinish(this.Context);
     
     //public void Initialize() => this.OnInitialize(this.Actor, this.Target); 
     //protected virtual void OnInitialize(Actor actor, TargetArgs target) { }
@@ -71,7 +71,7 @@ public sealed class Interaction : Inspectable
     int CrossFadeAnimationLength;
     public void Start()
     {
-        this.Def.Logic.OnStart(this);
+        this.Def.Worker.OnStart(this);
         if (this.AnimationDef is not null)
         {
             this._cachedAnimation =
@@ -102,17 +102,16 @@ public sealed class Interaction : Inspectable
         }
         if (this.Actor.Net.IsServer)
         {
-            if (this.Def.Logic.HasSucceeded(this))
+            if (this.Def.Worker.HasSucceeded(this))
             {
-                this.Def.Logic.OnSuccess(this);
+                this.Def.Worker.OnSuccess(this);
                 this.Finish();
                 return;
             }
-            if (this.Def.Logic.HasFailed(this))
+            if (this.Def.Worker.HasFailed(this))
             {
-                this.Def.Logic.OnFailure(this);
+                this.Def.Worker.OnFailure(this);
                 this.Abort();
-                //this.Finish();
                 return;
             }
         }
@@ -121,13 +120,11 @@ public sealed class Interaction : Inspectable
             if (this.Actor.Net.IsServer)
             {
                 this.Finish();
-                //this.Actor.Map.Events.Post(new InteractionFinishedEvent(this.Actor));
                 InteractionSystem.Finish(this.Actor);
             }
             return;
         }
-        //if(this.Actor.Net.IsServer) // test
-            this.Def.Controller?.Tick(this);
+        this.Def.Controller?.Tick(this);
     }
     
     [Obsolete]
@@ -144,7 +141,7 @@ public sealed class Interaction : Inspectable
     public void Finish()
     {
         this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
-        this.Def.Logic.OnFinish(this);
+        this.Def.Worker.Execute(this);
         this.StopAnimation();
     }
     internal void StopAnimation()
@@ -172,7 +169,7 @@ public sealed class Interaction : Inspectable
             view, 
             this.Actor.Global, 
             //this.Def.LabelReadable, 
-            this.Def.Logic.GetLabel(this),
+            this.Def.Worker.GetLabel(this),
             this.Def.Controller?.GetProgressBarPercentage(this) ?? this.Progress.Percentage,
             view.Zoom * .2f,
             this.Def.ProgressBarColor
@@ -229,7 +226,7 @@ public sealed class Interaction : Inspectable
             this.Def.Controller.AddWorkFromToolSwing(this, v);
         else
             this.OnAddWork(v);
-        this.Def.Logic.OnWorkAdded(this, v);
+        this.Def.Worker.OnWorkAdded(this, v);
     }
     void OnAddWork(int v)
     {
@@ -300,7 +297,7 @@ public sealed class Interaction : Inspectable
         this.Actor.Map.Events.Post(new InteractionNextSwingSpeedEvent(this.Actor, speed));
     }
 
-    bool WillFinish(int amount) => this.Def.Logic.WillFinish(this.Context, amount);
+    bool WillFinish(int amount) => this.Def.Worker.WillFinish(this.Context, amount);
     float WorkDifficulty { get; } = 1;
 
     int CalculateWorkAmount()
@@ -375,7 +372,7 @@ public sealed class Interaction : Inspectable
 
     internal void OnAnimationHook()
     {
-        this.Def.Logic.OnAnimationHook(this);
+        this.Def.Worker.OnAnimationHook(this);
     }
 
     float TotalWorkApplied;

@@ -8,7 +8,7 @@ sealed class Interaction_RingUp : InteractionWorker<Interaction_RingUp.Context>
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => !((Context)ctx).Transaction.IsFailed;
 
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var ctx = i.Context;
         var actor = ctx.Actor;

@@ -15,7 +15,7 @@ internal class InteractionHarvestLogic : InteractionWorker
             return false;
         return true;
     }
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var actor = i.Context.Actor;
         if (actor.Net.IsClient)

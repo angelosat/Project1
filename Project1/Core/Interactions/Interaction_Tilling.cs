@@ -15,7 +15,7 @@ sealed class Interaction_Tilling : InteractionWorker
         var result = manager.IsValidTillingTarget(target.Global);
         return result;
     }
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var map = i.Actor.Map;
         var global = i.Target.Global;

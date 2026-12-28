@@ -24,7 +24,7 @@ public abstract class InteractionWorker
     internal virtual bool IsFinished(Interaction i) => false;
     internal virtual void OnAnimationHook(Interaction i) { }
     internal virtual void OnFailure(Interaction i) { }
-    internal virtual void OnFinish(Interaction i) { }
+    internal virtual void Execute(Interaction i) { }
     internal virtual void OnStart(Interaction i) { }
     internal virtual void OnSuccess(Interaction i) { }
     internal virtual void OnTick(Interaction i) { }

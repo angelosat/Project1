@@ -12,7 +12,7 @@ sealed class InteractionRingUpTransactionFinish : InteractionWorker
             return;
         Debug.Assert(i.Actor.CurrentPlan.ServiceRequest != null);
     }
-    internal override void OnFinish(Interaction i)
+    internal override void Execute(Interaction i)
     {
         var ctx = i.Context;
         var actor = ctx.Actor;

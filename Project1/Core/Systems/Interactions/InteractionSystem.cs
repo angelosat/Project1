@@ -22,7 +22,6 @@ internal static class InteractionSystem
         Registry.Register<InteractionStartingEvent>(OnInteractionStarting);
         Registry.Register<InteractionFinishingEvent>(OnInteractionFinishing);
         Registry.Register<InteractionResultEvent>(OnInteractionResult);
-        Registry.Register<InteractionTickEvent>(OnInteractionTick);
         Registry.Register<InteractionContactEvent>(OnInteractionContact);
     }
 
@@ -38,8 +37,6 @@ internal static class InteractionSystem
     }
     internal static void Succeed(Actor actor)
         => Finish(actor, true);
-    internal static void Tick(Interaction interaction)
-        => interaction.Actor.World.Events.Post(new InteractionTickEvent(interaction));
 
     static void Finish(Actor actor, bool? result)
     {
@@ -72,20 +69,6 @@ internal static class InteractionSystem
         var actor = world.Resolve<Actor>(e.ActorId);
         e.Target.World = world;
         actor.Work.Perform(e.InteractionDef, e.Target, e.Count);
-    }
-    private static void OnInteractionTick(InteractionTickEvent e)
-    {
-        var i = e.Interaction;
-
-        if (i.Def.Worker.HasFailed(i))
-        {
-            Fail(i.Actor);
-            return;
-        }
-
-        if (i.Def.Worker.HasSucceeded(i) ||
-            i.Def.Worker.Controller.IsFinished(i))
-            Succeed(i.Actor);
     }
     static void OnMainHandContactInternal(Interaction i)
     {
@@ -132,7 +115,7 @@ internal static class InteractionSystem
     }
 
     [NetworkReplicate]
-    internal record struct InteractionStartingEvent(StaticWorld World,
+    record struct InteractionStartingEvent(StaticWorld World,
                                                 EntityRefId ActorId,
                                                 InteractionDef InteractionDef,
                                                 InteractionTarget Target,
@@ -154,7 +137,7 @@ internal static class InteractionSystem
                 .Write(this.Count);
     }
     [NetworkReplicate]
-    internal record struct InteractionFinishingEvent(StaticWorld World, EntityRefId ActorId)
+    record struct InteractionFinishingEvent(StaticWorld World, EntityRefId ActorId)
         : IWorldEvent, IAuthoritative, ISerializableNewNew<InteractionFinishingEvent>
     {
         public static InteractionFinishingEvent Create(IDataReader r)
@@ -165,7 +148,6 @@ internal static class InteractionSystem
         public readonly IDataWriter Write(IDataWriter w)
             => w.Write(this.ActorId);
     }
-    internal record struct InteractionResultEvent(Actor Actor, bool Success) : IEventPayload, IAuthoritative;
-    internal record struct InteractionTickEvent(Interaction Interaction) : IEventPayload, IAuthoritative;
+    record struct InteractionResultEvent(Actor Actor, bool Success) : IEventPayload, IAuthoritative;
     record struct InteractionContactEvent(Interaction Interaction) : IEventPayload, IAuthoritative;
 }

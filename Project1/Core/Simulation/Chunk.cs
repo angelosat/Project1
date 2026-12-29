@@ -1341,6 +1341,8 @@ public sealed class Chunk : Inspectable
 
         if (this.Contains(origin))
             this.BlockEntitiesByOrigin[origin] = entity;
+
+        this.InvalidateSlice(local.Z);
     }
     public void SetBlockLight(IntVec3Local local, byte value)
     {

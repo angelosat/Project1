@@ -178,48 +178,6 @@ public sealed class Interaction : Inspectable
     {
         this.Def.Worker.OnAnimationHook(this);
     }
-    internal void OnMainHandContact()
-    {
-        if (!this.CanPerform())
-        {
-            InteractionSystem.Fail(this.Actor);
-            return;
-        }
-
-        var actor = this.Actor;
-        this.CalculateWork(out var tool, out var work, out var speed);
-        work = (int)WorkSystem.GetFinalWorkAmount(this.Actor, this.Def.ToolUse);
-        if (this.WillFinish(work) && !this.CanFinish())
-        {
-            //this.Fail();
-            InteractionSystem.Fail(this.Actor);
-            return;
-        }
-        var skill = this.Context.Skill;
-        this.AddWork(work);
-        this.DegradeTool();
-        this.TotalWorkApplied += work;
-
-        this.SetNextSwingSpeed(speed);
-        if (skill is not null)
-        {
-            if (this.Def.SkillIncrease == SkillIncreaseType.OnWorkApplied)
-                SkillSystem.SkillUp(actor, skill, work);
-
-            var energyConsumption = this.GetEnergyConsumption();// work, actor.Skills[skill].Level);
-
-            // "transfer" energy from stamina to strength
-            actor.Attributes.ApplyDelta(AttributeDefOf.Strength, energyConsumption);
-            ResourcesSystem.RequestApplyDelta(actor, ResourceDefOf.Stamina, -energyConsumption, null);
-        }
-        // i moved the multiplication with the stamina threshold to inside the workspeed stat formula
-
-        if (!this.Progress.IsFinished)
-            return;
-
-        if (skill is not null && this.Def.SkillIncrease == SkillIncreaseType.OnFinish)
-            SkillSystem.SkillUp(actor, skill, (int)this.TotalWorkApplied);
-    }
     internal void SetNextSwingSpeed(float speed)
     {
         this.CachedAnimation.Speed = speed;

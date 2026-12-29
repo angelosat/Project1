@@ -19,34 +19,16 @@ namespace Project1.Core.Towns.Constructions;
 
 public sealed class ConstructionManager : TownComp
 {
-    public static readonly QuickButton IconCancel = new QuickButton(Icon.X, KeyBind.Cancel) { HoverText = "Cancel designation" };
-    public override string Name => "Constructions";
-    static readonly Lazy<GuiConstructionsBrowser> WindowBuild = new();
     static readonly IHotkey HotkeyBuild;
-    readonly Dictionary<IntVec3, ConstructionParams> PendingDesignations = [];
-    internal readonly HashSet<IntVec3> DesignationLocations = [];
-    internal readonly HashSet<BlockConstructionComp> DesignationEntities = [];
+    public static readonly QuickButton IconCancel = new QuickButton(Icon.X, KeyBind.Cancel) { HoverText = "Cancel designation" };
+    static readonly Lazy<GuiConstructionsBrowser> WindowBuild = new();
+
+    bool _dirty = true;
     readonly Dictionary<bool, HashSet<BlockConstructionComp>> _snapshotByReadiness = new() { { false, new() }, { true, new() } };
-    internal override void ResolveReferences()
-    {
-        foreach (var blockentity in this.Map.BlockEntities)
-        {
-            if (blockentity.Comps.TryGetComp<BlockConstructionComp>(out var comp))
-            {
-                this.DesignationEntities.Add(comp);
-                foreach (var pos in blockentity.CellsOccupied)
-                    this.DesignationLocations.Add(pos);
-            }
-        }
-    }
-    static ConstructionManager()
-    {
-        HotkeyBuild = HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Build", ToggleConstructionWindow, System.Windows.Forms.Keys.B);
-    }
-    private static void ToggleConstructionWindow()
-    {
-        WindowBuild.Value.ToggleSmart();
-    }
+    readonly HashSet<BlockConstructionComp> DesignationEntities = [];
+    readonly HashSet<IntVec3> DesignationLocations = [];
+    readonly Dictionary<IntVec3, ConstructionParams> PendingDesignations = [];
+
     public ConstructionManager(Town town)
     {
         this.Town = town;
@@ -56,110 +38,34 @@ public sealed class ConstructionManager : TownComp
         this.Town.Map.Events.ListenTo<BlockEntityAddedEvent>(this.OnBlockEntityAdded);
         this.Town.Map.Events.ListenTo<BlockEntityRemovedEvent>(this.OnBlockEntityRemoved);
     }
-
-    private void OnBlockEntityRemoved(BlockEntityRemovedEvent e)
+    static ConstructionManager()
     {
-        if (!e.Entity.HasComp<BlockConstructionComp>())
-            return;
-        this.Town.DesignationManager.RemoveInternal(e.Entity.CellsOccupied);
+        HotkeyBuild = HotkeySettings.RegisterHotkey(ToolManagement.HotkeyCategoryManagement, "Build", ToggleConstructionWindow, System.Windows.Forms.Keys.B);
     }
 
-    private void OnBlockEntityAdded(BlockEntityAddedEvent e)
-    {
-        if (!e.Entity.HasComp<BlockConstructionComp>())
-            return;
-        this.Town.DesignationManager.AddCells(DesignationDefOf.Construct, e.Entity.CellsOccupied, false);
-        //this.Town.DesignationManager.AddBlockEntities(DesignationDefOf.Construct, [e.Entity], false);
-    }
+    public override string Name => "Constructions";
+    GroupBox PendingDesignationLabel => field ??= new GroupBox();
 
-    private void OnConstructionFinished(ConstructionFinishedEvent e)
+    public void PlaceDesignation(IntVec3 global, ConstructionDesignationArgs args)
     {
-        this.RemoveDesignatedEntity(e.Source, false);
+        var map = this.Map;
+
+        var entity = BlockDefOf.Designation.CreateEntity(global);
+        var comp = entity.GetComp<BlockConstructionComp>();
+        this.DesignationEntities.Add(comp);
+        var footprint = args.BlockDef.Block.GetFootprint(map, global, args.Orientation);
+        foreach (var cell in footprint)
+            entity.CellsOccupied.Add(cell.global);
+        comp.SetArgs(args);
+        foreach (var pos in entity.CellsOccupied)
+            this.DesignationLocations.Add(pos);
+        map.AddBlockEntityInternal(entity);
+        //var mapedit = new MapEdit(this.Map, MapEditContext.Player);
+        //mapedit.AddEntity(entity);
+        //mapedit.Flush();
         this._dirty = true;
     }
-    private void OnConstructionReady(ConstructionReadyEvent e)
-    {
-        if (!this.DesignationEntities.Contains(e.Source))
-            throw new KeyNotFoundException($"Received {nameof(ConstructionReadyEvent)} for non-registered construction designation");
-        this._dirty = true;
-    }
-    bool _dirty = true;
-    void OnBlocksChanged(CellsInvalidatedEvent e)
-    {
-        foreach (var pos in e.Positions)
-        {
 
-            if (!this._dirty)
-                foreach (var n in pos.GetAdjacentLazy())
-                {
-                    if (!this.Map.IsInBounds(n))
-                        continue;
-                    var entity = this.Map.GetBlockEntity(n);
-                    if (entity != null && 
-                        entity.Comps.TryGetComp<BlockConstructionComp>(out var comp) 
-                        && this.DesignationEntities.Contains(comp))
-                        this._dirty = true;
-                }
-        }
-    }
-  
-    internal HashSet<BlockConstructionComp> GetConstructionsReady()
-    {
-        if (this._snapshotByReadiness is null || this._dirty)
-            this.CacheReadiness();
-        return this._snapshotByReadiness[true];
-    }
-    internal HashSet<BlockConstructionComp> GetConstructionsUnready()
-    {
-        if (this._snapshotByReadiness is null || this._dirty)
-            this.CacheReadiness();
-        return this._snapshotByReadiness[false];
-    }
-    internal IEnumerable<IntVec3> GetAllBuildableCurrently()
-    {
-        return this.DesignationLocations.Where(this.IsSupported);
-    }
-    internal IEnumerable<BlockConstructionComp> GetAllBuildableEntities()
-    {
-        return this.DesignationEntities.Where(e => e.Parent.CellsOccupied.All(this.IsSupported));
-    }
-    internal IEnumerable<BlockConstructionComp> GetReadyForConstruction()
-    {
-        return this.DesignationEntities.Where(e => e.IsReady && e.Parent.CellsOccupied.All(this.IsSupported));
-    }
-    void CacheReadiness()
-    {
-        // TODO incremental tracking
-        _snapshotByReadiness[false].Clear();
-        _snapshotByReadiness[true].Clear();
-        foreach(var e in this.DesignationEntities)
-        {
-            if (e.IsReady && e.Parent.CellsOccupied.Any(this.IsSupported))
-                _snapshotByReadiness[true].Add(e);
-            else
-                _snapshotByReadiness[false].Add(e);
-        }
-    }
-
-    internal override IEnumerable<(Func<string>, Action)> OnQuickMenuCreated()
-    {
-        yield return (() => $"Build [{HotkeyBuild.GetLabel()}]", () => WindowBuild.Value.Toggle());
-    }
-    internal bool IsDesignatedConstruction(IntVec3 vector3)
-    {
-        return this.DesignationLocations.Contains(vector3);
-    }
-    internal bool IsDesignatedConstruction(BlockConstructionComp comp)
-    {
-        return this.DesignationEntities.Contains(comp);
-    }
-    internal bool IsSupported(IntVec3 global)
-    {
-        if (!this.IsDesignatedConstruction(global))
-            return false;
-        return this.Map.IsAdjacentToSolid(global);
-    }
-    
     internal void Designate(IEnumerable<IntVec3> positions, ConstructionDesignationArgs args, bool removing)
     {
         var map = this.Town.Map;
@@ -176,37 +82,151 @@ public sealed class ConstructionManager : TownComp
             this.PlaceDesignation(pos, args);
         }
     }
-    public void PlaceDesignation(IntVec3 global, ConstructionDesignationArgs args)
+    internal IEnumerable<IntVec3> GetAllBuildableCurrently()
     {
-        var map = this.Map;
-
-        var entity = BlockDefOf.Designation.CreateEntity(global);
-        var comp = entity.GetComp<BlockConstructionComp>();
-        this.DesignationEntities.Add(comp);
-        var footprint = args.BlockDef.Block.GetFootprint(map, global, args.Orientation);
-        foreach (var cell in footprint)
-            entity.CellsOccupied.Add(cell.global);
-        comp.SetArgs(args);
-        foreach (var pos in entity.CellsOccupied)
-        {
-            map.GetChunk(pos).InvalidateSlice(pos.Z);
-            this.DesignationLocations.Add(pos);
-        }
-        //map.AddBlockEntityInternal(entity);
-        var mapedit = new MapEdit(this.Map, MapEditContext.Player);
-        mapedit.AddEntity(entity);
-        mapedit.Flush();
-        this._dirty = true;
+        return this.DesignationLocations.Where(this.IsSupported);
     }
-    
+    internal IEnumerable<BlockConstructionComp> GetAllBuildableEntities()
+    {
+        return this.DesignationEntities.Where(e => e.Parent.CellsOccupied.All(this.IsSupported));
+    }
+    internal HashSet<BlockConstructionComp> GetConstructionsReady()
+    {
+        if (this._snapshotByReadiness is null || this._dirty)
+            this.CacheReadiness();
+        return this._snapshotByReadiness[true];
+    }
+    internal HashSet<BlockConstructionComp> GetConstructionsUnready()
+    {
+        if (this._snapshotByReadiness is null || this._dirty)
+            this.CacheReadiness();
+        return this._snapshotByReadiness[false];
+    }
+    internal IEnumerable<BlockConstructionComp> GetReadyForConstruction()
+    {
+        return this.DesignationEntities.Where(e => e.IsReady && e.Parent.CellsOccupied.All(this.IsSupported));
+    }
+    internal bool IsDesignatedConstruction(IntVec3 vector3)
+    {
+        return this.DesignationLocations.Contains(vector3);
+    }
+    internal bool IsDesignatedConstruction(BlockConstructionComp comp)
+    {
+        return this.DesignationEntities.Contains(comp);
+    }
+    internal bool IsSupported(IntVec3 global)
+    {
+        if (!this.IsDesignatedConstruction(global))
+            return false;
+        return this.Map.IsAdjacentToSolid(global);
+    }
+    internal override IEnumerable<(Func<string>, Action)> OnQuickMenuCreated()
+    {
+        yield return (() => $"Build [{HotkeyBuild.GetLabel()}]", () => WindowBuild.Value.Toggle());
+    }
+    internal /*override*/ void OnTargetSelected(IUISelection info, InteractionTarget targetArgs)
+    {
+        var global = (IntVec3)targetArgs.Global;
+        if (this.PendingDesignations.TryGetValue(global, out var pending))
+        {
+            info.AddInfo(this.UpdatePendingDesignationLabel(pending));
+        }
+    }
     internal bool RemoveNew(IEnumerable<IntVec3> positions)
     {
         var map = this.Town.Map;
         var snapshot = positions.ToHashSet();
         var comps = this.DesignationEntities.Where(c => c.Parent.CellsOccupied.Any(snapshot.Contains));
-        foreach(var comp in comps)
+        foreach (var comp in comps)
             this.RemoveDesignatedEntity(comp, true);
         return true;
+    }
+    internal override void ResolveReferences()
+    {
+        foreach (var blockentity in this.Map.BlockEntities)
+        {
+            if (blockentity.Comps.TryGetComp<BlockConstructionComp>(out var comp))
+            {
+                this.DesignationEntities.Add(comp);
+                foreach (var pos in blockentity.CellsOccupied)
+                    this.DesignationLocations.Add(pos);
+            }
+        }
+    }
+    internal void Unregister(BlockConstructionComp comp)
+    {
+        this.DesignationEntities.Remove(comp);
+
+        foreach (var cell in comp.Parent.CellsOccupied)
+            this.DesignationLocations.Remove(cell);
+
+        this._dirty = true;
+    }
+    internal void Register(BlockConstructionComp comp)
+    {
+        this.DesignationEntities.Add(comp);
+
+        foreach (var cell in comp.Parent.CellsOccupied)
+        {
+            this.Map.GetChunk(cell).InvalidateSlice(cell.Z); // remove after fixing constructionsystem to call mapeditsystem to place entity
+            this.DesignationLocations.Add(cell);
+        }
+        this._dirty = true;
+    }
+    void CacheReadiness()
+    {
+        // TODO incremental tracking
+        _snapshotByReadiness[false].Clear();
+        _snapshotByReadiness[true].Clear();
+        foreach (var e in this.DesignationEntities)
+        {
+            if (e.IsReady && e.Parent.CellsOccupied.Any(this.IsSupported))
+                _snapshotByReadiness[true].Add(e);
+            else
+                _snapshotByReadiness[false].Add(e);
+        }
+    }
+    private void OnBlockEntityAdded(BlockEntityAddedEvent e)
+    {
+        if (!e.Entity.HasComp<BlockConstructionComp>())
+            return;
+        this.Town.DesignationManager.AddCells(DesignationDefOf.Construct, e.Entity.CellsOccupied, false);
+        //this.Town.DesignationManager.AddBlockEntities(DesignationDefOf.Construct, [e.Entity], false);
+    }
+    private void OnBlockEntityRemoved(BlockEntityRemovedEvent e)
+    {
+        if (!e.Entity.HasComp<BlockConstructionComp>())
+            return;
+        this.Town.DesignationManager.RemoveInternal(e.Entity.CellsOccupied);
+    }
+    void OnBlocksChanged(CellsInvalidatedEvent e)
+    {
+        foreach (var pos in e.Positions)
+        {
+
+            if (!this._dirty)
+                foreach (var n in pos.GetAdjacentLazy())
+                {
+                    if (!this.Map.IsInBounds(n))
+                        continue;
+                    var entity = this.Map.GetBlockEntity(n);
+                    if (entity != null &&
+                        entity.Comps.TryGetComp<BlockConstructionComp>(out var comp)
+                        && this.DesignationEntities.Contains(comp))
+                        this._dirty = true;
+                }
+        }
+    }
+    private void OnConstructionFinished(ConstructionFinishedEvent e)
+    {
+        this.RemoveDesignatedEntity(e.Source, false);
+        this._dirty = true;
+    }
+    private void OnConstructionReady(ConstructionReadyEvent e)
+    {
+        if (!this.DesignationEntities.Contains(e.Source))
+            throw new KeyNotFoundException($"Received {nameof(ConstructionReadyEvent)} for non-registered construction designation");
+        this._dirty = true;
     }
     private void RemoveDesignatedEntity(BlockConstructionComp comp, bool refund)
     {
@@ -223,7 +243,7 @@ public sealed class ConstructionManager : TownComp
         mapedit.Flush();
         if (!refund)
             return;
-        foreach(var (refinement, material, amount) in comp.DepositedMaterials)
+        foreach (var (refinement, material, amount) in comp.DepositedMaterials)
         {
             this.Map.Events.Post(new LootDropEvent(
                 [MaterialSystem.Create(refinement, material, amount)],
@@ -232,7 +252,10 @@ public sealed class ConstructionManager : TownComp
                 Vector3.Zero));
         }
     }
-    GroupBox PendingDesignationLabel => field ??= new GroupBox();
+    private static void ToggleConstructionWindow()
+    {
+        WindowBuild.Value.ToggleSmart();
+    }
     GroupBox UpdatePendingDesignationLabel(ConstructionParams pending)
     {
         this.PendingDesignationLabel.ClearControls();
@@ -240,20 +263,11 @@ public sealed class ConstructionManager : TownComp
         return this.PendingDesignationLabel;
     }
 
-    internal /*override*/ void OnTargetSelected(IUISelection info, InteractionTarget targetArgs)
-    {
-        var global = (IntVec3)targetArgs.Global;
-        if (this.PendingDesignations.TryGetValue(global, out var pending))
-        {
-            info.AddInfo(this.UpdatePendingDesignationLabel(pending));
-        }
-    }
     class ConstructionParams : Inspectable, ISaveable, ISerializableNew<ConstructionParams>
     {
         public IntVec3 Global;
         public int Orientation;
         public ProductMaterialPair Product;
-        public override string LabelReadable => this.Product.Block.LabelReadable;
 
         public ConstructionParams()
         {
@@ -266,27 +280,15 @@ public sealed class ConstructionManager : TownComp
             this.Product = product;
         }
 
-        public SaveTag Save(string name = "")
-        {
-            var tag = new SaveTag(SaveTag.Types.Compound, name);
-            this.Global.Save(tag, "Global");
-            this.Orientation.Save(tag, "Orientation");
-            this.Product.Save(tag, "Product");
-            return tag;
-        }
+        public override string LabelReadable => this.Product.Block.LabelReadable;
+
+        public static ConstructionParams Create(IDataReader r) => new ConstructionParams().Read(r);
         public ISaveable Load(SaveTag tag)
         {
             this.Global = tag.LoadIntVec3("Global");
             this.Product = new ProductMaterialPair(tag["Product"]);
             this.Orientation = tag.GetValue<int>("Orientation");
             return this;
-        }
-
-        public void Write(IDataWriter w)
-        {
-            w.Write(this.Global);
-            w.Write(this.Orientation);
-            this.Product.Write(w);
         }
         public ConstructionParams Read(IDataReader r)
         {
@@ -295,7 +297,19 @@ public sealed class ConstructionManager : TownComp
             this.Product = new(r);
             return this;
         }
-
-        public static ConstructionParams Create(IDataReader r) => new ConstructionParams().Read(r);
+        public SaveTag Save(string name = "")
+        {
+            var tag = new SaveTag(SaveTag.Types.Compound, name);
+            this.Global.Save(tag, "Global");
+            this.Orientation.Save(tag, "Orientation");
+            this.Product.Save(tag, "Product");
+            return tag;
+        }
+        public void Write(IDataWriter w)
+        {
+            w.Write(this.Global);
+            w.Write(this.Orientation);
+            this.Product.Write(w);
+        }
     }
 }

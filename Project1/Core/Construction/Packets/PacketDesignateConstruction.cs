@@ -3,11 +3,9 @@ using Project1.Core.Blocks;
 using Project1.Core.Construction.Tools;
 using Project1.Core.Helpers;
 using Project1.Core.Input;
-using Project1.Core.Map;
 using Project1.Core.Networking;
 using Project1.Core.Screens;
 using Project1.Core.Serialization;
-using Project1.Core.Simulation;
 using Project1.Core.Systems.Construction;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Towns.Constructions;
@@ -24,7 +22,7 @@ namespace Project1.Core.Construction.Packets
         static readonly PacketId _pDesignate, _pRemoveExplicitly;
         static PacketDesignateConstruction()
         {
-            _pDesignate = Registry.PacketHandlers.Register(Receive);
+            _pDesignate = Registry.PacketHandlers.Register(ReceiveBulkDesignation);
             _pRemoveExplicitly = Registry.PacketHandlers.Register(ReceiveRemoveExplicitly);
             Registry.PlayerInputEventHooks.Register<PlayerCancelledConstructionEvent>(OnPlayerCancelledConstruction);
         }
@@ -125,7 +123,7 @@ namespace Project1.Core.Construction.Packets
                 w.Write(args.Orientation);
             }
         }
-        static public void Receive(NetEndpoint net, Packet pck)
+        static public void ReceiveBulkDesignation(NetEndpoint net, Packet pck)
         {
             var r = pck.PacketReader;
             var args = new ToolBlockBuild.Args(r);
@@ -144,11 +142,12 @@ namespace Project1.Core.Construction.Packets
 
             var constructionArgs = new ConstructionDesignationArgs(block, refinement, material, (byte)args.Orientation);
             var cells = args.ToolDef.Worker.GetPositions(args.Begin, args.End);
-            map.Town.ConstructionsManager.Designate(cells, constructionArgs, args.Removing);
 
-            if (net is Server)
-                Send(net, args, constructionArgs);
-            return;
+            ConstructionSystem.Designate(map, args.Begin, args.End, constructionArgs, args.Removing);
+            //map.Town.ConstructionsManager.Designate(cells, constructionArgs, args.Removing);
+
+            //if (net is Server)
+            //    Send(net, args, constructionArgs);
         }
     }
   

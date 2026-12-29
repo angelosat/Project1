@@ -712,9 +712,10 @@ public class Server : NetEndpoint
     }
     internal void SetWorld(WorldBase world)
     {
+        world.Events.IsAuthoritative = true;
         this.World = world;
         this.World.Net = this;
-        this.World.Events.IsAuthoritative = true;
+      
         Registry.WorldEventHooksServer.HookTo(world.Events);
         world.Events.Post(new WorldInitializingEvent((StaticWorld)world));
     }

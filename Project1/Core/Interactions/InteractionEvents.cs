@@ -17,7 +17,7 @@ internal record struct InteractionStartingEvent(StaticWorld World,
                                                 InteractionDef InteractionDef,
                                                 InteractionTarget Target,
                                                 int Count)
-    : IWorldEvent, ISerializableNewNew<InteractionStartingEvent>
+    : IWorldEvent, IAuthoritative, ISerializableNewNew<InteractionStartingEvent>
 {
     public static InteractionStartingEvent Create(IDataReader r)
         => new()
@@ -51,4 +51,4 @@ internal record struct InteractionFinishingEvent(StaticWorld World, EntityRefId 
             //.Write(this.Success);
 }
 
-internal record struct InteractionResultEvent(Actor Actor, bool? Success) : IAuthoritativeEvent;
+internal record struct InteractionResultEvent(Actor Actor, bool? Success) : IEventPayload, IAuthoritative;

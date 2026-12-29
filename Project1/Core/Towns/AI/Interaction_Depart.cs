@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Interactions;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Interactions;
 
 namespace Project1.Core.Towns.AI;
 
@@ -14,6 +15,7 @@ sealed class Interaction_Depart : InteractionWorker
             return;
         var world = a.World as StaticWorld;
         world.Space.PlaceAt(a, 0);
-        i.Finish(true); // wtf
+        //i.OnResult(true); // wtf
+        InteractionSystem.Succeed(a);
     }
 }

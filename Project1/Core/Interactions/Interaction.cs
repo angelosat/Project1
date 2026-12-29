@@ -74,24 +74,6 @@ public sealed class Interaction : Inspectable
             this.Def.ProgressBarColor
             );
     }
-    public void Finish(bool? success)
-    {
-        this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
-        this.StopAnimation();
-        if (!success.HasValue)
-            return;
-        if (success.Value)
-            this.Def.Worker.OnSuccess(this);
-        else
-            this.Def.Worker.OnFailure(this);
-    }
-
-    internal void Stop()
-    {
-        this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
-        this.StopAnimation();
-    }
-
     public string GetCompletedText(Actor actor, InteractionTarget target)
     {
         return this.Name + ": " + target.ToString();
@@ -115,6 +97,17 @@ public sealed class Interaction : Inspectable
         tag.TryGetTagValue<int>("State", t => inter.State = (States)t);
         tag.TryGetTagValueOrDefault("Progress", out inter.CurrentTick);
         return inter;
+    }
+    public void OnResult(bool? success)
+    {
+        //this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
+        //this.StopAnimation();
+        if (!success.HasValue)
+            return;
+        if (success.Value)
+            this.Def.Worker.OnSuccess(this);
+        else
+            this.Def.Worker.OnFailure(this);
     }
     public void Read(IDataReader r)
     {
@@ -148,19 +141,14 @@ public sealed class Interaction : Inspectable
     {
         if (this.State == States.Finished)
             return;
+
         if (this.State == States.Finishing) // TODO: maybe check for failed state too?
         {
-            // this randomly threw by interaction ToggleDoor because _cachedAnimation was null
             if (this.CachedAnimation.State == AnimationStates.Removed)
                 this.State = States.Finished;
             return;
         }
-        //if (this.State == States.Unstarted)
-        //{
-        //    this.Start();
-        //    this.State = States.Running;
-        //    return; // give one tick buffer for insteractions that finish instantly to have a chance to be ticked on clients
-        //}
+        
         if (this.State == States.Unstarted)
         {
             this.Start();
@@ -171,33 +159,20 @@ public sealed class Interaction : Inspectable
             return;
         }
 
-        if (this.Actor.Net.IsServer)
+        if (this.Def.Worker.HasFailed(this))
         {
-            if (this.Def.Worker.HasFailed(this))
-            {
-                //InteractionSystem.Finish(this.Actor, false);
-                InteractionSystem.Fail(this.Actor);
-                return;
-            }
-            if (this.Def.Worker.HasSucceeded(this) ||
-                this.Def.Worker.Controller.IsFinished(this))
-            {
-                InteractionSystem.Succeed(this.Actor);
-                return;
-            }
+            InteractionSystem.Fail(this.Actor);
+            return;
         }
-        else
+
+        if (this.Def.Worker.HasSucceeded(this) ||
+            this.Def.Worker.Controller.IsFinished(this))
         {
-            if (this.Def.Worker.Controller.IsFinished(this))
-                return;
+            InteractionSystem.Succeed(this.Actor);
+            return;
         }
+
         this.Def.Worker.Controller.Tick(this);
-
-        // timed interactions can progress on client for presentation/feedback, but they can't finish
-        //this.Progress.ApplyWorkDelta(this.Def.BaseIncrement);
-
-        //if (this.Actor.Net.IsServer)
-        //    this.Def.Worker.OnTick(this);
     }
     public override string ToString()
     => $"{this.Def.LabelReadable}";
@@ -264,6 +239,11 @@ public sealed class Interaction : Inspectable
     {
         this.CachedAnimation.Speed = speed;
         this.Actor.Map.Events.Post(new InteractionNextSwingSpeedEvent(this.Actor, speed));
+    }
+    internal void Stop()
+    {
+        this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
+        this.StopAnimation();
     }
     internal void StopAnimation()
     {

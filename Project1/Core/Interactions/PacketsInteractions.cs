@@ -23,7 +23,7 @@ internal static class PacketsInteractions
         var client = endpoint as Client;
         var r = packet.PacketReader;
         var actor = client.World.Resolve<Actor>(r.ReadInt32());
-        actor.Work.Interaction.Finish(true);
+        actor.Work.Interaction.OnResult(true);
     }
     private static void SendInteractionNextSwingSpeed(InteractionNextSwingSpeedEvent e)
     {

@@ -1,14 +1,23 @@
 ﻿using Project1.Core;
 using System;
+using System.CodeDom;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Project1.Framework.Events;
 
-public sealed class EventBus(/*bool isAuthoritative*/)
+public sealed class EventBus()
 {
+    static object? replicationToken;
+    internal static void Register(object token)
+    {
+        if (replicationToken is not null)
+            throw new Exception();
+        replicationToken = token;
+    }
+
     readonly Dictionary<int, List<Subscription>> _eventBus = [];
-    internal bool IsAuthoritative;// = isAuthoritative;
+    internal bool IsAuthoritative;
 
     /// <summary>
     /// 
@@ -45,16 +54,29 @@ public sealed class EventBus(/*bool isAuthoritative*/)
     }
     public void Post<T>(T args) where T : IEventPayload
     {
-        if (!this.IsAuthoritative && args is IAuthoritativeEvent)
+        if (!this.IsAuthoritative && args is IAuthoritative)
         {
-            throw new InvalidOperationException($"{args} is not {nameof(IAuthoritativeEvent)}");
+            throw new InvalidOperationException(
+                $"{args.GetType().Name} is {nameof(IAuthoritative)} " +
+                $"but {this.GetType().Name}.{nameof(this.IsAuthoritative)} == {this.IsAuthoritative}");
         }
+        this.Dispatch(args);
+    }
+
+    internal void PostReplicated<T>(T args) where T : IEventPayload
+    {
+        this.Dispatch(args);
+    }
+
+    private void Dispatch<T>(T args) where T : IEventPayload
+    {
         if (Registry.GameEvents.TryGet<T>(out var id))
         {
             var e = new GameEvent(id, args);
             this.Post(e);
         }
     }
+
     public void Unsubscribe(object owner)
     {
         foreach (var list in _eventBus.Values)

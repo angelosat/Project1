@@ -13,6 +13,7 @@ namespace Project1.Core.Events;
 [EnsureStaticCtorCall]
 internal static class EventReplicationSystem
 {
+    
     static EventReplicationSystem()
     {
         var registerMethod = typeof(EventReplicationSystem)
@@ -22,26 +23,27 @@ internal static class EventReplicationSystem
             registerMethod.MakeGenericMethod(eventType).Invoke(null, null);
     }
 
-    private static void RegisterOld<T>()
+    private static IEnumerable<Type> DiscoverReplicatedEvents()
+    {
+        return typeof(EventReplicationSystem).Assembly
+            .GetTypes()
+            .Where(t =>
+                !t.IsInterface &&
+                !t.IsAbstract &&
+                !t.ContainsGenericParameters &&
+                (
+                    t.IsDefined(typeof(NetworkReplicateAttribute), false) ||
+                    typeof(INetworkReplicate).IsAssignableFrom(t)
+                ));
+    }
+    private static void Receive<T>(NetEndpoint endpoint, Packet packet)
         where T : IWorldEvent, ISerializableNewNew<T>
     {
-        var attribute = typeof(T).GetCustomAttribute<NetworkReplicateAttribute>()!;
-        var packetId = Registry.PacketHandlers.Register(Receive<T>);
-        Action<T> write = attribute.Mode switch
-        {
-            NetworkReplicationMode.Simulation =>
-                e => e.Write(Server.Instance.BeginPacket(packetId)),
-
-            NetworkReplicationMode.Immediate =>
-                e => e.Write(Server.Instance.BeginPacketImmediate(packetId)),
-
-            _ => throw new ArgumentOutOfRangeException(nameof(attribute.Mode))
-        };
-        Registry.WorldEventHooksServer.Register(write);
-        //Registry.WorldEventHooksServer.Register<T>(
-        //    e => e.Write(Server.Instance.BeginPacket(packetId)));
+        var world = (StaticWorld)endpoint.World;
+        var e = T.Create(packet.PacketReader);
+        e.World = world;
+        world.Events.PostReplicated(e);
     }
-
     private static void Register<T>()
     where T : IWorldEvent, ISerializableNewNew<T>
     {
@@ -85,35 +87,5 @@ internal static class EventReplicationSystem
 
             e.Write(writer);
         });
-    }
-
-    private static void Receive<T>(NetEndpoint endpoint, Packet packet)
-        where T : IWorldEvent, ISerializableNewNew<T>
-    {
-        var world = (StaticWorld)endpoint.World;
-        var e = T.Create(packet.PacketReader);
-        e.World = world;
-        world.Events.Post(e);
-    }
-
-    private static IEnumerable<Type> DiscoverReplicatedEventsOld()
-    {
-        return typeof(EventReplicationSystem).Assembly
-            .GetTypes()
-            .Where(t => t.IsDefined(typeof(NetworkReplicateAttribute), false));
-    }
-
-    private static IEnumerable<Type> DiscoverReplicatedEvents()
-    {
-        return typeof(EventReplicationSystem).Assembly
-            .GetTypes()
-            .Where(t =>
-                !t.IsInterface &&
-                !t.IsAbstract &&
-                !t.ContainsGenericParameters &&
-                (
-                    t.IsDefined(typeof(NetworkReplicateAttribute), false) ||
-                    typeof(INetworkReplicate).IsAssignableFrom(t)
-                ));
     }
 }

@@ -1,5 +1,4 @@
-﻿using Microsoft.VisualBasic;
-using Project1.Core.Entities.Actors;
+﻿using Project1.Core.Entities.Actors;
 using Project1.Core.Interactions;
 using Project1.Core.Simulation;
 using Project1.Framework;
@@ -21,7 +20,7 @@ internal static class InteractionSystem
     {
         var interaction = e.Actor.Work.Interaction;
         ArgumentNullException.ThrowIfNull(interaction);
-        interaction.Finish(e.Success);
+        interaction.OnResult(e.Success);
     }
 
     private static void OnInteractionFinishing(InteractionFinishingEvent e)
@@ -42,8 +41,6 @@ internal static class InteractionSystem
 
     internal static void Perform(Actor actor, InteractionDef interaction, InteractionTarget target, int count = -1)
     {
-        if (actor.Net.IsClient)
-            throw new Exception();
         actor.World.Events.Post(new InteractionStartingEvent((StaticWorld)actor.World, actor.RefId, interaction, target, count));
     }
 

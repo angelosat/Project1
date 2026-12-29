@@ -5,6 +5,7 @@ namespace Project1.Core.Towns.Services.Spells;
 
 sealed class Interaction_Spell_Customer : InteractionWorker<InteractionContext_Healing>
 {
+    internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     internal override bool HasFailed(Interaction i)
     {
         if (i.Actor.Resources.GetPercentage(ResourceDefOf.Patience) <= 0)

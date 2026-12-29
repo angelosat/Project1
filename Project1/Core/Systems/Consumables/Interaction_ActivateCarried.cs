@@ -5,6 +5,7 @@ namespace Project1.Core.Systems.Consumables;
 
 internal class Interaction_ActivateCarried : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.Timed;
     internal override void Execute(Interaction i)
     {
         var carried = i.Actor.Hauled;

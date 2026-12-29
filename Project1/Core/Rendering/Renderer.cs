@@ -720,15 +720,14 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         {
             sw.Stop();
             $"{chunksBuilt} chunks built in {sw.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent in {nameof(DrawUnknown)}={swUnknown.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent in {nameof(DrawCell)}={swCell.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent classifying cells in {nameof(Chunk.BuildSliceNew)}={Chunk.swClassification.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent in {nameof(Chunk.BuildSliceNew)}={Chunk.swBuildSlice.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent allocating lists={Chunk.swListAllocation.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent allocating canvases={Chunk.swCanvasAllocation.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent in map.IsUndiscovered()={StaticMap.swIsUndiscovered.ElapsedMilliseconds} ms".ToConsole();
-            $"indicesResizeCount={MySpriteBatch.indicesResizecount}, verticesResizeCount={MySpriteBatch.verticesResizecount}".ToConsole();
-            //$"LightCacheHits={LightCacheHits}, LightCacheMisses={LightCacheMisses}".ToConsole();
+            //$"time spent in {nameof(DrawUnknown)}={swUnknown.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent in {nameof(DrawCell)}={swCell.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent classifying cells in {nameof(Chunk.BuildSliceNew)}={Chunk.swClassification.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent in {nameof(Chunk.BuildSliceNew)}={Chunk.swBuildSlice.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent allocating lists={Chunk.swListAllocation.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent allocating canvases={Chunk.swCanvasAllocation.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent in map.IsUndiscovered()={StaticMap.swIsUndiscovered.ElapsedMilliseconds} ms".ToConsole();
+            //$"indicesResizeCount={MySpriteBatch.indicesResizecount}, verticesResizeCount={MySpriteBatch.verticesResizecount}".ToConsole();
         }
         foreach (var chunk in visibleChunks)
         {

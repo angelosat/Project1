@@ -19,45 +19,21 @@ using System;
 
 namespace Project1.Core.Interactions;
 
+public enum SkillIncreaseType { OnWorkApplied, OnFinish }
+
 public sealed class Interaction : Inspectable
 {
-    public InteractionDef Def;
-    public InteractionContext Context;
-    public override string LabelReadable => this.Name;
     public static readonly float DefaultRange = (float)Math.Sqrt(2);
-    public bool IsFinished => this.State == States.Finished || this.State == States.Failed;
-    bool CanPerform() => this.Def.Worker.CanPerform(this.Context);
-    bool CanFinish() => this.Def.Worker.CanFinish(this.Context);
-    
-    //public void Initialize() => this.OnInitialize(this.Actor, this.Target); 
-    //protected virtual void OnInitialize(Actor actor, TargetArgs target) { }
-    public override string ToString()
-        => $"{this.Def.LabelReadable}";
-    public enum States { Unstarted, Running, Failed, Succeeded, Finishing, Finished}
-    public enum RunningTypes { Once, Continuous }
-    public States State { get; private set; } = States.Unstarted;
 
-    public RunningTypes RunningType = RunningTypes.Once;
-
-    public string Name { get; set; }
-    public string Verb { get; set; }
-
-    public float Length { get; set; }
-    public float CurrentTick;
-    public float Seconds { get; set; }
-    Animation _cachedAnimation;
-    Animation CachedAnimation => _cachedAnimation ??= this.Actor.SpriteComp.GetAnimation(this.AnimationDef);// = new(AnimationDef.Work);
-    public AnimationDef AnimationDef => this.Def.Animation;// = AnimationDefOf.Work;
-    internal Actor Actor => this.Context.Actor;
-    internal InteractionTarget Target => this.Context.Target;
-    //internal int Count;
-
-    //private bool _drawProgressBar;
     public Func<Vector3> BarPosition;
     public Func<float> BarProgress;
-
+    public InteractionContext Context;
+    int CrossFadeAnimationLength;
+    public float CurrentTick;
+    public InteractionDef Def;
     public readonly ProgressInt Progress = new(100);
-    public float ProgressPercentage => this.Def.Controller?.GetProgressBarPercentage(this) ?? this.Progress.Percentage;
+    public RunningTypes RunningType = RunningTypes.Once;
+    float TotalWorkApplied;
 
     // TODO: i need a method that returns satisfaction score based on ai entity's state
     //static readonly Dictionary<Need.Types, float> _needSatisfaction = new();
@@ -65,17 +41,94 @@ public sealed class Interaction : Inspectable
     public Interaction()
     {
     }
-  
-  
 
-    int CrossFadeAnimationLength;
+    internal Actor Actor => this.Context.Actor;
+    public AnimationDef AnimationDef => this.Def.Animation;// = AnimationDefOf.Work;
+    Animation CachedAnimation => field ??= this.Actor.SpriteComp.GetAnimation(this.AnimationDef);// = new(AnimationDef.Work);
+    public bool IsFinished => this.State == States.Finished || this.State == States.Failed;
+    public override string LabelReadable => this.Name;
+    public float Length { get; set; }
+    public string Name { get; set; }
+    //public float ProgressPercentage => this.Def.Controller?.GetProgressBarPercentage(this) ?? this.Progress.Percentage;
+    public float ProgressPercentage => this.Def.Worker.Controller.GetProgressBarPercentage(this);
+    public float Seconds { get; set; }
+    public States State { get; private set; } = States.Unstarted;
+    internal InteractionTarget Target => this.Context.Target;
+    public string Verb { get; set; }
+    float WorkDifficulty { get; } = 1;
+
+    public void Abort()
+    {
+        this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
+        this.StopAnimation();
+    }
+    public void DrawProgressBar(Func<Vector3> position, Func<float> progress, Func<string> label)
+    {
+        this.BarPosition = position;
+        this.BarProgress = progress;
+    }
+    public void DrawUI(SpriteBatch sb, MapView view)
+    {
+        BarImmediate.Draw(
+            sb,
+            view,
+            this.Actor.Global,
+            this.Def.Worker.GetLabel(this),
+            this.Def.Worker.Controller.GetProgressBarPercentage(this),
+            view.Zoom * .2f,
+            this.Def.ProgressBarColor
+            );
+    }
+    public void Finish()
+    {
+        this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
+        this.Def.Worker.Execute(this);
+        this.StopAnimation();
+    }
+    public string GetCompletedText(Actor actor, InteractionTarget target)
+    {
+        return this.Name + ": " + target.ToString();
+    }
+    public void GetTooltip(Control tooltip)
+    {
+        var panel = new PanelLabeled("Interact") { AutoSize = true, Location = tooltip.Controls.BottomLeft };
+        panel.AddControls(new Label(this.Name + (this.Length > 0 ? TimeSpan.FromMilliseconds(this.Length).TotalSeconds.ToString(" #0.##s") : "")) { Location = panel.BottomLeft }); //this.Length.ToString("#0.##s")
+        tooltip.AddControls(panel);
+    }
+    [Obsolete]
+    public void Interrupt(bool success)
+    {
+        this.State = States.Finishing;
+        this.StopAnimation();
+    }
+    public static Interaction Load(SaveTag tag)
+    {
+        var name = (string)tag["Name"].Value;
+        var inter = Activator.CreateInstance(Type.GetType(name)) as Interaction;
+        tag.TryGetTagValue<int>("State", t => inter.State = (States)t);
+        tag.TryGetTagValueOrDefault("Progress", out inter.CurrentTick);
+        return inter;
+    }
+    public void Read(IDataReader r)
+    {
+        this.CurrentTick = r.ReadSingle();
+        this.State = (States)r.ReadInt32();
+    }
+    public SaveTag SaveAs(string name = "")
+    {
+        var tag = new SaveTag(SaveTag.Types.Compound, name);
+        tag.Add(this.GetType().FullName.Save("Name"));
+        tag.Add(((int)this.State).Save("State"));
+        tag.Add(this.CurrentTick.Save("Progress"));
+        return tag;
+    }
     public void Start()
     {
         this.Def.Worker.OnStart(this);
         if (this.AnimationDef is not null)
         {
-            this._cachedAnimation =
-                this.Actor.SpriteComp.CrossFade(this.AnimationDef, false, 40); 
+            //this._cachedAnimation =
+            this.Actor.SpriteComp.CrossFade(this.AnimationDef, false, 40);
             // TODO maybe instead of a magic crossfade number, crossfade until the second keyframe
             if (this.AnimationDef == AnimationDefOf.Tool) // HACK
             {
@@ -90,7 +143,8 @@ public sealed class Interaction : Inspectable
             return;
         if (this.State == States.Finishing) // TODO: maybe check for failed state too?
         {
-            if (this._cachedAnimation.State == AnimationStates.Removed)
+            // this randomly threw by interaction ToggleDoor because _cachedAnimation was null
+            if (this.CachedAnimation.State == AnimationStates.Removed)
                 this.State = States.Finished;
             return;
         }
@@ -115,7 +169,7 @@ public sealed class Interaction : Inspectable
                 return;
             }
         }
-        if (this.Def.Controller?.IsFinished(this) ?? this.State == States.Finished) // TODO: maybe check for failed state too?
+        if (this.Def.Worker.Controller.IsFinished(this)) // TODO: maybe check for failed state too?
         {
             if (this.Actor.Net.IsServer)
             {
@@ -124,113 +178,31 @@ public sealed class Interaction : Inspectable
             }
             return;
         }
-        this.Def.Controller?.Tick(this);
-    }
-    
-    [Obsolete]
-    public void Interrupt(bool success)
-    {
-        this.State = States.Finishing;
-        this.StopAnimation();
-    }
-    public void Abort()
-    {
-        this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
-        this.StopAnimation();
-    }
-    public void Finish()
-    {
-        this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
-        this.Def.Worker.Execute(this);
-        this.StopAnimation();
-    }
-    internal void StopAnimation()
-    {
-        if (this.AnimationDef is not null)
-            this.CachedAnimation.FadeOutAndRemove();// -.01f);
-    }
-    void Fail()
-    {
-        this.CachedAnimation.FadeOutAndRemove();
-        this.State = States.Failed;
-    }
-    public void GetTooltip(Control tooltip)
-    {
-        var panel = new PanelLabeled("Interact") { AutoSize = true, Location = tooltip.Controls.BottomLeft };
-        panel.AddControls(new Label(this.Name + (this.Length > 0 ? TimeSpan.FromMilliseconds(this.Length).TotalSeconds.ToString(" #0.##s") : "")) { Location = panel.BottomLeft }); //this.Length.ToString("#0.##s")
-        tooltip.AddControls(panel);
-    }
- 
-    public void DrawUI(SpriteBatch sb, MapView view)
-    {
-        //var actor = this.Actor;
-        BarImmediate.Draw(
-            sb,
-            view, 
-            this.Actor.Global, 
-            //this.Def.LabelReadable, 
-            this.Def.Worker.GetLabel(this),
-            this.Def.Controller?.GetProgressBarPercentage(this) ?? this.Progress.Percentage,
-            view.Zoom * .2f,
-            this.Def.ProgressBarColor
-            );
-    }
+        //this.Def.Controller?.Tick(this);
 
-    public string GetCompletedText(Actor actor, InteractionTarget target)
-    {
-        return this.Name + ": " + target.ToString();
+        // timed interactions can progress on client for presentation/feedback, but they can't finish
+        this.Progress.ApplyWorkDelta(this.Def.BaseIncrement);
+
+        if (this.Actor.Net.IsServer)
+            this.Def.Worker.OnTick(this);
     }
+    public override string ToString()
+    => $"{this.Def.LabelReadable}";
     public void Write(IDataWriter w)
     {
         w.Write(this.CurrentTick);
         w.Write((int)this.State);
-        //this.WriteExtra(w);
-    }
-    public void Read(IDataReader r)
-    {
-        this.CurrentTick = r.ReadSingle();
-        this.State = (States)r.ReadInt32();
-    }
-   
-    public SaveTag SaveAs(string name = "")
-    {
-        var tag = new SaveTag(SaveTag.Types.Compound, name);
-        tag.Add(this.GetType().FullName.Save("Name"));
-        tag.Add(((int)this.State).Save("State"));
-        tag.Add(this.CurrentTick.Save("Progress"));
-        return tag;
     }
 
-    public static Interaction Load(SaveTag tag)
-    {
-        var name = (string)tag["Name"].Value;
-        var inter = Activator.CreateInstance(Type.GetType(name)) as Interaction;
-        tag.TryGetTagValue<int>("State", t => inter.State = (States)t);
-        tag.TryGetTagValueOrDefault("Progress", out inter.CurrentTick);
-        //inter.LoadData(tag);
-        return inter;
-    }
-    
-    public void DrawProgressBar(Func<Vector3> position, Func<float> progress, Func<string> label)
-    {
-        //this._drawProgressBar = true;
-        this.BarPosition = position;
-        this.BarProgress = progress;
-    }
-    
     internal void AddWork(int v)
     {
         this.Actor.Map.Events.Post(new InteractionProgressEvent(this.Actor, v));
-
-        if (this.Def.Controller is not null)
-            this.Def.Controller.AddWorkFromToolSwing(this, v);
-        else
-            this.OnAddWork(v);
+        this.Def.Worker.Controller.AddWorkFromToolSwing(this, v);
         this.Def.Worker.OnWorkAdded(this, v);
     }
-    void OnAddWork(int v)
+    internal void OnAnimationHook()
     {
-        this.Progress.ApplyWorkDelta(v);
+        this.Def.Worker.OnAnimationHook(this);
     }
     internal void OnMainHandContact()
     {
@@ -243,7 +215,6 @@ public sealed class Interaction : Inspectable
         }
 
         var actor = this.Actor;
-        //var amount = this.CalculateWorkAmount();
         this.CalculateWork(out var tool, out var work, out var speed);
         work = (int)WorkSystem.GetFinalWorkAmount(this.Actor, this.Def.ToolUse);
         if (this.WillFinish(work) && !this.CanFinish())
@@ -253,7 +224,6 @@ public sealed class Interaction : Inspectable
         }
         var skill = this.Context.Skill;
         this.AddWork(work);
-        //DegradeTool(tool);
         this.DegradeTool();
         this.TotalWorkApplied += work;
 
@@ -261,14 +231,12 @@ public sealed class Interaction : Inspectable
         if (skill is not null)
         {
             if (this.Def.SkillIncrease == SkillIncreaseType.OnWorkApplied)
-                //actor.Skills.Increase(skill, work);
                 SkillSystem.SkillUp(actor, skill, work);
 
             var energyConsumption = this.GetEnergyConsumption();// work, actor.Skills[skill].Level);
 
             // "transfer" energy from stamina to strength
             actor.Attributes.ApplyDelta(AttributeDefOf.Strength, energyConsumption);
-            //actor.Resources.ApplyAccumulatorDelta(ResourceDefOf.Stamina, -energyConsumption);
             ResourcesSystem.RequestApplyDelta(actor, ResourceDefOf.Stamina, -energyConsumption, null);
         }
         // i moved the multiplication with the stamina threshold to inside the workspeed stat formula
@@ -277,45 +245,19 @@ public sealed class Interaction : Inspectable
             return;
 
         if (skill is not null && this.Def.SkillIncrease == SkillIncreaseType.OnFinish)
-        {
-            //actor.Skills.Increase(skill, (int)this.TotalWorkApplied);
             SkillSystem.SkillUp(actor, skill, (int)this.TotalWorkApplied);
-        }
     }
-
-    private void DegradeTool()
-    {
-        var tool = this.Actor[GearSlotDefOf.Mainhand];
-        if (tool is null)
-            return;
-        ResourcesSystem.RequestApplyDelta(tool, ResourceDefOf.Durability, -1, this.Actor);
-    }
-
     internal void SetNextSwingSpeed(float speed)
     {
         this.CachedAnimation.Speed = speed;
         this.Actor.Map.Events.Post(new InteractionNextSwingSpeedEvent(this.Actor, speed));
     }
-
-    bool WillFinish(int amount) => this.Def.Worker.WillFinish(this.Context, amount);
-    float WorkDifficulty { get; } = 1;
-
-    int CalculateWorkAmount()
+    internal void StopAnimation()
     {
-        var toolUse = this.Def.ToolUse;
-        if (this.Actor[GearSlotDefOf.Mainhand] is not Entity tool)
-            return 1;
-        var comp = tool.GetComponent<ToolComp>();
-        var total = comp.GetWorkValue(toolUse) ?? 1;
-
-        var skill = this.Actor.Skills[toolUse.Skill];
-        var skillMult = skill.Level / 100f;
-        total *= skillMult;
-
-        total = Math.Max(1, total / this.WorkDifficulty);
-
-        return (int)total;
+        if (this.AnimationDef is not null)
+            this.CachedAnimation.FadeOutAndRemove();// -.01f);
     }
+
     float CalculateNextSwingSpeed()
     {
         var toolUse = this.Def.ToolUse;
@@ -334,7 +276,7 @@ public sealed class Interaction : Inspectable
     void CalculateWork(out Entity equippedTool, out int workamount, out float speed)
     {
         var actor = this.Actor;
-        if (this.Actor[GearSlotDefOf.Mainhand] is not Entity tool || 
+        if (this.Actor[GearSlotDefOf.Mainhand] is not Entity tool ||
             this.Def.ToolUse is not ToolUseDef toolUse)
         {
             workamount = 10;// 100; //60;// 
@@ -342,7 +284,7 @@ public sealed class Interaction : Inspectable
             equippedTool = null;
             return;
         }
- 
+
         equippedTool = tool;
         var comp = tool.GetComponent<ToolComp>();
         var total = comp.GetWorkValue(toolUse) ?? 1;
@@ -360,7 +302,36 @@ public sealed class Interaction : Inspectable
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(workamount, 0);
         speed = toolspeed;
     }
-    
+    int CalculateWorkAmount()
+    {
+        var toolUse = this.Def.ToolUse;
+        if (this.Actor[GearSlotDefOf.Mainhand] is not Entity tool)
+            return 1;
+        var comp = tool.GetComponent<ToolComp>();
+        var total = comp.GetWorkValue(toolUse) ?? 1;
+
+        var skill = this.Actor.Skills[toolUse.Skill];
+        var skillMult = skill.Level / 100f;
+        total *= skillMult;
+
+        total = Math.Max(1, total / this.WorkDifficulty);
+
+        return (int)total;
+    }
+    bool CanFinish() => this.Def.Worker.CanFinish(this.Context);
+    bool CanPerform() => this.Def.Worker.CanPerform(this.Context);
+    private void DegradeTool()
+    {
+        var tool = this.Actor[GearSlotDefOf.Mainhand];
+        if (tool is null)
+            return;
+        ResourcesSystem.RequestApplyDelta(tool, ResourceDefOf.Durability, -1, this.Actor);
+    }
+    void Fail()
+    {
+        this.CachedAnimation.FadeOutAndRemove();
+        this.State = States.Failed;
+    }
     float GetEnergyConsumption()//float workAmount, int skillLevel)
     {
         var toolWeight = this.Actor[GearSlotDefOf.Mainhand]?.TotalWeight ?? 1;
@@ -369,16 +340,10 @@ public sealed class Interaction : Inspectable
             toolWeight / (toolWeight + strength);
         return fromToolWeight;
     }
+    bool WillFinish(int amount) => this.Def.Worker.WillFinish(this.Context, amount);
 
-    internal void OnAnimationHook()
-    {
-        this.Def.Worker.OnAnimationHook(this);
-    }
-
-    float TotalWorkApplied;
-
-
+    public enum RunningTypes { Once, Continuous }
+    public enum States { Unstarted, Running, Failed, Succeeded, Finishing, Finished }
     //public SkillAwardMomentType SkillAwardMoment;
 }
-public enum SkillIncreaseType { OnWorkApplied, OnFinish }
 

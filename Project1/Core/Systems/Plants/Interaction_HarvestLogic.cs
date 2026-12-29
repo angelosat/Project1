@@ -2,8 +2,9 @@
 
 namespace Project1.Core.Systems.Plants;
 
-internal class InteractionHarvestLogic : InteractionWorker
+sealed class Interaction_HarvestLogic : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     internal override bool CanPerform(InteractionContext ctx)
     {
         var plant = ctx.Target.Object;

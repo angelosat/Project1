@@ -18,7 +18,7 @@ internal static class InteractionSystem
 
     private static void OnInteractionFinishing(InteractionFinishingEvent e)
     {
-        throw new NotImplementedException();
+        //throw new NotImplementedException();
     }
 
     private static void OnInteractionStarting(InteractionStartingEvent e)

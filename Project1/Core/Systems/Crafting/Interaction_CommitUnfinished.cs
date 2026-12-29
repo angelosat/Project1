@@ -11,6 +11,7 @@ namespace Project1.Core.Systems.Crafting;
 
 sealed class Interaction_CommitUnfinished : InteractionWorker<Interaction_CommitUnfinished.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     protected override bool CanPerform(Context ctx) => ctx.Workstation.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
 
     internal override void Execute(Interaction i)

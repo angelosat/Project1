@@ -66,7 +66,7 @@ sealed class BehaviorHandlePlans : Behavior
                 continue;
             }
             state.Assign(bhav, planner);
-            $"{this.Actor} assigned {plan} from {planner}".ToConsole();
+            //$"{this.Actor} assigned {plan} from {planner}".ToConsole();
             return plan;
         }
 

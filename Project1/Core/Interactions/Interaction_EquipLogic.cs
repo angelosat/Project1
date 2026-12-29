@@ -2,8 +2,9 @@
 
 namespace Project1.Core.Interactions;
 
-internal sealed class InteractionEquipLogic : InteractionWorker
+sealed class Interaction_EquipLogic : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     internal override void Execute(Interaction i)
     {
         var a = i.Context.Actor;

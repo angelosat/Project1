@@ -3,8 +3,9 @@ using System;
 
 namespace Project1.Core.Towns.Services.Shops;
 
-sealed class InteractionBrowseProduct : InteractionWorker<InteractionBrowseProduct.Context>
+sealed class Interaction_BrowseProduct : InteractionWorker<Interaction_BrowseProduct.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.Timed;
     internal override void Execute(Interaction i)
     {
         var actor = i.Actor;

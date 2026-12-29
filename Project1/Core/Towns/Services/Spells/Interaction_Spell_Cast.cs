@@ -5,6 +5,7 @@ namespace Project1.Core.Towns.Services.Spells;
 
 sealed class Interaction_Spell_Cast : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.Timed;
     internal override string GetLabel(Interaction i)
         => Spell(i.Context).LabelReadable;
     internal override bool HasSucceeded(Interaction i)

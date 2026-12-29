@@ -5,6 +5,7 @@ namespace Project1.Core.Towns.Services.Shops;
 
 sealed class Interaction_WaitingService : InteractionWorker<Interaction_WaitingService.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     protected override bool CanPerform(Context ctx)
     {
         var typedCtx = (Context)ctx;

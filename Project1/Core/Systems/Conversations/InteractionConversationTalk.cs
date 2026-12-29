@@ -1,8 +1,10 @@
 ﻿using Project1.Core.Interactions;
 
 namespace Project1.Core.Systems.Conversations;
-internal class InteractionConversationTalk : InteractionWorker<InteractionContext_Conversation>
+
+sealed class InteractionConversationTalk : InteractionWorker<InteractionContext_Conversation>
 {
+    internal override IInteractionController Controller => InteractionControllers.Timed;
     static InteractionContext_Conversation TypedContext(Interaction i) => (InteractionContext_Conversation)i.Context;
 
     internal override bool HasFailed(Interaction i)

@@ -5,7 +5,7 @@ namespace Project1.Core.Interactions;
 
 sealed class InteractionRingUpTransactionFinish : InteractionWorker
 {
-
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     internal override void OnStart(Interaction i)
     {
         if (i.Actor.Net.IsClient)

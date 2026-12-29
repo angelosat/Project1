@@ -5,6 +5,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_ClaimBoughtItem : InteractionWorker<Interaction_ClaimBoughtItem.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     internal sealed class Context : InteractionContext
     {
         internal ServiceRequest_Shop Transaction 

@@ -5,6 +5,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_Tilling : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.Internal;
     internal override int CalculateMax(InteractionContext ctx) => 5;//0;
     internal override bool CanFinish(InteractionContext ctx) => this.CanPerform(ctx);
     internal override bool CanPerform(InteractionContext ctx)

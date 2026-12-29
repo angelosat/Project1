@@ -3,8 +3,9 @@ using Project1.Core.Simulation;
 
 namespace Project1.Core.Towns.AI;
 
-class InteractionDepart : InteractionWorker
+sealed class Interaction_Depart : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.Instant;
     internal override void OnStart(Interaction i)
     {
         var a = i.Actor;

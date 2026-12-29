@@ -9,6 +9,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_SleepOnGround : InteractionWorker<Interaction_SleepOnGround.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.Passive;
     internal override void Execute(Interaction i)
     {
         var a = i.Actor;

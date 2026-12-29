@@ -8,6 +8,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_Place : InteractionWorker<Interaction_Place.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => ctx.Chunk.IsSolid(ctx.CellIndex);
 

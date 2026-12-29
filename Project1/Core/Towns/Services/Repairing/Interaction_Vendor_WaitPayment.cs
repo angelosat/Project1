@@ -6,6 +6,7 @@ namespace Project1.Core.Towns.Services.Repairing;
 
 sealed class Interaction_Vendor_WaitPayment : InteractionWorker<InteractionContext_Vendor>
 {
+    internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     internal override bool HasSucceeded(Interaction i)
     {
         var typed = (InteractionContext_Vendor)i.Context;

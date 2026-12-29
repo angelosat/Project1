@@ -5,6 +5,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_RingUp : InteractionWorker<Interaction_RingUp.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => !((Context)ctx).Transaction.IsFailed;
 

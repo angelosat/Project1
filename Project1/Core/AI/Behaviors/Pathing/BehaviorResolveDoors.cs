@@ -6,6 +6,7 @@ using Project1.Core.Simulation;
 using Project1.Core.Systems.Doors;
 using Project1.Core.Systems.Interactions;
 using Project1.Core.Systems.Personality;
+using Project1.Framework;
 using System;
 using System.Linq;
 
@@ -36,6 +37,7 @@ sealed class BehaviorResolveDoors : Behavior
 
             if (!DecideClose(actor))
             {
+                $"{actor} left the door open".ToConsole();
                 actor.World.Events.Post(new ActorLeftDoorOpenEvent(actor.World as StaticWorld, actor.RefId, door.Parent.OriginGlobal));
                 continue;
             }

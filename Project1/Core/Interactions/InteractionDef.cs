@@ -18,10 +18,11 @@ namespace Project1.Core.Interactions
     }
     public class InteractionDef : Def
     {
+        public int BaseIncrement; 
         public readonly Type InteractionClass;
         public readonly InteractionWorker Worker;
         public AnimationDef Animation;
-        public IInteractionController Controller;
+        //public IInteractionController Controller;
         public SkillDef Skill;
         public ToolUseDef ToolUse;
         public InteractionRange Range = InteractionRange.Touching;
@@ -32,10 +33,10 @@ namespace Project1.Core.Interactions
             this.InteractionClass = typeof(Interaction);
             this.Worker = ActivatorSafe<InteractionWorker>.CreateInstance(workerType ?? typeof(InteractionWorker));
         }
-        public InteractionDef(string name, Type workerType, IInteractionController progressController) : this(name, workerType)
-        {
-            this.Controller = progressController;
-        }
+        //public InteractionDef(string name, Type workerType) : this(name, workerType)
+        //{
+        //    //this.Controller = progressController;
+        //}
 
         public Interaction Create(Actor actor, InteractionTarget target, int count = -1)
         {

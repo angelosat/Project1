@@ -2,8 +2,9 @@
 
 namespace Project1.Core.Towns.Services.Inns;
 
-sealed class InteractionRegisterInnGuest : InteractionWorker
+sealed class Interaction_RegisterInnGuest : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.Timed;
     //sealed class Context : InteractionContext
     //{
     //    internal TownComp_Inns Manager => field ??= this.Actor.Map.Town.Inns;

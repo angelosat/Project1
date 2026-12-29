@@ -7,6 +7,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_TradeComplete : InteractionWorker<InteractionContext_Trade>
 {
+    internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     internal override bool HasSucceeded(Interaction i)
     {
         if (i.Actor.Hauled?.RefId == Trade(i.Context).Item)
@@ -33,6 +34,7 @@ sealed class InteractionContext_Trade : InteractionContext
 }
 sealed class Interaction_TradeOffer : InteractionWorker<InteractionContext_Trade>
 {
+    internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     internal override bool HasFailed(Interaction i)
     {
         var actor = i.Actor;

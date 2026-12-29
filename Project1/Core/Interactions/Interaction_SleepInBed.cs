@@ -4,7 +4,6 @@ using Project1.Core.Blocks;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Effects;
 using Project1.Core.Systems.Needs;
-using Project1.Framework;
 using System;
 using System.Linq;
 
@@ -12,6 +11,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_SleepInBed : InteractionWorker<Interaction_SleepInBed.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.Passive;
     protected override bool CanPerform(Context ctx)
     {
         if (ctx.Effect?.IsFinished ?? false)

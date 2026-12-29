@@ -8,6 +8,7 @@ namespace Project1.Core.Systems.Plants;
 
 sealed class Interaction_Plant : InteractionWorker<Interaction_Plant.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     protected override bool CanPerform(Context ctx)
     {
         if (ctx.Block != BlockDefOf.Farmland)

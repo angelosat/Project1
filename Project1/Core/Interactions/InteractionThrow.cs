@@ -5,6 +5,7 @@ namespace Project1.Core.Interactions;
 
 internal sealed class InteractionThrowLogic : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.Internal;
     internal override void Execute(Interaction i)
     {
         var actor = i.Context.Actor;

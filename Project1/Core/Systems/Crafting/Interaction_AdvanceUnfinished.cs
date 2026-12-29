@@ -10,6 +10,7 @@ namespace Project1.Core.Systems.Crafting;
 
 sealed class Interaction_AdvanceUnfinished : InteractionWorker<Interaction_AdvanceUnfinished.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.External;
     protected override void ApplyWork(Context ctx, int workAmount)
     {
         var actor = ctx.Actor;

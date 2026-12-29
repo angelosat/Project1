@@ -4,6 +4,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_Repair : InteractionWorker<Interaction_Repair.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.External;
     internal override void OnWorkAdded(Interaction i, int delta)
     {
         var actor = i.Actor;

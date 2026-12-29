@@ -107,19 +107,5 @@ namespace Project1.Core.Components
             this.Fuse = this.FuseMax * Ticks.PerSecond;
             return this.FuseMax;
         }
-
-        class InteractionSetFuse : InteractionWorker
-        {
-            Func<int> FuseSet;
-            //public InteractionSetFuse(Func<int> callback)
-            //{
-            //    this.Name = "Set fuse";
-            //    this.FuseSet = callback;
-            //}
-            //public override void Perform()
-            //{
-            //    var fuse = this.FuseSet();
-            //}
-        }
     }
 }

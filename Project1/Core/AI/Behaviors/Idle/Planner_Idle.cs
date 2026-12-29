@@ -1,5 +1,4 @@
 ﻿using Microsoft.Xna.Framework;
-using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Personality;
@@ -7,7 +6,7 @@ using System;
 
 namespace Project1.Core.AI.Behaviors.Idle;
 
-sealed class PlannerIdle : Planner
+sealed class Planner_Idle : Planner
 {
     const float MaxRange = 2;
 
@@ -15,7 +14,7 @@ sealed class PlannerIdle : Planner
     {
         // make this the last fall-back/clean-up planner?
         // drop any carried item at this point
-        if(actor.Hauled is Entity carried)
+        if (actor.Hauled is not null)
             return new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, actor.Cell));
 
         int BaseWaitTime = 5;

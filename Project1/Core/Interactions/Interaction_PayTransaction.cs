@@ -7,6 +7,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_PayTransaction : InteractionWorker<Interaction_PayTransaction.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => !ctx.Transaction.IsFailed;
 

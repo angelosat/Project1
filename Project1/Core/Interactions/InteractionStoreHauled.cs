@@ -4,39 +4,39 @@ using Project1.Core.Networking.Entities;
 using Project1.Core.Systems.Inventory;
 using System;
 
-namespace Project1.Core.Interactions
+namespace Project1.Core.Interactions;
+
+sealed class InteractionStoreCarriedLogic : InteractionWorker
 {
-    sealed class InteractionStoreCarriedLogic : InteractionWorker
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
+    internal override void Execute(Interaction i)
     {
-        internal override void Execute(Interaction i)
-        {
-            var actor = i.Context.Actor;
-            if (!actor.IsHauling)
-                throw new InvalidOperationException($"Tried store hauled action without hauled item.");
-            //actor.Inventory.StoreHauled();
-            InventorySystem.Give(actor, actor.Hauled, out _);
-        }
+        var actor = i.Context.Actor;
+        if (!actor.IsHauling)
+            throw new InvalidOperationException($"Tried store hauled action without hauled item.");
+        //actor.Inventory.StoreHauled();
+        InventorySystem.Give(actor, actor.Hauled, out _);
     }
-    //class InteractionStoreHauled : Interaction
-    //{
-    //    public InteractionStoreHauled()
-    //        : base(
-    //        "Put in inventory",
-    //        0
-    //        )
-    //    {
-    //    }
-        
-    //    public override void Perform()
-    //    {
-    //        if (Actor.Net.IsClient)
-    //            return;
-    //        var actor = this.Actor;
-    //        var target = this.Target;
-    //        var cachedObject = target.Object;
-    //        //actor.StoreCarried();
-    //        //actor.Log.Write(string.Format("Stored {0} in inventory", cachedObject));
-    //        PacketEntityStoreHauled.Send(actor);
-    //    }
-    //}
 }
+//class InteractionStoreHauled : Interaction
+//{
+//    public InteractionStoreHauled()
+//        : base(
+//        "Put in inventory",
+//        0
+//        )
+//    {
+//    }
+    
+//    public override void Perform()
+//    {
+//        if (Actor.Net.IsClient)
+//            return;
+//        var actor = this.Actor;
+//        var target = this.Target;
+//        var cachedObject = target.Object;
+//        //actor.StoreCarried();
+//        //actor.Log.Write(string.Format("Stored {0} in inventory", cachedObject));
+//        PacketEntityStoreHauled.Send(actor);
+//    }
+//}

@@ -18,11 +18,10 @@ public class QuestDef(string name, Type runtimeType, Type resolverType) : Def(na
 public static class QuestDefOf
 {
     public static readonly QuestDef Deliver = new("Deliver", typeof(QuestRuntime_Deliver), typeof(QuestResolver_Deliver));
-    public static readonly InteractionDef InteractionQuests = new("AcceptQuests", typeof(InteractionAcceptQuest), InteractionControllers.Timed);
+    public static readonly InteractionDef InteractionQuests = new("AcceptQuests", typeof(InteractionAcceptQuest));
     public static readonly InteractionDef InteractionQuestComplete = new("CompleteQuest", typeof(Interaction_CompleteQuest))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact
     };
     public static readonly PlannerDef PlannerQuests = new("Quests", typeof(PlannerQuest));
     public static readonly PlanDef PlanQuest = new("Quests", typeof(BehaviorExecutePlanNew), InteractionQuests);

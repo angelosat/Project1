@@ -6,6 +6,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_SwapItem : InteractionWorker<Interaction_SwapItem.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => ((Context)ctx).Chunk.IsSolid(((Context)ctx).CellIndex);
 

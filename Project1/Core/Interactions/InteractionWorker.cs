@@ -5,11 +5,12 @@ namespace Project1.Core.Interactions;
 public abstract class InteractionWorker
 {
     protected virtual InteractionContext CreateContext() => new();
-
+    internal abstract IInteractionController Controller { get; }
     internal virtual void ApplyWork(InteractionContext ctx, int workAmount) { }
     internal virtual int CalculateMax(InteractionContext ctx) => 100;
     internal virtual bool CanFinish(InteractionContext ctx) => this.CanPerform(ctx);
     internal virtual bool CanPerform(InteractionContext ctx) { return true; }
+    //internal virtual void OnToolContact(InteractionContext ctx, int workAmount) { }
     internal InteractionContext CreateContext(Actor actor, InteractionTarget target, int count)
     {
         var ctx = this.CreateContext();
@@ -21,7 +22,6 @@ public abstract class InteractionWorker
     internal virtual string GetLabel(Interaction i) => i.Def.LabelReadable;
     internal virtual bool HasFailed(Interaction i) => false;
     internal virtual bool HasSucceeded(Interaction i) => i.Progress.Percentage >= 1;
-    internal virtual bool IsFinished(Interaction i) => false;
     internal virtual void OnAnimationHook(Interaction i) { }
     internal virtual void OnFailure(Interaction i) { }
     internal virtual void Execute(Interaction i) { }
@@ -33,6 +33,8 @@ public abstract class InteractionWorker
 }
 internal abstract class InteractionWorker<T> : InteractionWorker where T : InteractionContext, new()
 {
+    //protected virtual void OnToolContact(T ctx, int workAmount)
+    //    => this.ApplyWork(ctx, workAmount);
     protected virtual void ApplyWork(T ctx, int workAmount) { }
     protected virtual int CalculateMax(T ctx) => 100;
     protected virtual bool CanFinish(T ctx) => this.CanPerform(ctx);
@@ -50,4 +52,6 @@ internal abstract class InteractionWorker<T> : InteractionWorker where T : Inter
         => this.CanPerform((T)ctx);
     internal override bool WillFinish(InteractionContext ctx, int workAmount)
         => this.WillFinish((T)ctx, workAmount);
+    //internal override void OnToolContact(InteractionContext ctx, int workAmount)
+    //    => this.OnToolContact((T)ctx, workAmount);
 }

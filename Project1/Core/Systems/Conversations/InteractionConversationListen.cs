@@ -4,6 +4,7 @@ namespace Project1.Core.Systems.Conversations;
 
 sealed class InteractionConversationListen : InteractionWorker<InteractionContext_Conversation>
 {
+    internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     internal override bool HasFailed(Interaction i)
         => TypedContext(i.Context).Patience.IsDepleted;
     internal override bool HasSucceeded(Interaction i)

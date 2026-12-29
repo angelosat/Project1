@@ -10,8 +10,11 @@ public static class ConversationDefOf
 {
     public static readonly PlannerDef PlannerConvo = new("Initiator", typeof(Planner_Conversation));
 
-    public static readonly InteractionDef InteractionTalk = new("Talk", typeof(InteractionConversationTalk), InteractionControllers.Timed);
-    public static readonly InteractionDef InteractionListen = new("Listen", typeof(InteractionConversationListen), InteractionControllers.ExternalFull)
+    public static readonly InteractionDef InteractionTalk = new("Talk", typeof(InteractionConversationTalk))
+    {
+        BaseIncrement = 1
+    };
+    public static readonly InteractionDef InteractionListen = new("Listen", typeof(InteractionConversationListen))
     {
         Range = InteractionRange.None
     };

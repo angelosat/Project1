@@ -5,6 +5,7 @@ namespace Project1.Core.Systems.Quests;
 
 sealed class Interaction_CompleteQuest : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     internal override void Execute(Interaction i)
     {
         var actor = i.Actor;
@@ -19,6 +20,7 @@ sealed class Interaction_CompleteQuest : InteractionWorker
 }
 sealed class InteractionAcceptQuest : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.Timed;
     internal override void Execute(Interaction i)
     {
         var actor = i.Actor;

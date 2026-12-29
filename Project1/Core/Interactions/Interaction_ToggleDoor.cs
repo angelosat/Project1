@@ -2,8 +2,9 @@
 
 namespace Project1.Core.Interactions;
 
-class InteractionToggleDoorLogic : InteractionWorker
+sealed class Interaction_ToggleDoor : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.Instant;
     internal override void OnStart(Interaction i)
     {
         var ctx = i.Context;

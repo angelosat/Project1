@@ -38,7 +38,7 @@ namespace Project1.Core.AI.Planners
         static public readonly PlannerDef Switching = new("Switching", typeof(PlannerToggleSwitch));
         static public readonly PlannerDef Workplace = new("Workplace", typeof(PlannerWorkplace));
         static public readonly PlannerDef SmartEquip = new("SmartEquip", typeof(Planner_SmartEquip));
-        static public readonly PlannerDef Idle = new("Idle", typeof(PlannerIdle));
+        static public readonly PlannerDef Idle = new("Idle", typeof(Planner_Idle));
 
         static public readonly PlannerDef LodgingCheckin = new("LodgingCheckin", typeof(Planner_Lodging_Customer));
         static public readonly PlannerDef LodgingRegister = new("LodgingRegister", typeof(Planner_Lodging_Vendor));

@@ -9,6 +9,7 @@ namespace Project1.Core.Towns;
 
 sealed class InteractionWithdrawCashOverflow : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.FirstContact;
     internal override void Execute(Interaction i)
     {
         var actor = i.Actor;

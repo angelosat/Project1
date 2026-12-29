@@ -10,6 +10,7 @@ namespace Project1.Core.Systems.Crafting;
 
 sealed class Interaction_Crafting : InteractionWorker<Interaction_Crafting.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.Internal;
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => ctx.Comp.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
 

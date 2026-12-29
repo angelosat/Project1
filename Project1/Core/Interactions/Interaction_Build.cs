@@ -7,6 +7,7 @@ namespace Project1.Core.Interactions;
 
 sealed class Interaction_Build : InteractionWorker<Interaction_Build.Context>
 {
+    internal override IInteractionController Controller => InteractionControllers.External;
     protected override void ApplyWork(Context ctx, int workAmount)
     {
         ctx.CachedComp.Advance(workAmount);

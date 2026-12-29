@@ -15,42 +15,34 @@ namespace Project1.Core.Interactions;
 [EnsureStaticCtorCall]
 internal static class InteractionDefOf
 {
-    public static readonly InteractionDef BrowseProduct = new("BrowseProduct", typeof(InteractionBrowseProduct))
+    public static readonly InteractionDef BrowseProduct = new("BrowseProduct", typeof(Interaction_BrowseProduct))
     {
-        Controller = InteractionControllers.Timed
-        //ProgressHandler = InteractionProgressHandlers.External
+        BaseIncrement = 1,
     };
-    public static readonly InteractionDef CastSpell = new("CastSpell", typeof(Interaction_Spell_Cast), InteractionControllers.Timed)
+    public static readonly InteractionDef CastSpell = new("CastSpell", typeof(Interaction_Spell_Cast))
     {
+        BaseIncrement = 1,
         ProgressBarColor = ResourceDefOf.Mana.Color,
     };
     public static readonly InteractionDef Chop = new("Chopping", typeof(Interaction_Chop))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.External,// new InteractionProgressToolExternal(),
         Skill = SkillDefOf.Plantcutting,
         ToolUse = ToolUseDefOf.Chopping
     };
-    //public static readonly InteractionDef WaitingPayment = new("WaitPayment", typeof(InteractionWaitForPayment))
-    //{
-    //    Controller = InteractionControllers.ExternalFull
-    //};
     public static readonly InteractionDef ClaimBoughtItem = new("ClaimBoughtItem", typeof(Interaction_ClaimBoughtItem))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact
     };
     public static readonly InteractionDef Construct = new("Building", typeof(Interaction_Build))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.External,// new InteractionProgressToolExternal(),
         Skill = SkillDefOf.Construction,
         ToolUse = ToolUseDefOf.Building
     };
     public static readonly InteractionDef Craft = new("Crafting", typeof(Interaction_Crafting))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.Internal,// new InteractionProgressTool(),
         Skill = SkillDefOf.Crafting,
         ToolUse = ToolUseDefOf.Carpentry,
         Range = InteractionRange.InteractionSpot,
@@ -59,7 +51,6 @@ internal static class InteractionDefOf
     public static readonly InteractionDef CraftUnfinished = new("CraftingUnfinishedAdvance", typeof(Interaction_AdvanceUnfinished))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.External,// new InteractionProgressTool(),
         Skill = SkillDefOf.Crafting,
         ToolUse = ToolUseDefOf.Carpentry,
         Range = InteractionRange.InteractionSpot,
@@ -69,76 +60,62 @@ internal static class InteractionDefOf
     public static readonly InteractionDef CraftUnfinishedBegin = new("CraftingUnfinished", typeof(Interaction_CommitUnfinished))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.FirstContact,// new InteractionProgressTool(),
         Skill = SkillDefOf.Crafting,
         ToolUse = ToolUseDefOf.Carpentry,
         Range = InteractionRange.InteractionSpot
     };
-    public static readonly InteractionDef Deconstruct = new("Deconstructing", typeof(InteractionDeconstructLogic))
+    public static readonly InteractionDef Deconstruct = new("Deconstructing", typeof(Interaction_Deconstruct))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.Internal,// new InteractionProgressTool(),
         Skill = SkillDefOf.Construction,
         ToolUse = ToolUseDefOf.Building
     };
     //public static readonly InteractionDef Drop = new("Dropping", typeof(InteractionThrow), null);
-    public static readonly InteractionDef Depart = new("Departing", typeof(InteractionDepart))
-    {
-        Controller = InteractionControllers.Instant// new InteractionProgressInstant()
-    };
+    public static readonly InteractionDef Depart = new("Departing", typeof(Interaction_Depart));
     public static readonly InteractionDef DepositResource = new("Depositing", typeof(Interaction_Deposit))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact,// new InteractionProgressFirstContact(),
         Range = InteractionRange.Any
     };
-    public static readonly InteractionDef Dig = new("Digging", /*typeof(InteractionBreakBlock), */typeof(Interaction_BreakBlock))
+    public static readonly InteractionDef Dig = new("Digging", typeof(Interaction_BreakBlock))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.External,// new InteractionProgressToolExternal(),
         Skill = SkillDefOf.Digging,
         ToolUse = ToolUseDefOf.Digging
     };
-    public static readonly InteractionDef Eat = new("Eat", typeof(InteractionEatingLogic))
+    public static readonly InteractionDef Eat = new("Eat", typeof(Interaction_Eating))
     {
-        Controller = InteractionControllers.Timed// new InteractionProgressTimed()
+        BaseIncrement = 1,
     };
-    public static readonly InteractionDef Equip = new("Equipping", typeof(InteractionEquipLogic))
+    public static readonly InteractionDef Equip = new("Equipping", typeof(Interaction_EquipLogic))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact// new InteractionProgressFirstContact()
     };
-    public static readonly InteractionDef Harvest = new("Harvesting", typeof(InteractionHarvestLogic))
+    public static readonly InteractionDef Harvest = new("Harvesting", typeof(Interaction_HarvestLogic))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.FirstContact// new InteractionProgressFirstContact()
     };
     public static readonly InteractionDef Pay = new("Paying", typeof(Interaction_PayTransaction))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact,// new InteractionProgressFirstContact(),
         Range = InteractionRange.Any
     };
     public static readonly InteractionDef Pick = new("Picking", typeof(Interaction_Haul))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact// new InteractionProgressFirstContact(),
     };
     public static readonly InteractionDef Place = new("Placing", typeof(Interaction_Place))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact,// new InteractionProgressFirstContact(),
         //Range = InteractionRange.Any
     };
     public static readonly InteractionDef Plant = new("Planting", typeof(Interaction_Plant))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact// new InteractionProgressFirstContact()
     };
     public static readonly InteractionDef Repair = new("Repairing", typeof(Interaction_Repair))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.External,// new InteractionProgressToolExternal(),
         Skill = SkillDefOf.Tinkering
     };
     //public static readonly InteractionDef PayForBed = new("PayingForBed", typeof(InteractionPayForBed))
@@ -150,76 +127,52 @@ internal static class InteractionDefOf
     public static readonly InteractionDef RingUp = new("RingingUp", typeof(Interaction_RingUp))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact,
         Range = InteractionRange.Any
     };
     public static readonly InteractionDef RingUpFinish = new("RingingUpFinish", typeof(InteractionRingUpTransactionFinish))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact,
         Range = InteractionRange.Any
     };
-    public static readonly InteractionDef SleepInBed = new("SleepInBed", typeof(Interaction_SleepInBed))
-    {
-        Controller = InteractionControllers.Passive// new InteractionProgressPassive()
-    };
-    public static readonly InteractionDef SleepOnGround = new("SleepOnGround", typeof(Interaction_SleepOnGround))
-    {
-        Controller = InteractionControllers.Passive// new InteractionProgressPassive()
-    };
-    //public static readonly InteractionDef Store = new("Storing", typeof(InteractionStoreHauled), null);
+    public static readonly InteractionDef SleepInBed = new("SleepInBed", typeof(Interaction_SleepInBed));
+    public static readonly InteractionDef SleepOnGround = new("SleepOnGround", typeof(Interaction_SleepOnGround));
     public static readonly InteractionDef Store = new("Storing", typeof(InteractionStoreCarriedLogic))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact// new InteractionProgressFirstContact()
     };
     public static readonly InteractionDef Swap = new("Swap", typeof(Interaction_SwapItem))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact
     };
-    public static readonly InteractionDef Switch = new("Switch", typeof(InteractionFlipSwitchLogic))
+    public static readonly InteractionDef Switch = new("Switch", typeof(Interaction_FlipSwitch))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact// new InteractionProgressTimed()
     };
     public static readonly InteractionDef Till = new("Tilling", typeof(Interaction_Tilling))
     {
         Animation = AnimationDefOf.Tool,
-        Controller = InteractionControllers.Internal,// new InteractionProgressTool(),
         Skill = SkillDefOf.Argiculture,
         ToolUse = ToolUseDefOf.Argiculture
     };
-    public static readonly InteractionDef ToggleDoor = new("ToggleDoor", typeof(InteractionToggleDoorLogic))
-    {
-        Controller = InteractionControllers.Instant// new InteractionProgressInstant()
-    };
+    public static readonly InteractionDef ToggleDoor = new("ToggleDoor", typeof(Interaction_ToggleDoor));
     public static readonly InteractionDef TradeComplete = new("TradeComplete", typeof(Interaction_TradeComplete))
     {
         Animation = AnimationDefOf.ExtendArms,
-        Controller = InteractionControllers.ExternalFull,
         Range = InteractionRange.Any
     };
     public static readonly InteractionDef TradeOffer = new("TradeOffer", typeof(Interaction_TradeOffer))
     {
         Animation = AnimationDefOf.ExtendArms,
-        Controller = InteractionControllers.ExternalFull,
         Range = InteractionRange.Any
     };
-    public static readonly InteractionDef Unequip = new("Unequipping", typeof(InteractionUnequipLogic))
+    public static readonly InteractionDef Unequip = new("Unequipping", typeof(Interaction_Unequip))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact// new InteractionProgressFirstContact()
     };
-    public static readonly InteractionDef WaitingService = new("WaitService", typeof(Interaction_WaitingService))
-    {
-        //Controller = InteractionControllers.Passive
-        Controller = InteractionControllers.ExternalFull
-    };
+    public static readonly InteractionDef WaitingService = new("WaitService", typeof(Interaction_WaitingService));
     public static readonly InteractionDef WithdrawCash = new("Withdrawing", typeof(InteractionWithdrawCashOverflow))
     {
         Animation = AnimationDefOf.TouchItem,
-        Controller = InteractionControllers.FirstContact// new InteractionProgressFirstContact()
     };
 
     static InteractionDefOf()

@@ -4,6 +4,7 @@ namespace Project1.Core.Towns.Services.Spells;
 
 sealed class Interaction_Spell_WaitCustomer : InteractionWorker<InteractionContext_Healing>
 {
+    internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     internal override bool HasSucceeded(Interaction i)
         => Request(i.Context).IsTargetReady;
     internal override void OnStart(Interaction i)

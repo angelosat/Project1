@@ -4,6 +4,7 @@ namespace Project1.Core.Towns.Services.Repairing;
 
 sealed class Interaction_RepairCustomer_WaitItemAvailable : InteractionWorker<InteractionContext_Customer>
 {
+    internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     internal override bool HasSucceeded(Interaction i)
     {
         var reqid = i.Actor.CurrentPlan.ServiceRequest;

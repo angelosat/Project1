@@ -120,11 +120,11 @@ static class PacketChunk
         if (map.AreChunksLoaded)
         {
             PacketChunkRequest.swChunkTransferTotal.Stop();
-            $"time spent writing chunks={swWriteChunkToStream.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent reading chunks={swReadChunkFromStream.ElapsedMilliseconds} ms".ToConsole();
-            $"chunks transfer total={PacketChunkRequest.swChunkTransferTotal.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent writing light={Chunk.swWriteLight.ElapsedMilliseconds} ms".ToConsole();
-            $"time spent reading light={Chunk.swReadLight.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent writing chunks={swWriteChunkToStream.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent reading chunks={swReadChunkFromStream.ElapsedMilliseconds} ms".ToConsole();
+            //$"chunks transfer total={PacketChunkRequest.swChunkTransferTotal.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent writing light={Chunk.swWriteLight.ElapsedMilliseconds} ms".ToConsole();
+            //$"time spent reading light={Chunk.swReadLight.ElapsedMilliseconds} ms".ToConsole();
             GameMode.Current.AllChunksReceived(net, mapid);
         }
     }

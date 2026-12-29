@@ -9,8 +9,8 @@ namespace Project1.Core.Towns.Services.Repairing;
 [EnsureStaticCtorCall]
 public static class ServiceRepairsDefOf
 {
-    public static readonly InteractionDef InteractionWaitPrice = new("WaitPrice", typeof(Interaction_RepairCustomer_WaitPriceAnnounce), InteractionControllers.ExternalFull);
-    public static readonly InteractionDef InteractionCustomerWaitItemAvailable = new("WaitItem", typeof(Interaction_RepairCustomer_WaitItemAvailable), InteractionControllers.ExternalFull);
+    public static readonly InteractionDef InteractionWaitPrice = new("WaitPrice", typeof(Interaction_RepairCustomer_WaitPriceAnnounce));
+    public static readonly InteractionDef InteractionCustomerWaitItemAvailable = new("WaitItem", typeof(Interaction_RepairCustomer_WaitItemAvailable));
 
     public static readonly PlanDef PlanCustomerWaitItemReady = new("QueueWait", typeof(BehaviorExecutePlanNew), InteractionWaitPrice);
     public static readonly PlanDef PlanCustomerWaitItemAvailable = new("WaitItem", typeof(BehaviorExecutePlanNew), InteractionCustomerWaitItemAvailable);

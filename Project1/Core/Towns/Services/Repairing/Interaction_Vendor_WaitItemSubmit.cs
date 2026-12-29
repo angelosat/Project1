@@ -4,6 +4,7 @@ namespace Project1.Core.Towns.Services.Repairing;
 
 internal sealed class Interaction_Vendor_WaitItemSubmit : InteractionWorker
 {
+    internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     internal override void OnStart(Interaction i)
     {
         if (i.Actor.Net.IsClient)

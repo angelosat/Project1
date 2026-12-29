@@ -1,4 +1,5 @@
-﻿using Project1.Core.Blocks.Comps;
+﻿using Project1.Core.Blocks;
+using Project1.Core.Blocks.Comps;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Crafting;
@@ -38,15 +39,23 @@ public static class InteractionHelpers
        IntVec3 global,
        int amount = -1)
     {
-        var carried = actor.Hauled as Entity;
+        var map = actor.Map!;
+        var carried = actor.Hauled;
         ArgumentNullException.ThrowIfNull(carried);
-        if (actor.Map.GetBlockEntity(global)?.TryConsume(carried) ?? false)
+
+        //if (actor.Map.GetBlockEntity(global)?.TryConsume(carried) ?? false)
+        //    return;
+        if(map.GetBlockEntity(global) is BlockEntity blockEntity)
+        {
+            EntitySystem.DepositInsideBlockEntity(actor, blockEntity);
             return;
-        if (actor.Map.GetBlock(global).TryConsume(actor, carried, global, amount == -1 ? carried.StackSize : amount))
+        }
+
+        if (map.GetBlock(global)!.TryConsume(actor, carried, global, amount == -1 ? carried.StackSize : amount))
             return;
 
         var finalItem = carried.Take(amount == -1 ? null : amount);
-        EntitySystem.Spawn(finalItem, actor.Map, global, actor.Velocity);
+        EntitySystem.Spawn(finalItem, map, global, actor.Velocity);
     }
     public static void TrySwapHauledItem(
        Actor actor,

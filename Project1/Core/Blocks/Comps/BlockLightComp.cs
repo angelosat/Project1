@@ -81,16 +81,16 @@ namespace Project1.Core.Blocks.Comps
         //}
         internal override void OnSpawned(BlockEntity entity, MapBase map)
         {
-            this.Map.SetBlockLuminance(this.Parent.OriginGlobal, this.Intensity);
+            this.Map.SetBlockLuminance(this.Parent.Cell, this.Intensity);
         }
         internal override void OnDespawned(BlockEntity parent, MapBase map)
         {
-            map.SetBlockLuminance(this.Parent.OriginGlobal, 0);
+            map.SetBlockLuminance(this.Parent.Cell, 0);
         }
 
         internal override void OnSwitched(bool on)
         {
-            this.Map.SetBlockLuminance(this.Parent.OriginGlobal, on ? this.Intensity : (byte)0);
+            this.Map.SetBlockLuminance(this.Parent.Cell, on ? this.Intensity : (byte)0);
         }
 
         void TurnOn(MapBase map, Vector3 global)

@@ -66,7 +66,7 @@ public class TownComp_ServiceRequests : TownComp
 
     private void HandleBlockEntityRemoved(BlockEntityRemovedEvent e)
     {
-        var cell = e.Entity.OriginGlobal;
+        var cell = e.Entity.Cell;
         if (this._openRequestsByCounter.TryGetValue(cell, out var req))
             req.MarkFailed();
         this.CountersAll.Remove(cell);
@@ -78,7 +78,7 @@ public class TownComp_ServiceRequests : TownComp
 
     private void HandleCounterTownServiceChanged(CounterServiceChangedEvent e)
     {
-        var cell = e.Comp.Parent.OriginGlobal;
+        var cell = e.Comp.Parent.Cell;
         if (e.OldService is TownServiceDef defold)
         {
             //if (this.QueuesByCounter[cell].TryPeek(out var affectedCustomer))
@@ -186,7 +186,7 @@ public class TownComp_ServiceRequests : TownComp
 
     private void RegisterCounterInt(BlockShopComp comp)
     {
-        var cell = comp.Parent.OriginGlobal;
+        var cell = comp.Parent.Cell;
         this.CountersAll.Add(cell);
         this.QueuesByCounter.Add(cell, new());
         if(comp.Service is not null)

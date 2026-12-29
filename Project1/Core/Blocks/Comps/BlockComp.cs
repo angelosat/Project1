@@ -34,7 +34,7 @@ public abstract class BlockComp : Inspectable, IBlockEntityComp, ISerializable
     public BlockEntity Parent;
     public MapBase Map => this.Parent.Map;
     public WorldBase World => this.Map.World;
-    public IntVec3 Global => this.Parent.OriginGlobal;
+    public IntVec3 Global => this.Parent.Cell;
     public override string LabelReadable => this.CompDef.LabelReadable;
     public ObservableCollection<string> Errors => this.Parent.Errors;
     internal virtual void OnSpawned(BlockEntity entity, MapBase map) { }

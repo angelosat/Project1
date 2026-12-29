@@ -20,7 +20,7 @@ namespace Project1.Core
             var cell = this.Plan.TargetA;
             this.FailOn(() => 
                 actor.Map.Town.GetZoneAt(cell.Global.Below()) is not Stockpile stockpile ||
-                (actor.Hauled is Entity carried && !stockpile.Accepts(actor.Hauled as Entity)));
+                (actor.Hauled is Entity carried && !stockpile.Accepts(actor.Hauled)));
             yield return new BehaviorResolvePath(PathEndMode.Any);
             yield return new BehaviorResolveInteraction();
         }

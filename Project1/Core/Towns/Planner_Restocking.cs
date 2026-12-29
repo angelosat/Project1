@@ -21,7 +21,7 @@ sealed class Planner_Restocking : Planner
 
         var target = restockables.FirstOrDefault(c =>
             c.GetPercentage(ResourceDefOf.Cash) < .5f &&
-            actor.CanReachAndReserve(c.Parent.OriginGlobal));
+            actor.CanReachAndReserve(c.Parent.Cell));
 
         if (target is null)
             return null;
@@ -42,7 +42,7 @@ sealed class Planner_Restocking : Planner
                     return new Plan(PlanDefOf.GoHaul, nextItem) { AmountA = amountToPickUp };
                 }
             }
-            return new Plan(PlanDefOf.GoPlace, new InteractionTarget(map, target.Parent.OriginGlobal)) { TargetB = new InteractionTarget(target.Parent) };
+            return new Plan(PlanDefOf.GoPlace, new InteractionTarget(map, target.Parent.Cell)) { TargetB = new InteractionTarget(target.Parent) };
         }
         foreach (var i in candidateCoinsInStockpiles)
         {

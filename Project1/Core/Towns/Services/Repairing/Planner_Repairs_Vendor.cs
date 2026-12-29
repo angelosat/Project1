@@ -70,7 +70,7 @@ internal sealed class Planner_Repairs_Vendor : Planner
 
         var bench = map.Town.Crafting.AllWorkstations
             .Where(e => e.WorkstationType.Capabilities.Contains(WorkstationCapabilityDefOf.Repairing))
-            .FirstOrDefault(e => actor.CanReachAndReserve(e.Parent.OriginGlobal));
+            .FirstOrDefault(e => actor.CanReachAndReserve(e.Parent.Cell));
 
         if (bench is null)
             return null;
@@ -84,7 +84,7 @@ internal sealed class Planner_Repairs_Vendor : Planner
                 continue;
             //manager.AssignVendor(typed, actor);
             map.Town.ServiceRequests.AssignVendor(req, actor);
-            manager.AssignRepairBench(typed, bench.Parent.OriginGlobal);
+            manager.AssignRepairBench(typed, bench.Parent.Cell);
             return null;
         }
 

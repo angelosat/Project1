@@ -70,7 +70,7 @@ public sealed class TownComp_Shops : TownComp
 
     private void Register(BlockShelfComp comp)
     {
-        this.Shelves.Add(comp.Parent.OriginGlobal, comp); // or cellsoccupied?
+        this.Shelves.Add(comp.Parent.Cell, comp); // or cellsoccupied?
     }
 
     private void HandleBlockEntityRemoved(BlockEntityRemovedEvent e)
@@ -81,7 +81,7 @@ public sealed class TownComp_Shops : TownComp
     }
     private void UnRegister(BlockShelfComp comp)
     {
-        this.Shelves.Remove(comp.Parent.OriginGlobal); // or cellsoccupied?
+        this.Shelves.Remove(comp.Parent.Cell); // or cellsoccupied?
     }
     private void HandleItemOwnerChanged(ItemOwnerChangedEvent e)
     {

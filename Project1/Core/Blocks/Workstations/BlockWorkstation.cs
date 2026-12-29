@@ -106,7 +106,7 @@ namespace Project1.Core
         protected override IEnumerable<IntVec3> GetInteractionSpotsLocal(MapBase map, IntVec3 global)
         {
             var entity = map.GetBlockEntity(global);
-            if(entity.OriginGlobal == global)
+            if(entity.Cell == global)
                 yield return Cell.FrontDefault;
             yield break;
         }

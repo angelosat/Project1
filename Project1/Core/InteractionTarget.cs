@@ -49,7 +49,7 @@ public sealed class InteractionTarget
     {
         this.BlockEntity = blockEntity;
         this.Type = TargetType.BlockEntity;
-        this.Global = blockEntity.OriginGlobal;
+        this.Global = blockEntity.Cell;
         this.Map = blockEntity.Map;
         this.World = blockEntity.Map.World;
     }
@@ -367,7 +367,7 @@ public sealed class InteractionTarget
         return this.Type switch
         {
             TargetType.Entity => this.EntityID == o.EntityID,
-            TargetType.BlockEntity => this.BlockEntity.OriginGlobal == o.BlockEntity.OriginGlobal,
+            TargetType.BlockEntity => this.BlockEntity.Cell == o.BlockEntity.Cell,
             TargetType.Cell => this.Global == o.Global,
             TargetType.Direction => this.Direction == o.Direction,
             _ => false
@@ -400,7 +400,7 @@ public sealed class InteractionTarget
     this.Type switch
     {
         TargetType.Entity => HashCode.Combine((int)this.Type, this.EntityID),
-        TargetType.BlockEntity => HashCode.Combine((int)this.Type, this.BlockEntity.OriginGlobal.X, this.BlockEntity.OriginGlobal.Y, this.BlockEntity.OriginGlobal.Z),
+        TargetType.BlockEntity => HashCode.Combine((int)this.Type, this.BlockEntity.Cell.X, this.BlockEntity.Cell.Y, this.BlockEntity.Cell.Z),
         TargetType.Cell => HashCode.Combine((int)this.Type, this.Global.X, this.Global.Y, this.Global.Z),
         TargetType.Direction => HashCode.Combine((int)this.Type, this.Direction.X, this.Direction.Y),
         _ => (int)this.Type

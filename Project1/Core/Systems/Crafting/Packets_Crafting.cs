@@ -143,7 +143,7 @@ static class Packets_Crafting
         var workstation = e.Workstation;
         var net = workstation.Map.World.Net;
         if (net is Server)
-            workstation.Map.Town.Crafting.CreateOrderNewInt(workstation.Parent.OriginGlobal, e.Request);
+            workstation.Map.Town.Crafting.CreateOrderNewInt(workstation.Parent.Cell, e.Request);
         SendPlayerCreatedOrderNew(e.Workstation.Parent, e.Request);
     }
     private static void SendPlayerCreatedOrderNew(BlockEntity workstation, AddOrderRequest req)
@@ -151,7 +151,7 @@ static class Packets_Crafting
         var net = workstation.Map.Net;
         var w = net.BeginPacketImmediate(_pPlayerCreatedOrderNew)
             .Write(workstation.Map.ID)
-            .Write(workstation.OriginGlobal);
+            .Write(workstation.Cell);
         req.Write(w);
     }
     private static void OnPlayerCreatedOrderNew(NetEndpoint net, Packet pck)
@@ -175,7 +175,7 @@ static class Packets_Crafting
     {
         net.BeginPacketImmediate(_pPlayerSetWorkstationIO)
             .Write(comp.Map.ID)
-            .Write(comp.Parent.OriginGlobal)
+            .Write(comp.Parent.Cell)
             .Write((int)iotype)
             .Write(stockpile?.ID ?? 0);
     }

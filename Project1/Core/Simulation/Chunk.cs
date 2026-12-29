@@ -1336,7 +1336,7 @@ public sealed class Chunk : Inspectable
     {
         entity.Map = this.Map;
 
-        var origin = entity.OriginGlobal;
+        var origin = entity.Cell;
         this.BlockEntitiesByPosition[local] = origin;
 
         if (this.Contains(origin))
@@ -1781,7 +1781,7 @@ public sealed class Chunk : Inspectable
     private void TickBlockEntities()
     {
         foreach (var blockentity in this.BlockEntitiesByOrigin.Values.ToList())
-            blockentity.Tick(this.Map, blockentity.OriginGlobal);
+            blockentity.Tick(this.Map, blockentity.Cell);
     }
     private void TickEntities()
     {

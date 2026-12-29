@@ -118,7 +118,7 @@ internal sealed class PresentationParticles : IPresentationWorker
         foreach (var em in e.Added)
         {
             em.Rate = 1;
-            em.Source = e.Comp.Parent.OriginGlobal;
+            em.Source = e.Comp.Parent.Cell;
             e.Comp.Map.ParticleManager.AddEmitter(em);
         }
         foreach (var em in e.Removed)

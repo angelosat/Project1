@@ -73,7 +73,7 @@ internal static class PacketsInventory
         var server = e.Entity.Map.Net as Server;
         server.BeginPacket(_pBlockInventoryAdded)
             .Write(e.Entity.Map.ID)
-            .Write(e.Entity.OriginGlobal)
+            .Write(e.Entity.Cell)
             .Write(e.Item.RefId);
     }
     private static void HandleBlockInventoryItemRemoved(BlockInventoryItemRemovedEvent e)
@@ -81,7 +81,7 @@ internal static class PacketsInventory
         var server = e.Entity.Map.Net as Server;
         server.BeginPacket(_pBlockInventoryRemoved)
             .Write(e.Entity.Map.ID)
-            .Write(e.Entity.OriginGlobal)
+            .Write(e.Entity.Cell)
             .Write(e.Item.RefId);
     }
     private static void OnBlockInventoryItemAdded(NetEndpoint endpoint, Packet packet)

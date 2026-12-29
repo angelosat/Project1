@@ -29,20 +29,20 @@ public class BlockEntity : Inspectable, ITransformAnchor, IDisposable, ISerializ
     public bool Exists => this.Map is not null;
 
     //public IEnumerable<IntVec3> InteractionSpots => this.Map.GetCell(this.OriginGlobal).GetInteractionSpots(this.Map, this.OriginGlobal);
-    public IEnumerable<IntVec3> InteractionSpots => this.Map.GetInteractionSpots(this.OriginGlobal);
+    public IEnumerable<IntVec3> InteractionSpots => this.Map.GetInteractionSpots(this.Cell);
     public IEnumerable<IntVec3> ReservedInteractionCells => this.InteractionSpots.SelectMany(ActorDefOf.Npc.OccupyingCellsStanding);
 
-    public Vector3 Global => this.OriginGlobal;
+    public Vector3 Global => this.Cell;
 
 
-    public IntVec3 OriginGlobal;
+    public IntVec3 Cell;
     public readonly BlockCompCollection Comps;
     public ObservableCollection<string> Errors = [];
 
     public BlockEntity(BlockDef def, IntVec3 originGlobal)
     {
         this.Comps = new(this);
-        this.OriginGlobal = originGlobal;
+        this.Cell = originGlobal;
         this.CellsOccupied.Add(originGlobal);
         this.Def = def;
         this.Name = $"{def.LabelReadable} (entity)";
@@ -57,7 +57,7 @@ public class BlockEntity : Inspectable, ITransformAnchor, IDisposable, ISerializ
     {
         foreach (var cell in cells)
             this.CellsOccupied.Add(cell);
-        this.OriginGlobal = cells.First();
+        this.Cell = cells.First();
         return this;
     }
     public virtual void Tick(MapBase map, IntVec3 global)
@@ -162,7 +162,7 @@ public class BlockEntity : Inspectable, ITransformAnchor, IDisposable, ISerializ
         var tag = new SaveTag(SaveTag.Types.Compound, name);
         tag.Save("Def", this.Def);
         tag.Save("CellsOccupied", this.CellsOccupied);
-        tag.Save("OriginGlobal", this.OriginGlobal);
+        tag.Save("OriginGlobal", this.Cell);
         tag.Add(this.Comps.Save("Components"));
         this.AddSaveData(tag);
         return tag;
@@ -187,7 +187,7 @@ public class BlockEntity : Inspectable, ITransformAnchor, IDisposable, ISerializ
     public void Write(IDataWriter w)
     {
         w.Write(this.Def);
-        w.Write(this.OriginGlobal);
+        w.Write(this.Cell);
         this.CellsOccupied.Write(w);
 
         foreach (var c in this.Comps.Values)
@@ -225,7 +225,7 @@ public class BlockEntity : Inspectable, ITransformAnchor, IDisposable, ISerializ
         foreach (var comp in this.Comps.Values)
             comp.DrawUI(sb, view);
         if (this.Errors.Any())
-            Icon.Cross.DrawFloating(sb, view, this.OriginGlobal);
+            Icon.Cross.DrawFloating(sb, view, this.Cell);
         this.OnDrawUI(sb, view, global);
     }
     protected virtual void OnDrawUI(SpriteBatch sb, MapView view, IntVec3 global) { }
@@ -345,7 +345,7 @@ public class BlockEntity : Inspectable, ITransformAnchor, IDisposable, ISerializ
     {
         this.GetQuickButtons(
             (name, guiType) => panel.AddTabAction(name,
-                () => UIManager.ToggleUnique(guiType, new InteractionTarget(this.Map, this.OriginGlobal), name))
+                () => UIManager.ToggleUnique(guiType, new InteractionTarget(this.Map, this.Cell), name))
             ,this.Map,
             this.Global);
     }

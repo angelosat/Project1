@@ -160,7 +160,7 @@ namespace Project1.Core.Towns.Services.Shops
         {
             net.BeginPacketImmediate(_pPlayerProfileToggle)
                             .Write(e.Comp.Map.ID)
-                            .Write(e.Comp.Parent.OriginGlobal)
+                            .Write(e.Comp.Parent.Cell)
                             .Write(e.Profile);
         }
 
@@ -186,7 +186,7 @@ namespace Project1.Core.Towns.Services.Shops
         {
             net.BeginPacketImmediate(_pPlayerQualityToggle)
                             .Write(e.Comp.Map.ID)
-                            .Write(e.Comp.Parent.OriginGlobal)
+                            .Write(e.Comp.Parent.Cell)
                             .Write(e.Quality);
         }
 

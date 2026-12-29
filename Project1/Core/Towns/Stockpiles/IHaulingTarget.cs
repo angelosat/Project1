@@ -42,5 +42,5 @@ sealed record BlockInventoryHaulingTarget(BlockInventoryComp Comp) : IHaulingTar
 
     public int GetAvailableSpaceFor(Entity item) => this.Comp.AvailableCapacityFor(item);
 
-    public IEnumerable<IntVec3> GetCandidateCells(Entity item) => [this.Comp.Parent.OriginGlobal];
+    public IEnumerable<IntVec3> GetCandidateCells(Entity item) => [this.Comp.Parent.Cell];
 }

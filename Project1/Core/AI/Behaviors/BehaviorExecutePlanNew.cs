@@ -33,7 +33,9 @@ public class BehaviorExecutePlanNew : BehaviorExecutePlan
             switch (result)
             {
                 case BehaviorState.Running:
-                    if (current.HasFailedOrEnded() || this.ShouldAbort())   // have this here or before the switch block?
+                    if (this.ShouldAbort())
+                        return BehaviorState.Fail;
+                    if (current.HasFailedOrEnded())   // have this here or before the switch block?
                         return BehaviorState.Fail;
                     return BehaviorState.Running;
 

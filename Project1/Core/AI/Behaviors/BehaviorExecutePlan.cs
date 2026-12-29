@@ -122,7 +122,8 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         base.AddSaveData(tag);
         tag.Add(this.CurrentStepIndex.Save("CurrentStep"));
     }
-    protected Behavior FailOnNoConstructionDesignation() => this.FailOn(() => !this.Actor.Map.Town.ConstructionsManager.IsDesignatedConstruction(this.Plan.TargetA.Global));
+    protected Behavior FailOnNoConstructionDesignation() => this.FailOn(() => 
+        !this.Actor.Map.Town.ConstructionsManager.IsDesignatedConstruction(this.Plan.TargetA.Global));
     /// <summary>
     /// Attaches a fail condition to the behavior that checks interaction feasibility while the actor is moving toward the target.
     /// Once the interaction is instantiated, the interaction itself performs the authoritative validity checks.

@@ -58,7 +58,7 @@ namespace Project1.Core.Blocks.Comps
             this.IsOn = on;
             foreach (var comp in this.Parent.Comps.Inner)
                 comp.OnSwitched(this.IsOn);
-            this.Map.Events.Post(new CellsInvalidatedEvent(this.Map, [this.Parent.OriginGlobal]));
+            this.Map.Events.Post(new CellsInvalidatedEvent(this.Map, [this.Parent.Cell]));
         }
         internal bool IsSwitchable()
             => !this.IsOn && (this.Resource is ResourceDef res && this.Parent.GetComp<BlockResourcesComp>()?.GetValueOrDefault(res, 0) > 0);

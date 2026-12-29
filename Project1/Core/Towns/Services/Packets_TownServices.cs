@@ -24,7 +24,7 @@ internal static class Packets_TownServices
     {
         if(Ingame.Net.IsServer)
             e.Comp.SetService(e.Service);
-        SendPlayerCounterServiceAssigned(Ingame.Net, e.Comp.Parent.Map.ID, e.Comp.Parent.OriginGlobal, e.Service);
+        SendPlayerCounterServiceAssigned(Ingame.Net, e.Comp.Parent.Map.ID, e.Comp.Parent.Cell, e.Service);
     }
 
     private static void SendPlayerCounterServiceAssigned(NetEndpoint endpoint, MapId mapid, IntVec3 global, TownServiceDef service)
@@ -42,7 +42,7 @@ internal static class Packets_TownServices
         var service = r.ReadDef<TownServiceDef>();
         comp.SetService(service);
         if (endpoint is Server server)
-            SendPlayerCounterServiceAssigned(server, map.ID, comp.Parent.OriginGlobal, service);
+            SendPlayerCounterServiceAssigned(server, map.ID, comp.Parent.Cell, service);
 
     }
 

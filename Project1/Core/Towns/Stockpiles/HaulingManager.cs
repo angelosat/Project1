@@ -88,9 +88,9 @@ public sealed class HaulingManager : MapComponent
     }
     private void OnBlockEntityRemoved(BlockEntityRemovedEvent e)
     {
-        if (this.BlockEntities.TryGetValue(e.Entity.OriginGlobal, out var comp))
+        if (this.BlockEntities.TryGetValue(e.Entity.Cell, out var comp))
             this._allTargets.Remove(comp);
-        this.BlockEntities.Remove(e.Entity.OriginGlobal);
+        this.BlockEntities.Remove(e.Entity.Cell);
     }
     //private void OnEntityEnteredZone(EntityEnteredZoneEvent e)
     //{
@@ -125,7 +125,7 @@ public sealed class HaulingManager : MapComponent
         if (!be.TryGetComp<BlockInventoryComp>(out var comp))
             return false;
         var tar = new BlockInventoryHaulingTarget(comp);
-        this.BlockEntities.Add(be.OriginGlobal, tar);
+        this.BlockEntities.Add(be.Cell, tar);
         this._allTargets.Add(tar);
         return true;
     }

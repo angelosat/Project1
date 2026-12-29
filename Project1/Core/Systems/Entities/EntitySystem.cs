@@ -1,8 +1,11 @@
 ﻿using Microsoft.Xna.Framework;
+using Project1.Core.Blocks;
 using Project1.Core.Entities;
+using Project1.Core.Entities.Actors;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Inventory;
 using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Serialization;
@@ -23,6 +26,15 @@ internal static class EntitySystem
         Registry.WorldRegister<EntityRegisteringDebugEvent>(OnEntityRegisterDebug);
         Registry.WorldRegister<EntityDisposingEvent>(OnEntityDispose);
         Registry.WorldRegister<EntityStackUpdatingEvent>(OnEntityStackUpdating);
+        Registry.Register<DepositInsideBlockEntityEvent>(OnDepositInsideBlockEntity);
+    }
+
+    private static void OnDepositInsideBlockEntity(DepositInsideBlockEntityEvent e)
+    {
+        var entity = e.World.Get(e.MapId).GetBlockEntity(e.Cell);
+        var actor = e.World.Resolve<Actor>(e.ActorId);
+        var item = actor.Hauled;
+        entity.TryConsume(item);
     }
 
     private static void OnEntityDespawn(EntityDespawningEvent e)
@@ -188,7 +200,43 @@ internal static class EntitySystem
         ApplyStackDelta(source, -finalAmount);
         ApplyStackDelta(destination, finalAmount);
     }
+    internal static void DepositInsideBlockEntity(Actor actor, BlockEntity block)
+        => actor.Map!.World.Events.Post(new DepositInsideBlockEntityEvent((StaticWorld)actor.Map.World, actor.Map.ID, actor.RefId, block.Cell));
+    
+    //internal static void TryDepositCarriedItemInsideBlockOrSpawn(Actor actor, MapBase map, Vector3 global, int amount)
+    //{
+    //    var carried = actor.Hauled;
+    //    ArgumentNullException.ThrowIfNull(carried);
+    //    if (amount > carried.StackSize)
+    //        throw new Exception();
+    //    if (map.GetBlockEntity(global)?.TryConsume(carried) ?? false)
+    //        return;
+    //    //if (map.GetBlock(global).TryConsume(actor, carried, global, amount == -1 ? carried.StackSize : amount))
+    //    //    return;
+
+    //    var finalItem = carried.Take(amount == -1 ? null : amount);
+    //    EntitySystem.Spawn(finalItem, map, global, actor.Velocity);
+    //}
+    [NetworkReplicate]
+    record struct DepositInsideBlockEntityEvent(StaticWorld World, MapId MapId, EntityRefId ActorId, IntVec3 Cell)
+        : IWorldEvent, IAuthoritative, ISerializableNewNew<DepositInsideBlockEntityEvent>
+    {
+        public static DepositInsideBlockEntityEvent Create(IDataReader r)
+            => new()
+            {
+                MapId = r.ReadMapId(),
+                ActorId = r.ReadEntityRefId(),
+                Cell = r.ReadIntVec3()
+            };
+
+        public readonly IDataWriter Write(IDataWriter w)
+            => w.Write(this.MapId)
+                .Write(this.ActorId)
+                .Write(this.Cell);
+    }
 }
+
+
 
 [NetworkReplicate]
 internal record struct EntityStackUpdatingEvent(StaticWorld World, EntityRefId EntityId, int Size)

@@ -24,7 +24,7 @@ internal class BlockResourcesComp : BlockComp
     public void ApplyDelta(ResourceDef resource, int delta)
     {
         this._resources[resource].ApplyDelta(delta);
-        this.Map.World.Events.Post(new BlockResourceDeltaAppliedEvent(this.Parent.Map, this.Parent.OriginGlobal, resource, delta));
+        this.Map.World.Events.Post(new BlockResourceDeltaAppliedEvent(this.Parent.Map, this.Parent.Cell, resource, delta));
     }
 
     public bool HasResource(ResourceDef resource)
@@ -38,7 +38,7 @@ internal class BlockResourcesComp : BlockComp
         if (!this._resources.TryGetValue(resource, out var resourceRuntime))
             return false;
         resourceRuntime.ApplyDelta(delta);
-        this.Map.World.Events.Post(new BlockResourceDeltaAppliedEvent(this.Parent.Map, this.Parent.OriginGlobal, resource, delta));
+        this.Map.World.Events.Post(new BlockResourceDeltaAppliedEvent(this.Parent.Map, this.Parent.Cell, resource, delta));
         return true;
     }
 
@@ -50,7 +50,7 @@ internal class BlockResourcesComp : BlockComp
     public void SetValue(ResourceDef resource, int value)
     {
         this._resources[resource].Value = value;
-        this.Map?.World.Events.Post(new BlockResourceValueSetEvent(this.Parent.Map, this.Parent.OriginGlobal, resource, value));
+        this.Map?.World.Events.Post(new BlockResourceValueSetEvent(this.Parent.Map, this.Parent.Cell, resource, value));
     }
     public void SetToMax(ResourceDef resource)
     {

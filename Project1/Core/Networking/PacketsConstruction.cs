@@ -16,7 +16,7 @@ internal class PacketsConstruction
         
         //Registry.MapEventHooksServer.Register<ConstructionFinishedEvent>(SendFinished);
         Registry.MapEventHooksServer.Register<ConstructionReadyEvent>(SendReady);
-        Registry.MapEventHooksServer.Register<ConstructionUpdatedEvent>(SendSync);
+        //Registry.MapEventHooksServer.Register<ConstructionUpdatedEvent>(SendSync);
 
     }
 
@@ -39,7 +39,7 @@ internal class PacketsConstruction
     {
         Server.Instance.BeginPacket(_pReady)
             .Write(e.Source.Parent.Map.ID)
-            .Write(e.Source.Parent.OriginGlobal);
+            .Write(e.Source.Parent.Cell);
     }
     private static void OnReady(NetEndpoint endpoint, Packet packet)
     {
@@ -54,7 +54,7 @@ internal class PacketsConstruction
     {
         var w = Server.Instance.BeginPacket(_pSync)
             .Write(e.Source.Parent.Map.ID)
-            .Write(e.Source.Parent.OriginGlobal);
+            .Write(e.Source.Parent.Cell);
         e.Source.Write(w);
     }
     private static void OnSync(NetEndpoint endpoint, Packet packet)

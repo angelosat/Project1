@@ -23,7 +23,20 @@ internal static class ConstructionSystem
         Registry.Register<ContructionCompletingEvent>(OnConstructionCompleting);
         Registry.Register<ContructionCompletingPlayerEvent>(OnConstructionCompletingPlayer);
         Registry.Register<BulkDesignationEvent>(OnBulkDesignation);
+        Registry.Register<AddWorkEvent>(OnAddWork);
     }
+
+    private static void OnAddWork(AddWorkEvent e)
+    {
+        var map = e.World.Get(e.MapId);
+        var comp = map.GetBlockComp<BlockConstructionComp>(e.EntityGlobal);
+        comp.Advance(e.Work);
+        if (comp.IsFinished)
+            Complete(comp);
+    }
+
+    internal static void AddWork(BlockConstructionComp comp, int workAmount)
+        => comp.Map.World.Events.Post(new AddWorkEvent((StaticWorld)comp.Map.World, comp.Map.ID, comp.Global, workAmount));
 
     internal static void Cancel(BlockConstructionComp comp)
         => comp.Map.World.Events.Post(new ContructionCompletingEvent((StaticWorld)comp.Map.World,
@@ -86,7 +99,7 @@ internal static class ConstructionSystem
             return;
         }
 
-        var origin = comp.Parent.OriginGlobal;
+        var origin = comp.Parent.Cell;
         var args = comp.Args;
 
         MapEditSystem.Paint(MapEditContext.Simulation, map, [origin], args.BlockDef, args.Material, 0, 0, args.Orientation);
@@ -139,6 +152,23 @@ internal static class ConstructionSystem
             => w.Write(this.MapId)
                 .Write(this.EntityGlobal)
                 .Write((int)this.Result);
+    }
+    [NetworkReplicate]
+    record struct AddWorkEvent(StaticWorld World, MapId MapId, IntVec3 EntityGlobal, float Work)
+        : IWorldEvent, IAuthoritative, ISerializableNewNew<AddWorkEvent>
+    {
+        public static AddWorkEvent Create(IDataReader r)
+            => new()
+            {
+                MapId = r.ReadMapId(),
+                EntityGlobal = r.ReadIntVec3(),
+                Work = r.ReadSingle()
+            };
+
+        public readonly IDataWriter Write(IDataWriter w)
+            => w.Write(this.MapId)
+                .Write(this.EntityGlobal)
+                .Write(this.Work);
     }
     [NetworkReplicate]
     record struct ContructionCompletingEvent(StaticWorld World, MapId MapId, IntVec3 EntityGlobal, ConstructionResult Result)

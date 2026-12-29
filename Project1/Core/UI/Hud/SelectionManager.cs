@@ -187,7 +187,7 @@ public sealed class SelectionManager
         {
             if (this.MultipleSelected.FirstOrDefault(t =>
                  t == e.Entity ||
-                 t is InteractionTarget target && target.Global == (Vector3)e.Entity.OriginGlobal) is ISelectable t)
+                 t is InteractionTarget target && target.Global == (Vector3)e.Entity.Cell) is ISelectable t)
             {
                 this.Unselect(t);
             }
@@ -509,7 +509,7 @@ public sealed class SelectionManager
             {
                 Renderer.DrawBlocks(ctx, blockEntity.CellsOccupied);
                 // HACK: using this to make the origin block draw its interaction spot, if any
-                map.GetBlock(blockEntity.OriginGlobal).DrawSelected(sb, ctx, blockEntity.OriginGlobal);
+                map.GetBlock(blockEntity.Cell).DrawSelected(sb, ctx, blockEntity.Cell);
             }
         }
     }

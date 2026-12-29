@@ -84,7 +84,7 @@ internal static class PacketsBlocks
 
         Server.Instance.BeginPacket(_pBlockEntityCompUpdated)
             .Write(e.Comp.Parent.Map.ID)
-            .Write(e.Comp.Parent.OriginGlobal)
+            .Write(e.Comp.Parent.Cell)
             .Write(e.Comp.RuntimeIndex)
             .Write(e.Comp);
     }
@@ -97,7 +97,7 @@ internal static class PacketsBlocks
         var owner = e.Actor;
         Client.Instance.BeginPacketImmediate(_pOwnerChangedByPlayer)
             .Write(entity.Map.ID)
-            .Write(entity.OriginGlobal)
+            .Write(entity.Cell)
             .Write(owner?.RefId ?? EntityRefId.Null);
     }
 
@@ -109,7 +109,7 @@ internal static class PacketsBlocks
         var owner = e.NewOwner;
         Server.Instance.BeginPacketImmediate(_pOwnerChanged)
             .Write(entity.Map.ID)
-            .Write(entity.OriginGlobal)
+            .Write(entity.Cell)
             .Write(owner?.RefId ?? EntityRefId.Null)
             //.Write(e.PreviousOwner);
         ;

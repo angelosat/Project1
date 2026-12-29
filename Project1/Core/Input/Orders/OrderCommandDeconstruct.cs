@@ -17,7 +17,7 @@ namespace Project1.Core.Input.Orders
             else
             {
                 if(selection.Targets.Count == 1 && selection.Targets.First() is BlockEntity be)
-                    Ingame.Instance.Events.Post(new PlayerDesignationCellsEvent(DesignationDefOf.Deconstruct, Ingame.Net.MainView.Map.ID, be.OriginGlobal, be.OriginGlobal, false));
+                    Ingame.Instance.Events.Post(new PlayerDesignationCellsEvent(DesignationDefOf.Deconstruct, Ingame.Net.MainView.Map.ID, be.Cell, be.Cell, false));
             }
         }
     }
@@ -32,7 +32,7 @@ namespace Project1.Core.Input.Orders
             else
             {
                 if (selection.Targets.Count == 1 && selection.Targets.First() is BlockEntity be)
-                    Ingame.Instance.Events.Post(new PlayerDesignationCellsEvent(DesignationDefOf.Switch, Ingame.Net.MainView.Map.ID, be.OriginGlobal, be.OriginGlobal, false));
+                    Ingame.Instance.Events.Post(new PlayerDesignationCellsEvent(DesignationDefOf.Switch, Ingame.Net.MainView.Map.ID, be.Cell, be.Cell, false));
             }
         }
         
@@ -48,7 +48,7 @@ namespace Project1.Core.Input.Orders
             else
             {
                 if (selection.Targets.Count == 1 && selection.Targets.First() is BlockEntity be)
-                    Ingame.Instance.Events.Post(new PlayerDesignationCellsEvent(DesignationDefOf.SwitchOff, Ingame.Net.MainView.Map.ID, be.OriginGlobal, be.OriginGlobal, false));
+                    Ingame.Instance.Events.Post(new PlayerDesignationCellsEvent(DesignationDefOf.SwitchOff, Ingame.Net.MainView.Map.ID, be.Cell, be.Cell, false));
             }
         }
     }

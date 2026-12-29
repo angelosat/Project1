@@ -26,7 +26,7 @@ namespace Project1.Core.Entities
         {
             return this.Rooms.Any(r => r.RoomRole == roomDef);
         }
-        internal void Add(BlockEntity entity) => this.FurnitureNew.Add(entity.OriginGlobal);
+        internal void Add(BlockEntity entity) => this.FurnitureNew.Add(entity.Cell);
         public void Claim(Room room)
         {
             if (this.Rooms.Contains(room))

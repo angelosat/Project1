@@ -70,7 +70,7 @@ public sealed class TownComp_Repairs : TownComp
 
     internal override void Scan(BlockEntity entity)
     {
-        var cell = entity.OriginGlobal;
+        var cell = entity.Cell;
         if (entity.TryGetComp<BlockWorkstationComp>(out var workstation) && workstation.WorkstationType.Capabilities.Contains(WorkstationCapabilityDefOf.Repairing))
         {
             this._repairStationsAll.Add(cell);

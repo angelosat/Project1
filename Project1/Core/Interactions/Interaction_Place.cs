@@ -16,8 +16,8 @@ sealed class Interaction_Place : InteractionWorker<Interaction_Place.Context>
     {
         var ctx = i.Context;
         var actor = ctx.Actor;
-        if (actor.Net.IsClient)
-            return;
+        //if (actor.Net.IsClient)
+        //    return;
         var global = ctx.Target.Global;
         var count = ctx.Count;
         var hauled = actor.Hauled;

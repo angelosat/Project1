@@ -17,7 +17,8 @@ namespace Project1.Core.Blocks;
 [EnsureStaticCtorCall]
 public class BlockConstructionComp : BlockComp
 {
-    internal ProgressInt Progress, Fulfillment;
+    internal ProgressInt Fulfillment;
+    internal ProgressInt Progress;
 
     internal ConstructionDesignationArgs Args { get; private set; }
     public Block Block => this.Args.BlockDef!.Block;
@@ -35,7 +36,10 @@ public class BlockConstructionComp : BlockComp
     public int Missing => this.Fulfillment.Missing;
     public (MaterialRefinementDef refinement, MaterialDef material) Requirement => (this.Args.Refinement, this.Args.Material);
 
-    public void Advance(int work)
+    internal void Advance(float work)
+        => this.Advance((int)work);
+
+    internal void Advance(int work)
     {
         if (!this.IsReady)
             throw new InvalidOperationException("Tried to advance construction without all materials present");
@@ -137,7 +141,9 @@ public class BlockConstructionComp : BlockComp
         MapEditSystem.PaintWithOrigin(MapEditContext.Simulation, this.Map, this.Parent.CellsOccupied, BlockDefOf.Construction, args.Material, 0, 0, args.Orientation);
 
         this.ValidateReadiness();
-        this.Map.Events.Post(new ConstructionUpdatedEvent(this));
+        this.Notifier.Notify();
+
+        //this.Map.Events.Post(new ConstructionUpdatedEvent(this));
 
     }
     internal override IEnumerable<Control> GetInspectorControls()

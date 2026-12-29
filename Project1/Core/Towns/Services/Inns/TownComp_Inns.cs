@@ -86,7 +86,7 @@ public sealed class TownComp_Inns : TownComp
     }
     private void HandleBlockEntityRemoved(BlockEntityRemovedEvent e)
     {
-        this.AllBeds.Remove(e.Entity.OriginGlobal);
+        this.AllBeds.Remove(e.Entity.Cell);
     }
     //private void HandleBlocksChanged(BlocksChangedEvent e)
     //{
@@ -122,7 +122,7 @@ public sealed class TownComp_Inns : TownComp
     {
         if (!entity.HasComp<BlockBedComp>())
             return;
-        this.AllBeds.Add(entity.OriginGlobal);
+        this.AllBeds.Add(entity.Cell);
     }
 
     internal bool RegisterGuest(ServiceRequest_Inn req)

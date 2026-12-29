@@ -20,7 +20,7 @@ internal sealed class BlockDoorComp : BlockComp
 
     BoundingBox? _cachedAABB;
     HashSet<EntityRefId> CurrentlyOccupying = [];
-    public BoundingBox AABB => _cachedAABB ??= BlockDefOf.Door.Block.GetBoundingBox(this.Parent.Map, this.Parent.OriginGlobal);
+    public BoundingBox AABB => _cachedAABB ??= BlockDefOf.Door.Block.GetBoundingBox(this.Parent.Map, this.Parent.Cell);
     internal override void OnSpawned(BlockEntity entity, MapBase map)
     {
         entity.Name = "Door";
@@ -55,5 +55,5 @@ internal sealed class BlockDoorComp : BlockComp
     public bool CanClose() => this.Parent.Map.Doors.GetActorsIntersecting(this).Count == 0;
 
     public bool IsOpen
-        => BlockDoor.GetState(this.Map, this.Parent.OriginGlobal).open;
+        => BlockDoor.GetState(this.Map, this.Parent.Cell).open;
 }

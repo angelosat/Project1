@@ -45,7 +45,7 @@ sealed class BehaviorHandlePlans : Behavior
         planners = planners.Append(PlannerDefOf.Idle);
         return planners;
     }
-    Plan? FindNewPlan(Actor parent, AIState state)
+    static Plan? FindNewPlan(Actor parent, AIState state)
     {
         var planners = GetPlanners(parent);
 
@@ -190,6 +190,7 @@ sealed class BehaviorHandlePlans : Behavior
 
                         if (/*wasCancelled && */sourcePlanner is not null)
                         {
+                            // this interrupts current interaction even when on finishing state
                             var retry = sourcePlanner.Worker.FindPlanNew(parent);
 
                             if (retry is not null && state.TryAssign(retry, sourcePlanner))
@@ -277,7 +278,7 @@ sealed class BehaviorHandlePlans : Behavior
                 this.IdleTimer.Tick();
                 if (this.IdleTimer.Fired)
                 {
-                    var task = this.FindNewPlan(parent, state);
+                    var task = FindNewPlan(parent, state);
                     if (task is not null)
                     {
                         this.IdleTimer.Reset();

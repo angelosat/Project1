@@ -1,14 +1,14 @@
 # todo 2026
 ## urgent
-- constructions
-- - in interaction_build static void Complete(BlockConstructionComp comp) 
-- - map.Events.Post(new ConstructionFinishedEvent(comp)); is posted
-	- constructionmanager handles it first and removes the blockentity resulting to blockentity.map == null
-	- then packetsconstruction handles it and tries to serialize the packet 
-	- and encounters blockentity.map == null and throws
-
-- interations
-- - maybe dont store the target in the interaction but let workcomp pass it?
+- - planner_build place plan fails because it's set to require a construction designation and when the first material 
+	- is deposited on the designation, the designation gets removed and only the registered contruction block entity
+	- remains. the designation is only used by the renderer to render ghost blocks where designations are
+	- if a plan's behavior fails , and a new plan is returned by retrying the source planner, 
+	- then the current interaction gets interrupted even though it's in a finishing state, by pathing behavior
+	- of the new plan
+	- implement failure reasons being returns along with behaviorresult.fail as strings
+	- try to make behaviors and interactions fail without polling the fail conditions
+- test door construction
 - plans
 - -maybe i dont need a taskstack for urgent plans if urgent plans cancel the previous plans
 - -the queue on the other hand would be useful for player-forced enqueued plans

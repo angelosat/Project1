@@ -1,6 +1,4 @@
 ﻿using Project1.Core.Blocks;
-using Project1.Core.Blocks.Construction;
-using Project1.Core.Simulation;
 using Project1.Core.Systems.Construction;
 using System.Linq;
 
@@ -12,11 +10,11 @@ sealed class Interaction_Build : InteractionWorker<Interaction_Build.Context>
 
     protected override void ApplyWork(Context ctx, int workAmount)
     {
-        ctx.CachedComp.Advance(workAmount);
+        //ctx.CachedComp.Advance(workAmount);
+        ConstructionSystem.AddWork(ctx.CachedComp, workAmount);
         //if (ctx.CachedComp.IsFinished && ctx.Actor.Net.IsServer)
-        //    Complete(ctx.CachedComp);
-        if (ctx.CachedComp.IsFinished && ctx.Actor.Net.IsServer)
-            ConstructionSystem.Complete(ctx.CachedComp);
+        //if (ctx.CachedComp.IsFinished)
+        //    ConstructionSystem.Complete(ctx.CachedComp);
     }
     protected override bool CanFinish(Context ctx)
     {

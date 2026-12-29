@@ -107,13 +107,13 @@ public sealed class TownComp_Quests : TownComp
     
     private void HandleBlockEntityRemoved(BlockEntityRemovedEvent e)
     {
-        this._questBoards.Remove(e.Entity.OriginGlobal);
+        this._questBoards.Remove(e.Entity.Cell);
     }
 
     private void HandleBlockEntityAdded(BlockEntityAddedEvent e)
     {
         if (e.Entity.TryGetComp<BlockQuestsComp>(out var comp))
-            this._questBoards.Add(e.Entity.OriginGlobal, comp);
+            this._questBoards.Add(e.Entity.Cell, comp);
     }
     public QuestRuntime GetQuest(QuestId id)
         => this.AllQuestsInt[id];
@@ -335,7 +335,7 @@ public sealed class TownComp_Quests : TownComp
     internal override void Scan(BlockEntity entity)
     {
         if (entity.TryGetComp<BlockQuestsComp>(out var comp))
-            this._questBoards.Add(entity.OriginGlobal, comp);
+            this._questBoards.Add(entity.Cell, comp);
     }
     protected override void SaveExtra(SaveTag tag)
     {

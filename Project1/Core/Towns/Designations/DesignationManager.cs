@@ -235,7 +235,7 @@ public sealed class DesignationManager : TownComp
             CellSelection => this.CellDesignations.Values.Any(v => v.Contains(target.Global)),
             Entity => this.EntityDesignations.Values.Any(v => v.Contains(target)),
             ////BlockEntity => this.BlockEntityDesignations.Values.Any(v => v.Contains(target)),
-            BlockEntity be => this.CellDesignations.Values.Any(v => v.Contains(be.OriginGlobal)),
+            BlockEntity be => this.CellDesignations.Values.Any(v => v.Contains(be.Cell)),
             _ => false
         };
     }
@@ -246,7 +246,7 @@ public sealed class DesignationManager : TownComp
             CellSelection => this.CellDesignations.FirstOrDefault(v => v.Value.Contains(target.Global)).Key,
             Entity => this.EntityDesignations.FirstOrDefault(v => v.Value.Contains(target)).Key,
             //BlockEntity => this.BlockEntityDesignations.FirstOrDefault(v => v.Value.Contains(target)).Key,
-            BlockEntity be => this.CellDesignations.FirstOrDefault(v => v.Value.Contains(be.OriginGlobal)).Key,
+            BlockEntity be => this.CellDesignations.FirstOrDefault(v => v.Value.Contains(be.Cell)).Key,
             _ => null
         };
     }

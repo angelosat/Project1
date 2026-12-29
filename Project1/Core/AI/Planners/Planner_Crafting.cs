@@ -118,7 +118,7 @@ sealed class Planner_Crafting : Planner
         {
             var withUnfinishedItem = order.WorkstationCapability.Worker.CreatesUnfinished;
             var plandef = withUnfinishedItem ? PlanDefOf.CraftingUnfinishedBegin : PlanDefOf.Crafting;
-            var plan = new Plan(plandef, new InteractionTarget(map, order.Workstation.Parent.OriginGlobal))
+            var plan = new Plan(plandef, new InteractionTarget(map, order.Workstation.Parent.Cell))
             {
                 Order = order.Id,
                 TargetB = new InteractionTarget(order.Workstation.Parent)
@@ -229,9 +229,9 @@ sealed class Planner_Crafting : Planner
         var map = actor.Map;
         var cell = unfinishedItem.Cell;
         var workstation = order.Workstation.Parent;
-        if (cell.Below == workstation.OriginGlobal)
+        if (cell.Below == workstation.Cell)
         {
-            return new Plan(PlanDefOf.CraftingUnfinishedAdvance, new InteractionTarget(map, workstation.OriginGlobal))
+            return new Plan(PlanDefOf.CraftingUnfinishedAdvance, new InteractionTarget(map, workstation.Cell))
             {
                 TargetB = new InteractionTarget(workstation),
                 Order = order.Id
@@ -239,9 +239,9 @@ sealed class Planner_Crafting : Planner
         }
         if (actor.Hauled is Entity carried && carried == order.UnfinishedItem)
         {
-            if (actor.CanReachAndReserve(workstation) && map.IsCellEmpty(workstation.OriginGlobal.Above))
+            if (actor.CanReachAndReserve(workstation) && map.IsCellEmpty(workstation.Cell.Above))
             {
-                return new Plan(PlanDefOf.GoPlace, new InteractionTarget(map, workstation.OriginGlobal.Above))
+                return new Plan(PlanDefOf.GoPlace, new InteractionTarget(map, workstation.Cell.Above))
                 {
                     TargetB = new InteractionTarget(workstation)
                 };
@@ -262,11 +262,11 @@ sealed class Planner_Crafting : Planner
 
         var map = actor.Map;
         var workstation = order.Workstation;
-        var benchCell = workstation.Parent.OriginGlobal;
+        var benchCell = workstation.Parent.Cell;
 
         var itemsOnBench = map.GetEntitiesAt(benchCell.Above);
         if (itemsOnBench.FirstOrDefault(isRepairable) is Entity repairableItem)
-            return new Plan(PlanDefOf.Repairing, repairableItem) { TargetB = new InteractionTarget(map, workstation.Parent.OriginGlobal), TargetC = new InteractionTarget(workstation.Parent) };
+            return new Plan(PlanDefOf.Repairing, repairableItem) { TargetB = new InteractionTarget(map, workstation.Parent.Cell), TargetC = new InteractionTarget(workstation.Parent) };
 
         if (actor.Hauled is Entity hauled && isRepairable(hauled))
             return new Plan(PlanDefOf.GoPlace, new InteractionTarget(map, benchCell.Above)) { TargetB = new InteractionTarget(workstation.Parent) };

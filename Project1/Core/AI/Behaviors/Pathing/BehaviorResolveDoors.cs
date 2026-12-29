@@ -38,13 +38,13 @@ sealed class BehaviorResolveDoors : Behavior
             if (!DecideClose(actor))
             {
                 $"{actor} left the door open".ToConsole();
-                actor.World.Events.Post(new ActorLeftDoorOpenEvent(actor.World as StaticWorld, actor.RefId, door.Parent.OriginGlobal));
+                actor.World.Events.Post(new ActorLeftDoorOpenEvent(actor.World as StaticWorld, actor.RefId, door.Parent.Cell));
                 continue;
             }
          
             InteractionSystem.Perform(actor,
                                       InteractionDefOf.ToggleDoor,
-                                      new InteractionTarget(actor.Map, door.Parent.OriginGlobal));
+                                      new InteractionTarget(actor.Map, door.Parent.Cell));
         }
 
         if (TryUnstuck(actor))
@@ -80,7 +80,7 @@ sealed class BehaviorResolveDoors : Behavior
                 InteractionSystem.Perform(
                     actor,
                     InteractionDefOf.ToggleDoor,
-                    new InteractionTarget(map, door.Parent.OriginGlobal));
+                    new InteractionTarget(map, door.Parent.Cell));
 
             return BehaviorState.Fail;
         }
@@ -94,7 +94,7 @@ sealed class BehaviorResolveDoors : Behavior
         {
             if (!door.IsOpen)
             {
-                InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door.Parent.OriginGlobal));
+                InteractionSystem.Perform(parent, InteractionDefOf.ToggleDoor, new InteractionTarget(parent.Map, door.Parent.Cell));
                 return true;
             }
         }

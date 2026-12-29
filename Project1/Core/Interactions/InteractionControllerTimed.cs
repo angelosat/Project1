@@ -12,14 +12,14 @@
 
         sealed class InteractionControllerInstant : IInteractionController
         {
-            //public void Tick(Interaction interaction) => interaction.Progress.Complete();
+            public void Tick(Interaction interaction) => interaction.Progress.Complete();
             public void AddWorkFromToolSwing(Interaction interaction, int progress) { }
             public bool IsFinished(Interaction interaction) => interaction.Progress.IsFinished;
             public float GetProgressBarPercentage(Interaction interaction) => 1f;
         }
         sealed class InteractionControllerFirstContact : IInteractionController
         {
-            //public void Tick(Interaction interaction) { }
+            public void Tick(Interaction interaction) { }
             public void AddWorkFromToolSwing(Interaction interaction, int progress) => interaction.Progress.Complete();
             public bool IsFinished(Interaction interaction) => interaction.Progress.IsFinished;
             public float GetProgressBarPercentage(Interaction interaction) => 1f;
@@ -28,31 +28,31 @@
         {
             public float GetProgressBarPercentage(Interaction interaction) => interaction.Progress.Percentage;
             //public void Tick(Interaction interaction) => interaction.Progress.ApplyDelta(1);// interaction.AddProgress(1);
-            //public void Tick(Interaction interaction)
-            //{
-            //    interaction.Progress.ApplyWorkDelta(1);// interaction.AddProgress(1);
-            //    if (interaction.Actor.Net.IsServer)
-            //        interaction.Def.Worker.OnTick(interaction);
-            //}
+            public void Tick(Interaction interaction)
+            {
+                interaction.Progress.ApplyWorkDelta(1);// interaction.AddProgress(1);
+                if (interaction.Actor.Net.IsServer)
+                    interaction.Def.Worker.OnTick(interaction);
+            }
             public void AddWorkFromToolSwing(Interaction interaction, int progress) { }
             public bool IsFinished(Interaction interaction) => interaction.Progress.IsFinished;
         }
         sealed class InteractionControllerInternal : IInteractionController
         {
             public float GetProgressBarPercentage(Interaction interaction) => interaction.Progress.Percentage;
-            //public void Tick(Interaction interaction) { }
+            public void Tick(Interaction interaction) { }
             public void AddWorkFromToolSwing(Interaction interaction, int progress) => interaction.Progress.ApplyWorkDelta(progress); //AddProgress(progress);// 
             public bool IsFinished(Interaction interaction) => interaction.Progress.IsFinished;
         }
         sealed class InteractionControllerContextual : IInteractionController
         {
             public float GetProgressBarPercentage(Interaction interaction) => interaction.Context.ProgressBarPercentage;
-            //public void Tick(Interaction interaction) 
-            //{
-            //    if (interaction.Actor.Net.IsClient)
-            //        return;
-            //    interaction.Def.Worker.OnTick(interaction);
-            //}
+            public void Tick(Interaction interaction)
+            {
+                if (interaction.Actor.Net.IsClient)
+                    return;
+                interaction.Def.Worker.OnTick(interaction);
+            }
             public void AddWorkFromToolSwing(Interaction interaction, int progress)// => interaction.Def.Logic.ApplyWork(interaction.Context, progress);
             {
                 if (interaction.Actor.Net.IsClient)
@@ -64,7 +64,7 @@
         sealed class InteractionControllerPassive : IInteractionController
         {
             public float GetProgressBarPercentage(Interaction interaction) => interaction.Context.ProgressBarPercentage;
-            //public void Tick(Interaction interaction) { }
+            public void Tick(Interaction interaction) { }
             public void AddWorkFromToolSwing(Interaction interaction, int progress) { }
             public bool IsFinished(Interaction interaction) => interaction.Context.ProgressBarPercentage >= 1;
         }
@@ -72,13 +72,13 @@
         {
             // purely for visual feedback
             public float GetProgressBarPercentage(Interaction i) => i.Context.GetPercentage(i);
-            //public void Tick(Interaction i)
-            //{
-            //    if (i.Actor.Net.IsClient)
-            //        return;
-            //    var logic = i.Def.Worker;
-            //    logic.OnTick(i);
-            //}
+            public void Tick(Interaction i)
+            {
+                if (i.Actor.Net.IsClient)
+                    return;
+                var logic = i.Def.Worker;
+                logic.OnTick(i);
+            }
             public void AddWorkFromToolSwing(Interaction interaction, int progress) { }
             public bool IsFinished(Interaction interaction)
                 => false;

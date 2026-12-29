@@ -14,20 +14,3 @@ public class QuestDef(string name, Type runtimeType, Type resolverType) : Def(na
     public readonly Type RuntimeType = runtimeType;
     public readonly QuestResolver Resolver = ActivatorSafe<QuestResolver>.CreateInstance(resolverType);
 }
-[EnsureStaticCtorCall]
-public static class QuestDefOf
-{
-    public static readonly QuestDef Deliver = new("Deliver", typeof(QuestRuntime_Deliver), typeof(QuestResolver_Deliver));
-    public static readonly InteractionDef InteractionQuests = new("AcceptQuests", typeof(InteractionAcceptQuest));
-    public static readonly InteractionDef InteractionQuestComplete = new("CompleteQuest", typeof(Interaction_CompleteQuest))
-    {
-        Animation = AnimationDefOf.TouchItem,
-    };
-    public static readonly PlannerDef PlannerQuests = new("Quests", typeof(PlannerQuest));
-    public static readonly PlanDef PlanQuest = new("Quests", typeof(BehaviorExecutePlanNew), InteractionQuests);
-    public static readonly PlanDef PlanQuestComplete = new("QuestComplete", typeof(BehaviorExecutePlanNew), InteractionQuestComplete);
-    static QuestDefOf()
-    {
-        Def.Register(typeof(QuestDefOf));
-    }
-}

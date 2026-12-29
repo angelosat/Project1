@@ -178,13 +178,13 @@ public sealed class Interaction : Inspectable
             }
             return;
         }
-        //this.Def.Controller?.Tick(this);
+        this.Def.Worker.Controller.Tick(this);
 
         // timed interactions can progress on client for presentation/feedback, but they can't finish
-        this.Progress.ApplyWorkDelta(this.Def.BaseIncrement);
+        //this.Progress.ApplyWorkDelta(this.Def.BaseIncrement);
 
-        if (this.Actor.Net.IsServer)
-            this.Def.Worker.OnTick(this);
+        //if (this.Actor.Net.IsServer)
+        //    this.Def.Worker.OnTick(this);
     }
     public override string ToString()
     => $"{this.Def.LabelReadable}";

@@ -20,7 +20,7 @@ public class BlockConstructionComp : BlockComp
     internal ProgressInt Progress, Fulfillment;
 
     internal ConstructionDesignationArgs Args { get; private set; }
-    public Block Block => this.Args.BlockDef.Block;
+    public Block Block => this.Args.BlockDef!.Block;
     public override BlockCompDef CompDef => BlockCompDefOf.Construction;
     public IEnumerable<(MaterialRefinementDef refinement, MaterialDef material, int amount)> DepositedMaterials
     {

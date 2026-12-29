@@ -78,9 +78,6 @@ internal static class ConstructionSystem
         var constructions = map.Town.ConstructionsManager;
         constructions.Unregister(comp);
 
-        //foreach (var child in entity.CellsOccupied)
-        //    map.GetChunk(child).InvalidateSlice(child.Z);
-
         MapEditSystem.RemoveBlockEntity(map, comp.Global);
 
         if (result == ConstructionResult.Cancel)
@@ -108,14 +105,13 @@ internal static class ConstructionSystem
         // TODO check if footprint fits
         var entity = BlockDefOf.Designation.CreateEntity(global);
         var comp = entity.GetComp<BlockConstructionComp>();
-        var footprint = args.BlockDef.Block.GetFootprint(map, global, args.Orientation);
+        var footprint = args.BlockDef!.Block.GetFootprint(map, global, args.Orientation);
         foreach (var cell in footprint)
             entity.CellsOccupied.Add(cell.global);
         comp.SetArgs(args);
 
         map.Town.ConstructionsManager.Register(comp);
 
-        //MapEditSystem.Paint(MapEditContext.Player, map, entity.CellsOccupied, BlockDefOf.Designation, args.Material, args.data)
         var mapedit = new MapEdit(map, MapEditContext.Player);
         mapedit.AddEntity(entity);
         mapedit.Flush();
@@ -190,7 +186,7 @@ internal static class ConstructionSystem
                 .Write(this.Tool)
                 .Write(this.Begin)
                 .Write(this.End);
-                //.Write(this.Removing);
+            //.Write(this.Removing);
             this.Args.Write(w);
             return w;
         }

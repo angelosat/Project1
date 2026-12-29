@@ -248,8 +248,8 @@ public abstract class MapBase : Inspectable
     {
         return this.GetBlockEntity(global).GetComp<T>();
     }
-    public T GetBlockCompOrDefault<T>(IntVec3 global) where T : BlockComp
-        => this.GetBlockEntity(global).GetCompOrDefault<T>();
+    public T? GetBlockCompOrDefault<T>(IntVec3 global) where T : BlockComp
+        => this.GetBlockEntity(global)?.GetCompOrDefault<T>();
     
     public byte GetBlockData(IntVec3 global)
     {

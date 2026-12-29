@@ -7,11 +7,14 @@ using Project1.Core.Map;
 using Project1.Core.Networking;
 using Project1.Core.Screens;
 using Project1.Core.Serialization;
+using Project1.Core.Simulation;
+using Project1.Core.Systems.Construction;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Towns.Constructions;
 using Project1.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Project1.Core.Construction.Packets
 {
@@ -24,30 +27,32 @@ namespace Project1.Core.Construction.Packets
             _pDesignate = Registry.PacketHandlers.Register(Receive);
             _pRemoveExplicitly = Registry.PacketHandlers.Register(ReceiveRemoveExplicitly);
             Registry.PlayerInputEventHooks.Register<PlayerCancelledConstructionEvent>(OnPlayerCancelledConstruction);
-
         }
-
-       
 
         private static void OnPlayerCancelledConstruction(PlayerCancelledConstructionEvent e)
         {
-            if(Ingame.Net.IsServer)
-                Ingame.Net.World.Get(e.MapId).Town.ConstructionsManager.RemoveNew(e.Targets);
-            SendRemoveExplicitly(Client.Instance, e.MapId, e.Targets);
+            if (Ingame.Net.IsServer)
+            {
+                var map = Ingame.Net.World.Get(e.MapId);
+                var comp = map.GetBlockEntity(e.Targets.First()).GetComp<BlockConstructionComp>();
+                ConstructionSystem.PlayerCancel(comp);
+                //Ingame.Net.World.Get(e.MapId).Town.ConstructionsManager.RemoveNew(e.Targets);
+            }
+            SendServerRequest(Client.Instance, e.MapId, e.Targets);
         }
-        static void SendRemoveExplicitly(NetEndpoint net, MapId mapid, List<IntVec3> targets)
+        static void SendServerRequest(NetEndpoint net, MapId mapid, List<IntVec3> targets)
         {
             net.BeginPacketImmediate(_pRemoveExplicitly)
                 .Write((int)SelectionType.List)
                 .Write(mapid)
                 .Write(targets);
         }
-
         private static void ReceiveRemoveExplicitly(NetEndpoint endpoint, Packet packet)
         {
+            var server = (Server)endpoint;
             var r = packet.PacketReader;
             var mapid = r.ReadMapId();
-            var map = endpoint.World.Get(mapid);
+            var map = server.World.Get(mapid);
             var selectionType = (SelectionType)r.ReadInt32();
             List<IntVec3> cells;
             switch (selectionType)
@@ -65,9 +70,40 @@ namespace Project1.Core.Construction.Packets
                 default:
                     throw new InvalidOperationException();
             }
-            if (map.Town.ConstructionsManager.RemoveNew(cells) && endpoint is Server server)
-                SendRemoveExplicitly(server, mapid, cells);
+
+            // HACK
+            var comp = map.GetBlockEntity(cells.First()).GetComp<BlockConstructionComp>();
+            ConstructionSystem.PlayerCancel(comp); 
+
+            //if (map.Town.ConstructionsManager.RemoveNew(cells) && endpoint is Server server)
+            //    SendRemoveExplicitly(server, mapid, cells);
         }
+        //private static void ReceiveRemoveExplicitly(NetEndpoint endpoint, Packet packet)
+        //{
+        //    var server = (Server)endpoint;
+        //    var r = packet.PacketReader;
+        //    var mapid = r.ReadMapId();
+        //    var map = server.World.Get(mapid);
+        //    var selectionType = (SelectionType)r.ReadInt32();
+        //    List<IntVec3> cells;
+        //    switch (selectionType)
+        //    {
+        //        case SelectionType.List:
+        //            cells = r.ReadListIntVec3();
+        //            break;
+
+        //        case SelectionType.Box:
+        //            var a = r.ReadIntVec3();
+        //            var b = r.ReadIntVec3();
+        //            cells = new BoundingBox(a, b).ToListIntVec3();
+        //            break;
+
+        //        default:
+        //            throw new InvalidOperationException();
+        //    }
+        //    if (map.Town.ConstructionsManager.RemoveNew(cells) && endpoint is Server server)
+        //        SendRemoveExplicitly(server, mapid, cells);
+        //}
 
         static void SendRemoveExplicitly(NetEndpoint net, IntVec3 begin, IntVec3 end)
         {

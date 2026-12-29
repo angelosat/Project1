@@ -3,7 +3,6 @@ using Project1.Core.Entities;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Simulation;
-using Project1.Core.Systems.Inventory;
 using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Serialization;
@@ -18,15 +17,15 @@ internal static class EntitySystem
     {
         Registry.WorldRegister<EntitySpawningEvent>(OnEntitySpawn);
         Registry.WorldRegister<EntitySpawningDebugEvent>(OnEntitySpawnDebug);
-        Registry.WorldRegister<EntityDespawnNewEvent>(OnEntityDespawn);
-        Registry.WorldRegister<EntityDespawnNewDebugEvent>(OnEntityDespawnDebug);
+        Registry.WorldRegister<EntityDespawningEvent>(OnEntityDespawn);
+        Registry.WorldRegister<EntityDespawningDebugEvent>(OnEntityDespawnDebug);
         Registry.WorldRegister<EntityRegisteringEvent>(OnEntityRegister);
         Registry.WorldRegister<EntityRegisteringDebugEvent>(OnEntityRegisterDebug);
         Registry.WorldRegister<EntityDisposingEvent>(OnEntityDispose);
         Registry.WorldRegister<EntityStackUpdatingEvent>(OnEntityStackUpdating);
     }
 
-    private static void OnEntityDespawn(EntityDespawnNewEvent e)
+    private static void OnEntityDespawn(EntityDespawningEvent e)
     {
         var entity = e.World.Resolve(e.EntityId);
         var map = entity.Map;
@@ -34,7 +33,7 @@ internal static class EntitySystem
             return;
         entity.OnDespawn(map);
         $"[{map.Net}] despawned {entity}".ToConsole();
-        if (!map.Remove(entity))
+        if (!map.Remove(entity, e.LastCell))
             throw new Exception();
 
         // post before setting map to null so handlers can retrieve it and perform cleanup
@@ -43,14 +42,14 @@ internal static class EntitySystem
         entity.Map = null;
     }
 
-    private static void OnEntityDespawnDebug(EntityDespawnNewDebugEvent e)
+    private static void OnEntityDespawnDebug(EntityDespawningDebugEvent e)
     {
         var entity = e.World.Resolve(e.EntityId);
         var map = entity.Map;
         if (map is null)
             return;
         entity.OnDespawn(map);
-        if (!map.Remove(entity))
+        if (!map.Remove(entity, e.LastCell))
             throw new Exception();
         e.World.Events.Post(new EntityDespawnedNewEvent(entity));
 
@@ -102,11 +101,11 @@ internal static class EntitySystem
     {
         if (entity.Net.IsClient)
             return;
-        entity.World.Events.Post(new EntityDespawnNewEvent((StaticWorld)entity.World, entity.RefId));
+        entity.World.Events.Post(new EntityDespawningEvent((StaticWorld)entity.World, entity.RefId, entity.Cell));
     }
 
     internal static void DespawnDebug(Entity entity)
-        => entity.World.Events.Post(new EntityDespawnNewDebugEvent((StaticWorld)entity.World, entity.RefId));
+        => entity.World.Events.Post(new EntityDespawningDebugEvent((StaticWorld)entity.World, entity.RefId, entity.Cell));
 
     internal static void Detach(Entity entity)
     {
@@ -255,28 +254,37 @@ internal record struct EntityRegisteringDebugEvent(StaticWorld World, Entity Ent
 }
 
 [NetworkReplicate]
-internal record struct EntityDespawnNewEvent(StaticWorld World, EntityRefId EntityId)
-    : IWorldEvent, ISerializableNewNew<EntityDespawnNewEvent>
+internal record struct EntityDespawningEvent(StaticWorld World, EntityRefId EntityId, IntVec3 LastCell)
+    : IWorldEvent, ISerializableNewNew<EntityDespawningEvent>
 {
     #region ISerializableNewNew implementations
-    public static EntityDespawnNewEvent Create(IDataReader r)
-        => new() { EntityId = r.ReadEntityRefId() };
+    public static EntityDespawningEvent Create(IDataReader r)
+        => new()
+        {
+            EntityId = r.ReadEntityRefId(),
+            LastCell = r.ReadIntVec3()
+        };
 
     public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.EntityId);
+        => w.Write(this.EntityId)
+            .Write(this.LastCell);
     #endregion
 }
 
 [NetworkReplicate(NetworkReplicationMode.Immediate)]
-internal record struct EntityDespawnNewDebugEvent(StaticWorld World, EntityRefId EntityId)
-    : IWorldEvent, ISerializableNewNew<EntityDespawnNewDebugEvent>
+internal record struct EntityDespawningDebugEvent(StaticWorld World, EntityRefId EntityId, IntVec3 LastCell)
+    : IWorldEvent, ISerializableNewNew<EntityDespawningDebugEvent>
 {
     #region ISerializableNewNew implementations
-    public static EntityDespawnNewDebugEvent Create(IDataReader r)
-        => new() { EntityId = r.ReadEntityRefId() };
-
+    public static EntityDespawningDebugEvent Create(IDataReader r)
+         => new()
+         {
+             EntityId = r.ReadEntityRefId(),
+             LastCell = r.ReadIntVec3()
+         };
     public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.EntityId);
+        => w.Write(this.EntityId)
+            .Write(this.LastCell);
     #endregion
 }
 

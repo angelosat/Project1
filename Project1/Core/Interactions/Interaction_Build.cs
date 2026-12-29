@@ -12,8 +12,10 @@ sealed class Interaction_Build : InteractionWorker<Interaction_Build.Context>
     protected override void ApplyWork(Context ctx, int workAmount)
     {
         ctx.CachedComp.Advance(workAmount);
+        //if (ctx.CachedComp.IsFinished && ctx.Actor.Net.IsServer)
+        //    Complete(ctx.CachedComp);
         if (ctx.CachedComp.IsFinished && ctx.Actor.Net.IsServer)
-            Complete(ctx.CachedComp);
+            ConstructionSystem.Complete(ctx.CachedComp);
     }
     protected override bool CanFinish(Context ctx)
     {

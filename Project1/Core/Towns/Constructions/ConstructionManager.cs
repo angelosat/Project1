@@ -17,15 +17,15 @@ using System.Numerics;
 
 namespace Project1.Core.Towns.Constructions;
 
-public class ConstructionManager : TownComp
+public sealed class ConstructionManager : TownComp
 {
     public static readonly QuickButton IconCancel = new QuickButton(Icon.X, KeyBind.Cancel) { HoverText = "Cancel designation" };
     public override string Name => "Constructions";
     static readonly Lazy<GuiConstructionsBrowser> WindowBuild = new();
     static readonly IHotkey HotkeyBuild;
     readonly Dictionary<IntVec3, ConstructionParams> PendingDesignations = [];
-    readonly HashSet<IntVec3> DesignationLocations = [];
-    readonly HashSet<BlockConstructionComp> DesignationEntities = [];
+    internal readonly HashSet<IntVec3> DesignationLocations = [];
+    internal readonly HashSet<BlockConstructionComp> DesignationEntities = [];
     readonly Dictionary<bool, HashSet<BlockConstructionComp>> _snapshotByReadiness = new() { { false, new() }, { true, new() } };
     internal override void ResolveReferences()
     {

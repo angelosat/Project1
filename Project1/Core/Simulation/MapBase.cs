@@ -1134,9 +1134,9 @@ public abstract class MapBase : Inspectable
         this.Town.OnCameraRotated();
     }
     internal virtual void OnHudCreated(Hud hud) { }
-    internal bool Remove(Entity obj)
+    internal bool Remove(Entity obj, IntVec3 lastCell)
     {
-        if (!this.GetChunk(obj.Global).Remove(obj))
+        if (!this.GetChunk(lastCell).Remove(obj))
             return false;
         this.EntityTracker.OnEntityDespawned(obj);
         return true;

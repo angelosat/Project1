@@ -1,7 +1,15 @@
 ﻿using Project1.Core.Entities.Actors;
+using Project1.Core.Events;
+using Project1.Core.Helpers;
 using Project1.Core.Interactions;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Attributes;
+using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Skills;
+using Project1.Core.Systems.Tools;
 using Project1.Framework;
+using Project1.Framework.Events;
+using Project1.Framework.Serialization;
 using System;
 
 namespace Project1.Core.Systems.Interactions;
@@ -44,9 +52,7 @@ internal static class InteractionSystem
         actor.World.Events.Post(new InteractionFinishingEvent((StaticWorld)actor.World, actor.RefId));
     }
     private static void OnInteractionContact(InteractionContactEvent e)
-    {
-        e.Interaction.OnMainHandContact();
-    }
+        => OnMainHandContactInternal(e.Interaction);
     private static void OnInteractionFinishing(InteractionFinishingEvent e)
     {
         var actor = e.World.Resolve<Actor>(e.ActorId);
@@ -81,4 +87,85 @@ internal static class InteractionSystem
             i.Def.Worker.Controller.IsFinished(i))
             Succeed(i.Actor);
     }
+    static void OnMainHandContactInternal(Interaction i)
+    {
+        var actor = i.Actor;
+        var def = i.Def;
+
+        if (!i.CanPerform())
+        {
+            Fail(i.Actor);
+            return;
+        }
+
+        i.CalculateWork(out var tool, out var work, out var speed);
+        work = (int)WorkSystem.GetFinalWorkAmount(actor, def.ToolUse);
+        if (i.WillFinish(work) && !i.CanFinish())
+        {
+            Fail(actor);
+            return;
+        }
+        var skill = i.Context.Skill;
+        i.AddWork(work);
+        i.DegradeTool();
+        i.TotalWorkApplied += work;
+
+        i.SetNextSwingSpeed(speed);
+        if (skill is not null)
+        {
+            if (def.SkillIncrease == SkillIncreaseType.OnWorkApplied)
+                SkillSystem.SkillUp(actor, skill, work);
+
+            var energyConsumption = i.GetEnergyConsumption();// work, actor.Skills[skill].Level);
+
+            // "transfer" energy from stamina to strength
+            actor.Attributes.ApplyDelta(AttributeDefOf.Strength, energyConsumption);
+            ResourcesSystem.RequestApplyDelta(actor, ResourceDefOf.Stamina, -energyConsumption, null);
+        }
+        // i moved the multiplication with the stamina threshold to inside the workspeed stat formula
+
+        if (!i.Progress.IsFinished)
+            return;
+
+        if (skill is not null && def.SkillIncrease == SkillIncreaseType.OnFinish)
+            SkillSystem.SkillUp(actor, skill, (int)i.TotalWorkApplied);
+    }
+
+    [NetworkReplicate]
+    internal record struct InteractionStartingEvent(StaticWorld World,
+                                                EntityRefId ActorId,
+                                                InteractionDef InteractionDef,
+                                                InteractionTarget Target,
+                                                int Count)
+    : IWorldEvent, IAuthoritative, ISerializableNewNew<InteractionStartingEvent>
+    {
+        public static InteractionStartingEvent Create(IDataReader r)
+            => new()
+            {
+                ActorId = r.ReadEntityRefId(),
+                InteractionDef = r.ReadDef<InteractionDef>(),
+                Target = InteractionTarget.Create(r),
+                Count = r.ReadInt32()
+            };
+        public readonly IDataWriter Write(IDataWriter w)
+            => w.Write(this.ActorId)
+                .Write(this.InteractionDef)
+                .Write(this.Target)
+                .Write(this.Count);
+    }
+    [NetworkReplicate]
+    internal record struct InteractionFinishingEvent(StaticWorld World, EntityRefId ActorId)
+        : IWorldEvent, IAuthoritative, ISerializableNewNew<InteractionFinishingEvent>
+    {
+        public static InteractionFinishingEvent Create(IDataReader r)
+            => new()
+            {
+                ActorId = r.ReadEntityRefId(),
+            };
+        public readonly IDataWriter Write(IDataWriter w)
+            => w.Write(this.ActorId);
+    }
+    internal record struct InteractionResultEvent(Actor Actor, bool Success) : IEventPayload, IAuthoritative;
+    internal record struct InteractionTickEvent(Interaction Interaction) : IEventPayload, IAuthoritative;
+    record struct InteractionContactEvent(Interaction Interaction) : IEventPayload, IAuthoritative;
 }

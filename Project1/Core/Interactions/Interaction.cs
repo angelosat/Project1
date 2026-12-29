@@ -33,7 +33,7 @@ public sealed class Interaction : Inspectable
     public InteractionDef Def;
     public readonly ProgressInt Progress = new(100);
     public RunningTypes RunningType = RunningTypes.Once;
-    float TotalWorkApplied;
+    internal float TotalWorkApplied;
 
     // TODO: i need a method that returns satisfaction score based on ai entity's state
     //static readonly Dictionary<Need.Types, float> _needSatisfaction = new();
@@ -180,12 +180,9 @@ public sealed class Interaction : Inspectable
     }
     internal void OnMainHandContact()
     {
-        if (this.Actor.Net.IsClient)
-            //return;
-            throw new Exception();
         if (!this.CanPerform())
         {
-            this.Fail();
+            InteractionSystem.Fail(this.Actor);
             return;
         }
 
@@ -254,7 +251,7 @@ public sealed class Interaction : Inspectable
 
         return toolspeed;
     }
-    void CalculateWork(out Entity equippedTool, out int workamount, out float speed)
+    internal void CalculateWork(out Entity equippedTool, out int workamount, out float speed)
     {
         var actor = this.Actor;
         if (this.Actor[GearSlotDefOf.Mainhand] is not Entity tool ||
@@ -299,9 +296,9 @@ public sealed class Interaction : Inspectable
 
         return (int)total;
     }
-    bool CanFinish() => this.Def.Worker.CanFinish(this.Context);
-    bool CanPerform() => this.Def.Worker.CanPerform(this.Context);
-    private void DegradeTool()
+    internal bool CanFinish() => this.Def.Worker.CanFinish(this.Context);
+    internal bool CanPerform() => this.Def.Worker.CanPerform(this.Context);
+    internal void DegradeTool()
     {
         var tool = this.Actor[GearSlotDefOf.Mainhand];
         if (tool is null)
@@ -313,7 +310,7 @@ public sealed class Interaction : Inspectable
         this.CachedAnimation.FadeOutAndRemove();
         this.State = States.Failed;
     }
-    float GetEnergyConsumption()//float workAmount, int skillLevel)
+    internal float GetEnergyConsumption()//float workAmount, int skillLevel)
     {
         var toolWeight = this.Actor[GearSlotDefOf.Mainhand]?.TotalWeight ?? 1;
         var strength = this.Actor[AttributeDefOf.Strength];
@@ -332,7 +329,7 @@ public sealed class Interaction : Inspectable
             i.Def.Worker.Controller.IsFinished(i))
             InteractionSystem.Succeed(i.Actor);
     }
-    bool WillFinish(int amount) => this.Def.Worker.WillFinish(this.Context, amount);
+    internal bool WillFinish(int amount) => this.Def.Worker.WillFinish(this.Context, amount);
 
     public enum RunningTypes { Once, Continuous }
     public enum States { Unstarted, Running, Failed, Succeeded, Finishing, Finished }

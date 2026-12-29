@@ -13,7 +13,7 @@ internal static class PacketsInteractions
         _pStop = Registry.PacketHandlers.Register(OnInteractionStopped);
         _pProgress = Registry.PacketHandlers.Register(OnInteractionProgress);
         _pSpeed = Registry.PacketHandlers.Register(OnInteractionSpeed);
-        Registry.MapEventHooksServer.Register<InteractionStoppedEvent>(SendInteractionStopped);
+        //Registry.MapEventHooksServer.Register<InteractionStoppedEvent>(SendInteractionStopped);
         Registry.MapEventHooksServer.Register<InteractionProgressEvent>(SendInteractionProgress);
         Registry.MapEventHooksServer.Register<InteractionNextSwingSpeedEvent>(SendInteractionNextSwingSpeed);
     }

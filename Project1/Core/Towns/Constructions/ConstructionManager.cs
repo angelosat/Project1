@@ -34,7 +34,7 @@ public sealed class ConstructionManager : TownComp
         this.Town = town;
         this.Town.Map.Events.ListenTo<CellsInvalidatedEvent>(this.OnBlocksChanged);
         this.Town.Map.Events.ListenTo<ConstructionReadyEvent>(this.OnConstructionReady);
-        this.Town.Map.Events.ListenTo<ConstructionFinishedEvent>(this.OnConstructionFinished);
+        //this.Town.Map.Events.ListenTo<ConstructionFinishedEvent>(this.OnConstructionFinished);
         this.Town.Map.Events.ListenTo<BlockEntityAddedEvent>(this.OnBlockEntityAdded);
         this.Town.Map.Events.ListenTo<BlockEntityRemovedEvent>(this.OnBlockEntityRemoved);
     }
@@ -66,30 +66,6 @@ public sealed class ConstructionManager : TownComp
         this._dirty = true;
     }
 
-    internal void Designate(IEnumerable<IntVec3> positions, ConstructionDesignationArgs args, bool removing)
-    {
-        var map = this.Town.Map;
-
-        if (removing)
-        {
-            RemoveNew(positions);
-            return;
-        }
-        foreach (var pos in positions)
-        {
-            if (!map.IsValidBuildSpot(pos))
-                continue;
-            this.PlaceDesignation(pos, args);
-        }
-    }
-    internal IEnumerable<IntVec3> GetAllBuildableCurrently()
-    {
-        return this.DesignationLocations.Where(this.IsSupported);
-    }
-    internal IEnumerable<BlockConstructionComp> GetAllBuildableEntities()
-    {
-        return this.DesignationEntities.Where(e => e.Parent.CellsOccupied.All(this.IsSupported));
-    }
     internal HashSet<BlockConstructionComp> GetConstructionsReady()
     {
         if (this._snapshotByReadiness is null || this._dirty)
@@ -132,15 +108,7 @@ public sealed class ConstructionManager : TownComp
             info.AddInfo(this.UpdatePendingDesignationLabel(pending));
         }
     }
-    internal bool RemoveNew(IEnumerable<IntVec3> positions)
-    {
-        var map = this.Town.Map;
-        var snapshot = positions.ToHashSet();
-        var comps = this.DesignationEntities.Where(c => c.Parent.CellsOccupied.Any(snapshot.Contains));
-        foreach (var comp in comps)
-            this.RemoveDesignatedEntity(comp, true);
-        return true;
-    }
+   
     internal override void ResolveReferences()
     {
         foreach (var blockentity in this.Map.BlockEntities)
@@ -217,41 +185,41 @@ public sealed class ConstructionManager : TownComp
                 }
         }
     }
-    private void OnConstructionFinished(ConstructionFinishedEvent e)
-    {
-        this.RemoveDesignatedEntity(e.Source, false);
-        this._dirty = true;
-    }
+    //private void OnConstructionFinished(ConstructionFinishedEvent e)
+    //{
+    //    this.RemoveDesignatedEntity(e.Source, false);
+    //    this._dirty = true;
+    //}
     private void OnConstructionReady(ConstructionReadyEvent e)
     {
         if (!this.DesignationEntities.Contains(e.Source))
             throw new KeyNotFoundException($"Received {nameof(ConstructionReadyEvent)} for non-registered construction designation");
         this._dirty = true;
     }
-    private void RemoveDesignatedEntity(BlockConstructionComp comp, bool refund)
-    {
-        var entity = comp.Parent;
-        this.DesignationEntities.Remove(comp);
-        foreach (var child in entity.CellsOccupied)
-        {
-            this.DesignationLocations.Remove(child);
-            this.Map.GetChunk(child).InvalidateSlice(child.Z);
-        }
+    //private void RemoveDesignatedEntity(BlockConstructionComp comp, bool refund)
+    //{
+    //    var entity = comp.Parent;
+    //    this.DesignationEntities.Remove(comp);
+    //    foreach (var child in entity.CellsOccupied)
+    //    {
+    //        this.DesignationLocations.Remove(child);
+    //        this.Map.GetChunk(child).InvalidateSlice(child.Z);
+    //    }
 
-        var mapedit = new MapEdit(this.Map, MapEditContext.Player);
-        mapedit.Remove(entity);
-        mapedit.Flush();
-        if (!refund)
-            return;
-        foreach (var (refinement, material, amount) in comp.DepositedMaterials)
-        {
-            this.Map.Events.Post(new LootDropEvent(
-                [MaterialSystem.Create(refinement, material, amount)],
-                this.Map,
-                entity.OriginGlobal,
-                Vector3.Zero));
-        }
-    }
+    //    var mapedit = new MapEdit(this.Map, MapEditContext.Player);
+    //    mapedit.Remove(entity);
+    //    mapedit.Flush();
+    //    if (!refund)
+    //        return;
+    //    foreach (var (refinement, material, amount) in comp.DepositedMaterials)
+    //    {
+    //        this.Map.Events.Post(new LootDropEvent(
+    //            [MaterialSystem.Create(refinement, material, amount)],
+    //            this.Map,
+    //            entity.OriginGlobal,
+    //            Vector3.Zero));
+    //    }
+    //}
     private static void ToggleConstructionWindow()
     {
         WindowBuild.Value.ToggleSmart();

@@ -115,13 +115,14 @@ namespace Project1.Core.Construction.Packets
         {
             var w = net.BeginPacketImmediate(_pDesignate);
             a.Write(w);
-            if (!a.Removing)
-            {
-                w.Write(args.BlockDef);
-                w.Write(args.Refinement);
-                w.Write(args.Material);
-                w.Write(args.Orientation);
-            }
+            //if (!a.Removing)
+            //{
+                args.Write(w);
+                //w.Write(args.BlockDef);
+                //w.Write(args.Refinement);
+                //w.Write(args.Material);
+                //w.Write(args.Orientation);
+            //}
         }
         static public void ReceiveBulkDesignation(NetEndpoint net, Packet pck)
         {
@@ -132,18 +133,18 @@ namespace Project1.Core.Construction.Packets
             MaterialRefinementDef refinement = null;
             MaterialDef material = null;
             byte orientation;
-            if (!args.Removing)
-            {
-                block = r.ReadDef<BlockDef>();
-                refinement = r.ReadDef<MaterialRefinementDef>();
-                material = r.ReadDef<MaterialDef>();
-                orientation = r.ReadByte();
-            }
+            //if (!args.Removing)
+            //{
+            //block = r.ReadDef<BlockDef>();
+            //refinement = r.ReadDef<MaterialRefinementDef>();
+            //material = r.ReadDef<MaterialDef>();
+            //orientation = r.ReadByte();
+            //}
 
-            var constructionArgs = new ConstructionDesignationArgs(block, refinement, material, (byte)args.Orientation);
-            var cells = args.ToolDef.Worker.GetPositions(args.Begin, args.End);
-
-            ConstructionSystem.Designate(map, args.Begin, args.End, constructionArgs, args.Removing);
+            //var constructionArgs = new ConstructionDesignationArgs(block, refinement, material, (byte)args.Orientation);
+            //var cells = args.ToolDef.Worker.GetPositions(args.Begin, args.End);
+            var constructionArgs = ConstructionDesignationArgs.Create(r);
+            ConstructionSystem.Designate(map, args.ToolDef, args.Begin, args.End, constructionArgs);
             //map.Town.ConstructionsManager.Designate(cells, constructionArgs, args.Removing);
 
             //if (net is Server)

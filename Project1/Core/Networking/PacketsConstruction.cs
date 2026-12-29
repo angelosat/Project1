@@ -12,7 +12,7 @@ internal class PacketsConstruction
     {
         _pSync = Registry.PacketHandlers.Register(OnSync);
         _pReady = Registry.PacketHandlers.Register(OnReady);
-        _pFinished = Registry.PacketHandlers.Register(OnFinished);
+        //_pFinished = Registry.PacketHandlers.Register(OnFinished);
         
         //Registry.MapEventHooksServer.Register<ConstructionFinishedEvent>(SendFinished);
         Registry.MapEventHooksServer.Register<ConstructionReadyEvent>(SendReady);
@@ -20,21 +20,21 @@ internal class PacketsConstruction
 
     }
 
-    private static void SendFinished(ConstructionFinishedEvent e)
-    {
-        Server.Instance.BeginPacket(_pFinished)
-            .Write(e.Map.ID)
-            .Write(e.Source.Parent.OriginGlobal);
-    }
+    //private static void SendFinished(ConstructionFinishedEvent e)
+    //{
+    //    Server.Instance.BeginPacket(_pFinished)
+    //        .Write(e.Map.ID)
+    //        .Write(e.Source.Parent.OriginGlobal);
+    //}
 
-    static void OnFinished(NetEndpoint endpoint, Packet packet)
-    {
-        var client = endpoint as Client;
-        var r = packet.PacketReader;
-        var map = client.World.Get((MapId)r.ReadInt32());
-        var comp = map.GetBlockComp<BlockConstructionComp>(r.ReadIntVec3());
-        map.Events.Post(new ConstructionFinishedEvent(map, comp));
-    }
+    //static void OnFinished(NetEndpoint endpoint, Packet packet)
+    //{
+    //    var client = endpoint as Client;
+    //    var r = packet.PacketReader;
+    //    var map = client.World.Get((MapId)r.ReadInt32());
+    //    var comp = map.GetBlockComp<BlockConstructionComp>(r.ReadIntVec3());
+    //    map.Events.Post(new ConstructionFinishedEvent(map, comp));
+    //}
     public static void SendReady(ConstructionReadyEvent e)
     {
         Server.Instance.BeginPacket(_pReady)

@@ -177,7 +177,7 @@ public class BlockConstructionComp : BlockComp
     }
 }
 
-public record struct ConstructionDesignationArgs(BlockDef BlockDef, MaterialRefinementDef Refinement, MaterialDef Material, int Amount, byte Orientation = 0)
+public record struct ConstructionDesignationArgs(BlockDef? BlockDef, MaterialRefinementDef Refinement, MaterialDef Material, int Amount, byte Orientation = 0)
     : ISerializableNew<ConstructionDesignationArgs>
     , ISaveableNewNew<ConstructionDesignationArgs>
 {

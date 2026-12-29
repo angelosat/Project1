@@ -2,12 +2,14 @@
 using Project1.Core.Blocks.Construction;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
+using Project1.Core.Input.Building;
 using Project1.Core.Loot;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Materials;
 using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Serialization;
+using System;
 using System.Linq;
 using System.Numerics;
 
@@ -33,8 +35,8 @@ internal static class ConstructionSystem
                                                                      comp.Map.ID,
                                                                      comp.Global,
                                                                      ConstructionResult.Complete));
-    internal static void Designate(MapBase map, IntVec3 begin, IntVec3 end, ConstructionDesignationArgs constructionArgs, bool removing)
-        => map.World.Events.Post(new BulkDesignationEvent((StaticWorld)map.World, map.ID, begin, end, constructionArgs, removing));
+    internal static void Designate(MapBase map, BuildToolDef toolDef, IntVec3 begin, IntVec3 end, ConstructionDesignationArgs constructionArgs)
+        => map.World.Events.Post(new BulkDesignationEvent((StaticWorld)map.World, map.ID, toolDef, begin, end, constructionArgs));
     internal static void PlayerCancel(BlockConstructionComp comp)
         => comp.Map.World.Events.Post(new ContructionCompletingPlayerEvent((StaticWorld)comp.Map.World,
                                                                      comp.Map.ID,
@@ -42,16 +44,20 @@ internal static class ConstructionSystem
                                                                      ConstructionResult.Cancel));
 
     private static void OnBulkDesignation(BulkDesignationEvent e)
-        => OnBulkDesignation(e.World.Get(e.MapId), e.Begin, e.End, e.Args, e.Removing);
-    private static void OnBulkDesignation(MapBase map, IntVec3 begin, IntVec3 end, ConstructionDesignationArgs args, bool removing)
+        => OnBulkDesignation(e.World.Get(e.MapId), e.Tool, e.Begin, e.End, e.Args);
+    private static void OnBulkDesignation(MapBase map, BuildToolDef tool, IntVec3 begin, IntVec3 end, ConstructionDesignationArgs args)
     {
-        var positions = IntVec3Helper.GetBoxArray(begin, end);
-
+        //var positions = IntVec3Helper.GetBoxArray(begin, end);
+        var positions = tool.Worker.GetPositions(begin, end);
+        var removing = args.BlockDef == null;
         if (removing)
         {
-            //RemoveDesignation(map, positions);
-            foreach (var pos in positions)
-                OnConstructionCompleting(map, pos, ConstructionResult.Cancel);
+            var comps = positions
+                .Select(cell => map.GetBlockCompOrDefault<BlockConstructionComp>(cell))
+                .Where(c => c is not null)
+                .Distinct();
+            foreach (var comp in comps)
+                OnConstructionCompleting(comp, ConstructionResult.Cancel);
             return;
         }
 
@@ -65,21 +71,21 @@ internal static class ConstructionSystem
     private static void OnConstructionCompleting(ContructionCompletingEvent e)
         => OnConstructionCompleting(e.World.Get(e.MapId), e.EntityGlobal, e.Result);
     private static void OnConstructionCompleting(MapBase map, IntVec3 cell, ConstructionResult result)
+        => OnConstructionCompleting(map.GetBlockEntity(cell).GetComp<BlockConstructionComp>(), result);
+    private static void OnConstructionCompleting(BlockConstructionComp comp, ConstructionResult result)
     {
-        var entity = map.GetBlockEntity(cell);
-        var comp = entity.GetComp<BlockConstructionComp>();
-
+        var map = comp.Map;
         var constructions = map.Town.ConstructionsManager;
         constructions.Unregister(comp);
 
         //foreach (var child in entity.CellsOccupied)
         //    map.GetChunk(child).InvalidateSlice(child.Z);
 
-        MapEditSystem.RemoveBlockEntity(map, cell);
+        MapEditSystem.RemoveBlockEntity(map, comp.Global);
 
         if (result == ConstructionResult.Cancel)
         {
-            RefundMaterials(map, entity, comp);
+            RefundMaterials(map, comp);
             return;
         }
 
@@ -88,13 +94,18 @@ internal static class ConstructionSystem
 
         MapEditSystem.Paint(MapEditContext.Simulation, map, [origin], args.BlockDef, args.Material, 0, 0, args.Orientation);
         if (map.GetBlockEntity(origin) is not BlockEntity newBuilding) // why wouldnt it be??
-            throw new System.Exception();
+        {
+            throw new InvalidOperationException(
+                $"Completing construction of '{args.BlockDef}' at {origin}, " +
+                $"but no block entity was created.");
+        }
         newBuilding.GetComp<BlockBuildingComp>().SetIngredient(args.Refinement, args.Amount);
     }
     private static void OnConstructionCompletingPlayer(ContructionCompletingPlayerEvent e)
         => OnConstructionCompleting(e.World.Get(e.MapId), e.EntityGlobal, e.Result);
     static void PlaceDesignation(MapBase map, IntVec3 global, ConstructionDesignationArgs args)
     {
+        // TODO check if footprint fits
         var entity = BlockDefOf.Designation.CreateEntity(global);
         var comp = entity.GetComp<BlockConstructionComp>();
         var footprint = args.BlockDef.Block.GetFootprint(map, global, args.Orientation);
@@ -109,10 +120,10 @@ internal static class ConstructionSystem
         mapedit.AddEntity(entity);
         mapedit.Flush();
     }
-    private static void RefundMaterials(MapBase map, BlockEntity entity, BlockConstructionComp comp)
+    private static void RefundMaterials(MapBase map, BlockConstructionComp comp)
     {
         var items = comp.DepositedMaterials.Select(a => MaterialSystem.Create(a.refinement, a.material, a.amount));
-        LootSystem.PopLoot(items, map, entity.OriginGlobal, Vector3.Zero);
+        LootSystem.PopLoot(items, map, comp.Global, Vector3.Zero);
     }
 
     enum ConstructionResult { Complete, Cancel };
@@ -152,19 +163,20 @@ internal static class ConstructionSystem
     [NetworkReplicate(NetworkReplicationMode.Immediate)]
     record struct BulkDesignationEvent(StaticWorld World,
                                        MapId MapId,
+                                       BuildToolDef Tool,
                                        IntVec3 Begin,
                                        IntVec3 End,
-                                       ConstructionDesignationArgs Args,
-                                       bool Removing)
+                                       ConstructionDesignationArgs Args)
         : IWorldEvent, IAuthoritative, ISerializableNewNew<BulkDesignationEvent>
     {
         public static BulkDesignationEvent Create(IDataReader r)
             => new()
             {
                 MapId = r.ReadMapId(),
+                Tool = r.ReadDef<BuildToolDef>(),
                 Begin = r.ReadIntVec3(),
                 End = r.ReadIntVec3(),
-                Removing = r.ReadBoolean(),
+                //Removing = r.ReadBoolean(),
                 Args = ConstructionDesignationArgs.Create(r),
             };
         public readonly IDataWriter Write(IDataWriter w)
@@ -175,9 +187,10 @@ internal static class ConstructionSystem
         {
             w
                 .Write(this.MapId)
+                .Write(this.Tool)
                 .Write(this.Begin)
-                .Write(this.End)
-                .Write(this.Removing);
+                .Write(this.End);
+                //.Write(this.Removing);
             this.Args.Write(w);
             return w;
         }

@@ -248,6 +248,9 @@ public abstract class MapBase : Inspectable
     {
         return this.GetBlockEntity(global).GetComp<T>();
     }
+    public T GetBlockCompOrDefault<T>(IntVec3 global) where T : BlockComp
+        => this.GetBlockEntity(global).GetCompOrDefault<T>();
+    
     public byte GetBlockData(IntVec3 global)
     {
         if (!this.TryGetChunk(global, out var chunk))
@@ -262,6 +265,14 @@ public abstract class MapBase : Inspectable
             return null;
 
         return chunk.GetBlockDef(Chunk.GetCellIndex(global));
+    }
+    public IEnumerable<BlockEntity> GetBlockEntities(IntVec3 begin, IntVec3 end)
+    {
+        var box = IntVec3Helper.GetBoxArray(begin, end);
+        return box
+            .Select(cell => this.GetBlockEntity(cell))
+            .Where(e => e is not null)
+            .Distinct();
     }
     public BlockEntity GetBlockEntity(IntVec3 global)
     {

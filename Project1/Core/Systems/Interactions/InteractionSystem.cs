@@ -14,6 +14,42 @@ internal static class InteractionSystem
         Registry.Register<InteractionStartingEvent>(OnInteractionStarting);
         Registry.Register<InteractionFinishingEvent>(OnInteractionFinishing);
         Registry.Register<InteractionResultEvent>(OnInteractionResult);
+        Registry.Register<InteractionTickEvent>(OnInteractionTick);
+        Registry.Register<InteractionContactEvent>(OnInteractionContact);
+    }
+
+    private static void OnInteractionContact(InteractionContactEvent e)
+    {
+        e.Interaction.OnMainHandContact();
+    }
+
+    private static void OnInteractionTick(InteractionTickEvent e)
+    {
+        var i = e.Interaction;
+
+        if (i.Def.Worker.HasFailed(i))
+        {
+            Fail(i.Actor);
+            return;
+        }
+
+        if (i.Def.Worker.HasSucceeded(i) ||
+            i.Def.Worker.Controller.IsFinished(i))
+            Succeed(i.Actor);
+        //if (i.Def.Worker.HasFailed(i))
+        //{
+        //    InteractionSystem.Fail(i.Actor);
+        //    return false;
+        //}
+
+        //if (i.Def.Worker.HasSucceeded(i) ||
+        //    i.Def.Worker.Controller.IsFinished(i))
+        //{
+        //    InteractionSystem.Succeed(i.Actor);
+        //    return false;
+        //}
+
+        //return true;
     }
 
     private static void OnInteractionResult(InteractionResultEvent e)
@@ -58,4 +94,10 @@ internal static class InteractionSystem
         actor.World.Events.Post(new InteractionResultEvent(actor, result));
         actor.World.Events.Post(new InteractionFinishingEvent((StaticWorld)actor.World, actor.RefId));
     }
+
+    internal static void Tick(Interaction interaction)
+        => interaction.Actor.World.Events.Post(new InteractionTickEvent(interaction));
+
+    internal static void OnMainHandContact(Interaction interaction)
+        => interaction.Actor.World.Events.Post(new InteractionContactEvent(interaction));
 }

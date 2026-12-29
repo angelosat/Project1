@@ -3,6 +3,7 @@ using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Helpers;
 using Project1.Core.Screens;
+using Project1.Core.Systems.Interactions;
 using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
@@ -31,7 +32,8 @@ public class WorkComponent : EntityComp
     }
     internal void OnToolContact()
     {
-        this.Interaction.OnMainHandContact();
+        InteractionSystem.OnMainHandContact(this.Interaction);
+        //this.Interaction.OnMainHandContact();
     }
     public Interaction Perform(InteractionDef taskDef, InteractionTarget target, int count = -1)
     {

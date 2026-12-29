@@ -148,7 +148,7 @@ public sealed class Interaction : Inspectable
                 this.State = States.Finished;
             return;
         }
-        
+
         if (this.State == States.Unstarted)
         {
             this.Start();
@@ -158,22 +158,25 @@ public sealed class Interaction : Inspectable
 
             return;
         }
+        //this.Def.Worker.Controller.Tick(this);
+        //InteractionSystem.Tick(this);
 
-        if (this.Def.Worker.HasFailed(this))
-        {
-            InteractionSystem.Fail(this.Actor);
-            return;
-        }
-
-        if (this.Def.Worker.HasSucceeded(this) ||
-            this.Def.Worker.Controller.IsFinished(this))
-        {
-            InteractionSystem.Succeed(this.Actor);
-            return;
-        }
-
+        TickInt(this);
         this.Def.Worker.Controller.Tick(this);
     }
+
+    static void TickInt(Interaction i)
+    {
+        if (i.Def.Worker.HasFailed(i))
+        {
+            InteractionSystem.Fail(i.Actor);
+            return;
+        }
+        if (i.Def.Worker.HasSucceeded(i) ||
+            i.Def.Worker.Controller.IsFinished(i))
+            InteractionSystem.Succeed(i.Actor);
+    }
+
     public override string ToString()
     => $"{this.Def.LabelReadable}";
     public void Write(IDataWriter w)
@@ -195,7 +198,8 @@ public sealed class Interaction : Inspectable
     internal void OnMainHandContact()
     {
         if (this.Actor.Net.IsClient)
-            return;
+            //return;
+            throw new Exception();
         if (!this.CanPerform())
         {
             this.Fail();
@@ -207,7 +211,8 @@ public sealed class Interaction : Inspectable
         work = (int)WorkSystem.GetFinalWorkAmount(this.Actor, this.Def.ToolUse);
         if (this.WillFinish(work) && !this.CanFinish())
         {
-            this.Fail();
+            //this.Fail();
+            InteractionSystem.Fail(this.Actor);
             return;
         }
         var skill = this.Context.Skill;

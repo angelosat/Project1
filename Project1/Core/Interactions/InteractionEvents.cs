@@ -52,3 +52,5 @@ internal record struct InteractionFinishingEvent(StaticWorld World, EntityRefId 
 }
 
 internal record struct InteractionResultEvent(Actor Actor, bool? Success) : IEventPayload, IAuthoritative;
+internal record struct InteractionContactEvent(Interaction Interaction) : IEventPayload, IAuthoritative;
+internal record struct InteractionTickEvent(Interaction Interaction) : IEventPayload, IAuthoritative;

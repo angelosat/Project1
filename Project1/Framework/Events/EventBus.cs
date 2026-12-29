@@ -1,6 +1,5 @@
 ﻿using Project1.Core;
 using System;
-using System.CodeDom;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -56,6 +55,7 @@ public sealed class EventBus()
     {
         if (!this.IsAuthoritative && args is IAuthoritative)
         {
+            return;
             throw new InvalidOperationException(
                 $"{args.GetType().Name} is {nameof(IAuthoritative)} " +
                 $"but {this.GetType().Name}.{nameof(this.IsAuthoritative)} == {this.IsAuthoritative}");

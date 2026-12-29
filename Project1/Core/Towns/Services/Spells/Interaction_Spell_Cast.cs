@@ -10,7 +10,7 @@ sealed class Interaction_Spell_Cast : InteractionWorker
         => Spell(i.Context).LabelReadable;
     internal override bool HasSucceeded(Interaction i)
         => i.Progress.IsFinished;
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var spell = Spell(i.Context);
         i.Actor.Cast(spell, i.Target);

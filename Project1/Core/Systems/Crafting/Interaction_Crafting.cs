@@ -14,7 +14,7 @@ sealed class Interaction_Crafting : InteractionWorker<Interaction_Crafting.Conte
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => ctx.Comp.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
 
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)
@@ -43,7 +43,7 @@ sealed class Interaction_Crafting : InteractionWorker<Interaction_Crafting.Conte
     {
         public BlockWorkstationComp Comp => field ??= this.Target.Map.GetBlockEntity(this.Target.Global).Comps.GetComp<BlockWorkstationComp>();
         internal CraftingOrder Order => field ??= this.Actor.Map.Town.Crafting.Get(this.Actor.CurrentPlan.Order);
-        public override float ProgressBarPercentage => this.Actor.Work.Task.ProgressPercentage;
+        public override float ProgressBarPercentage => this.Actor.Work.Interaction.ProgressPercentage;
         public override SkillDef Skill => field ??= this.Order.WorkstationCapability.Worker.CraftingSkill;
     }
 }

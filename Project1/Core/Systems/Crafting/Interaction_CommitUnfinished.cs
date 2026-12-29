@@ -14,7 +14,7 @@ sealed class Interaction_CommitUnfinished : InteractionWorker<Interaction_Commit
     internal override IInteractionController Controller => InteractionControllers.FirstContact;
     protected override bool CanPerform(Context ctx) => ctx.Workstation.IngredientsInPlace(ctx.Actor.CurrentPlan.TargetsA);
 
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)

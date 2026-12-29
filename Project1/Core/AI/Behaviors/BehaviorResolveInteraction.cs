@@ -100,7 +100,7 @@ namespace Project1.Core.AI.Behaviors
         internal override void ObjectLoaded(GameObject parent)
         {
             // TODO: don't replace fresh stored interaction with null, if parent isn't currently interacting? very hacky
-            this.Interaction = parent.GetComponent<WorkComponent>().Task ?? this.Interaction;
+            this.Interaction = parent.GetComponent<WorkComponent>().Interaction ?? this.Interaction;
         }
         public override object Clone()
         {

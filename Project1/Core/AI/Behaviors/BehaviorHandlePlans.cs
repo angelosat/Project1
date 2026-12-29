@@ -179,7 +179,7 @@ sealed class BehaviorHandlePlans : Behavior
                         var sourcePlanner = failedPlan.Source;
 
                         parent.MoveToggle(false);
-                        parent.Work.Task?.Abort();
+                        parent.Work.Interaction?.Finish(false);
                         //parent.Unreserve();
                         ReservationSystem.Unreserve(parent, failedPlan);
                         state.NextTask();

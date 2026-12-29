@@ -19,7 +19,7 @@ sealed class Interaction_SleepInBed : InteractionWorker<Interaction_SleepInBed.C
         return true;
     }
 
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var a = i.Actor;
         if (a.Net.IsClient)

@@ -6,7 +6,7 @@ namespace Project1.Core.Interactions;
 sealed class Interaction_Eating : InteractionWorker 
 {
     internal override IInteractionController Controller => InteractionControllers.Timed;
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var actor = i.Context.Actor;
         if (actor.Net.IsClient) return;

@@ -5,6 +5,6 @@ namespace Project1.Core.Interactions;
 sealed class Interaction_Deconstruct : InteractionWorker
 {
     internal override IInteractionController Controller => InteractionControllers.Internal;
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
         => WorldMutations.DeconstructBlock(i.Actor.Map, i.Target.Global);
 }

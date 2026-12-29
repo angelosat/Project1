@@ -24,9 +24,9 @@ public abstract class InteractionWorker
     internal virtual bool HasSucceeded(Interaction i) => i.Progress.Percentage >= 1;
     internal virtual void OnAnimationHook(Interaction i) { }
     internal virtual void OnFailure(Interaction i) { }
-    internal virtual void Execute(Interaction i) { }
-    internal virtual void OnStart(Interaction i) { }
     internal virtual void OnSuccess(Interaction i) { }
+    internal virtual void OnStart(Interaction i) { }
+    //internal virtual void OnSuccess(Interaction i) { }
     internal virtual void OnTick(Interaction i) { }
     internal virtual void OnWorkAdded(Interaction i, int delta) { }
     internal virtual bool WillFinish(InteractionContext ctx, int workAmount) { return true; }

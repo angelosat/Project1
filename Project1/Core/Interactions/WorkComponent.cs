@@ -14,24 +14,24 @@ public class WorkComponent : EntityComp
     public override EntityCompDef CompDef => EntityCompDefOf.Work;
     public new class Spec : Spec<WorkComponent> { }
     public override string Name { get; } = "Work";
-    public Interaction Task { get; set; }
+    public Interaction? Interaction { get; set; }
     public InteractionTarget Target { get; set; }
 
     public void Interrupt(bool success = false)
     {
-        if (this.Task == null)
+        if (this.Interaction == null)
             return;
         if(this.Owner.Net.IsClient)
             $"{this.Owner.Net} interrupt".ToConsole();
-        this.Task.Interrupt(success);
+        this.Interaction.Interrupt(success);
     }
     internal void OnAnimationHook()
     {
-        this.Task.OnAnimationHook();
+        this.Interaction.OnAnimationHook();
     }
     internal void OnToolContact()
     {
-        this.Task.OnMainHandContact();
+        this.Interaction.OnMainHandContact();
     }
     public Interaction Perform(InteractionDef taskDef, InteractionTarget target, int count = -1)
     {
@@ -45,7 +45,7 @@ public class WorkComponent : EntityComp
         ArgumentNullException.ThrowIfNull(task);
         var parent = this.Owner as Actor;
         this.Interrupt();
-        this.Task = task;
+        this.Interaction = task;
         this.Target = task.Target;
         parent.FaceTowards(this.Target);
     }
@@ -57,44 +57,44 @@ public class WorkComponent : EntityComp
 
     public override void Tick()
     {
-        if (this.Task == null)
+        if (this.Interaction == null)
             return;
 
-        this.Task.Tick();
+        this.Interaction.Tick();
 
-        if (this.Task.State == Interaction.States.Running)
+        if (this.Interaction.State == Interaction.States.Running)
             return;
 
-        if(this.Task.State == Interaction.States.Finished)
+        if(this.Interaction.State == Interaction.States.Finished)
             Stop();
     }
 
     public void Stop()
     {
-        if (this.Task is null)
+        if (this.Interaction is null)
             return;
-        this.Task.StopAnimation();
-        this.Task = null;
+        this.Interaction.StopAnimation();
+        this.Interaction = null;
         this.Target = null;
         this.Owner.LastMap.Events.Post<InteractionStoppedEvent>(new(this.Owner as Actor));
     }
 
     public override void DrawUI(SpriteBatch sb, MapView view)
     {
-        if (this.Task == null)
+        if (this.Interaction == null)
             return;
-        this.Task.DrawUI(sb, view);
+        this.Interaction.DrawUI(sb, view);
     }
 
     public override void Write(IDataWriter w)
     {
-        var isInteracting = (this.Task != null);
+        var isInteracting = (this.Interaction != null);
         w.Write(isInteracting);
         if (!isInteracting)
             return;
         this.Target.Write(w);
-        w.Write(this.Task.Def);
-        this.Task.Write(w);
+        w.Write(this.Interaction.Def);
+        this.Interaction.Write(w);
     }
     public override void Read(IDataReader r)
     {
@@ -105,16 +105,16 @@ public class WorkComponent : EntityComp
         var interactionDef = r.ReadDef<InteractionDef>();
         var interaction = interactionDef.Create(this.Owner as Actor, this.Target);
         interaction.Read(r);
-        this.Task = interaction;
+        this.Interaction = interaction;
     }
     internal override void SaveExtra(SaveTag tag)
     {
-        var isInteracting = (this.Task != null);
+        var isInteracting = (this.Interaction != null);
         tag.Add(isInteracting.Save("IsInteracting"));
         if (!isInteracting)
             return;
         tag.Add(this.Target.Save("Target"));
-        tag.Add(this.Task.SaveAs("Interaction"));
+        tag.Add(this.Interaction.SaveAs("Interaction"));
     }
     internal override void LoadExtra(SaveTag save)
     {
@@ -125,7 +125,7 @@ public class WorkComponent : EntityComp
         this.Target = new InteractionTarget(save["Target"]);
         var interactionTag = save["Interaction"];
         var inter = Interaction.Load(interactionTag);
-        this.Task = inter;
+        this.Interaction = inter;
     }
     public override void OnObjectSynced(GameObject parent)
     {

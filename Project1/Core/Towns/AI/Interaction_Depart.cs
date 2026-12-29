@@ -14,6 +14,6 @@ sealed class Interaction_Depart : InteractionWorker
             return;
         var world = a.World as StaticWorld;
         world.Space.PlaceAt(a, 0);
-        i.Finish();
+        i.Finish(true); // wtf
     }
 }

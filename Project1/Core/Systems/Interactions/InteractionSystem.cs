@@ -18,7 +18,10 @@ internal static class InteractionSystem
 
     private static void OnInteractionFinishing(InteractionFinishingEvent e)
     {
-        //throw new NotImplementedException();
+        var actor = e.World.Resolve<Actor>(e.ActorId);
+        var interaction = actor.Work.Interaction;
+        ArgumentNullException.ThrowIfNull(interaction);
+        interaction.Finish(e.Success);
     }
 
     private static void OnInteractionStarting(InteractionStartingEvent e)
@@ -36,10 +39,10 @@ internal static class InteractionSystem
         actor.World.Events.Post(new InteractionStartingEvent((StaticWorld)actor.World, actor.RefId, interaction, target, count));
     }
 
-    internal static void Finish(Actor actor)
+    internal static void Finish(Actor actor, bool success)
     {
         if (actor.Net.IsClient)
             throw new Exception();
-        actor.World.Events.Post(new InteractionFinishingEvent((StaticWorld)actor.World, actor.RefId));
+        actor.World.Events.Post(new InteractionFinishingEvent((StaticWorld)actor.World, actor.RefId, success));
     }
 }

@@ -10,7 +10,7 @@ sealed class InteractionConversationTalk : InteractionWorker<InteractionContext_
     internal override bool HasFailed(Interaction i)
         => !TypedContext(i).Conversation.IsRunning;
 
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         if (i.Actor.Net.IsClient)
             return;

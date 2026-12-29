@@ -12,7 +12,7 @@ sealed class Interaction_Place : InteractionWorker<Interaction_Place.Context>
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => ctx.Chunk.IsSolid(ctx.CellIndex);
 
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var ctx = i.Context;
         var actor = ctx.Actor;

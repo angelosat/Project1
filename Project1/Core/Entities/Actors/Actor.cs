@@ -72,7 +72,7 @@ public sealed class Actor : Entity
         set => this.Mobile.Acceleration = value;
     }
 
-    public Interaction CurrentInteraction => this.Work.Task;
+    public Interaction CurrentInteraction => this.Work.Interaction;
     internal Plan CurrentPlan
     {
         get => this.AI.State.CurrentPlan;

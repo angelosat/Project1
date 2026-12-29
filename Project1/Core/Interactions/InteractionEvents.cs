@@ -36,15 +36,17 @@ internal record struct InteractionStartingEvent(StaticWorld World,
 }
 
 [NetworkReplicate]
-internal record struct InteractionFinishingEvent(StaticWorld World, EntityRefId ActorId)
+internal record struct InteractionFinishingEvent(StaticWorld World, EntityRefId ActorId, bool Success)
     : IWorldEvent, ISerializableNewNew<InteractionFinishingEvent>
 {
     public static InteractionFinishingEvent Create(IDataReader r)
         => new()
         {
-            ActorId = r.ReadEntityRefId()
+            ActorId = r.ReadEntityRefId(),
+            Success = r.ReadBoolean()
         };
 
     public readonly IDataWriter Write(IDataWriter w)
-        => w.Write(this.ActorId);
+        => w.Write(this.ActorId)
+            .Write(this.Success);
 }

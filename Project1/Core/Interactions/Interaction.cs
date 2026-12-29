@@ -57,11 +57,6 @@ public sealed class Interaction : Inspectable
     public string Verb { get; set; }
     float WorkDifficulty { get; } = 1;
 
-    public void Abort()
-    {
-        this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
-        this.StopAnimation();
-    }
     public void DrawProgressBar(Func<Vector3> position, Func<float> progress, Func<string> label)
     {
         this.BarPosition = position;
@@ -79,10 +74,13 @@ public sealed class Interaction : Inspectable
             this.Def.ProgressBarColor
             );
     }
-    public void Finish()
+    public void Finish(bool success)
     {
         this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
-        this.Def.Worker.Execute(this);
+        if (success)
+            this.Def.Worker.OnSuccess(this);
+        else
+            this.Def.Worker.OnFailure(this);
         this.StopAnimation();
     }
     public string GetCompletedText(Actor actor, InteractionTarget target)
@@ -168,22 +166,19 @@ public sealed class Interaction : Inspectable
         {
             if (this.Def.Worker.HasFailed(this))
             {
-                this.Def.Worker.OnFailure(this);
-                this.Abort();
+                InteractionSystem.Finish(this.Actor, false);
                 return;
             }
             if (this.Def.Worker.HasSucceeded(this) ||
                 this.Def.Worker.Controller.IsFinished(this))
             {
-                this.Def.Worker.OnSuccess(this);
-                this.Finish();
-                InteractionSystem.Finish(this.Actor);
+                InteractionSystem.Finish(this.Actor, true);
                 return;
             }
-        }    
+        }
         else
         {
-            if(this.Def.Worker.Controller.IsFinished(this))
+            if (this.Def.Worker.Controller.IsFinished(this))
                 return;
         }
         this.Def.Worker.Controller.Tick(this);

@@ -5,7 +5,7 @@ namespace Project1.Core.Interactions;
 sealed class Interaction_Haul : InteractionWorker
 {
     internal override IInteractionController Controller => InteractionControllers.FirstContact;
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var actor = i.Context.Actor;
         if (actor.Net.IsClient) 

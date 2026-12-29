@@ -24,7 +24,7 @@ sealed class Interaction_AdvanceUnfinished : InteractionWorker<Interaction_Advan
         //=> ctx.Actor.Map.Town.Crafting.CanContinueItem(ctx.Actor, ((Context)ctx).UnfinishedComp);// .GetContract(ctx.Actor)?.IsValid ?? false;
         => ctx.Order.Pending;// .GetContract(ctx.Actor)?.IsValid ?? false;
 
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)

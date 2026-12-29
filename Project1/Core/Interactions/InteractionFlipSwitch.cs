@@ -13,7 +13,7 @@ sealed class Interaction_FlipSwitch : InteractionWorker
     //    e.GetComp<BlockEntityCompSwitchable>().Toggle(a, t);
     //    this.Finish();
     //}
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var target = i.Target;
         var global = target.Global;

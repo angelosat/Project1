@@ -37,8 +37,6 @@ sealed class Interaction_TradeOffer : InteractionWorker<InteractionContext_Trade
     internal override IInteractionController Controller => InteractionControllers.ExternalFull;
     internal override bool HasFailed(Interaction i)
     {
-        var actor = i.Actor;
-        var manager = actor.Map.Town.Trades;
         var trade = Trade(i.Context);
         if (trade.IsDeclined)
             return true;

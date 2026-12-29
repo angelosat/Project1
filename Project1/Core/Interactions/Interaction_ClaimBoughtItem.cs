@@ -12,7 +12,7 @@ sealed class Interaction_ClaimBoughtItem : InteractionWorker<Interaction_ClaimBo
             => field ??= this.Actor.Map!.Town.Shops.GetTransactionBySeller(this.Actor);
     }
 
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var ctx = i.Context;
         var actor = ctx.Actor;

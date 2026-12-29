@@ -16,7 +16,7 @@ sealed class Interaction_HarvestLogic : InteractionWorker
             return false;
         return true;
     }
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var actor = i.Context.Actor;
         if (actor.Net.IsClient)

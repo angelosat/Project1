@@ -1,5 +1,7 @@
 # todo 2026
 ## urgent
+- interations
+- - maybe dont store the target in the interaction but let workcomp pass it?
 - plans
 - -maybe i dont need a taskstack for urgent plans if urgent plans cancel the previous plans
 - -the queue on the other hand would be useful for player-forced enqueued plans

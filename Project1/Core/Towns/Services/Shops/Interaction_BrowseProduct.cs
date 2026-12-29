@@ -6,7 +6,7 @@ namespace Project1.Core.Towns.Services.Shops;
 sealed class Interaction_BrowseProduct : InteractionWorker<Interaction_BrowseProduct.Context>
 {
     internal override IInteractionController Controller => InteractionControllers.Timed;
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         var actor = i.Actor;
         if (actor.Net.IsClient)

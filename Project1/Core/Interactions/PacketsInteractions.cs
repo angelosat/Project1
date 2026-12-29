@@ -23,7 +23,7 @@ internal static class PacketsInteractions
         var client = endpoint as Client;
         var r = packet.PacketReader;
         var actor = client.World.Resolve<Actor>(r.ReadInt32());
-        actor.Work.Task.Finish();
+        actor.Work.Interaction.Finish(true);
     }
     private static void SendInteractionNextSwingSpeed(InteractionNextSwingSpeedEvent e)
     {
@@ -43,7 +43,7 @@ internal static class PacketsInteractions
         var r = packet.PacketReader;
         var actor = client.World.Resolve<Actor>(r.ReadInt32());
         var progress = r.ReadInt32();
-        actor.Work.Task.AddWork(progress);
+        actor.Work.Interaction.AddWork(progress);
     }
     private static void OnInteractionSpeed(NetEndpoint endpoint, Packet packet)
     {
@@ -51,7 +51,7 @@ internal static class PacketsInteractions
         var r = packet.PacketReader;
         var actor = client.World.Resolve<Actor>(r.ReadInt32());
         var speed = r.ReadSingle();
-        actor.Work.Task.SetNextSwingSpeed(speed);
+        actor.Work.Interaction.SetNextSwingSpeed(speed);
     }
     private static void SendInteractionStopped(InteractionStoppedEvent e)
     {

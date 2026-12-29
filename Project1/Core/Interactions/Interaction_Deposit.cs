@@ -10,7 +10,7 @@ sealed class Interaction_Deposit : InteractionWorker<Interaction_Deposit.Context
     protected override bool CanFinish(Context ctx) => this.CanPerform(ctx);
     protected override bool CanPerform(Context ctx) => ctx.Chunk.IsSolid(ctx.CellIndex);
 
-    internal override void Execute(Interaction i)
+    internal override void OnSuccess(Interaction i)
     {
         InteractionHelpers.DepositResource(i);
     }

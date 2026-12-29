@@ -18,10 +18,7 @@ namespace Project1.Core.Towns.Services.Inns;
 public static class InnsDefOf
 {
     public static readonly OrderCommandDef OrderToggleInnBed = new("ToggleInnBed", ItemContent.BerryBushFruit, typeof(OrderCommandToggleInnBed), ValidSelectedCount.Single);
-    public static readonly InteractionDef InteractionRegisterGuest = new("RegisteringGuest", typeof(Interaction_RegisterInnGuest))
-    {
-        BaseIncrement = 1
-    };
+    public static readonly InteractionDef InteractionRegisterGuest = new("RegisteringGuest", typeof(Interaction_RegisterInnGuest));
     public static readonly PlanDef PlanRegisterGuest = new("RegisteringGuest", typeof(BehaviorExecutePlanNew), InteractionRegisterGuest);
     static InnsDefOf()
     {

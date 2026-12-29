@@ -18,7 +18,6 @@ namespace Project1.Core.Interactions
     }
     public class InteractionDef : Def
     {
-        public int BaseIncrement; 
         public readonly Type InteractionClass;
         public readonly InteractionWorker Worker;
         public AnimationDef Animation;

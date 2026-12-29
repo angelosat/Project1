@@ -76,8 +76,7 @@
             {
                 if (i.Actor.Net.IsClient)
                     return;
-                var logic = i.Def.Worker;
-                logic.OnTick(i);
+                i.Def.Worker.OnTick(i);
             }
             public void AddWorkFromToolSwing(Interaction interaction, int progress) { }
             public bool IsFinished(Interaction interaction)

@@ -15,13 +15,9 @@ namespace Project1.Core.Interactions;
 [EnsureStaticCtorCall]
 internal static class InteractionDefOf
 {
-    public static readonly InteractionDef BrowseProduct = new("BrowseProduct", typeof(Interaction_BrowseProduct))
-    {
-        BaseIncrement = 1,
-    };
+    public static readonly InteractionDef BrowseProduct = new("BrowseProduct", typeof(Interaction_BrowseProduct));
     public static readonly InteractionDef CastSpell = new("CastSpell", typeof(Interaction_Spell_Cast))
     {
-        BaseIncrement = 1,
         ProgressBarColor = ResourceDefOf.Mana.Color,
     };
     public static readonly InteractionDef Chop = new("Chopping", typeof(Interaction_Chop))
@@ -83,10 +79,7 @@ internal static class InteractionDefOf
         Skill = SkillDefOf.Digging,
         ToolUse = ToolUseDefOf.Digging
     };
-    public static readonly InteractionDef Eat = new("Eat", typeof(Interaction_Eating))
-    {
-        BaseIncrement = 1,
-    };
+    public static readonly InteractionDef Eat = new("Eat", typeof(Interaction_Eating));
     public static readonly InteractionDef Equip = new("Equipping", typeof(Interaction_EquipLogic))
     {
         Animation = AnimationDefOf.TouchItem,

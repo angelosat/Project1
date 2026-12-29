@@ -12,8 +12,7 @@ namespace Project1.Core.Systems.Quests;
 public static class QuestDefOf
 {
     public static readonly QuestDef Deliver = new("Deliver", typeof(QuestRuntime_Deliver), typeof(QuestResolver_Deliver));
-    public static readonly InteractionDef InteractionQuests = new("AcceptQuests", typeof(InteractionAcceptQuest)) 
-    { BaseIncrement = 1 };
+    public static readonly InteractionDef InteractionQuests = new("AcceptQuests", typeof(InteractionAcceptQuest));
     public static readonly InteractionDef InteractionQuestComplete = new("CompleteQuest", typeof(Interaction_CompleteQuest))
     {
         Animation = AnimationDefOf.TouchItem,

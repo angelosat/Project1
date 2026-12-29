@@ -19,6 +19,8 @@
 - "connecting to" before "awaiting response"
 - extract chunk meshing from the chunk and into a separate renderer class
 - remove positionqueries from lightingengine
+- animations: maybe i need framegetter() in addition to weightgetter() for animations, 
+- - so that instead of animations owning an interaction progress, have it the other way around?
 ## item preferences
 - fix commiting only one role from TryGetPotentialNew(); for the item chosen to be picked up in PlannerInventory
 ## encounters

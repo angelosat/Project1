@@ -17,8 +17,7 @@ public static class ConsumableDefOf
     {
         TriggersCooldown = true
     };
-    public static readonly InteractionDef InteractionActivate = new("Activate", typeof(Interaction_ActivateCarried))
-    { BaseIncrement = 1 };
+    public static readonly InteractionDef InteractionActivate = new("Activate", typeof(Interaction_ActivateCarried));
     public static readonly PlanDef PlanActivate = new("Activate", InteractionActivate);
     public static readonly PlannerDef PlannerConsumables = new("Consumable", typeof(Planner_Consumables));
     static ConsumableDefOf()

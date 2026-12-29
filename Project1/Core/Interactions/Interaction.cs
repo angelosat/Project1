@@ -148,35 +148,43 @@ public sealed class Interaction : Inspectable
                 this.State = States.Finished;
             return;
         }
+        //if (this.State == States.Unstarted)
+        //{
+        //    this.Start();
+        //    this.State = States.Running;
+        //    return; // give one tick buffer for insteractions that finish instantly to have a chance to be ticked on clients
+        //}
         if (this.State == States.Unstarted)
         {
             this.Start();
-            this.State = States.Running;
-            return; // give one tick buffer for insteractions that finish instantly to have a chance to be ticked on clients
+
+            if (this.State == States.Unstarted)
+                this.State = States.Running;
+
+            return;
         }
+
         if (this.Actor.Net.IsServer)
         {
-            if (this.Def.Worker.HasSucceeded(this))
-            {
-                this.Def.Worker.OnSuccess(this);
-                this.Finish();
-                return;
-            }
             if (this.Def.Worker.HasFailed(this))
             {
                 this.Def.Worker.OnFailure(this);
                 this.Abort();
                 return;
             }
-        }
-        if (this.Def.Worker.Controller.IsFinished(this)) // TODO: maybe check for failed state too?
-        {
-            if (this.Actor.Net.IsServer)
+            if (this.Def.Worker.HasSucceeded(this) ||
+                this.Def.Worker.Controller.IsFinished(this))
             {
+                this.Def.Worker.OnSuccess(this);
                 this.Finish();
                 InteractionSystem.Finish(this.Actor);
+                return;
             }
-            return;
+        }    
+        else
+        {
+            if(this.Def.Worker.Controller.IsFinished(this))
+                return;
         }
         this.Def.Worker.Controller.Tick(this);
 

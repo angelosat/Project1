@@ -18,7 +18,7 @@ namespace Project1.Framework.UI
             }
         }
 
-        public IProgressBar Object { get; set; }
+        public IProgressReporter Object { get; set; }
         public float Percentage => (Object != null) ? this.Object.Percentage : 0;
         float LastPercentage = 0;
         string LastText = "";
@@ -41,7 +41,7 @@ namespace Project1.Framework.UI
             this.Width = width;// 200;// 100;// 200;
             this.BackgroundColor = Color.Black * 0.5f;
         }
-        public BarSigned(IProgressBar progress)
+        public BarSigned(IProgressReporter progress)
             : this()
         {
             this.Object = progress;

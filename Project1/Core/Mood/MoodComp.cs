@@ -16,7 +16,7 @@ using System.Linq;
 
 namespace Project1.Core.Mood;
 
-public class MoodComp : EntityComp, IProgressBar, IGui
+public class MoodComp : EntityComp, IProgressReporter, IGui
 {
     public override EntityCompDef CompDef => EntityCompDefOf.Mood;
     public new class Spec : Spec<MoodComp> { }

@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Blocks;
 using Project1.Core.Blocks.Construction;
 using Project1.Core.Simulation;
+using Project1.Core.Systems.Construction;
 using System.Linq;
 
 namespace Project1.Core.Interactions;
@@ -37,8 +38,8 @@ sealed class Interaction_Build : InteractionWorker<Interaction_Build.Context>
     static void Complete(BlockConstructionComp comp)
     {
         var map = comp.Map;
-        map.Events.Post(new ConstructionFinishedEvent(comp));
-
+        //map.Events.Post(new ConstructionFinishedEvent(comp));
+        ConstructionSystem.Complete(comp);
         var origin = comp.Parent.OriginGlobal;
         var args = comp.Args;
 

@@ -11,6 +11,7 @@ namespace Project1.Framework.UI.Primitives
         public override Texture2D BackgroundTexture => UIManager.DefaultProgressBar;
         readonly ProgressInt Progress; 
         public bool Invert;
+        public bool DisplayProgressInLabel;
         public BarFinal(ProgressInt progress, Func<string> textGetter = null)
         {
             this.Progress = progress;
@@ -35,6 +36,8 @@ namespace Project1.Framework.UI.Primitives
             var fill = (int)System.Math.Round(this.Width * percentage);
             sb.Draw(this.BackgroundTexture, Vector2.Zero, new Rectangle(0, 0, fill, this.Height), Color);//Color.White);
             var txt = (this.TextFunc != null ? this.TextFunc() : "");
+            if (this.DisplayProgressInLabel)
+                txt += $" {this.Progress}";
             UIManager.DrawStringOutlined(sb, Name + txt, Dimensions * 0.5f, new Vector2(0.5f));
         }
     }

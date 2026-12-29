@@ -6,7 +6,7 @@ using System;
 
 namespace Project1.Core.World.Actions;
 
-internal sealed class WorldActionRuntime : IProgressBar
+internal sealed class WorldActionRuntime : IProgressReporter
 {
 
     internal readonly Actor Actor;

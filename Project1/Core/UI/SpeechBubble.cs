@@ -57,7 +57,7 @@ namespace Project1.Core.UI
  
             this.Timer = this.Duration;
         }
-        public void SetTimer(IProgressBar timer)
+        public void SetTimer(IProgressReporter timer)
         {
             if (timer == null)
                 return;

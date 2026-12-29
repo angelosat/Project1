@@ -425,7 +425,7 @@ public class PhysicsComp : EntityComp
     }
     private void HitCeiling(GameObject parent, Vector3 vector3)
     {
-        throw new NotImplementedException();
+        //throw new NotImplementedException();
         //parent.Map.EventOccured(Message.Types.EntityHitCeiling, parent, vector3);
     }
     /// <summary>

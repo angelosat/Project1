@@ -66,7 +66,7 @@ internal static class PacketsBlocks
     }
     private static void OnBlockEntityCompUpdated(NetEndpoint endpoint, Packet packet)
     {
-        throw new UnreachableException();
+        //throw new UnreachableException();
 
         var client = endpoint as Client;
         var r = packet.PacketReader;
@@ -80,7 +80,7 @@ internal static class PacketsBlocks
 
     private static void SendBlockEntityCompUpdated(BlockEntityCompUpdatedEvent e)
     {
-        throw new UnreachableException();
+        //throw new UnreachableException();
 
         Server.Instance.BeginPacket(_pBlockEntityCompUpdated)
             .Write(e.Comp.Parent.Map.ID)

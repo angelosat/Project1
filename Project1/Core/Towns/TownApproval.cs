@@ -3,7 +3,7 @@ using System;
 
 namespace Project1.Core.Towns
 {
-    public class TownApproval : IProgressBar
+    public class TownApproval : IProgressReporter
     {
         public int ApprovalMin = -100, ApprovalMax = 100;
         public float Value;

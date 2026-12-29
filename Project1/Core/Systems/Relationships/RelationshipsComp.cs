@@ -13,11 +13,11 @@ namespace Project1.Core.Systems.Relationships
 {
     internal class RelationshipsCompGui : SelectionBoundControl
     {
-        readonly Table<(Actor actor, IProgressBar progress)> Table;
+        readonly Table<(Actor actor, IProgressReporter progress)> Table;
         RelationshipsComp Comp;
         public RelationshipsCompGui()
         {
-            this.Table = new Table<(Actor actor, IProgressBar progress)>()
+            this.Table = new Table<(Actor actor, IProgressReporter progress)>()
                 .AddColumn("actor", 128, a => new Label(a.actor))
                 .AddColumn("progress", 200, a => new BarSigned(a.progress) { TextFunc = () => a.progress.ToString() });//, 100, () => a.progress.ToString()));
             var scrollable = ScrollableBoxNewNewNew.FromWidth(this.Table, this.Table.RowWidth, 400).ToPanel();
@@ -40,7 +40,7 @@ namespace Project1.Core.Systems.Relationships
             this.Comp?.EntryAdded -= this.OnEntryAdded;
         }
 
-        private void OnEntryAdded(Actor actor, IProgressBar progress)
+        private void OnEntryAdded(Actor actor, IProgressReporter progress)
         {
             this.Table.AddItem((actor, progress));
         }
@@ -49,7 +49,7 @@ namespace Project1.Core.Systems.Relationships
     {
         static readonly SimulationTick baseInterval = (ulong)Ticks.FromHours(1);
         ProgressIntSigned _progress { get; } = new(100);
-        internal IProgressBar Progress => this._progress;
+        internal IProgressReporter Progress => this._progress;
         internal int Sign => this._progress.Value >= 0 ? 1 : -1;
         internal int Value => this._progress.Value;
         internal SimulationTick NextUpdate { get; private set; }
@@ -66,9 +66,9 @@ namespace Project1.Core.Systems.Relationships
 
         public override string Name => "Relationships";
 
-        internal Action<Actor, IProgressBar> EntryAdded;
+        internal Action<Actor, IProgressReporter> EntryAdded;
         internal IEnumerable<(Actor, RelationshipEntry)> AllEntries => this.Entries.Select(kv => (this.Owner.World.Resolve<Actor>(kv.Key), kv.Value));
-        internal IEnumerable<(Actor, IProgressBar)> AllProgress => this.Entries.Select(kv => (this.Owner.World.Resolve<Actor>(kv.Key), kv.Value.Progress));
+        internal IEnumerable<(Actor, IProgressReporter)> AllProgress => this.Entries.Select(kv => (this.Owner.World.Resolve<Actor>(kv.Key), kv.Value.Progress));
 
         readonly Dictionary<EntityRefId, RelationshipEntry> Entries = [];
         public override void Tick()

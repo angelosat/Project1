@@ -1,15 +1,20 @@
 # todo 2026
 ## urgent
+- constructions
+- - in interaction_build static void Complete(BlockConstructionComp comp) 
+- - map.Events.Post(new ConstructionFinishedEvent(comp)); is posted
+	- constructionmanager handles it first and removes the blockentity resulting to blockentity.map == null
+	- then packetsconstruction handles it and tries to serialize the packet 
+	- and encounters blockentity.map == null and throws
+
 - interations
 - - maybe dont store the target in the interaction but let workcomp pass it?
 - plans
 - -maybe i dont need a taskstack for urgent plans if urgent plans cancel the previous plans
 - -the queue on the other hand would be useful for player-forced enqueued plans
 - optimize save/load
-- create interactionsystem and make all interactions finish through it so it does the client guard there
 - extract drawable cell collections from rooms and zones and make roomrenderer and zonerenderer
 - fix sword origin
-- select zone first / flash selected zone
 - room wall cutouts
 - ensure campfires work
 - fix saplings texture

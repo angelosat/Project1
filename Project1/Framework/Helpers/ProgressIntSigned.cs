@@ -5,7 +5,7 @@ using System;
 
 namespace Project1.Framework.Helpers;
 
-public sealed class ProgressIntSigned : IProgressBar, ISerializableNewNew<ProgressIntSigned>, ISaveableNewNew<ProgressIntSigned>
+public sealed class ProgressIntSigned : IProgressReporter, ISerializableNewNew<ProgressIntSigned>, ISaveableNewNew<ProgressIntSigned>
 {
     public event Action Updated;
     public IDisposable Subscribe(Action handler)

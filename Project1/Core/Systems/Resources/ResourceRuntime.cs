@@ -12,7 +12,7 @@ using System.Linq;
 
 namespace Project1.Core.Systems.Resources;
 
-public sealed class ResourceRuntime : IProgressBar, ISaveableNewNew<ResourceRuntime>, IDefWrapper<ResourceDef>, ISerializableNew<ResourceRuntime>, INamed
+public sealed class ResourceRuntime : IProgressReporter, ISaveableNewNew<ResourceRuntime>, IDefWrapper<ResourceDef>, ISerializableNew<ResourceRuntime>, INamed
 {
     public Entity Owner;
     public ResourceDef ResourceDef;

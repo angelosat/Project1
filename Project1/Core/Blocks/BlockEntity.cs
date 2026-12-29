@@ -84,11 +84,13 @@ public class BlockEntity : Inspectable, ITransformAnchor, IDisposable, ISerializ
     }
     public virtual void OnSpawned(MapBase map)
     {
+        this.Map = map;
         foreach (var comp in this.Comps.Values)
             comp.OnSpawned(this, map);
     }
     public virtual void OnDespawned(MapBase map)
     {
+        this.Map = null;
         foreach (var comp in this.Comps.Values)
             comp.OnDespawned(this, map);
     }

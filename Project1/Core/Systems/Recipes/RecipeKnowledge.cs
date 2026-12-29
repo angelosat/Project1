@@ -5,7 +5,7 @@ using System;
 
 namespace Project1.Core.Systems.Recipes;
 
-sealed class RecipeKnowledge(Def recipe) : IProgressBar
+sealed class RecipeKnowledge(Def recipe) : IProgressReporter
 {
     internal ChangeNotifier Update = new();
     internal Def Recipe { get; init; } = recipe;

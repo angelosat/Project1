@@ -17,7 +17,7 @@ using System.Linq;
 
 namespace Project1.Core.Systems.Needs
 {
-    public sealed class NeedRuntime : MetricWrapper, IProgressBar, IDefWrapper<NeedDef>, INamed, ISerializableNew<NeedRuntime>, ISaveableNewNew<NeedRuntime>
+    public sealed class NeedRuntime : MetricWrapper, IProgressReporter, IDefWrapper<NeedDef>, INamed, ISerializableNew<NeedRuntime>, ISaveableNewNew<NeedRuntime>
     {
         internal void AddMod(EffectDef needLetDef, float ticksUntilChange)
         {

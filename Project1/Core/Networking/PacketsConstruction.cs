@@ -23,7 +23,7 @@ internal class PacketsConstruction
     private static void SendFinished(ConstructionFinishedEvent e)
     {
         Server.Instance.BeginPacket(_pFinished)
-            .Write(e.Source.Parent.Map.ID)
+            .Write(e.Map.ID)
             .Write(e.Source.Parent.OriginGlobal);
     }
 
@@ -33,7 +33,7 @@ internal class PacketsConstruction
         var r = packet.PacketReader;
         var map = client.World.Get((MapId)r.ReadInt32());
         var comp = map.GetBlockComp<BlockConstructionComp>(r.ReadIntVec3());
-        map.Events.Post(new ConstructionFinishedEvent(comp));
+        map.Events.Post(new ConstructionFinishedEvent(map, comp));
     }
     public static void SendReady(ConstructionReadyEvent e)
     {

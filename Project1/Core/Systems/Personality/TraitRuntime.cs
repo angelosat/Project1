@@ -7,7 +7,7 @@ using Project1.Framework.UI;
 
 namespace Project1.Core.Systems.Personality;
 
-public sealed class TraitRuntime : Inspectable, ISaveableNewNew<TraitRuntime>, IDefWrapper<TraitDef>, ISerializableNew<TraitRuntime>, IProgressBar, INamed, IListable
+public sealed class TraitRuntime : Inspectable, ISaveableNewNew<TraitRuntime>, IDefWrapper<TraitDef>, ISerializableNew<TraitRuntime>, IProgressReporter, INamed, IListable
 {
     public const float 
         MaxDefault = 1f,

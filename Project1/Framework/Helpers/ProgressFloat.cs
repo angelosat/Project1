@@ -6,7 +6,7 @@ using System.Globalization;
 
 namespace Project1.Framework.Helpers;
 
-public class ProgressFloat : IProgressBar
+public class ProgressFloat : IProgressReporter
 {
     public virtual float Min { get; set; }
     public virtual float Max { get; set; }

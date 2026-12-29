@@ -1,6 +1,6 @@
 ﻿namespace Project1.Framework.Interfaces
 {
-    public interface IProgressBar
+    public interface IProgressReporter
     {
         float Percentage { get; }
     }

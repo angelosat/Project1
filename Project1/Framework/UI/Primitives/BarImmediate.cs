@@ -16,7 +16,7 @@ public class BarImmediate : ButtonBase
         set { }
     }
 
-    public IProgressBar Object { get; set; }
+    public IProgressReporter Object { get; set; }
 
     public float Percentage => (Object != null) ? this.Object.Percentage : 0;
     
@@ -39,12 +39,12 @@ public class BarImmediate : ButtonBase
         this.Width = 100;
         this.BackgroundColor = Color.Black * 0.5f;
     }
-    public BarImmediate(IProgressBar progress)
+    public BarImmediate(IProgressReporter progress)
         : this()
     {
         this.Object = progress;
     }
-    public BarImmediate(IProgressBar progress, int width, Func<string> textFunc)
+    public BarImmediate(IProgressReporter progress, int width, Func<string> textFunc)
         : this(progress)
     {
         this.Width = width;

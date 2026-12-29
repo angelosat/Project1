@@ -20,7 +20,7 @@ namespace Project1.Framework.UI
             }
         }
 
-        public IProgressBar Object { get; set; }
+        public IProgressReporter Object { get; set; }
 
         public float Percentage => (Object != null) ? this.Object.Percentage : 0;
         float SmoothPercentage;
@@ -31,7 +31,7 @@ namespace Project1.Framework.UI
             this.Width = 100;
             this.BackgroundColor = Color.Black * 0.5f;
         }
-        public BarSmooth(IProgressBar progress)
+        public BarSmooth(IProgressReporter progress)
             : this()
         {
             this.Object = progress;

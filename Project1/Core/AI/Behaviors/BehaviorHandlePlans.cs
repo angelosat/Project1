@@ -2,6 +2,7 @@
 using Project1.Core.AI.Planners;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Interactions;
+using Project1.Core.Systems.Interactions;
 using Project1.Core.Systems.Needs;
 using Project1.Core.Systems.Reservations;
 using Project1.Core.Systems.Resources;
@@ -179,7 +180,8 @@ sealed class BehaviorHandlePlans : Behavior
                         var sourcePlanner = failedPlan.Source;
 
                         parent.MoveToggle(false);
-                        parent.Work.Interaction?.Finish(false);
+                        //parent.Work.Interaction?.Finish(false);
+                        InteractionSystem.Cancel(parent);
                         //parent.Unreserve();
                         ReservationSystem.Unreserve(parent, failedPlan);
                         state.NextTask();

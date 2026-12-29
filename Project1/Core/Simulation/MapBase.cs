@@ -112,7 +112,7 @@ public abstract class MapBase : Inspectable
     //public ConversationSystem Conversations;
     internal DoorManager Doors;
     protected EntityTrackerPerCell EntityTracker;
-    public readonly EventBus Events = new();
+    public EventBus Events { get; } = new();
     //public StockpileManager Stockpiles;
     public HaulingManager Hauling;
     public MapId ID;

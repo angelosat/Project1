@@ -15,7 +15,7 @@ public sealed class Registry
     public static readonly EventHooks MapEventHooksClient = new();
     public static readonly EventHooks WorldEventHooksServer = new();
     public static readonly EventHooks WorldEventHooksClient = new();
-    public static readonly EventHooks EndpointHooks = new();
+    //public static readonly EventHooks EndpointHooks = new();
     public static readonly EventHooks PlayerInputEventHooks = new();
 
     static readonly List<(string label, Type type)> _ActorTabs = new();

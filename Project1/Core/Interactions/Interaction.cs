@@ -74,15 +74,24 @@ public sealed class Interaction : Inspectable
             this.Def.ProgressBarColor
             );
     }
-    public void Finish(bool success)
+    public void Finish(bool? success)
     {
         this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
-        if (success)
+        this.StopAnimation();
+        if (!success.HasValue)
+            return;
+        if (success.Value)
             this.Def.Worker.OnSuccess(this);
         else
             this.Def.Worker.OnFailure(this);
+    }
+
+    internal void Stop()
+    {
+        this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
         this.StopAnimation();
     }
+
     public string GetCompletedText(Actor actor, InteractionTarget target)
     {
         return this.Name + ": " + target.ToString();
@@ -166,13 +175,14 @@ public sealed class Interaction : Inspectable
         {
             if (this.Def.Worker.HasFailed(this))
             {
-                InteractionSystem.Finish(this.Actor, false);
+                //InteractionSystem.Finish(this.Actor, false);
+                InteractionSystem.Fail(this.Actor);
                 return;
             }
             if (this.Def.Worker.HasSucceeded(this) ||
                 this.Def.Worker.Controller.IsFinished(this))
             {
-                InteractionSystem.Finish(this.Actor, true);
+                InteractionSystem.Succeed(this.Actor);
                 return;
             }
         }

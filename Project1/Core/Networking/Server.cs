@@ -73,7 +73,7 @@ public class Server : NetEndpoint
     public Server()
     {
         this.Players = new PlayerList(this);
-        Registry.EndpointHooks.HookTo(this.Events);
+        //Registry.EndpointHooks.HookTo(this.Events);
         this.ChatService = new(this);
     }
 
@@ -714,6 +714,7 @@ public class Server : NetEndpoint
     {
         this.World = world;
         this.World.Net = this;
+        this.World.Events.IsAuthoritative = true;
         Registry.WorldEventHooksServer.HookTo(world.Events);
         world.Events.Post(new WorldInitializingEvent((StaticWorld)world));
     }

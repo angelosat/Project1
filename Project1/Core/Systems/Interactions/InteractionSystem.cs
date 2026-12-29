@@ -14,6 +14,14 @@ internal static class InteractionSystem
     {
         Registry.Register<InteractionStartingEvent>(OnInteractionStarting);
         Registry.Register<InteractionFinishingEvent>(OnInteractionFinishing);
+        Registry.Register<InteractionResultEvent>(OnInteractionResult);
+    }
+
+    private static void OnInteractionResult(InteractionResultEvent e)
+    {
+        var interaction = e.Actor.Work.Interaction;
+        ArgumentNullException.ThrowIfNull(interaction);
+        interaction.Finish(e.Success);
     }
 
     private static void OnInteractionFinishing(InteractionFinishingEvent e)
@@ -21,7 +29,7 @@ internal static class InteractionSystem
         var actor = e.World.Resolve<Actor>(e.ActorId);
         var interaction = actor.Work.Interaction;
         ArgumentNullException.ThrowIfNull(interaction);
-        interaction.Finish(e.Success);
+        interaction.Stop();
     }
 
     private static void OnInteractionStarting(InteractionStartingEvent e)
@@ -39,10 +47,18 @@ internal static class InteractionSystem
         actor.World.Events.Post(new InteractionStartingEvent((StaticWorld)actor.World, actor.RefId, interaction, target, count));
     }
 
-    internal static void Finish(Actor actor, bool success)
+    internal static void Succeed(Actor actor)
+        => Finish(actor, true);
+
+    internal static void Fail(Actor actor)
+        => Finish(actor, false);
+
+    internal static void Cancel(Actor actor)
+        => Finish(actor, null);
+
+    static void Finish(Actor actor, bool? result)
     {
-        if (actor.Net.IsClient)
-            throw new Exception();
-        actor.World.Events.Post(new InteractionFinishingEvent((StaticWorld)actor.World, actor.RefId, success));
+        actor.World.Events.Post(new InteractionResultEvent(actor, result));
+        actor.World.Events.Post(new InteractionFinishingEvent((StaticWorld)actor.World, actor.RefId));
     }
 }

@@ -63,7 +63,7 @@ public sealed class Client : NetEndpoint
     private readonly Queue<Packet> OrderedReliablePacketsHistory = new(OrderedReliablePacketsHistoryCapacity);
     private Client()
     {
-        Registry.EndpointHooks.HookTo(this.Events);
+        //Registry.EndpointHooks.HookTo(this.Events);
         this.ChatService = new(this);
 
     }

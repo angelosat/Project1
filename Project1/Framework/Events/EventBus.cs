@@ -1,32 +1,14 @@
 ﻿using Project1.Core;
-using Project1.Core.Simulation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Project1.Framework.Events;
 
-public sealed class EventBus
+public sealed class EventBus(/*bool isAuthoritative*/)
 {
-
     readonly Dictionary<int, List<Subscription>> _eventBus = [];
-
-    void _unsubscribe<TPayload>(Action<TPayload> handler) where TPayload : IEventPayload
-    {
-        var id = Registry.GameEvents.Register<TPayload>();
-        if (_eventBus.TryGetValue(id, out var list))
-        {
-            var sub = list.FirstOrDefault(s => s.OriginalHandler == (Delegate)handler);
-            if (sub != null) list.Remove(sub);
-        }
-    }
-    void Post(GameEvent a)
-    {
-        var id = a.Type;
-        if (_eventBus.TryGetValue(id, out var list))
-            foreach (var i in list.ToList())
-                i.WrappedHandler(a);
-    }
+    internal bool IsAuthoritative;// = isAuthoritative;
 
     /// <summary>
     /// 
@@ -51,7 +33,6 @@ public sealed class EventBus
 
         return () => _unsubscribe(handler);
     }
-
     public Action ListenTo(Type payloadType, Action<IEventPayload> handler)
     {
         var id = Registry.GameEvents.Register(payloadType);
@@ -64,17 +45,37 @@ public sealed class EventBus
     }
     public void Post<T>(T args) where T : IEventPayload
     {
+        if (!this.IsAuthoritative && args is IAuthoritativeEvent)
+        {
+            throw new InvalidOperationException($"{args} is not {nameof(IAuthoritativeEvent)}");
+        }
         if (Registry.GameEvents.TryGet<T>(out var id))
         {
             var e = new GameEvent(id, args);
             this.Post(e);
         }
     }
-
     public void Unsubscribe(object owner)
     {
         foreach (var list in _eventBus.Values)
             list.RemoveAll(s => s.Owner == owner);
+    }
+
+    void _unsubscribe<TPayload>(Action<TPayload> handler) where TPayload : IEventPayload
+    {
+        var id = Registry.GameEvents.Register<TPayload>();
+        if (_eventBus.TryGetValue(id, out var list))
+        {
+            var sub = list.FirstOrDefault(s => s.OriginalHandler == (Delegate)handler);
+            if (sub != null) list.Remove(sub);
+        }
+    }
+    void Post(GameEvent a)
+    {
+        var id = a.Type;
+        if (_eventBus.TryGetValue(id, out var list))
+            foreach (var i in list.ToList())
+                i.WrappedHandler(a);
     }
 
     private sealed class Subscription

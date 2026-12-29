@@ -98,13 +98,9 @@ public sealed class Interaction : Inspectable
         tag.TryGetTagValueOrDefault("Progress", out inter.CurrentTick);
         return inter;
     }
-    public void OnResult(bool? success)
+    public void OnResult(bool success)
     {
-        //this.State = this.AnimationDef is not null ? States.Finishing : States.Finished;
-        //this.StopAnimation();
-        if (!success.HasValue)
-            return;
-        if (success.Value)
+        if (success)
             this.Def.Worker.OnSuccess(this);
         else
             this.Def.Worker.OnFailure(this);
@@ -164,19 +160,6 @@ public sealed class Interaction : Inspectable
         TickInt(this);
         this.Def.Worker.Controller.Tick(this);
     }
-
-    static void TickInt(Interaction i)
-    {
-        if (i.Def.Worker.HasFailed(i))
-        {
-            InteractionSystem.Fail(i.Actor);
-            return;
-        }
-        if (i.Def.Worker.HasSucceeded(i) ||
-            i.Def.Worker.Controller.IsFinished(i))
-            InteractionSystem.Succeed(i.Actor);
-    }
-
     public override string ToString()
     => $"{this.Def.LabelReadable}";
     public void Write(IDataWriter w)
@@ -337,6 +320,17 @@ public sealed class Interaction : Inspectable
         var fromToolWeight = //10 * 
             toolWeight / (toolWeight + strength);
         return fromToolWeight;
+    }
+    static void TickInt(Interaction i)
+    {
+        if (i.Def.Worker.HasFailed(i))
+        {
+            InteractionSystem.Fail(i.Actor);
+            return;
+        }
+        if (i.Def.Worker.HasSucceeded(i) ||
+            i.Def.Worker.Controller.IsFinished(i))
+            InteractionSystem.Succeed(i.Actor);
     }
     bool WillFinish(int amount) => this.Def.Worker.WillFinish(this.Context, amount);
 

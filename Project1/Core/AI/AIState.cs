@@ -36,7 +36,7 @@ public sealed class AIState : EventOwner// Inspectable
     public AILog Log;
     public Queue<InteractionTarget> MoveOrders = new();
     public Actor Owner;
-    public Path Path;
+    public Path? Path;
     public PathingSync PathFinder = new();
     public Dictionary<string, object> Properties = [];
     public GameObject Talker;

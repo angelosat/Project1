@@ -181,7 +181,8 @@ sealed class BehaviorHandlePlans : Behavior
 
                         parent.MoveToggle(false);
                         //parent.Work.Interaction?.Finish(false);
-                        InteractionSystem.Cancel(parent);
+                        //if (parent.Work.Interaction is not null)
+                            InteractionSystem.Cancel(parent);
                         //parent.Unreserve();
                         ReservationSystem.Unreserve(parent, failedPlan);
                         state.NextTask();

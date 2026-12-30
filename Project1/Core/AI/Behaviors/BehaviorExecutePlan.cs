@@ -68,6 +68,7 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     protected override IEnumerable<string> Errors()
     {
         foreach (var error in base.Errors())
+            //yield return $"[{this.GetType().Name}]: {error}";
             yield return error;
 
         var plan = this.Plan;

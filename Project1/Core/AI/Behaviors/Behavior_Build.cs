@@ -3,7 +3,6 @@ using Project1.Core.AI.Behaviors.Pathing;
 using System.Collections.Generic;
 
 namespace Project1.Core.AI.Behaviors;
-
 sealed class Behavior_Build : BehaviorExecutePlan
 {
     public override string Name { get; } = "Finishing Construction";
@@ -17,14 +16,14 @@ sealed class Behavior_Build : BehaviorExecutePlan
         //    .FailOnInvalidInteraction(this.Actor, this.Plan);
         //yield return new BehaviorResolveInteraction();
     }
-    //protected override IEnumerable<string> Errors()
-    //{
-    //    foreach(var error in base.Errors())
-    //        yield return error;
+    protected override IEnumerable<string> Errors()
+    {
+        foreach(var error in base.Errors())
+            yield return error;
 
-    //    if (!this.Actor.Map.Town.ConstructionsManager.IsDesignatedConstruction(this.Plan.TargetA.Global))
-    //        yield return $"{this.Plan.TargetA} is not a construction (BEHAVIOR)";
-    //}
+        if (!this.Actor.Map.Town.ConstructionsManager.IsDesignatedConstruction(this.Plan.TargetA.Global))
+            yield return $"{this.Plan.TargetA} is not a construction (BEHAVIOR)";
+    }
     protected override bool ReserveExtra()
     {
         return this.ReserveAll();

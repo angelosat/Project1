@@ -191,14 +191,14 @@ public sealed class AIComp : EntityComp<AIComp.Spec>
         {
             renderer.DrawBlockMouseover(sb, path.Current, Color.Lime);
 
-            if (path.Stack != null)
-            {
-                foreach (var global in path.Stack)
-                {
-                    renderer.DrawBlockMouseover(sb, global, first ? Color.Red : Color.Blue);
-                    first = false;
-                }
-            }
+            //if (path.Stack != null)
+            //{
+            //    foreach (var global in path.Stack)
+            //    {
+            //        renderer.DrawBlockMouseover(sb, global, first ? Color.Red : Color.Blue);
+            //        first = false;
+            //    }
+            //}
         }
         foreach (var target in state.MoveOrders)
         {

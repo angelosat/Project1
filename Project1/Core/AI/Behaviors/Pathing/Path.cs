@@ -12,7 +12,7 @@ public sealed class Path : IEnumerator<IntVec3>
 {
     readonly HashSet<IntVec3> CellsToTraverse = [];
     int CurrentStepIndex;
-    public Stack<IntVec3> Stack;
+    //public Stack<IntVec3> Stack;
     IntVec3[] Steps;
 
     public IntVec3 Current => this.Steps[this.CurrentStepIndex];
@@ -31,7 +31,7 @@ public sealed class Path : IEnumerator<IntVec3>
     }
     public void Dispose()
     {
-        throw new NotImplementedException();
+        //throw new NotImplementedException();
     }
     internal bool Contains(IntVec3 cell)
         => this.CellsToTraverse.Contains(cell);
@@ -59,13 +59,13 @@ public sealed class Path : IEnumerator<IntVec3>
     //{
     //    this.Stack = new Stack<IntVec3>(steps);
     //}
-    public override string ToString()
-    {
-        var text = "";
-        foreach (var item in this.Stack)
-            text += item.ToString() + "\n";
-        return text.TrimEnd('\n');
-    }
+    //public override string ToString()
+    //{
+    //    var text = "";
+    //    foreach (var item in this.Stack)
+    //        text += item.ToString() + "\n";
+    //    return text.TrimEnd('\n');
+    //}
 
     internal void Build(PathNodeBase node, IntVec3 start)
     {

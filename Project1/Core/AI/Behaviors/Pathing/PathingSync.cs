@@ -15,7 +15,6 @@ public sealed class PathingSync
     public States State;
 
     const float CostStraight = 10, CostDiag = 14;
-    public int Ticks = 0;
 
     readonly MyPriorityQueue<float, PathNode> Open = new();
     readonly List<PathNode> Closed = new();
@@ -57,7 +56,6 @@ public sealed class PathingSync
         var map = actor.Map;
         if (!map.Contains(start) || !map.Contains(finish))
             throw new Exception();
-        this.Ticks = 0;
         this.Range = range;
         this.Start = start;//.ToRounded();
         this.Actor = actor;
@@ -89,15 +87,15 @@ public sealed class PathingSync
     }
     public void WorkMode(PathEndMode mode)
     {
-        do { } while (this.WorkModeStepFaster(mode) && this.Ticks < 100);
-        this.Ticks = 0;
+        for (int i = 0; i < 100 && this.WorkModeStepFaster(mode); i++)
+        {
+        }
     }
-    
+
     public bool WorkModeStepFaster(PathEndMode mode)
     {
         if (this.State != Pathing.PathingSync.States.Working)
             throw new Exception(); //why is pathfinder called if it's not working?
-        this.Ticks++;
         if (this.Open.Count > 0)
         {
             var current = this.Open.Dequeue();

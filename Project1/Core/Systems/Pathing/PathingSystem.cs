@@ -2,7 +2,6 @@
 using Project1.Core.Entities.Actors;
 using Project1.Core.Simulation;
 using Project1.Framework;
-using System;
 using System.Linq;
 
 namespace Project1.Core.Systems.Pathing;
@@ -21,7 +20,6 @@ internal static class PathingSystem
         if (e.Entity is not Actor actor)
             return;
 
-
         if (actor.Path is not Path path)
             return;
 
@@ -36,9 +34,8 @@ internal static class PathingSystem
 
     private static void OnCellsInvalidated(CellsInvalidatedWorldEvent e)
     {
-        var map = e.Map;
-        var world = map.World;
-        var actors = world.GetEntities<Actor>();
+        var map = (StaticMap)e.Map;
+        var actors = map.Entities.OfType<Actor>();
         var cells = e.Cells;
         foreach(var actor in actors)
         {

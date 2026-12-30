@@ -66,7 +66,7 @@ sealed class BehaviorFindPath : Behavior
                 }
                 else
                 {
-                    (parent.Net as Server)?.SyncReport($"{parent.Name} failed to find path from {parent.GetCellStandingOn().Above()} to {this.Target.Global}! {state.PathFinder.Ticks}");
+                    //(parent.Net as Server)?.SyncReport($"{parent.Name} failed to find path from {parent.GetCellStandingOn().Above()} to {this.Target.Global}! {state.PathFinder.Ticks}");
                     return BehaviorState.Fail;
                 }
 

@@ -40,13 +40,12 @@ public class BehaviorExecutePlanNew : BehaviorExecutePlan
                     return BehaviorState.Running;
 
                 case BehaviorState.Success:
-                    this.NextBehavior();
+                    this.IncrementStep();
                     var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
 
                     if (!hasNext)
                         return BehaviorState.Success;
 
-                    this.CachedBehaviors[this.CurrentStepIndex].PreInitAction();
                     return BehaviorState.Running;
 
                 case BehaviorState.Fail:

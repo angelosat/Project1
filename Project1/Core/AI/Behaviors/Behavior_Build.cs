@@ -10,10 +10,20 @@ sealed class Behavior_Build : BehaviorExecutePlan
 
     protected override IEnumerable<Behavior> GetSteps()
     {
-        this.FailOnNoConstructionDesignation();
-        yield return new BehaviorResolvePath(PathEndMode.Touching)
-            .FailOnInvalidInteraction(this.Actor, this.Plan);
+        yield return new BehaviorResolvePath(this.Actor.CurrentPlan.Def.Interaction.Range);
         yield return new BehaviorResolveInteraction();
+        //this.FailOnNoConstructionDesignation();
+        //yield return new BehaviorResolvePath(PathEndMode.Touching)
+        //    .FailOnInvalidInteraction(this.Actor, this.Plan);
+        //yield return new BehaviorResolveInteraction();
+    }
+    protected override IEnumerable<string> Errors()
+    {
+        foreach(var error in base.Errors())
+            yield return error;
+
+        if (!this.Actor.Map.Town.ConstructionsManager.IsDesignatedConstruction(this.Plan.TargetA.Global))
+            yield return $"{this.Plan.TargetA} is not a construction";
     }
     protected override bool ReserveExtra()
     {

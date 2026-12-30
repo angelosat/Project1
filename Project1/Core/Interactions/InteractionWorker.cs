@@ -1,4 +1,7 @@
 ﻿using Project1.Core.Entities.Actors;
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Project1.Core.Interactions;
 
@@ -30,6 +33,8 @@ public abstract class InteractionWorker
     internal virtual void OnTick(Interaction i) { }
     internal virtual void OnWorkAdded(Interaction i, int delta) { }
     internal virtual bool WillFinish(InteractionContext ctx, int workAmount) { return true; }
+
+    internal virtual IEnumerable<string> Errors(InteractionContext context) { yield break; }
 }
 internal abstract class InteractionWorker<T> : InteractionWorker where T : InteractionContext, new()
 {
@@ -41,7 +46,7 @@ internal abstract class InteractionWorker<T> : InteractionWorker where T : Inter
     protected virtual bool CanPerform(T ctx) => true;
     protected sealed override InteractionContext CreateContext() => new T();
     protected virtual bool WillFinish(T ctx, int workAmount) => true;
-
+    protected virtual IEnumerable<string> Errors(T ctx) { yield break; }
     internal override void ApplyWork(InteractionContext ctx, int workAmount)
         => this.ApplyWork((T)ctx, workAmount);
     internal override int CalculateMax(InteractionContext ctx)
@@ -52,6 +57,8 @@ internal abstract class InteractionWorker<T> : InteractionWorker where T : Inter
         => this.CanPerform((T)ctx);
     internal override bool WillFinish(InteractionContext ctx, int workAmount)
         => this.WillFinish((T)ctx, workAmount);
+    internal override IEnumerable<string> Errors(InteractionContext context)
+        => this.Errors((T)context);
     //internal override void OnToolContact(InteractionContext ctx, int workAmount)
     //    => this.OnToolContact((T)ctx, workAmount);
 }

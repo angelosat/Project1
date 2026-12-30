@@ -7,6 +7,8 @@ using Project1.Framework;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
 
 namespace Project1.Core.AI.Behaviors;
 
@@ -22,7 +24,22 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     {
 
     }
+    protected override IEnumerable<string> Errors()
+    {
+        foreach (var error in base.Errors())
+            yield return error;
 
+        var plan = this.Actor.CurrentPlan;
+        if (plan.DesignationRequired && !this.Actor.Map.Town.DesignationManager.IsDesignation(plan.TargetA, plan.Designation))
+            yield return $"{plan.TargetA} is not a {plan.Designation} designation";
+
+        var interaction = this.Actor.CurrentInteraction;
+        if(interaction is not null)
+        {
+            foreach (var error in interaction.Errors())
+                yield return error;
+        }
+    }
     protected List<Behavior> CachedBehaviors
     {
         get
@@ -59,59 +76,138 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         FromJump = true;
         this.CurrentStepIndex = this.CachedBehaviors.IndexOf(bhav); //because it's increased by one 
     }
-    public override BehaviorState Tick(Actor parent, AIState state)
+    
+    internal BehaviorTickResult TickNewNewInt(Actor parent, AIState state)
     {
-        if (this.Plan.IsCancelled)
-            return BehaviorState.Fail;
-        if (this.HasFailedOrEnded())
-            return BehaviorState.Fail;
+        //if (this.Plan.IsCancelled)
+        //    return BehaviorState.Fail;
+        //if (this.HasFailedOrEnded())
+        //    return BehaviorState.Fail;
+
+        var errors = this.Errors().ToList();
+        if (errors.Count > 0)
+            return new BehaviorTickResult(BehaviorState.Fail, errors, this);
+
         var current = this.CachedBehaviors[this.CurrentStepIndex];
         if (current is not null)
         {
-            current.PreTick();
-            if (current != this.CachedBehaviors[this.CurrentStepIndex]) // if the pretick action caused a jump, return
-                return BehaviorState.Running;
-            this.FromJump = false;
-
-            var result = current.Tick(parent, state);
+            var tickResult = current.TickNewNew(parent, state);
+            if (tickResult.State != BehaviorState.Fail && tickResult.Errors.Count > 0)
+                throw new Exception();
             this.Plan.TicksCounter++;
-
-            switch (result)
+            switch (tickResult.State)
             {
                 case BehaviorState.Running:
-                    FromJump = false;
-                    if (current.HasFailedOrEnded())   // have this here or before the switch block?
-                        return BehaviorState.Fail;
-                    return BehaviorState.Running;
+                    return tickResult;
 
                 case BehaviorState.Success:
-                    if (!FromJump) // workaround
-                    {
-                        NextBehavior();
-                        var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
-
-                        if (!hasNext)
-                            return BehaviorState.Success;
-                    }
-
-                    this.CachedBehaviors[this.CurrentStepIndex].PreInitAction();
-                    this.FromJump = false;
-                    return BehaviorState.Running;
+                    this.IncrementStep();
+                    var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
+                    //if (hasNext) break;
+                    //return new(hasNext ? BehaviorState.Running : BehaviorState.Success, [], this);
+                    if (hasNext)
+                        return new(BehaviorState.Running, [], this);
+                    this.Plan.MarkFinished();
+                    break;
 
                 case BehaviorState.Fail:
-                    FromJump = false;
-                    return BehaviorState.Fail;
+                    return tickResult;
             }
         }
-        FromJump = false;
+        return new(BehaviorState.Success, [], this);
+    }
+    public override BehaviorState Tick(Actor parent, AIState state)
+    {
+        var current = this.CachedBehaviors[this.CurrentStepIndex];
+        if (current is not null)
+        {
+            var tickResult = current.TickNewNew(parent, state);
+            if (tickResult.State != BehaviorState.Fail && tickResult.Errors.Count > 0)
+                throw new Exception();
+            this.Plan.TicksCounter++;
+            if(tickResult.State == BehaviorState.Success)
+            {
+                this.IncrementStep();
+                var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
+                //if (hasNext) break;
+                //return new(hasNext ? BehaviorState.Running : BehaviorState.Success, [], this);
+                if (hasNext)
+                    return BehaviorState.Running;
+                this.Plan.MarkFinished();
+            }
+            return tickResult.State;
+        }
+        throw new UnreachableException();
         return BehaviorState.Success;
     }
+    //public override BehaviorState Tick(Actor parent, AIState state)
+    //{
+    //    if (this.Plan.IsCancelled)
+    //        return BehaviorState.Fail;
+    //    if (this.HasFailedOrEnded())
+    //        return BehaviorState.Fail;
+    //    var current = this.CachedBehaviors[this.CurrentStepIndex];
+    //    if (current is not null)
+    //    {
+    //        if (current != this.CachedBehaviors[this.CurrentStepIndex]) // if the pretick action caused a jump, return
+    //            return BehaviorState.Running;
+    //        this.FromJump = false;
+
+    //        var result = current.Tick(parent, state);
+    //        this.Plan.TicksCounter++;
+
+    //        switch (result)
+    //        {
+    //            case BehaviorState.Running:
+    //                FromJump = false;
+    //                if (current.HasFailedOrEnded())   // have this here or before the switch block?
+    //                    return BehaviorState.Fail;
+    //                return BehaviorState.Running;
+
+    //            case BehaviorState.Success:
+    //                if (!FromJump) // workaround
+    //                {
+    //                    IncrementStep();
+    //                    var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
+
+    //                    if (!hasNext)
+    //                    {
+    //                        this.Plan.MarkFinished();
+    //                        return BehaviorState.Success;
+    //                    }
+    //                }
+
+    //                this.FromJump = false;
+    //                return BehaviorState.Running;
+
+    //            case BehaviorState.Fail:
+    //                FromJump = false;
+    //                return BehaviorState.Fail;
+    //        }
+    //    }
+    //    FromJump = false;
+    //    return BehaviorState.Success;
+    //}
     public override (BehaviorState result, Behavior source) TickNew(Actor parent, AIState state)
     {
         var current = this.CachedBehaviors[this.CurrentStepIndex];
         var result = this.Tick(parent, state);
         return (result, current);
     }
+    //internal override BehaviorTickResult TickNewNew(Actor parent, AIState state)
+    //{
+    //    var current = this.CachedBehaviors[this.CurrentStepIndex];
+    //    var result = this.Tick(parent, state);
+    //    var errors = this.Errors().ToList();
+    //    if (errors.Count > 0)
+    //        "asedasd".ToConsole();
+    //    //result = errors.Count == 0 ? result : BehaviorState.Fail;
+    //    if (result == BehaviorState.Fail && (parent.CurrentInteraction?.IsFinishing ?? false))
+    //        result = BehaviorState.Running;
+    //    else
+    //        result = errors.Count == 0 ? result : BehaviorState.Fail;
+    //    return new(result, errors, current);
+    //}
 
     protected void AddFinishAction(Action a)
     {
@@ -221,7 +317,7 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         return true;
     }
 
-    protected void NextBehavior()
+    protected void IncrementStep()
     {
         this.CurrentStepIndex++;
     }

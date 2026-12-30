@@ -1,5 +1,8 @@
 ﻿using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Interactions;
+using SharpDX.Direct2D1;
+using System;
 using System.Collections.Generic;
 
 namespace Project1.Core.AI.Behaviors.Pathing;
@@ -52,8 +55,20 @@ class BehaviorResolvePath : BehaviorQueue
                     new BehaviorFollowPathNewNew())
         };
     }
-   
-    
+
+    public BehaviorResolvePath(InteractionRange range)
+        : this(range switch
+        {
+            InteractionRange.Touching => PathEndMode.Touching,
+            InteractionRange.Exact => PathEndMode.Exact,
+            InteractionRange.Any => PathEndMode.Any,
+            InteractionRange.InteractionSpot => PathEndMode.InteractionSpot,
+            InteractionRange.None => null,
+            _ => throw new NotImplementedException(),
+        })
+    {
+    }
+
     public override BehaviorState Tick(Actor parent, AIState state)
     {
         return base.Tick(parent, state);

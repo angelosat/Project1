@@ -39,7 +39,17 @@ sealed class Planner_Build : Planner
                         return new Plan(PlanDefOf.GoHaul, new InteractionTarget(item)) { AmountA = amount };
                 }
                 var amountToDeposit = target.Missing;
-                return new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, cell)) { /*Designation = DesignationDefOf.Construct, */AmountA = amountToDeposit, TargetB = new InteractionTarget(target.Parent) };
+                return new Plan(PlanDefOf.DepositConstructionMaterial, new InteractionTarget(actor.Map, cell))
+                {
+                    AmountA = amountToDeposit,
+                    TargetB = new InteractionTarget(target.Parent)
+                };
+                //return new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, cell))
+                //{
+                //    Designation = DesignationDefOf.Construct,
+                //    AmountA = amountToDeposit,
+                //    TargetB = new InteractionTarget(target.Parent)
+                //};
             }
             return null;
         }
@@ -48,7 +58,7 @@ sealed class Planner_Build : Planner
         foreach (var comp in buildablesReady)
             foreach (var c in comp.Parent.CellsOccupied)
                 if (actor.CanReach(c))
-                    return new Plan(PlanDefOf.Construct, new InteractionTarget(actor.Map, c)) { /*Designation = DesignationDefOf.Construct, */TargetB = new InteractionTarget(comp.Parent) };
+                    return new Plan(PlanDefOf.Construct, new InteractionTarget(actor.Map, c)) { /*Designation = DesignationDefOf.Construct,*/ TargetB = new InteractionTarget(comp.Parent) };
 
         var byRefinementAndMaterial = new Dictionary<MaterialRefinementDef, Dictionary<MaterialDef, List<BlockConstructionComp>>>();
         foreach (var b in buildablesUnready)

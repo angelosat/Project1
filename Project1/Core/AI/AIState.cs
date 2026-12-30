@@ -213,7 +213,7 @@ public sealed class AIState : EventOwner// Inspectable
         this.CurrentPlan?.MapLoaded(parent);
         this.Behavior?.Actor = parent;
     }
-    internal bool NextTask()
+    internal bool NextPlan()
     {
         this.Behavior?.CleanUp();
         if (this.TaskStack.Count > 0)

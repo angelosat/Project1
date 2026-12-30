@@ -115,22 +115,22 @@ sealed class BehaviorHandlePlans : Behavior
     private Behavior previousBehavior;
     public override BehaviorState Tick(Actor parent, AIState state)
     {
-       
+
         if (parent.Velocity.Z != 0)
             return BehaviorState.Running;
 
         //if (parent.CurrentInteraction is not null) 
-            /// added this here because plans returned fromurgent plannets (smart equip in particular)
-            /// didn't correctly abort/remove any current interaction, which caused
-            /// workcomponent to have a null interaction but behaviorresolveinteraction to store a stale reference of an interaction
-            /// specifically, the interaction stayed in a finishing state and was never ticked by the workcomponent in order to switch
-            /// from finishing to finished, so behaviorresolveinteraction was stuck looking that the interaction never finished
-            /// but urgent planners should be able to interrupt/abort running interactions
-            /// maybe only tick urgent planners if current interaction is null or current interaction state is running
-            /// maybe dont tick urgent planners if current interaction is not null and its state is finishing, so that it can finish gracefully
-            /// maybe when an urrgent plan is returned, dont assign it immediately, but store it as pending (or enqueue it)
-            /// and first make the current interaction/bhav abort gracefully before assinging it
-            //return BehaviorState.Running;
+        /// added this here because plans returned fromurgent plannets (smart equip in particular)
+        /// didn't correctly abort/remove any current interaction, which caused
+        /// workcomponent to have a null interaction but behaviorresolveinteraction to store a stale reference of an interaction
+        /// specifically, the interaction stayed in a finishing state and was never ticked by the workcomponent in order to switch
+        /// from finishing to finished, so behaviorresolveinteraction was stuck looking that the interaction never finished
+        /// but urgent planners should be able to interrupt/abort running interactions
+        /// maybe only tick urgent planners if current interaction is null or current interaction state is running
+        /// maybe dont tick urgent planners if current interaction is not null and its state is finishing, so that it can finish gracefully
+        /// maybe when an urrgent plan is returned, dont assign it immediately, but store it as pending (or enqueue it)
+        /// and first make the current interaction/bhav abort gracefully before assinging it
+        //return BehaviorState.Running;
 
         if (state.ForcedTask != null)
         {
@@ -153,7 +153,7 @@ sealed class BehaviorHandlePlans : Behavior
         //            break;
         //        }
         //}
-     
+
         if (state.Behavior is not null)
         {
             var currentBhav = state.Behavior;
@@ -162,8 +162,19 @@ sealed class BehaviorHandlePlans : Behavior
                 state.Path = null;
                 previousBehavior = currentBhav;
             }
-            var (result, source) = currentBhav.TickNew(parent, state);
+            //var (result, source) = currentBhav.TickNew(parent, state);
+            //var tickResult = (currentBhav as BehaviorExecutePlan).TickNewNewInt(parent, state);
 
+            if (currentBhav.Plan.IsCancelled || currentBhav.Plan.IsFinished)
+            {
+                if (parent.CurrentInteraction?.IsFinishing ?? false)
+                    return BehaviorState.Running; // maybe retry planner within this condition
+                return this.CleanUp(parent, state, currentBhav.Plan) ? BehaviorState.Running : BehaviorState.Fail;
+            }
+
+            var tickResult = currentBhav.TickNewNew(parent, state);
+
+            var result = tickResult.State;
             if (parent.Resources.View(ResourceDefOf.Stamina).Value == 0)
                 result = BehaviorState.Fail;
 
@@ -174,41 +185,46 @@ sealed class BehaviorHandlePlans : Behavior
                     return BehaviorState.Success;
 
                 case BehaviorState.Fail:
+                    //if (!parent.CurrentInteraction?.IsFinished ?? false)
+                    //    return BehaviorState.Running;
+
+                    foreach (var error in tickResult.Errors)
+                        $"[PLAN ERROR] {parent.Name}: {error}".ToConsole();
+                    var failedPlan = currentBhav.Plan;
+                    failedPlan.Cancel();
+                    if (!parent.CurrentInteraction?.IsFinished ?? false)
+                        return BehaviorState.Running; // return running only when currentinteraction is finishing or unconditionally?
+                    //var wasCancelled = failedPlan.IsCancelled;
+                    var sourcePlanner = failedPlan.Source;
+                    parent.MoveToggle(false);
+                    //parent.Work.Interaction?.Finish(false);
+                    //if (parent.Work.Interaction is not null)
+                    InteractionSystem.Cancel(parent);
+                    //parent.Unreserve();
+                    ReservationSystem.Unreserve(parent, failedPlan);
+                    state.NextPlan();
+                    state.Path = null;
+
+                    if (/*wasCancelled && */sourcePlanner is not null)
                     {
-                        var failedPlan = currentBhav.Plan;
-                        //var wasCancelled = failedPlan.IsCancelled;
-                        var sourcePlanner = failedPlan.Source;
+                        // this interrupts current interaction even when on finishing state
+                        var retry = sourcePlanner.Worker.FindPlanNew(parent);
 
-                        parent.MoveToggle(false);
-                        //parent.Work.Interaction?.Finish(false);
-                        //if (parent.Work.Interaction is not null)
-                            InteractionSystem.Cancel(parent);
-                        //parent.Unreserve();
-                        ReservationSystem.Unreserve(parent, failedPlan);
-                        state.NextTask();
-                        state.Path = null;
-
-                        if (/*wasCancelled && */sourcePlanner is not null)
-                        {
-                            // this interrupts current interaction even when on finishing state
-                            var retry = sourcePlanner.Worker.FindPlanNew(parent);
-
-                            if (retry is not null && state.TryAssign(retry, sourcePlanner))
-                                return BehaviorState.Running;
-                        }
-
-                        if (parent.CurrentInteraction is not null)
+                        if (retry is not null && state.TryAssign(retry, sourcePlanner))
                             return BehaviorState.Running;
-
-                        return BehaviorState.Fail;
                     }
+
+                    if (parent.CurrentInteraction is not null)
+                        return BehaviorState.Running;
+
+                    return BehaviorState.Fail;
 
                 case BehaviorState.Success:
                     var successfulPlan = currentBhav.Plan;
                     parent.MoveToggle(false);
                     //parent.Unreserve();
                     ReservationSystem.Unreserve(parent, successfulPlan);
-                    state.NextTask();
+                    state.NextPlan();
                     state.Path = null;
 
                     if (parent.CurrentInteraction is not null)
@@ -234,8 +250,8 @@ sealed class BehaviorHandlePlans : Behavior
         }
         else
         {
-           
-            if (parent.CurrentInteraction is not null) 
+
+            if (parent.CurrentInteraction is not null)
                 return BehaviorState.Running;
             if (this.TryAssignUrgentPlan(parent, state))
                 return BehaviorState.Success;
@@ -244,7 +260,7 @@ sealed class BehaviorHandlePlans : Behavior
             var tired = stamina.Value <= staminaTaskThreshold;
 
             var currentPlanner = parent.AI.State.CurrentPlanner;
-            if(currentPlanner is not null && currentPlanner != PlannerDefOf.Idle)
+            if (currentPlanner is not null && currentPlanner != PlannerDefOf.Idle)
             {
                 if (tired)
                 {
@@ -259,7 +275,7 @@ sealed class BehaviorHandlePlans : Behavior
                     if (bhav.CommitReservations())
                     {
                         $"found followup {next.Plan} from same planner {currentPlanner}".ToConsole();
-                     
+
                         state.Assign(bhav, currentPlanner);
                         return BehaviorState.Success;
                     }
@@ -296,33 +312,59 @@ sealed class BehaviorHandlePlans : Behavior
     {
         w.Write(this.Timer);
     }
-
-    private bool TryAssignUrgentPlan(Actor parent, AIState state)
-{
-    if (state.Behavior?.Plan.IsUrgent == true)
-        return false;
-
-    if (parent.CurrentInteraction is Interaction i &&
-        i.State != Interaction.States.Running)
-        return false;
-
-    foreach (var planner in Planner.UrgentPlanners)
+    bool CleanUp(Actor parent, AIState state, Plan failedPlan)
     {
-        var task = planner.Worker.FindPlanNew(parent);
-        if (task is null)
-            continue;
+        var sourcePlanner = failedPlan.Source;
+        parent.MoveToggle(false);
+        //parent.Work.Interaction?.Finish(false);
+        //if (parent.Work.Interaction is not null)
+        InteractionSystem.Cancel(parent);
+        //parent.Unreserve();
+        ReservationSystem.Unreserve(parent, failedPlan);
+        state.NextPlan();
+        state.Path = null;
 
-        var currentPlan = state.Behavior?.Plan;
+        if (/*wasCancelled && */sourcePlanner is not null)
+        {
+            // this interrupts current interaction even when on finishing state
+            var retry = sourcePlanner.Worker.FindPlanNew(parent);
 
-        task.IsUrgent = true;
+            if (retry is not null && state.TryAssign(retry, sourcePlanner))
+                return true;
+        }
 
-        if (!state.TryAssign(task, planner))
-            continue;
+        //if (parent.CurrentInteraction is not null)
+        //    return BehaviorState.Running;
 
-        currentPlan?.Cancel();
-        return true;
+        return false;
     }
 
-    return false;
-}
+    private bool TryAssignUrgentPlan(Actor parent, AIState state)
+    {
+        if (state.Behavior?.Plan.IsUrgent == true)
+            return false;
+
+        if (parent.CurrentInteraction is Interaction i &&
+            i.State != Interaction.States.Running)
+            return false;
+
+        foreach (var planner in Planner.UrgentPlanners)
+        {
+            var task = planner.Worker.FindPlanNew(parent);
+            if (task is null)
+                continue;
+
+            var currentPlan = state.Behavior?.Plan;
+
+            task.IsUrgent = true;
+
+            if (!state.TryAssign(task, planner))
+                continue;
+
+            currentPlan?.Cancel();
+            return true;
+        }
+
+        return false;
+    }
 }

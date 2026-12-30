@@ -39,7 +39,8 @@ public sealed class Plan
     public List<int> AmountsA = [];
     public List<int> AmountsB = [];
     public List<int> AmountsC = [];
-    bool Cancelled = false;
+    bool Cancelled;
+    internal bool IsFinished { get; private set; }
     public PlanContinuationPolicy Continuation;
     public int Count;
     public List<Entity> CraftedItems = [];
@@ -400,6 +401,10 @@ public sealed class Plan
     internal void Cancel()
     {
         this.Cancelled = true;
+    }
+    internal void MarkFinished()
+    {
+        this.IsFinished = true;
     }
     internal int GetAmount(TargetIndex amountInd)
     {

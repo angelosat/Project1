@@ -16,6 +16,8 @@ using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using Project1.Framework.UI.Primitives;
 using System;
+using System.Collections;
+using System.Collections.Generic;
 
 namespace Project1.Core.Interactions;
 
@@ -46,6 +48,7 @@ public sealed class Interaction : Inspectable
     public AnimationDef AnimationDef => this.Def.Animation;// = AnimationDefOf.Work;
     Animation CachedAnimation => field ??= this.Actor.SpriteComp.GetAnimation(this.AnimationDef);// = new(AnimationDef.Work);
     public bool IsFinished => this.State == States.Finished || this.State == States.Failed;
+    public bool IsFinishing => this.State == States.Finishing;
     public override string LabelReadable => this.Name;
     public float Length { get; set; }
     public string Name { get; set; }
@@ -84,6 +87,8 @@ public sealed class Interaction : Inspectable
         panel.AddControls(new Label(this.Name + (this.Length > 0 ? TimeSpan.FromMilliseconds(this.Length).TotalSeconds.ToString(" #0.##s") : "")) { Location = panel.BottomLeft }); //this.Length.ToString("#0.##s")
         tooltip.AddControls(panel);
     }
+    internal IEnumerable<string> Errors()
+        => this.Def.Worker.Errors(this.Context);
     [Obsolete]
     public void Interrupt(bool success)
     {

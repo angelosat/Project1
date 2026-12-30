@@ -22,12 +22,12 @@ namespace Project1.Core.Towns
         }
         internal override void ResolveReferences()
         {
-            this.Map.Events.ListenTo<BlocksChangedEvent>(HandleBlocksChanged);
+            this.Map.Events.ListenTo<BlocksEditedEvent>(HandleBlocksChanged);
 
             this.Initialize();
         }
 
-        private void HandleBlocksChanged(BlocksChangedEvent e)
+        private void HandleBlocksChanged(BlocksEditedEvent e)
         {
             foreach(var pos in e.Changes)
             {

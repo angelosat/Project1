@@ -3,11 +3,11 @@ using Project1.Framework;
 
 namespace Project1.Core.AI.Behaviors.Pathing;
 
-public class PathNode : PathNodeBase
+internal sealed class PathNode : PathNodeBase
 {
-    public RegionNode RegionNodeGlobal;
-    public bool IsQueued;
-    public PathNode(MapBase map, IntVec3 global, IntVec3 goal)
+    internal RegionNode RegionNodeGlobal;
+    internal bool IsQueued;
+    internal PathNode(MapBase map, IntVec3 global, IntVec3 goal)
     {
         this.Map = map;
         this.Global = global;

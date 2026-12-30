@@ -1,6 +1,7 @@
 ﻿using Project1.Core.Blocks;
 using Project1.Core.Events;
 using Project1.Core.Helpers;
+using Project1.Core.Networking.Simulation;
 using Project1.Core.Systems.Materials;
 using Project1.Framework;
 using Project1.Framework.Events;
@@ -13,9 +14,9 @@ namespace Project1.Core.Simulation;
 internal record struct ChunksLoadedEvent : IEventPayload { }
 
 internal record struct CellsInvalidatedEvent(MapBase Map, IEnumerable<IntVec3> Positions) : IEventPayload { }
+internal record struct CellsInvalidatedWorldEvent(MapBase Map, IEnumerable<IntVec3> Cells) : IEventPayload { }
+internal record struct BlocksEditedEvent(MapBase Map, IEnumerable<SetBlockArgs> Changes) : IEventPayload { }
 
-
-//internal record struct MapEditEvent(MapEditContext Context, MapEditType Type, MapBase Map, HashSet<IntVec3> Targets, BlockDef Block, MaterialDef Material, byte Data, int Variation, int Orientation) : IEventPayload { }
 [NetworkReplicate]
 internal record struct MapEditEvent(StaticWorld World,
                                     MapEditContext Context,

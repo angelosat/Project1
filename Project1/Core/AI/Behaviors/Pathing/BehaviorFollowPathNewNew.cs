@@ -50,6 +50,8 @@ class BehaviorFollowPathNewNew : Behavior
                 }
                 else
                     path.MoveNext();
+
+               
             }
         }
         else // if not moving, and not at goal, start moving
@@ -66,6 +68,8 @@ class BehaviorFollowPathNewNew : Behavior
                     else
                         return BehaviorState.Running;
                 }
+
+              
             }
             parent.MoveToggle(true);
             parent.WalkToggle(!parent.CurrentPlan.Urgent);

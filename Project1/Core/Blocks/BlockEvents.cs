@@ -12,7 +12,6 @@ namespace Project1.Core.Blocks
     public record struct BlockEntityUpdatedEvent(BlockEntity Entity) : IEventPayload { }
     public record struct BlockOwnerChangedEvent(BlockEntity Entity, Actor NewOwner, EntityRefId PreviousOwner) : IEventPayload { }
     public record struct PlayerChangedBlockOwnerEvent(BlockEntity Entity, Actor Actor) : IEventPayload { }
-    public record struct BlocksChangedEvent(MapBase Map, IEnumerable<SetBlockArgs> Changes) : IEventPayload { }
     public record struct BlockEntityRemovedEvent(BlockEntity Entity) : IEventPayload { }
     public record struct BlockEntityAddedEvent(BlockEntity Entity) : IEventPayload { }
     public record struct BlockSetEvent(SetBlockArgs Args) : IEventPayload { }

@@ -95,10 +95,11 @@ namespace Project1.Core.Simulation
             //    this.Map.AddBlockEntityInternal(entity);
 
             // fire events
-            this.Map.Events.Post(new BlocksChangedEvent(this.Map, this.Changes.Values));
+            this.Map.Events.Post(new BlocksEditedEvent(this.Map, this.Changes.Values));
             //var invalidations = this.Changes.Keys.Concat(this.EntitiesAdded.SelectMany(e => e.CellsOccupied));
             //this.Map.Events.Post(new CellsInvalidatedEvent(this.Map, invalidations));
             this.Map.Events.Post(new CellsInvalidatedEvent(this.Map, this.Changes.Keys));
+            this.Map.World.Events.Post(new CellsInvalidatedWorldEvent(this.Map, this.Changes.Keys));
             foreach (var entity in this.EntitiesRemoved)
                 this.Map.Events.Post(new BlockEntityRemovedEvent(entity));
             foreach (var entity in this.EntitiesAdded)

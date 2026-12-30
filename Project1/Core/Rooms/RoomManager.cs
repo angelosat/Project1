@@ -30,7 +30,7 @@ public sealed class RoomManager : TownComp
     public RoomManager(Town town)
     {
         this.Town = town;
-        town.Map.Events.ListenTo<BlocksChangedEvent>(this.HandleBlocksChangedEvent);
+        town.Map.Events.ListenTo<BlocksEditedEvent>(this.HandleBlocksChangedEvent);
 
     }
 
@@ -222,7 +222,7 @@ public sealed class RoomManager : TownComp
             }
         }
     }
-    void HandleBlocksChangedEvent(BlocksChangedEvent e)
+    void HandleBlocksChangedEvent(BlocksEditedEvent e)
     {
         foreach (var cell in e.Changes.Select(c => c.Global))
             this.Handle(cell);

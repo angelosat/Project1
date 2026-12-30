@@ -27,25 +27,6 @@ public sealed class AIComp : EntityComp<AIComp.Spec>
         => this.State.ItemPreferences;
 
     public Guid Guid = Guid.NewGuid();
-    public static Dictionary<Guid, GameObject> Registry = new();
-    public static Guid GetGuid(GameObject agent)
-    {
-        return agent.GetComponent<AIComp>().Guid;
-    }
-    public static GameObject GetAgent(Guid guid)
-    {
-        return Registry[guid];
-    }
-    public void Sync(int seed)
-    {
-        this.State.InSync = true;
-    }
-
-    public static void Invalidate(GameObject obj)
-    {
-        // TODO: signal each npc that remembers obj, that obj's state has changed, so that they evaluate it again next time they see it
-        throw new NotImplementedException();
-    }
 
     Behavior Root;
     readonly Knowledge Knowledge;

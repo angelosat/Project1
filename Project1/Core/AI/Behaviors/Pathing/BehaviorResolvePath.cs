@@ -1,13 +1,12 @@
 ﻿using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Interactions;
-using SharpDX.Direct2D1;
 using System;
 using System.Collections.Generic;
 
 namespace Project1.Core.AI.Behaviors.Pathing;
 
-class BehaviorResolvePath : BehaviorQueue
+sealed class BehaviorResolvePath : BehaviorQueue
 {
     public BehaviorResolvePath(TargetIndex targetInd)
         : this((int)targetInd, PathEndMode.Touching)

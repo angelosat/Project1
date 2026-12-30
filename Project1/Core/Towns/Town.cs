@@ -196,10 +196,10 @@ public sealed class Town : Inspectable, IDutyProvider
             this.Repairs
         );
 
-        this.Map.Events.ListenTo<BlocksChangedEvent>(HandleBlocksChanged);
+        this.Map.Events.ListenTo<BlocksEditedEvent>(HandleBlocksChanged);
     }
 
-    private void HandleBlocksChanged(BlocksChangedEvent e)
+    private void HandleBlocksChanged(BlocksEditedEvent e)
     {
         foreach(var ee in e.Changes)
         {

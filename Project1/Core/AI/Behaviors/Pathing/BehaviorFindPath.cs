@@ -6,7 +6,7 @@ using Project1.Core.Networking;
 
 namespace Project1.Core.AI.Behaviors.Pathing;
 
-class BehaviorFindPath : Behavior
+sealed class BehaviorFindPath : Behavior
 {
     readonly string TargetName, PathName = "path";
     readonly int TargetInd;

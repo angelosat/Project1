@@ -21,6 +21,7 @@ public sealed class EntityTrackerPerCell(MapBase map) : MapComponent(map), IEnti
             return;
         this.Remove(entity, lastCell);
         this.Add(entity, nextCell);
+        entity.World.Events.Post(new EntityTraversedCellEvent(entity, lastCell, nextCell));
     }
 
     private void Add(Entity entity, IntVec3 nextCell)

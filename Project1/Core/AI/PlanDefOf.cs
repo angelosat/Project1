@@ -21,7 +21,7 @@ public static class PlanDefOf
         Format = "Move {0}",
         GetPrimaryTarget = t => t.GetTarget(TargetIndex.A)
     };
-    static public readonly PlanDef Digging = new("Digging", typeof(BehaviorDigging), InteractionDefOf.Dig)
+    static public readonly PlanDef Digging = new("Digging", typeof(Behavior_Dig), InteractionDefOf.Dig)
     {
         Format = "Dig {0}",
         GetPrimaryTarget = t => t.GetTarget(TargetIndex.A)

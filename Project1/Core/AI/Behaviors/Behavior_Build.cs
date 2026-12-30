@@ -7,20 +7,6 @@ using System.Linq;
 
 namespace Project1.Core.AI.Behaviors;
 
-sealed class Behavior_Dig : Behavior_Default
-{
-    public override string Name { get; } = "Digging";
-    protected override IEnumerable<string> ErrorsInt()
-    {
-        var actor = this.Actor;
-        var target = this.Plan.TargetA;
-        var cell = target.Global.ToCell();
-        var map = actor.Map!;
-        if (map.GetEntitiesAt(cell).Any(e => e is Actor))
-            yield return $"cell above {cell} is occupied";
-    }
-}
-
 sealed class Behavior_Build : BehaviorExecutePlan
 {
     public override string Name { get; } = "Finishing Construction";

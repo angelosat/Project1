@@ -47,7 +47,7 @@ public sealed class Interaction : Inspectable
     internal Actor Actor => this.Context.Actor;
     public AnimationDef AnimationDef => this.Def.Animation;// = AnimationDefOf.Work;
     Animation CachedAnimation => field ??= this.Actor.SpriteComp.GetAnimation(this.AnimationDef);// = new(AnimationDef.Work);
-    public bool IsFinished => this.State == States.Finished || this.State == States.Failed;
+    public bool IsTerminal => this.State == States.Finished || this.State == States.Failed;
     public bool IsFinishing => this.State == States.Finishing;
     public override string LabelReadable => this.Name;
     public float Length { get; set; }

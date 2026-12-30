@@ -45,18 +45,20 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     }
     internal override BehaviorTickResult TickNewNew(Actor actor, AIState state)
     {
-        var result = this.Tick(actor, state);
+        var resolved = this.ResolveBeforeErrors(actor, state);
 
-        if (result == BehaviorState.Fail)
+        if (resolved is BehaviorState result)
             return new(result, [], this);
 
-        if (result == BehaviorState.Success)
-            return new(result, [], this);
+        var tickResult = this.Tick(actor, state);
+
+        if (tickResult != BehaviorState.Running)
+            return new(tickResult, [], this);
 
         var errors = this.Errors().ToList();
 
         return new(
-            errors.Count == 0 ? result : BehaviorState.Fail,
+            errors.Count == 0 ? tickResult : BehaviorState.Fail,
             errors,
             this);
     }

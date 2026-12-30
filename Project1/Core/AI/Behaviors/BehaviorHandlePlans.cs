@@ -192,7 +192,7 @@ sealed class BehaviorHandlePlans : Behavior
                         $"[PLAN ERROR] {parent.Name}: {error}".ToConsole();
                     var failedPlan = currentBhav.Plan;
                     failedPlan.Cancel();
-                    if (!parent.CurrentInteraction?.IsFinished ?? false)
+                    if (!parent.CurrentInteraction?.IsTerminal ?? false)
                         return BehaviorState.Running; // return running only when currentinteraction is finishing or unconditionally?
                     //var wasCancelled = failedPlan.IsCancelled;
                     var sourcePlanner = failedPlan.Source;
@@ -344,8 +344,10 @@ sealed class BehaviorHandlePlans : Behavior
         if (state.Behavior?.Plan.IsUrgent == true)
             return false;
 
-        if (parent.CurrentInteraction is Interaction i &&
-            i.State != Interaction.States.Running)
+        //if (parent.CurrentInteraction is Interaction i &&
+        //    i.State != Interaction.States.Running)
+        //    return false;
+        if (parent.CurrentInteraction is Interaction i && (i.State != Interaction.States.Running || i.Result.HasValue))
             return false;
 
         foreach (var planner in Planner.UrgentPlanners)

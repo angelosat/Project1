@@ -77,45 +77,45 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         this.CurrentStepIndex = this.CachedBehaviors.IndexOf(bhav); //because it's increased by one 
     }
     
-    internal BehaviorTickResult TickNewNewInt(Actor parent, AIState state)
-    {
-        //if (this.Plan.IsCancelled)
-        //    return BehaviorState.Fail;
-        //if (this.HasFailedOrEnded())
-        //    return BehaviorState.Fail;
+    //internal BehaviorTickResult TickNewNewInt(Actor parent, AIState state)
+    //{
+    //    //if (this.Plan.IsCancelled)
+    //    //    return BehaviorState.Fail;
+    //    //if (this.HasFailedOrEnded())
+    //    //    return BehaviorState.Fail;
 
-        var errors = this.Errors().ToList();
-        if (errors.Count > 0)
-            return new BehaviorTickResult(BehaviorState.Fail, errors, this);
+    //    var errors = this.Errors().ToList();
+    //    if (errors.Count > 0)
+    //        return new BehaviorTickResult(BehaviorState.Fail, errors, this);
 
-        var current = this.CachedBehaviors[this.CurrentStepIndex];
-        if (current is not null)
-        {
-            var tickResult = current.TickNewNew(parent, state);
-            if (tickResult.State != BehaviorState.Fail && tickResult.Errors.Count > 0)
-                throw new Exception();
-            this.Plan.TicksCounter++;
-            switch (tickResult.State)
-            {
-                case BehaviorState.Running:
-                    return tickResult;
+    //    var current = this.CachedBehaviors[this.CurrentStepIndex];
+    //    if (current is not null)
+    //    {
+    //        var tickResult = current.TickNewNew(parent, state);
+    //        if (tickResult.State != BehaviorState.Fail && tickResult.Errors.Count > 0)
+    //            throw new Exception();
+    //        this.Plan.TicksCounter++;
+    //        switch (tickResult.State)
+    //        {
+    //            case BehaviorState.Running:
+    //                return tickResult;
 
-                case BehaviorState.Success:
-                    this.IncrementStep();
-                    var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
-                    //if (hasNext) break;
-                    //return new(hasNext ? BehaviorState.Running : BehaviorState.Success, [], this);
-                    if (hasNext)
-                        return new(BehaviorState.Running, [], this);
-                    this.Plan.MarkFinished();
-                    break;
+    //            case BehaviorState.Success:
+    //                this.IncrementStep();
+    //                var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
+    //                //if (hasNext) break;
+    //                //return new(hasNext ? BehaviorState.Running : BehaviorState.Success, [], this);
+    //                if (hasNext)
+    //                    return new(BehaviorState.Running, [], this);
+    //                this.Plan.MarkFinished();
+    //                break;
 
-                case BehaviorState.Fail:
-                    return tickResult;
-            }
-        }
-        return new(BehaviorState.Success, [], this);
-    }
+    //            case BehaviorState.Fail:
+    //                return tickResult;
+    //        }
+    //    }
+    //    return new(BehaviorState.Success, [], this);
+    //}
     public override BehaviorState Tick(Actor parent, AIState state)
     {
         var current = this.CachedBehaviors[this.CurrentStepIndex];

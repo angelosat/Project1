@@ -15,45 +15,45 @@ public class BehaviorExecutePlanNew : BehaviorExecutePlan
     }
     public override bool CommitReservations()
         => this.ReserveAll();
-    public sealed override BehaviorState Tick(Actor parent, AIState state)
-    {
-        if (this.Plan.IsCancelled)
-        {
-            //parent.Work.Task?.Abort();
-            return BehaviorState.Fail;
-        }
-        if (this.HasFailedOrEnded())
-            return BehaviorState.Fail;
-        var current = this.CachedBehaviors[this.CurrentStepIndex];
-        if (current is not null)
-        {
-            var result = current.Tick(parent, state);
-            this.Plan.TicksCounter++;
+    //public sealed override BehaviorState Tick(Actor parent, AIState state)
+    //{
+    //    if (this.Plan.IsCancelled)
+    //    {
+    //        //parent.Work.Task?.Abort();
+    //        return BehaviorState.Fail;
+    //    }
+    //    if (this.HasFailedOrEnded())
+    //        return BehaviorState.Fail;
+    //    var current = this.CachedBehaviors[this.CurrentStepIndex];
+    //    if (current is not null)
+    //    {
+    //        var result = current.Tick(parent, state);
+    //        this.Plan.TicksCounter++;
 
-            switch (result)
-            {
-                case BehaviorState.Running:
-                    if (this.ShouldAbort())
-                        return BehaviorState.Fail;
-                    if (current.HasFailedOrEnded())   // have this here or before the switch block?
-                        return BehaviorState.Fail;
-                    return BehaviorState.Running;
+    //        switch (result)
+    //        {
+    //            case BehaviorState.Running:
+    //                if (this.ShouldAbort())
+    //                    return BehaviorState.Fail;
+    //                if (current.HasFailedOrEnded())   // have this here or before the switch block?
+    //                    return BehaviorState.Fail;
+    //                return BehaviorState.Running;
 
-                case BehaviorState.Success:
-                    this.IncrementStep();
-                    var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
+    //            case BehaviorState.Success:
+    //                this.IncrementStep();
+    //                var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
 
-                    if (!hasNext)
-                        return BehaviorState.Success;
+    //                if (!hasNext)
+    //                    return BehaviorState.Success;
 
-                    return BehaviorState.Running;
+    //                return BehaviorState.Running;
 
-                case BehaviorState.Fail:
-                    return BehaviorState.Fail;
-            }
-        }
-        return BehaviorState.Success;
-    }
+    //            case BehaviorState.Fail:
+    //                return BehaviorState.Fail;
+    //        }
+    //    }
+    //    return BehaviorState.Success;
+    //}
 
     protected override IEnumerable<Behavior> GetSteps()
     {

@@ -43,22 +43,25 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         this.Plan.MarkFinished();
         return BehaviorState.Success;
     }
-    internal override BehaviorTickResult TickNewNew(Actor actor, AIState state)
+    protected InteractionContext InteractionContext =>
+        field ??=
+            this.Plan.Def.Interaction.CreateContext(
+                this.Actor,
+                this.Plan.TargetA,
+                this.Plan.AmountA);
+    internal override BehaviorTickResult TickWithValidation(
+    Actor actor,
+    AIState state)
     {
-        var resolved = this.ResolveBeforeErrors(actor, state);
+        var result = this.Tick(actor, state);
 
-        if (resolved is BehaviorState result)
+        if (result != BehaviorState.Running)
             return new(result, [], this);
-
-        var tickResult = this.Tick(actor, state);
-
-        if (tickResult != BehaviorState.Running)
-            return new(tickResult, [], this);
 
         var errors = this.Errors().ToList();
 
         return new(
-            errors.Count == 0 ? tickResult : BehaviorState.Fail,
+            errors.Count == 0 ? result : BehaviorState.Fail,
             errors,
             this);
     }
@@ -67,16 +70,17 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         foreach (var error in base.Errors())
             yield return error;
 
-        var plan = this.Actor.CurrentPlan;
-        if (plan.DesignationRequired && !this.Actor.Map.Town.DesignationManager.IsDesignation(plan.TargetA, plan.Designation))
-            yield return $"{plan.TargetA} is not a {plan.Designation} designation";
+        var plan = this.Plan;
 
-        var interaction = this.Actor.CurrentInteraction;
-        if(interaction is not null)
+        if (plan.DesignationRequired &&
+            !this.Actor.Map.Town.DesignationManager.IsDesignation(
+                plan.TargetA, plan.Designation))
         {
-            foreach (var error in interaction.Errors())
-                yield return error;
+            yield return $"{plan.TargetA} is not a {plan.Designation} designation";
         }
+
+        foreach (var error in plan.Def.Interaction?.Worker.Errors(this.InteractionContext) ?? [])
+            yield return error;
     }
     protected List<Behavior> CachedBehaviors
     {

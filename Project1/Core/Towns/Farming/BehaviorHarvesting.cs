@@ -13,7 +13,7 @@ namespace Project1.Core.Towns.Farming
         public const TargetIndex PlantIndex = TargetIndex.A;
         protected override IEnumerable<Behavior> GetSteps()
         {
-            yield return new BehaviorResolvePath(PathEndMode.Touching).FailOnInvalidInteraction(this.Actor, this.Plan);
+            yield return new BehaviorResolvePath(PathEndMode.Touching);//.FailOnInvalidInteraction(this.Actor, this.Plan);
             yield return new BehaviorResolveInteraction();
         }
 

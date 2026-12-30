@@ -69,7 +69,8 @@ public class BehaviorExecutePlanNew : BehaviorExecutePlan
 
         if (endMode is not null)
             yield return new BehaviorResolvePath(endMode)
-                .FailOnInvalidInteraction(this.Actor, this.Plan);
+                //.FailOnInvalidInteraction(this.Actor, this.Plan)
+                ;
 
         yield return new BehaviorResolveInteraction();
     }

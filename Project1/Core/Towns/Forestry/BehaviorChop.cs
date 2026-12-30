@@ -13,7 +13,8 @@ namespace Project1.Core.Towns.Forestry
             if(this.Plan.Designation is not null)
                 this.FailOnNoDesignation(this.Plan.Designation);
             yield return new BehaviorResolvePath(PathEndMode.Any)
-                .FailOnInvalidInteraction(this.Actor, this.Plan);
+                //.FailOnInvalidInteraction(this.Actor, this.Plan)
+                ;
             yield return new BehaviorResolveInteraction();
         }
         public override bool HasFailedOrEnded()

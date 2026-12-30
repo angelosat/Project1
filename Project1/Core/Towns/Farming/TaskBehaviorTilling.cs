@@ -13,7 +13,8 @@ namespace Project1.Core.Towns.Farming
         protected override IEnumerable<Behavior> GetSteps()
         {
             yield return new BehaviorResolvePath(PathEndMode.Touching)
-                .FailOnInvalidInteraction(this.Actor, this.Plan);
+                //.FailOnInvalidInteraction(this.Actor, this.Plan)
+                ;
             yield return new BehaviorResolveInteraction();
         }
         protected override bool ReserveExtra()

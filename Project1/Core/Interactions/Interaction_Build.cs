@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Blocks;
 using Project1.Core.Systems.Construction;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Project1.Core.Interactions;
@@ -15,6 +16,13 @@ sealed class Interaction_Build : InteractionWorker<Interaction_Build.Context>
         //if (ctx.CachedComp.IsFinished && ctx.Actor.Net.IsServer)
         //if (ctx.CachedComp.IsFinished)
         //    ConstructionSystem.Complete(ctx.CachedComp);
+    }
+    protected override IEnumerable<string> Errors(Context ctx)
+    {
+        var actor = ctx.Actor;
+        var target = ctx.Target;
+        if (!actor.Map.Town.ConstructionsManager.IsDesignatedConstruction(target.Global))
+            yield return $"{target} is not a construction";
     }
     protected override bool CanFinish(Context ctx)
     {

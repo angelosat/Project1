@@ -13,7 +13,8 @@ namespace Project1.Core
         {
             this.FailOnTargetDespawned();
             yield return new BehaviorResolvePath(PathEndMode.Any)
-                .FailOnInvalidInteraction(this.Actor, this.Plan);
+                //.FailOnInvalidInteraction(this.Actor, this.Plan)
+                ;
             yield return new BehaviorResolveInteraction();
         }
         protected override bool ReserveExtra()

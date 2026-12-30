@@ -11,7 +11,7 @@ namespace Project1.Core.AI
         public TargetIndex PrimaryTargetIndex;
         public Func<Plan, InteractionTarget> GetPrimaryTarget;
         public bool Idle;
-        internal InteractionDef Interaction;
+        internal InteractionDef? Interaction;
         public PlanDef(string name, InteractionDef interaction = null) : base(name)
         {
             this.BehaviorClass = typeof(BehaviorExecutePlanNew);

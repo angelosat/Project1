@@ -47,17 +47,17 @@ internal abstract class InteractionWorker<T> : InteractionWorker where T : Inter
     protected sealed override InteractionContext CreateContext() => new T();
     protected virtual bool WillFinish(T ctx, int workAmount) => true;
     protected virtual IEnumerable<string> Errors(T ctx) { yield break; }
-    internal override void ApplyWork(InteractionContext ctx, int workAmount)
+    internal sealed override void ApplyWork(InteractionContext ctx, int workAmount)
         => this.ApplyWork((T)ctx, workAmount);
-    internal override int CalculateMax(InteractionContext ctx)
+    internal sealed override int CalculateMax(InteractionContext ctx)
         => this.CalculateMax((T)ctx);
-    internal override bool CanFinish(InteractionContext ctx)
+    internal sealed override bool CanFinish(InteractionContext ctx)
         => this.CanFinish((T)ctx);
-    internal override bool CanPerform(InteractionContext ctx)
+    internal sealed override bool CanPerform(InteractionContext ctx)
         => this.CanPerform((T)ctx);
-    internal override bool WillFinish(InteractionContext ctx, int workAmount)
+    internal sealed override bool WillFinish(InteractionContext ctx, int workAmount)
         => this.WillFinish((T)ctx, workAmount);
-    internal override IEnumerable<string> Errors(InteractionContext context)
+    internal sealed override IEnumerable<string> Errors(InteractionContext context)
         => this.Errors((T)context);
     //internal override void OnToolContact(InteractionContext ctx, int workAmount)
     //    => this.OnToolContact((T)ctx, workAmount);

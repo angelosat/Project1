@@ -92,8 +92,13 @@ sealed class BehaviorResolveInteraction : Behavior
             InteractionSystem.Perform(actor, interactiondef, target, count);
             this._interaction = actor.CurrentInteraction;
         }
-        if (this._interaction.IsFinished)
+        //if (this._interaction.IsFinished)
+        //    return BehaviorState.Success;
+        if (this._interaction.State == Interaction.States.Finished)
             return BehaviorState.Success;
+
+        if (this._interaction.State == Interaction.States.Failed)
+            return BehaviorState.Fail;
         return BehaviorState.Running;
     }
 

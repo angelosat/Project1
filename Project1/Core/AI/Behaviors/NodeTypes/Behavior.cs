@@ -30,6 +30,8 @@ namespace Project1.Core.AI.Behaviors.NodeTypes
         
         public virtual void CleanUp() { }
         public abstract object Clone();
+        protected virtual BehaviorState? ResolveBeforeErrors(Actor actor, AIState state)
+            => null;
         public Behavior FailOn(Func<bool> cond)
         {
             this.AddEndCondition(() =>
@@ -97,13 +99,30 @@ namespace Project1.Core.AI.Behaviors.NodeTypes
             return tag;
         }
         internal virtual SaveTag SaveBlackboard(string name, Dictionary<string, object> blackboard) { return null; }
+        //internal virtual BehaviorTickResult TickNewNew(Actor actor, AIState state)
+        ////=> new(this.Tick(actor, state), [], this);
+        //{
+        //    var errors = this.Errors().ToList();
+        //    if (errors.Count > 0)
+        //        "asdasd".ToConsole();
+        //    return new(errors.Count == 0 ? this.Tick(actor, state) : BehaviorState.Fail, errors, this);
+        //}
         internal virtual BehaviorTickResult TickNewNew(Actor actor, AIState state)
-        //=> new(this.Tick(actor, state), [], this);
         {
+            var resolved = this.ResolveBeforeErrors(actor, state);
+
+            if (resolved is BehaviorState result)
+                return new(result, [], this);
+
             var errors = this.Errors().ToList();
+
             if (errors.Count > 0)
                 "asdasd".ToConsole();
-            return new(errors.Count == 0 ? this.Tick(actor, state) : BehaviorState.Fail, errors, this);
+
+            return new(
+                errors.Count == 0 ? this.Tick(actor, state) : BehaviorState.Fail,
+                errors,
+                this);
         }
         internal virtual BehaviorTickResult TickNewNewInt(Actor parent, AIState state) => throw new NotImplementedException();
         internal virtual void WriteBlackboard(BinaryWriter w, Dictionary<string, object> blackboard) { }

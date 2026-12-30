@@ -87,8 +87,17 @@ public sealed class Interaction : Inspectable
         panel.AddControls(new Label(this.Name + (this.Length > 0 ? TimeSpan.FromMilliseconds(this.Length).TotalSeconds.ToString(" #0.##s") : "")) { Location = panel.BottomLeft }); //this.Length.ToString("#0.##s")
         tooltip.AddControls(panel);
     }
+    public bool? Result { get; private set; }
     internal IEnumerable<string> Errors()
-        => this.Def.Worker.Errors(this.Context);
+    //=> this.Def.Worker.Errors(this.Context);
+    {
+        if (this.State != States.Unstarted &&
+            this.State != States.Running)
+            yield break;
+
+        foreach (var error in this.Def.Worker.Errors(this.Context))
+            yield return error;
+    }
     [Obsolete]
     public void Interrupt(bool success)
     {
@@ -105,6 +114,8 @@ public sealed class Interaction : Inspectable
     }
     public void OnResult(bool success)
     {
+        this.Result = success;
+
         if (success)
             this.Def.Worker.OnSuccess(this);
         else

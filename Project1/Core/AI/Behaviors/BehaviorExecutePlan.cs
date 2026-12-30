@@ -1,6 +1,7 @@
 ﻿using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Interactions;
 using Project1.Core.Systems.Reservations;
 using Project1.Core.Towns.Designations;
 using Project1.Framework;
@@ -23,6 +24,41 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     public BehaviorExecutePlan()
     {
 
+    }
+    protected override BehaviorState? ResolveBeforeErrors(
+    Actor actor,
+    AIState state)
+    {
+        var interaction = actor.CurrentInteraction;
+
+        if (interaction?.Result is not bool result)
+            return null;
+
+        if (interaction.State != Interaction.States.Finished)
+            return BehaviorState.Running;
+
+        if (!result)
+            return BehaviorState.Fail;
+
+        this.Plan.MarkFinished();
+        return BehaviorState.Success;
+    }
+    internal override BehaviorTickResult TickNewNew(Actor actor, AIState state)
+    {
+        var result = this.Tick(actor, state);
+
+        if (result == BehaviorState.Fail)
+            return new(result, [], this);
+
+        if (result == BehaviorState.Success)
+            return new(result, [], this);
+
+        var errors = this.Errors().ToList();
+
+        return new(
+            errors.Count == 0 ? result : BehaviorState.Fail,
+            errors,
+            this);
     }
     protected override IEnumerable<string> Errors()
     {

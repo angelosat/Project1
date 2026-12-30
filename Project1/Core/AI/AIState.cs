@@ -9,6 +9,7 @@ using Project1.Core.Entities.Actors;
 using Project1.Core.Events;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.ItemRoles;
+using Project1.Core.Systems.Pathing;
 using Project1.Core.Systems.Reservations;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -36,15 +37,38 @@ public sealed class AIState : EventOwner// Inspectable
     public AILog Log;
     public Queue<InteractionTarget> MoveOrders = new();
     public Actor Owner;
-    public Path? Path;
-    public PathingSync PathFinder = new();
-    public Dictionary<string, object> Properties = [];
-    public GameObject Talker;
-    public GameObject Target;
+    //public Path? Path;
+    private PathingToken? path;
+
+    internal PathingToken? PathingToken
+    {
+        get => this.path;
+        set
+        {
+            if (this.path == value)
+                return;
+
+            this.path?.Dispose();
+            this.path = value;
+        }
+    }
+    internal Path? Path
+    {
+        get  => this.PathingToken?.Path;
+        set => this.PathingToken = value == null ? null : throw new System.Exception(); // TODO make InvalidatePath() instead
+    }
+    internal void InvalidatePath()
+    {
+        this.PathingToken = null;
+    }
+    //public PathingSync PathFinder = new();
+    //public Dictionary<string, object> Properties = [];
+    //public GameObject Talker;
+    //public GameObject Target;
     public Queue<Behavior> TaskQueue = [];
     public Stack<Behavior> TaskStack = [];
     public string TaskString = "none";
-    public SortedSet<Threat> Threats = [];
+    //public SortedSet<Threat> Threats = [];
 
     public AIState(Actor actor)
     {
@@ -109,7 +133,7 @@ public sealed class AIState : EventOwner// Inspectable
             this.TaskQueue.Enqueue(bhav);
         }
 
-        tag.TryLoad("Path", out this.Path);
+        //tag.TryLoad("Path", out this.Path);
 
         tag.TryLoadDef("Planner", out this.CurrentPlanner);
         tag.TryGetTag("ItemPreferences", t => this.ItemPreferences.Load(t));

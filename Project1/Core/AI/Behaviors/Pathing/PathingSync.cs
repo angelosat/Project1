@@ -12,6 +12,7 @@ namespace Project1.Core.AI.Behaviors.Pathing;
 public sealed class PathingSync
 {
     public enum States { Stopped, Working, Finished }
+
     public States State;
 
     const float CostStraight = 10, CostDiag = 14;
@@ -22,7 +23,7 @@ public sealed class PathingSync
 
     IntVec3 Goal;
     readonly Dictionary<IntVec3, PathNode> CachedNodes = new();
-    public float Range;
+    //public float Range;
 
     public IntVec3 Start, Finish, FinishPrecise;
     public InteractionTarget FinishTarget;
@@ -38,7 +39,7 @@ public sealed class PathingSync
     /// Returns the found path and sets the state to stopped
     /// </summary>
     /// <returns></returns>
-    public Path GetPath()
+    public Path? GetPath()
     {
         if (this.State != States.Finished)
             throw new Exception();
@@ -51,12 +52,12 @@ public sealed class PathingSync
         return this.PathInProgress;
     }
     
-    public void Begin(Actor actor, IntVec3 start, IntVec3 finish, float range = 0)
+    public void Begin(Actor actor, IntVec3 start, IntVec3 finish)//, float range = 0)
     {
         var map = actor.Map;
         if (!map.Contains(start) || !map.Contains(finish))
             throw new Exception();
-        this.Range = range;
+        //this.Range = range;
         this.Start = start;//.ToRounded();
         this.Actor = actor;
 
@@ -85,12 +86,12 @@ public sealed class PathingSync
         this.State = Pathing.PathingSync.States.Finished;
         this.PathInProgress = null;
     }
-    public void WorkMode(PathEndMode mode)
-    {
-        for (int i = 0; i < 100 && this.WorkModeStepFaster(mode); i++)
-        {
-        }
-    }
+    //public void WorkMode(PathEndMode mode)
+    //{
+    //    for (int i = 0; i < 100 && this.WorkModeStepFaster(mode); i++)
+    //    {
+    //    }
+    //}
 
     public bool WorkModeStepFaster(PathEndMode mode)
     {

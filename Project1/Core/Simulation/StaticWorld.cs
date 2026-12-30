@@ -7,6 +7,7 @@ using Project1.Core.Events;
 using Project1.Core.Helpers;
 using Project1.Core.Systems.Factions;
 using Project1.Core.Systems.Lifecycle;
+using Project1.Core.Systems.Pathing;
 using Project1.Core.Systems.WorldGen;
 using Project1.Core.UI;
 using Project1.Core.UI.Hud;
@@ -46,6 +47,8 @@ public class StaticWorld : WorldBase
 
     internal readonly WorldComp_Factions Factions;
 
+    internal readonly WorldComp_Pathing Pathing;
+
     internal readonly FrontierManager Frontiers;
 
     internal readonly WorldComp_LifeCycle LifeCycle;
@@ -71,13 +74,15 @@ public class StaticWorld : WorldBase
         this.LifeCycle = new(this);
         this.Space = new FrontierManager(this);
         this.Frontiers = (FrontierManager)this.Space;
+        this.Pathing = new(this);
 
         this.Comps.AddRange(
             this.Space as FrontierManager,
             this.Ownership,
             this.Factions,
             this.Actions,
-            this.LifeCycle
+            this.LifeCycle,
+            this.Pathing
             );
     }
 

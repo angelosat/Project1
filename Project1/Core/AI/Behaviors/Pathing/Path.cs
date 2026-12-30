@@ -10,23 +10,24 @@ namespace Project1.Core.AI.Behaviors.Pathing;
 
 public sealed class Path : IEnumerator<IntVec3>
 {
-    readonly HashSet<IntVec3> CellsToTraverse = [];
-    int CurrentStepIndex;
+    readonly HashSet<IntVec3> _CellsToTraverse = [];
+    internal IEnumerable<IntVec3> CellsToTraverse => this._CellsToTraverse;
+    int CurrentWaypointIndex;
     //public Stack<IntVec3> Stack;
-    IntVec3[] Steps;
+    IntVec3[] Waypoints;
 
-    public IntVec3 Current => this.Steps[this.CurrentStepIndex];
+    public IntVec3 Current => this.Waypoints[this.CurrentWaypointIndex];
     object IEnumerator.Current => this.Current;
-    public bool IsLastStep => this.CurrentStepIndex == this.Steps.Length - 1;
-    public IntVec3 Previous => this.Steps[this.CurrentStepIndex - 1];
+    public bool IsLastStep => this.CurrentWaypointIndex == this.Waypoints.Length - 1;
+    public IntVec3 Previous => this.Waypoints[this.CurrentWaypointIndex - 1];
 
     public void ConformToBlockHeights(MapBase map)
     {
-        for (int i = 0; i < this.Steps.Length; i++)
+        for (int i = 0; i < this.Waypoints.Length; i++)
         {
-            var step = this.Steps[i];
+            var step = this.Waypoints[i];
             var blockHeight = Block.GetBlockHeight(map, step - IntVec3.UnitZ);
-            this.Steps[i] = new IntVec3(step.X, step.Y, step.Z + blockHeight - 1);
+            this.Waypoints[i] = new IntVec3(step.X, step.Y, step.Z + blockHeight - 1);
         }
     }
     public void Dispose()
@@ -34,11 +35,11 @@ public sealed class Path : IEnumerator<IntVec3>
         //throw new NotImplementedException();
     }
     internal bool Contains(IntVec3 cell)
-        => this.CellsToTraverse.Contains(cell);
+        => this._CellsToTraverse.Contains(cell);
     public bool IsValid(Actor entity)
     {
         var global = entity.Cell;
-        this.CellsToTraverse.Remove(global);
+        this._CellsToTraverse.Remove(global);
         foreach (var cell in this.CellsToTraverse)
         {
             if (PathingSync.LosPathableFailCondition(entity.Map, cell))
@@ -48,8 +49,8 @@ public sealed class Path : IEnumerator<IntVec3>
     }
     public bool MoveNext()
     {
-        this.CurrentStepIndex++;
-        return this.CurrentStepIndex < this.Steps.Length;
+        this.CurrentWaypointIndex++;
+        return this.CurrentWaypointIndex < this.Waypoints.Length;
     }
     public void Reset()
     {
@@ -81,13 +82,13 @@ public sealed class Path : IEnumerator<IntVec3>
             {
                 var cells = current.CellsToTraverse;
                 foreach (var c in cells)
-                    this.CellsToTraverse.Add(c);
+                    this._CellsToTraverse.Add(c);
             }
             current = current.Parent;
         }
-        this.Steps = stack.ToArray();
+        this.Waypoints = stack.ToArray();
     }
 
     internal bool CellTraversed(IntVec3 next)
-        => this.CellsToTraverse.Remove(next);
+        => this._CellsToTraverse.Remove(next);
 }

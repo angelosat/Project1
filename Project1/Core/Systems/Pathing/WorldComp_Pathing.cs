@@ -9,7 +9,7 @@ namespace Project1.Core.Systems.Pathing;
 
 public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
 {
-    const int MaxWorkPerTick = 1000;
+    const int MaxWorkPerTick = 100;//1000;
     const int WorkPerRequest = 10;
 
     private readonly Queue<InternalRequest> Pending = new();
@@ -28,7 +28,6 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
             int work = Math.Min(WorkPerRequest, remaining);
 
             bool working = true;
-            HashSet<IntVec3>? cells = null;
 
             for (int i = 0; i < work && working; i++)
             {

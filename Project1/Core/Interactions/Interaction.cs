@@ -305,7 +305,7 @@ public sealed class Interaction : Inspectable
     internal bool WillFinish(int amount) => this.Def.Worker.WillFinish(this.Context, amount);
 
     public enum RunningTypes { Once, Continuous }
-    public enum States { Unstarted, Running, Failed, Succeeded, Finishing, Finished }
+    public enum States { Unstarted, Running, Failed, Finishing, Finished }
     //public SkillAwardMomentType SkillAwardMoment;
 }
 

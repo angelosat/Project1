@@ -4,6 +4,8 @@ using Project1.Core.AI.Behaviors;
 using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Interactions;
+using Project1.Core.Simulation;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Reservations;
@@ -42,8 +44,10 @@ sealed class Planner_Build : Planner
                 return new Plan(PlanDefOf.DepositConstructionMaterial, new InteractionTarget(actor.Map, cell))
                 {
                     AmountA = amountToDeposit,
-                    TargetB = new InteractionTarget(target.Parent)
-                };
+                    TargetB = new InteractionTarget(target.Parent),
+                }
+                .AddCondition(actor, new InteractionTarget(actor.Map, cell), InteractionDefOf.Construct)
+                ;
                 //return new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, cell))
                 //{
                 //    Designation = DesignationDefOf.Construct,
@@ -95,7 +99,9 @@ sealed class Planner_Build : Planner
                         {
                             AmountA = comp.Missing,
                             TargetB = new InteractionTarget(comp.Parent)
-                        };
+                        }
+                        .AddCondition(actor, new InteractionTarget(actor.Map, comp.Cell), InteractionDefOf.Construct)
+                        ;
                     }
                 }
             }
@@ -127,8 +133,8 @@ sealed class Planner_Build : Planner
             carried,
             allUnready
                 .SkipWhile(c => c == target)
-                .Where(c => target.Global.GetRadial(2)
-                .Contains(c.Global)));
+                .Where(c => target.Cell.GetRadial(2)
+                .Contains(c.Cell)));
 
         var remaining = totalDemand - carried.StackSize;
         if (remaining == 0)
@@ -141,7 +147,7 @@ sealed class Planner_Build : Planner
         foreach (var item in potential)
         {
             var itemDistance = Vector3.DistanceSquared(actor.Global, item.Global);
-            var constructionDistance = Vector3.DistanceSquared(actor.Global, target.Global);
+            var constructionDistance = Vector3.DistanceSquared(actor.Global, target.Cell);
 
             if (itemDistance > constructionDistance) continue;
             if (!carried.CanAbsorb(item)) continue;

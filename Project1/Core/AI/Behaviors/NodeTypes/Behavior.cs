@@ -73,7 +73,18 @@ public abstract class Behavior : ICloneable
     }
 
     protected virtual void AddSaveData(SaveTag tag) { }
-    protected virtual IEnumerable<string> Errors() { yield break; }
+    //protected virtual IEnumerable<string> Errors() { yield break; }
+    protected IEnumerable<string> Errors()
+    {
+        // Evaluate conditions registered on this behavior.
+
+        return this.ErrorsInt();
+    }
+
+    protected virtual IEnumerable<string> ErrorsInt()
+    {
+        yield break;
+    }
     protected virtual bool ShouldAbort() => false;
     protected virtual bool ShouldFinish() => true;
 

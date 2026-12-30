@@ -8,6 +8,7 @@ using Project1.Core.Legacy;
 using Project1.Core.Networking;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Crafting;
+using Project1.Core.Systems.Interactions;
 using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Trading;
 using Project1.Core.Towns;
@@ -155,6 +156,12 @@ public sealed class Plan
                 return this.EndGoal.Worker.CanPerform(ctx);
             };
     public bool IsCancelled => this.Cancelled;
+    internal List<InteractionCondition> Conditions = [];
+    internal Plan AddCondition(Actor actor, InteractionTarget target, InteractionDef interaction, int count = 0)
+    {
+        this.Conditions.Add(new(interaction, actor, target, count));
+        return this;
+    }
     //public int ID { get; internal set; }
     //public string Status => $"{this.Def.Interaction?.LabelReadable} : {this.TargetA}";
     public string Status => $"{this.Def.Interaction?.LabelReadable} : {this.TargetA} ({this.Source?.LabelReadable})";

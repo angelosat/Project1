@@ -194,7 +194,7 @@ class WorkstationGuiNew : SelectionBoundControl
     }
     void OnBlocksUpdated(CellsInvalidatedEvent e)
     {
-        if (e.Positions.Contains(this.Workstation.Global))
+        if (e.Positions.Contains(this.Workstation.Cell))
             this.GetWindow().Hide();
     }
 

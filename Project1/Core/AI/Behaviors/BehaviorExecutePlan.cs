@@ -65,23 +65,26 @@ abstract public class BehaviorExecutePlan : PlanExecutor
             errors,
             this);
     }
-    protected override IEnumerable<string> Errors()
+    protected override IEnumerable<string> ErrorsInt()
     {
-        foreach (var error in base.Errors())
-            //yield return $"[{this.GetType().Name}]: {error}";
-            yield return error;
+        //foreach (var error in base.Errors())
+        //    //yield return $"[{this.GetType().Name}]: {error}";
+        //    yield return error;
 
         var plan = this.Plan;
 
-        if (plan.DesignationRequired &&
-            !this.Actor.Map.Town.DesignationManager.IsDesignation(
-                plan.TargetA, plan.Designation))
-        {
-            yield return $"{plan.TargetA} is not a {plan.Designation} designation";
-        }
+        foreach (var error in plan.Conditions.SelectMany(c => c.Errors()))
+            yield return "[BEHAVIOR]: " + error;
+
+        //if (plan.DesignationRequired &&
+        //    !this.Actor.Map.Town.DesignationManager.IsDesignation(
+        //        plan.TargetA, plan.Designation))
+        //{
+        //    yield return $"{plan.TargetA} is not a {plan.Designation} designation";
+        //}
 
         foreach (var error in plan.Def.Interaction?.Worker.Errors(this.InteractionContext) ?? [])
-            yield return error;
+            yield return "[INTERACTION]: " + error;
     }
     protected List<Behavior> CachedBehaviors
     {

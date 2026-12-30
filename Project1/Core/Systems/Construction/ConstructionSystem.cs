@@ -36,24 +36,24 @@ internal static class ConstructionSystem
     }
 
     internal static void AddWork(BlockConstructionComp comp, int workAmount)
-        => comp.Map.World.Events.Post(new AddWorkEvent((StaticWorld)comp.Map.World, comp.Map.ID, comp.Global, workAmount));
+        => comp.Map.World.Events.Post(new AddWorkEvent((StaticWorld)comp.Map.World, comp.Map.ID, comp.Cell, workAmount));
 
     internal static void Cancel(BlockConstructionComp comp)
         => comp.Map.World.Events.Post(new ContructionCompletingEvent((StaticWorld)comp.Map.World,
                                                                      comp.Map.ID,
-                                                                     comp.Global,
+                                                                     comp.Cell,
                                                                      ConstructionResult.Cancel));
     internal static void Complete(BlockConstructionComp comp)
         => comp.Map.World.Events.Post(new ContructionCompletingEvent((StaticWorld)comp.Map.World,
                                                                      comp.Map.ID,
-                                                                     comp.Global,
+                                                                     comp.Cell,
                                                                      ConstructionResult.Complete));
     internal static void Designate(MapBase map, BuildToolDef toolDef, IntVec3 begin, IntVec3 end, ConstructionDesignationArgs constructionArgs)
         => map.World.Events.Post(new BulkDesignationEvent((StaticWorld)map.World, map.ID, toolDef, begin, end, constructionArgs));
     internal static void PlayerCancel(BlockConstructionComp comp)
         => comp.Map.World.Events.Post(new ContructionCompletingPlayerEvent((StaticWorld)comp.Map.World,
                                                                      comp.Map.ID,
-                                                                     comp.Global,
+                                                                     comp.Cell,
                                                                      ConstructionResult.Cancel));
 
     private static void OnBulkDesignation(BulkDesignationEvent e)
@@ -91,7 +91,7 @@ internal static class ConstructionSystem
         var constructions = map.Town.ConstructionsManager;
         constructions.Unregister(comp);
 
-        MapEditSystem.RemoveBlockEntity(map, comp.Global);
+        MapEditSystem.RemoveBlockEntity(map, comp.Cell);
 
         if (result == ConstructionResult.Cancel)
         {
@@ -132,7 +132,7 @@ internal static class ConstructionSystem
     private static void RefundMaterials(MapBase map, BlockConstructionComp comp)
     {
         var items = comp.DepositedMaterials.Select(a => MaterialSystem.Create(a.refinement, a.material, a.amount));
-        LootSystem.PopLoot(items, map, comp.Global, Vector3.Zero);
+        LootSystem.PopLoot(items, map, comp.Cell, Vector3.Zero);
     }
 
     enum ConstructionResult { Complete, Cancel };

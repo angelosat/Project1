@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- plans: remove targets b and c and create a reservationtargets list
 - - planner_build place plan fails because it's set to require a construction designation and when the first material 
 	- is deposited on the designation, the designation gets removed and only the registered contruction block entity
 	- remains. the designation is only used by the renderer to render ghost blocks where designations are

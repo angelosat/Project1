@@ -26,7 +26,7 @@ sealed class Planner_Build : Planner
         var buildablesReady = manager.GetConstructionsReady().Where(comp => actor.CanReserve(comp.Parent));
         var buildablesUnready = manager.GetConstructionsUnready().Where(comp => actor.CanReserve(comp.Parent));
 
-        var carried = actor.Hauled as Entity;
+        var carried = actor.Hauled;
         if (carried is not null)
         {
             var (target, cell) = GetCarriedUsefulness(actor, buildablesUnready);
@@ -38,7 +38,9 @@ sealed class Planner_Build : Planner
                 {
                     (Entity item, int amount) = FindMoreForNew(actor, carried, target);
                     if (item is not null)
-                        return new Plan(PlanDefOf.GoHaul, new InteractionTarget(item)) { AmountA = amount };
+                        return new Plan(PlanDefOf.GoHaul, new InteractionTarget(item)) { AmountA = amount }
+                .AddCondition(actor, new InteractionTarget(actor.Map, cell), InteractionDefOf.Construct)
+                        ;
                 }
                 var amountToDeposit = target.Missing;
                 return new Plan(PlanDefOf.DepositConstructionMaterial, new InteractionTarget(actor.Map, cell))

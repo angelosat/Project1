@@ -25,67 +25,7 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     {
 
     }
-    protected override BehaviorState? ResolveBeforeErrors(
-    Actor actor,
-    AIState state)
-    {
-        var interaction = actor.CurrentInteraction;
 
-        if (interaction?.Result is not bool result)
-            return null;
-
-        if (interaction.State != Interaction.States.Finished)
-            return BehaviorState.Running;
-
-        if (!result)
-            return BehaviorState.Fail;
-
-        this.Plan.MarkFinished();
-        return BehaviorState.Success;
-    }
-    protected InteractionContext InteractionContext =>
-        field ??=
-            this.Plan.Def.Interaction.CreateContext(
-                this.Actor,
-                this.Plan.TargetA,
-                this.Plan.AmountA);
-    internal override BehaviorTickResult TickWithValidation(
-    Actor actor,
-    AIState state)
-    {
-        var result = this.Tick(actor, state);
-
-        if (result != BehaviorState.Running)
-            return new(result, [], this);
-
-        var errors = this.Errors().ToList();
-
-        return new(
-            errors.Count == 0 ? result : BehaviorState.Fail,
-            errors,
-            this);
-    }
-    protected override IEnumerable<string> ErrorsInt()
-    {
-        //foreach (var error in base.Errors())
-        //    //yield return $"[{this.GetType().Name}]: {error}";
-        //    yield return error;
-
-        var plan = this.Plan;
-
-        foreach (var error in plan.Conditions.SelectMany(c => c.Errors()))
-            yield return "[BEHAVIOR]: " + error;
-
-        //if (plan.DesignationRequired &&
-        //    !this.Actor.Map.Town.DesignationManager.IsDesignation(
-        //        plan.TargetA, plan.Designation))
-        //{
-        //    yield return $"{plan.TargetA} is not a {plan.Designation} designation";
-        //}
-
-        foreach (var error in plan.Def.Interaction?.Worker.Errors(this.InteractionContext) ?? [])
-            yield return "[INTERACTION]: " + error;
-    }
     protected List<Behavior> CachedBehaviors
     {
         get
@@ -103,6 +43,12 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         }
     }
     protected Behavior CurrentBehavior => this.CachedBehaviors[this.CurrentStepIndex];
+    protected InteractionContext InteractionContext =>
+        field ??=
+            this.Plan.Def.Interaction.CreateContext(
+                this.Actor,
+                this.Plan.TargetA,
+                this.Plan.AmountA);
 
     public override void CleanUp()
     {
@@ -122,18 +68,15 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         FromJump = true;
         this.CurrentStepIndex = this.CachedBehaviors.IndexOf(bhav); //because it's increased by one 
     }
-    
     //internal BehaviorTickResult TickNewNewInt(Actor parent, AIState state)
     //{
     //    //if (this.Plan.IsCancelled)
     //    //    return BehaviorState.Fail;
     //    //if (this.HasFailedOrEnded())
     //    //    return BehaviorState.Fail;
-
     //    var errors = this.Errors().ToList();
     //    if (errors.Count > 0)
     //        return new BehaviorTickResult(BehaviorState.Fail, errors, this);
-
     //    var current = this.CachedBehaviors[this.CurrentStepIndex];
     //    if (current is not null)
     //    {
@@ -145,7 +88,6 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     //        {
     //            case BehaviorState.Running:
     //                return tickResult;
-
     //            case BehaviorState.Success:
     //                this.IncrementStep();
     //                var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
@@ -155,7 +97,6 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     //                    return new(BehaviorState.Running, [], this);
     //                this.Plan.MarkFinished();
     //                break;
-
     //            case BehaviorState.Fail:
     //                return tickResult;
     //        }
@@ -171,7 +112,7 @@ abstract public class BehaviorExecutePlan : PlanExecutor
             if (tickResult.State != BehaviorState.Fail && tickResult.Errors.Count > 0)
                 throw new Exception();
             this.Plan.TicksCounter++;
-            if(tickResult.State == BehaviorState.Success)
+            if (tickResult.State == BehaviorState.Success)
             {
                 this.IncrementStep();
                 var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
@@ -198,10 +139,8 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     //        if (current != this.CachedBehaviors[this.CurrentStepIndex]) // if the pretick action caused a jump, return
     //            return BehaviorState.Running;
     //        this.FromJump = false;
-
     //        var result = current.Tick(parent, state);
     //        this.Plan.TicksCounter++;
-
     //        switch (result)
     //        {
     //            case BehaviorState.Running:
@@ -209,23 +148,19 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     //                if (current.HasFailedOrEnded())   // have this here or before the switch block?
     //                    return BehaviorState.Fail;
     //                return BehaviorState.Running;
-
     //            case BehaviorState.Success:
     //                if (!FromJump) // workaround
     //                {
     //                    IncrementStep();
     //                    var hasNext = this.CachedBehaviors.Count > this.CurrentStepIndex;
-
     //                    if (!hasNext)
     //                    {
     //                        this.Plan.MarkFinished();
     //                        return BehaviorState.Success;
     //                    }
     //                }
-
     //                this.FromJump = false;
     //                return BehaviorState.Running;
-
     //            case BehaviorState.Fail:
     //                FromJump = false;
     //                return BehaviorState.Fail;
@@ -264,7 +199,40 @@ abstract public class BehaviorExecutePlan : PlanExecutor
         base.AddSaveData(tag);
         tag.Add(this.CurrentStepIndex.Save("CurrentStep"));
     }
-    protected Behavior FailOnNoConstructionDesignation() => this.FailOn(() => 
+    protected sealed override IEnumerable<string> Errors()
+    {
+        foreach (var error in this.ErrorsInt())
+            yield return "[BEHAVIOR]: " + error;
+
+        foreach (var condition in this.Plan.Conditions)
+            foreach (var error in condition.Errors())
+                yield return "[CONDITION]: " + error;
+
+        foreach (var error in this.Plan.Def.Interaction?.Worker.Errors(this.InteractionContext) ?? [])
+            yield return "[INTERACTION]: " + error;
+    }
+    //protected override IEnumerable<string> ErrorsInt()
+    //{
+    //    //foreach (var error in base.Errors())
+    //    //    //yield return $"[{this.GetType().Name}]: {error}";
+    //    //    yield return error;
+
+    //    var plan = this.Plan;
+
+    //    //foreach (var error in plan.Conditions.SelectMany(c => c.Errors()))
+    //    //    yield return "[BEHAVIOR]: " + error;
+
+    //    //if (plan.DesignationRequired &&
+    //    //    !this.Actor.Map.Town.DesignationManager.IsDesignation(
+    //    //        plan.TargetA, plan.Designation))
+    //    //{
+    //    //    yield return $"{plan.TargetA} is not a {plan.Designation} designation";
+    //    //}
+
+    //    foreach (var error in plan.Def.Interaction?.Worker.Errors(this.InteractionContext) ?? [])
+    //        yield return "[INTERACTION]: " + error;
+    //}
+    protected Behavior FailOnNoConstructionDesignation() => this.FailOn(() =>
         !this.Actor.Map.Town.ConstructionsManager.IsDesignatedConstruction(this.Plan.TargetA.Global));
     /// <summary>
     /// Attaches a fail condition to the behavior that checks interaction feasibility while the actor is moving toward the target.
@@ -274,9 +242,31 @@ abstract public class BehaviorExecutePlan : PlanExecutor
     protected Behavior FailOnNoDesignation(DesignationDef def) => this.FailOn(() => !this.Actor.Town.DesignationManager.IsDesignation(this.Plan.TargetA, def));
     protected Behavior FailOnNoDesignation() => this.FailOn(() => !this.Actor.Map.Town.DesignationManager.IsDesignation(this.Plan.TargetA, this.Plan.Designation));
     protected abstract IEnumerable<Behavior> GetSteps();
+    protected void IncrementStep()
+    {
+        this.CurrentStepIndex++;
+    }
     protected virtual bool ReserveExtra()
     {
         return true;
+    }
+    protected override BehaviorState? ResolveBeforeErrors(
+    Actor actor,
+    AIState state)
+    {
+        var interaction = actor.CurrentInteraction;
+
+        if (interaction?.Result is not bool result)
+            return null;
+
+        if (interaction.State != Interaction.States.Finished)
+            return BehaviorState.Running;
+
+        if (!result)
+            return BehaviorState.Fail;
+
+        this.Plan.MarkFinished();
+        return BehaviorState.Success;
     }
 
     internal override void Load(SaveTag tag)
@@ -302,7 +292,6 @@ abstract public class BehaviorExecutePlan : PlanExecutor
             this.Plan.GetTarget(index),
             amount > 0 ? amount : -1);
     }
-
     internal bool Reserve(TargetIndex index, int amount)
     {
         return ReservationSystem.Reserve(
@@ -311,7 +300,6 @@ abstract public class BehaviorExecutePlan : PlanExecutor
             this.Plan.GetTarget(index),
             amount);
     }
-
     internal bool Reserve(InteractionTarget target, int amount = -1)
     {
         return ReservationSystem.Reserve(
@@ -320,14 +308,12 @@ abstract public class BehaviorExecutePlan : PlanExecutor
             target,
             amount);
     }
-
     internal bool Reserve(IntVec3 global)
     {
         return this.Reserve(
             new InteractionTarget(this.Actor.Map, global),
             1);
     }
-
     internal bool ReserveAll()
     {
         return
@@ -335,7 +321,6 @@ abstract public class BehaviorExecutePlan : PlanExecutor
             this.ReserveAll(TargetIndex.B) &&
             this.ReserveAll(TargetIndex.C);
     }
-
     internal bool ReserveAll(TargetIndex sourceIndex)
     {
         if (this.Plan.GetTarget(sourceIndex) is InteractionTarget singleTarget &&
@@ -362,10 +347,21 @@ abstract public class BehaviorExecutePlan : PlanExecutor
 
         return true;
     }
-
-    protected void IncrementStep()
+    internal override BehaviorTickResult TickWithValidation(
+    Actor actor,
+    AIState state)
     {
-        this.CurrentStepIndex++;
+        var result = this.Tick(actor, state);
+
+        if (result != BehaviorState.Running)
+            return new(result, [], this);
+
+        var errors = this.Errors().ToList();
+
+        return new(
+            errors.Count == 0 ? result : BehaviorState.Fail,
+            errors,
+            this);
     }
 }
 

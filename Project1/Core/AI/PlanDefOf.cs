@@ -49,9 +49,11 @@ public static class PlanDefOf
     static public readonly PlanDef Idle = new("Idleing", typeof(TaskBehaviorIdle)) { Idle = true };
     static public readonly PlanDef Depart = new("Departing", typeof(TaskBehaviorDepart), InteractionDefOf.Depart);
     static public readonly PlanDef Equip = new("Equipping", typeof(BehaviorEquipItemNew), InteractionDefOf.Equip);
-    static public readonly PlanDef GoHaul = new("Fetching", typeof(TaskBehaviorGoHaul), InteractionDefOf.Pick);
+    //static public readonly PlanDef GoHaul = new("Fetching", typeof(TaskBehaviorGoHaul), InteractionDefOf.Pick);
+    static public readonly PlanDef GoHaul = new("Fetching", typeof(Behavior_Default), InteractionDefOf.Pick);
     static public readonly PlanDef Deposit = new("Depositing", typeof(BehaviorExecutePlanNew), InteractionDefOf.DepositResource);
-    static public readonly PlanDef GoPlace = new("Placing", typeof(BehaviorExecutePlanNew), InteractionDefOf.Place);
+    //static public readonly PlanDef GoPlace = new("Placing", typeof(BehaviorExecutePlanNew), InteractionDefOf.Place);
+    static public readonly PlanDef GoPlace = new("Placing", typeof(Behavior_Default), InteractionDefOf.Place);
     //static public readonly PlanDef DepositConstructionMaterial = new("DepositConstructionMaterial", typeof(Behavior_Build), InteractionDefOf.Place);
     static public readonly PlanDef DepositConstructionMaterial = new("DepositConstructionMaterial", typeof(Behavior_Default), InteractionDefOf.Place);
     static public readonly PlanDef Construct = new("Constructing", typeof(Behavior_Default), InteractionDefOf.Construct);

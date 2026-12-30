@@ -1,9 +1,26 @@
 ﻿using Project1.Core.AI.Behaviors.NodeTypes;
 using Project1.Core.AI.Behaviors.Pathing;
-using Project1.Core.Interactions;
+using Project1.Core.Entities.Actors;
+using Project1.Framework;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Project1.Core.AI.Behaviors;
+
+sealed class Behavior_Dig : Behavior_Default
+{
+    public override string Name { get; } = "Digging";
+    protected override IEnumerable<string> ErrorsInt()
+    {
+        var actor = this.Actor;
+        var target = this.Plan.TargetA;
+        var cell = target.Global.ToCell();
+        var map = actor.Map!;
+        if (map.GetEntitiesAt(cell).Any(e => e is Actor))
+            yield return $"cell above {cell} is occupied";
+    }
+}
+
 sealed class Behavior_Build : BehaviorExecutePlan
 {
     public override string Name { get; } = "Finishing Construction";

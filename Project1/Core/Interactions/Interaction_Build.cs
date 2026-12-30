@@ -22,7 +22,7 @@ sealed class Interaction_Build : InteractionWorker<Interaction_Build.Context>
         var actor = ctx.Actor;
         var target = ctx.Target;
         if (!actor.Map.Town.ConstructionsManager.IsDesignatedConstruction(target.Global))
-            yield return $"{target} is not a construction (INTERACTION)";
+            yield return $"{target} is not a construction";
     }
     protected override bool CanFinish(Context ctx)
     {

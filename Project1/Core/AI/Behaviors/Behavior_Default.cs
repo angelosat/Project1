@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Project1.Core.AI.Behaviors;
 
-sealed class Behavior_Default : BehaviorExecutePlan
+class Behavior_Default : BehaviorExecutePlan
 {
     public override string Name { get; } = "Default";
 

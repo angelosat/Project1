@@ -74,7 +74,7 @@ public abstract class Behavior : ICloneable
 
     protected virtual void AddSaveData(SaveTag tag) { }
     //protected virtual IEnumerable<string> Errors() { yield break; }
-    protected IEnumerable<string> Errors()
+    protected virtual IEnumerable<string> Errors()
     {
         // Evaluate conditions registered on this behavior.
 

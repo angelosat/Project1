@@ -266,21 +266,41 @@ public sealed class Region : Inspectable
     internal IEnumerable<Region> GetConnected()
     {
         var queue = new Queue<Region>();
-        foreach (var n in this.Neighbors)
-            queue.Enqueue(n);
         var counted = new HashSet<Region>() { this };
-        while (queue.Any())
+
+        foreach (var n in this.Neighbors)
+            if (counted.Add(n))
+                queue.Enqueue(n);
+
+        while (queue.Count > 0)
         {
             var r = queue.Dequeue();
-            counted.Add(r);
+
             foreach (var n in r.Neighbors)
-            {
-                if (!counted.Contains(n))
+                if (counted.Add(n))
                     queue.Enqueue(n);
-            }
         }
+
         return counted;
     }
+    //internal IEnumerable<Region> GetConnected()
+    //{
+    //    var queue = new Queue<Region>();
+    //    foreach (var n in this.Neighbors)
+    //        queue.Enqueue(n);
+    //    var counted = new HashSet<Region>() { this };
+    //    while (queue.Any())
+    //    {
+    //        var r = queue.Dequeue();
+    //        counted.Add(r);
+    //        foreach (var n in r.Neighbors)
+    //        {
+    //            if (!counted.Contains(n))
+    //                queue.Enqueue(n);
+    //        }
+    //    }
+    //    return counted;
+    //}
     internal void Refresh()
     {
         if (this.Validated)

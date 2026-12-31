@@ -17,8 +17,10 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
     private readonly Queue<InternalRequest> Pending = new();
     long maxAdvanceTicks;
     long maxRegisterTicks;
+    int advanceCount;
     public override void Tick()
     {
+        long tickStart = Stopwatch.GetTimestamp();
         long start = Stopwatch.GetTimestamp();
         long budget = (long)(PathingBudgetMs * Stopwatch.Frequency / 1000.0);
         //while (remaining > 0 && this.Pending.Count > 0)
@@ -39,8 +41,13 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
                 long startt = Stopwatch.GetTimestamp();
                 working = request.Advance();
                 long elapsed = Stopwatch.GetTimestamp() - startt;
-                if (elapsed > this.maxAdvanceTicks)
-                    this.maxAdvanceTicks = elapsed;
+
+                double elapsedMs = elapsed * 1000.0 / Stopwatch.Frequency;
+
+                if (advanceCount < 30)
+                {
+                    $"Advance #{++advanceCount} ({request.Actor}): {elapsedMs:F3} ms".ToConsole();
+                }
             }
 
             if (working)
@@ -52,6 +59,10 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
                 this.RegisterPath(request.Actor, path);
             }
         }
+        double elapsedTickMs = (Stopwatch.GetTimestamp() - tickStart) * 1000.0 / Stopwatch.Frequency;
+
+        if (elapsedTickMs > 5.0)
+            $"WorldComp_Pathing.Tick took {elapsedTickMs:F3} ms".ToConsole();
     }
     private readonly Dictionary<IntVec3, HashSet<Actor>> ActorsByPathCell = new();
 
@@ -134,14 +145,21 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
     //float range,
     PathEndMode finishMode)
     {
-        var request = new InternalRequest(
-    actor,
-    start,
-    finish,
-    finishMode,
-    path => this.UnregisterPath(actor, path));
+        long startt = Stopwatch.GetTimestamp();
+        var request = new InternalRequest(actor,
+                                          start,
+                                          finish,
+                                          finishMode,
+                                          path => this.UnregisterPath(actor, path));
 
+        this.advanceCount = 0;
         this.Pending.Enqueue(request);
+
+        double elapsedMs = (Stopwatch.GetTimestamp() - startt) * 1000.0 / Stopwatch.Frequency;
+
+        if (elapsedMs > 1.0)
+            $"Schedule took {elapsedMs:F3} ms".ToConsole();
+
         return request.Token;
     }
 

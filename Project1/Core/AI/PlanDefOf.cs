@@ -6,7 +6,6 @@ using Project1.Core.AI.Behaviors.Pathing;
 using Project1.Core.Interactions;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Towns.AI.Behaviors;
-using Project1.Core.Towns.Digging;
 using Project1.Core.Towns.Farming;
 using Project1.Core.Towns.Forestry;
 using Project1.Framework;

@@ -1,10 +1,13 @@
 ﻿using Project1.Core.AI.Behaviors;
 using Project1.Core.AI.Behaviors.Pathing;
+using Project1.Core.Entities;
 using Project1.Core.Entities.Actors;
 using Project1.Core.Systems.Inventory;
 using Project1.Core.Systems.Ownership;
 using Project1.Core.Systems.Reservations;
+using Project1.Framework;
 using System;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Project1.Core.AI.Planners;
@@ -13,15 +16,31 @@ sealed class Planner_Hauling : Planner
 {
     protected override Plan? TryPlan(Actor actor)
     {
+        var stopwatch = Stopwatch.StartNew();
         var carried = actor.Hauled;
         var map = actor.Map;
         var town = map.Town;
         var stockpiles = map.Hauling.AllTargets.OrderByDescending(i => i.Priority);//  map.Town.ZoneManager.GetZones<Stockpile>().OrderByDescending(i => i.Priority);
-        var mapItems = map.Haulables.Union(map.Hauling.InventoryItems)
+
+        var stopwatchh = Stopwatch.StartNew();
+
+        var mapItems = map.Haulables
+            .Union(map.Hauling.InventoryItems)
             .Where(actor.CanReachAndReserve)
-            .Where(i => !i.IsOwned && !town.IsClaimedBySystem(i))
-            .SortByReachableRegionDistance(actor)
-            .ToList();
+            .Where(i => !i.IsOwned && !town.IsClaimedBySystem(i));
+
+        var candidates = mapItems.ToList();
+
+        stopwatchh.Stop();
+        Debug.WriteLine($"Hauling candidate filtering: {stopwatchh.Elapsed.TotalMilliseconds:F3} ms | Candidates: {candidates.Count}");
+        //var mapItems = map.Haulables
+        //    .Union(map.Hauling.InventoryItems)
+        //    .Where(actor.CanReachAndReserve)
+        //    .Where(i => !i.IsOwned && !town.IsClaimedBySystem(i));
+
+
+        //.SortByReachableRegionDistance(actor);
+        //.ToList();
 
         // if actor is currently carrying something and doesn't own it
         if (carried is not null)
@@ -44,8 +63,14 @@ sealed class Planner_Hauling : Planner
                     //until the first one that accepts it - intvec3? or targetargs place = stockpile.findplacefor(item)
                     var places = stockpile.GetCandidateCells(carried).Where(actor.CanReachAndReserve);
                     foreach (var cell in places)
+                    {
                         // emit godeliver task at place
-                        return new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+                        var plan = new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+                        stopwatch.Stop();
+                        $"{plan} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+                        return plan;
+                        //return new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+                    }
                 }
             }
             // else if can carry more
@@ -59,19 +84,29 @@ sealed class Planner_Hauling : Planner
                     if (diff > 0)
                     {
                         // then iterate map items 
-                        foreach (var item in mapItems)
+                        foreach (var item in candidates)
                         {
                             var currentStockpile = stockpiles.FirstOrDefault(s => s.Contains(item));
                             if (currentStockpile != null && currentStockpile.Accepts(item))
                                 continue; // skip items already properly stored
                             //until a valid one is found and emit gohaul with target amount math.min(diff, target.stacksize)
                             if (carried.CanAbsorb(item))
-                                return new Plan(PlanDefOf.GoHaul, item) { AmountA = Math.Min(diff, item.StackSize) };
+                            {
+                                var plann = new Plan(PlanDefOf.GoHaul, item) { AmountA = Math.Min(diff, item.StackSize) };
+                                stopwatch.Stop();
+                                $"{plann} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+                                return plann;
+                            }
                         }
                         var places = stockpile.GetCandidateCells(carried).Where(actor.CanReachAndReserve);
                         foreach (var cell in places)
+                        {
                             // emit godeliver task at place
-                            return new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+                            var plann = new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+                            stopwatch.Stop();
+                            $"{plann} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+                            return plann;
+                        }
                     }
                 }
             }
@@ -81,32 +116,98 @@ sealed class Planner_Hauling : Planner
             var freeCells = actor.Map.FindNearestEmptyCellsOrCurrent(actor.Cell.Below, 3);
             var finalCell = freeCells.FirstOrDefault();
             //return new Plan(PlanDefOf.GoPlace, new TargetArgs(actor.Map, actor.Cell));
-            return new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, finalCell));
+            var plannnn = new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, finalCell));
+            stopwatch.Stop();
+            $"{plannnn} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+            return plannnn;
         }
         // if actor has empty hands
         // iterate map items
-        foreach (var item in mapItems)
+        Entity? bestItem = null;
+        int bestDistance = int.MaxValue;
+        int bestCapacity = 0;
+
+        foreach (var item in candidates)
         {
+            var lookupStopwatch = Stopwatch.StartNew();
+
             var currentStockpile = stockpiles.FirstOrDefault(s => s.Contains(item));
-            // iterate map stockpiles sorted by priority
+
+            lookupStopwatch.Stop();
+            Debug.WriteLine($"Stockpile lookup: {lookupStopwatch.Elapsed.TotalMilliseconds:F3} ms");
+
+            var capacityStopwatch = Stopwatch.StartNew();
+
+            var availableCapacity = 0;
+
             foreach (var stockpile in stockpiles)
             {
                 if (stockpile == currentStockpile)
                     continue;
 
-                int availableCapacity = stockpile.GetAvailableSpaceFor(item);
-                if (availableCapacity == 0)
+                var capacity = stockpile.GetAvailableSpaceFor(item);
+                if (capacity == 0)
                     continue;
-                // TODO only consider unreserved quantity of the stack
 
                 if (currentStockpile is null ||
                     !currentStockpile.Accepts(item) ||
                     stockpile.Priority > currentStockpile.Priority)
                 {
-                    var unreservedAmount = ReservationSystem.GetUnreservedAmount(actor, item);
-                    return new Plan(PlanDefOf.GoHaul, item) { AmountA = Math.Min(unreservedAmount, availableCapacity) };
+                    availableCapacity = capacity;
+                    break;
                 }
             }
+
+            capacityStopwatch.Stop();
+            Debug.WriteLine($"Stockpile capacity checks: {capacityStopwatch.Elapsed.TotalMilliseconds:F3} ms");
+            //var currentStockpile = stockpiles.FirstOrDefault(s => s.Contains(item));
+
+            //var availableCapacity = 0;
+
+            //foreach (var stockpile in stockpiles)
+            //{
+            //    if (stockpile == currentStockpile)
+            //        continue;
+
+            //    var capacity = stockpile.GetAvailableSpaceFor(item);
+            //    if (capacity == 0)
+            //        continue;
+
+            //    if (currentStockpile is null ||
+            //        !currentStockpile.Accepts(item) ||
+            //        stockpile.Priority > currentStockpile.Priority)
+            //    {
+            //        availableCapacity = capacity;
+            //        break;
+            //    }
+            //}
+
+            if (availableCapacity == 0)
+                continue;
+
+            var distance = map.GetRegionDistance(
+                actor.GetCellStandingOn(),
+                item.Global.ToCell(),
+                actor);
+
+            if (distance < 0 || distance >= bestDistance)
+                continue;
+
+            bestItem = item;
+            bestDistance = distance;
+            bestCapacity = availableCapacity;
+        }
+
+        if (bestItem is not null)
+        {
+            var unreservedAmount = ReservationSystem.GetUnreservedAmount(actor, bestItem);
+            stopwatch.Stop();
+            var plannnn = new Plan(PlanDefOf.GoHaul, bestItem)
+            {
+                AmountA = Math.Min(unreservedAmount, bestCapacity)
+            };
+            $"{plannnn} returned in {stopwatch.Elapsed.TotalMilliseconds} ms".ToConsole();
+            return plannnn;
         }
 
         return null;
@@ -119,7 +220,10 @@ sealed class Planner_Hauling : Planner
 //using Project1.Core.Entities.Actors;
 //using Project1.Core.Systems.Inventory;
 //using Project1.Core.Systems.Ownership;
+//using Project1.Core.Systems.Reservations;
+//using Project1.Framework;
 //using System;
+//using System.Diagnostics;
 //using System.Linq;
 
 //namespace Project1.Core.AI.Planners;
@@ -128,15 +232,17 @@ sealed class Planner_Hauling : Planner
 //{
 //    protected override Plan? TryPlan(Actor actor)
 //    {
+//        var stopwatch = Stopwatch.StartNew();
 //        var carried = actor.Hauled;
 //        var map = actor.Map;
 //        var town = map.Town;
 //        var stockpiles = map.Hauling.AllTargets.OrderByDescending(i => i.Priority);//  map.Town.ZoneManager.GetZones<Stockpile>().OrderByDescending(i => i.Priority);
-//        var mapItems = map.Haulables.Union(map.Hauling.InventoryItems)
+//        var mapItems = map.Haulables
+//            .Union(map.Hauling.InventoryItems)
 //            .Where(actor.CanReachAndReserve)
-//            .Where(i => !i.IsOwned && !town.IsClaimedBySystem(i))
-//            .SortByReachableRegionDistance(actor)
-//            .ToList();
+//            .Where(i => !i.IsOwned && !town.IsClaimedBySystem(i));
+//            //.SortByReachableRegionDistance(actor);
+//            //.ToList();
 
 //        // if actor is currently carrying something and doesn't own it
 //        if (carried is not null)
@@ -159,8 +265,14 @@ sealed class Planner_Hauling : Planner
 //                    //until the first one that accepts it - intvec3? or targetargs place = stockpile.findplacefor(item)
 //                    var places = stockpile.GetCandidateCells(carried).Where(actor.CanReachAndReserve);
 //                    foreach (var cell in places)
+//                    {
 //                        // emit godeliver task at place
-//                        return new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+//                        var plan = new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+//                        stopwatch.Stop();
+//                        $"{plan} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+//                        return plan;
+//                        //return new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+//                    }
 //                }
 //            }
 //            // else if can carry more
@@ -181,12 +293,22 @@ sealed class Planner_Hauling : Planner
 //                                continue; // skip items already properly stored
 //                            //until a valid one is found and emit gohaul with target amount math.min(diff, target.stacksize)
 //                            if (carried.CanAbsorb(item))
-//                                return new Plan(PlanDefOf.GoHaul, item) { AmountA = Math.Min(diff, item.StackSize) };
+//                            {
+//                                var plann = new Plan(PlanDefOf.GoHaul, item) { AmountA = Math.Min(diff, item.StackSize) };
+//                                stopwatch.Stop();
+//                                $"{plann} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+//                                return plann;
+//                            }
 //                        }
 //                        var places = stockpile.GetCandidateCells(carried).Where(actor.CanReachAndReserve);
 //                        foreach (var cell in places)
+//                        {
 //                            // emit godeliver task at place
-//                            return new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+//                            var plann = new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
+//                            stopwatch.Stop();
+//                            $"{plann} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+//                            return plann;
+//                        }
 //                    }
 //                }
 //            }
@@ -196,7 +318,10 @@ sealed class Planner_Hauling : Planner
 //            var freeCells = actor.Map.FindNearestEmptyCellsOrCurrent(actor.Cell.Below, 3);
 //            var finalCell = freeCells.FirstOrDefault();
 //            //return new Plan(PlanDefOf.GoPlace, new TargetArgs(actor.Map, actor.Cell));
-//            return new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, finalCell));
+//            var plannnn = new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, finalCell));
+//            stopwatch.Stop();
+//            $"{plannnn} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+//            return plannnn;
 //        }
 //        // if actor has empty hands
 //        // iterate map items
@@ -218,9 +343,11 @@ sealed class Planner_Hauling : Planner
 //                    !currentStockpile.Accepts(item) ||
 //                    stockpile.Priority > currentStockpile.Priority)
 //                {
-//                    var t = new InteractionTarget(item);
-//                    var unreservedAmount = map.Town.ReservationManager.GetUnreservedAmount(t);
-//                    return new Plan(PlanDefOf.GoHaul, item) { AmountA = Math.Min(unreservedAmount, availableCapacity) };
+//                    var unreservedAmount = ReservationSystem.GetUnreservedAmount(actor, item);
+//                    var plan = new Plan(PlanDefOf.GoHaul, item) { AmountA = Math.Min(unreservedAmount, availableCapacity) };
+//                    stopwatch.Stop();
+//                    $"{plan} returned in {stopwatch.Elapsed.TotalMilliseconds} ms".ToConsole();
+//                    return plan;
 //                }
 //            }
 //        }

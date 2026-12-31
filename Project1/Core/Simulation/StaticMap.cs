@@ -303,20 +303,31 @@ public sealed class StaticMap : MapBase, ITooltippable
         var list = tag.Value as List<SaveTag>;
 
         var tasks = new List<(string Label, Action Action)>(list.Count + 2);
-
+        tasks.Add((
+    "Loading chunks",
+    () =>
+    {
         foreach (var item in list)
         {
             var key = item["Key"].LoadVector2();
-
-            tasks.Add((
-                $"Loading chunk {key}",
-                () =>
-                {
-                    var chunk = Chunk.Load(this, key, item["Chunk"]);
-                    this.ActiveChunks.Add(GetChunkKey(key), chunk);
-                }
-            ));
+            var chunk = Chunk.Load(this, key, item["Chunk"]);
+            this.ActiveChunks.Add(GetChunkKey(key), chunk);
         }
+    }
+        ));
+        //foreach (var item in list)
+        //{
+        //    var key = item["Key"].LoadVector2();
+
+        //    tasks.Add((
+        //        $"Loading chunk {key.X} {key.Y}",
+        //        () =>
+        //        {
+        //            var chunk = Chunk.Load(this, key, item["Chunk"]);
+        //            this.ActiveChunks.Add(GetChunkKey(key), chunk);
+        //        }
+        //    ));
+        //}
 
         tasks.Add((
             "Initializing chunks",
@@ -438,7 +449,7 @@ public sealed class StaticMap : MapBase, ITooltippable
             var key = item["Key"].LoadVector2();
 
             tasks.Add((
-                $"Loading chunk {key}",
+                $"Loading chunk {key.X} {key.Y}",
                 () =>
                 {
                     var chunk = Chunk.Load(this, key, item["Chunk"]);

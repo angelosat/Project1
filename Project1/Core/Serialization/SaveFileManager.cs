@@ -5,6 +5,7 @@ using Project1.Core.UI;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -29,23 +30,42 @@ static class SaveFileManager
 
         StaticMap map = null!;
 
-        var loadingTasks = new (string Label, Action Action)[]
+        //var loadingTasks = new (string Label, Action Action)[]
+        //{
+        //("Loading map", () => map = item.World.Map),
+        //("Initializing undiscovered areas", () => map.InitUndiscoveredAreas()),
+        //("Initializing", () => map.Init())
+        //};
+        StaticWorld world = null!;
+
+        var loadingTasks = new List<(string Label, Action Action)>();
+
+        loadingTasks.Add(("Reading save file", () =>
         {
-        ("Loading map", () => map = item.World.Map),
-        ("Initializing undiscovered areas", () => map.InitUndiscoveredAreas()),
-        ("Initializing", () => map.Init())
-        };
+            world = item.LoadWorld(loadingTasks);
+
+            loadingTasks.Add(
+                ("Initializing undiscovered areas", () => world.Map.InitUndiscoveredAreas()));
+
+            loadingTasks.Add(
+                ("Initializing", () => world.Map.Init()));
+        }));
 
         var progress = new LoadingProgress();
         var loadingDialog = new DialogLoading("Please wait...", progress);
 
         loadingDialog.ShowDialog();
-
+        var stopwatch = Stopwatch.StartNew();
         Game1.Instance.LoadingTasks = new LoadingTaskRunner(
             loadingTasks,
             progress,
             () =>
             {
+                stopwatch.Stop();
+
+                Debug.WriteLine(
+                    $"[LOAD] Total loading time: {stopwatch.Elapsed.TotalSeconds:F2}s");
+
                 loadingDialog.Close();
 
                 string localHost = "127.0.0.1";
@@ -53,6 +73,8 @@ static class SaveFileManager
 
                 Server.Instance.SetWorld(item.World);
                 item.World.Events.Post(new WorldLoadedEvent(item.World));
+                var map = item.World.Map;
+
                 Server.Instance.AddMap(map);
                 Server.Instance.ViewMap(map.ID).SnapToMapCenter();
 
@@ -61,6 +83,7 @@ static class SaveFileManager
                     "host",
                     a => LobbyWindow.Instance.Console.Write("Connected to " + localHost));
             });
+
     }
     //public static void Load(SaveFile item)
     //{

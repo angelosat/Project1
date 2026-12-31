@@ -87,6 +87,54 @@ public class StaticWorld : WorldBase
             );
     }
 
+    public StaticWorld(
+        SaveTag save,
+        List<(string Label, Action Action)> loadingTasks)
+        : this()
+    {
+        // Load the world-level data first. This includes the entity registry,
+        // which must be populated before chunks are deserialized.
+        base.Load(save);
+
+        this.Name = (string)save["Name"].Value;
+        this.Seed = (int)save["Seed"].Value;
+
+        save.TryGetTagValue<int>("RandomState", v =>
+        {
+            this.Random = new Random(v);
+        });
+
+        if (save.TryGetTag("Flat", out SaveTag flatTag))
+            this.Flat = (bool)flatTag.Value;
+
+        save.TryGetTagValue<ulong>("CurrentTick", v =>
+        {
+            this.CurrentTick = (ulong)v;
+        });
+
+        if (save.TryLoadDef<BlockDef>("DefaultBlock", out var bd))
+            this.DefaultBlock = bd.Block;
+        else
+            this.DefaultBlock = BlockDefOf.Soil.Block;
+
+        this.Terraformers = [.. Terraformer.Defaults.Select(d => d.Create())];
+
+        this.Population.TryLoad(save, "Population");
+
+        var mapsList = save["Maps"].Value as List<SaveTag>;
+
+        foreach (var tag in mapsList)
+        {
+            var (map, tasks) = StaticMap.LoadNew(this, Vector2.Zero, tag);
+
+            loadingTasks.AddRange(tasks);
+
+            loadingTasks.Add((
+                $"Registering map {map.Name}",
+                () => this.AddMap(map)));
+        }
+    }
+
     public StaticWorld(SaveTag save)
         : this()
     {

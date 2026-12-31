@@ -4,6 +4,7 @@ using Project1.Framework;
 using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -19,13 +20,16 @@ namespace Project1.Core.Serialization
         public FileInfo File;
 
         StaticWorld _world;
-        public StaticWorld World => _world ??= this.ReadTag();
-
+        public StaticWorld World => _world;// ??= this.ReadTag();
+        internal StaticWorld LoadWorld(List<(string Label, Action Action)> loadingTasks)
+        {
+            return this._world ??= this.ReadTag(loadingTasks);
+        }
         public string LabelReadable => this.File.Name;
 
         long tagReaderPosition;
 
-        StaticWorld ReadTag()
+        StaticWorld ReadTag(List<(string Label, Action Action)> loadingTasks)
         {
             using var stream = new FileStream(this.File.FullName, FileMode.Open);
 
@@ -48,7 +52,8 @@ namespace Project1.Core.Serialization
 
             sw.Restart();
 
-            var world = new StaticWorld(worldTag["World"]);
+            //var world = new StaticWorld(worldTag["World"]);
+            var world = new StaticWorld(worldTag["World"], loadingTasks);
 
             sw.Stop();
             Debug.WriteLine($"[LOAD] StaticWorld construction: {sw.Elapsed.TotalMilliseconds:F2} ms");

@@ -548,16 +548,11 @@ public abstract class MapBase : Inspectable
     }
     public virtual bool IsPathable(IntVec3 cell)
     {
-        if (this.IsInBounds(cell))
-        {
-            //var index = global.ToCellIndex();
-            this.TryGetAllInt(cell, out var chunk, out var index);
-            var block = chunk.GetBlockDef(index);
-            var data = chunk.GetBlockData(index);
-            //var cell = this.GetCell(global);
-            return block.Block.IsPathable(data);
-        }
-        return false;
+        if (!this.TryGetAllInt(cell, out var chunk, out var index))
+            return false;
+        var block = chunk.GetBlockDef(index);
+        var data = chunk.GetBlockData(index);
+        return block.Block.IsPathable(data);
     }
     public virtual bool IsSolid(Vector3 global)
     {

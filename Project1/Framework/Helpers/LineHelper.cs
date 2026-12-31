@@ -95,35 +95,71 @@ namespace Project1.Framework.Helpers
 
             return points;
         }
-
-        static List<Vector2> Plot2dThick(int x0, int y0, int x1, int y1)
+        static List<IntVec2> Plot2dThick(int x0, int y0, int x1, int y1)
         {
             int dx = Math.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
             int dy = Math.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
             int err = dx - dy, e2, x2;                       /* error value e_xy */
             float ed = dx + dy == 0 ? 1 : (float)Math.Sqrt((float)dx * dx + (float)dy * dy);
-            var points = new List<Vector2>();
+            var points = new List<IntVec2>();
 
             for (; ; )
             {                                         /* pixel loop */
-                points.Add(new Vector2(x0, y0));
+                points.Add(new IntVec2(x0, y0));
                 e2 = err; x2 = x0;
                 if (2 * e2 >= -dx)
                 {                                    /* x step */
                     if (x0 == x1) break;
-                    if (e2 + dy < ed) points.Add(new Vector2(x0, y0 + sy));
+                    if (e2 + dy < ed) points.Add(new IntVec2(x0, y0 + sy));
                     err -= dy; x0 += sx;
                 }
                 if (2 * e2 <= dy)
                 {                                     /* y step */
                     if (y0 == y1) break;
-                    if (dx - e2 < ed) points.Add(new Vector2(x2 + sx, y0));
+                    if (dx - e2 < ed) points.Add(new IntVec2(x2 + sx, y0));
                     err += dx; y0 += sy;
                 }
             }
             return points;
         }
+        //static List<Vector2> Plot2dThick(int x0, int y0, int x1, int y1)
+        //{
+        //    int dx = Math.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+        //    int dy = Math.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+        //    int err = dx - dy, e2, x2;                       /* error value e_xy */
+        //    float ed = dx + dy == 0 ? 1 : (float)Math.Sqrt((float)dx * dx + (float)dy * dy);
+        //    var points = new List<Vector2>();
+
+        //    for (; ; )
+        //    {                                         /* pixel loop */
+        //        points.Add(new Vector2(x0, y0));
+        //        e2 = err; x2 = x0;
+        //        if (2 * e2 >= -dx)
+        //        {                                    /* x step */
+        //            if (x0 == x1) break;
+        //            if (e2 + dy < ed) points.Add(new Vector2(x0, y0 + sy));
+        //            err -= dy; x0 += sx;
+        //        }
+        //        if (2 * e2 <= dy)
+        //        {                                     /* y step */
+        //            if (y0 == y1) break;
+        //            if (dx - e2 < ed) points.Add(new Vector2(x2 + sx, y0));
+        //            err += dx; y0 += sy;
+        //        }
+        //    }
+        //    return points;
+        //}
         static public List<IntVec3> Plot3dThickFrom2d(int x0, int y0, int x1, int y1, int z)
+        {
+            var points = Plot2dThick(x0, y0, x1, y1);
+            var result = new List<IntVec3>(points.Count);
+
+            for (int i = 0; i < points.Count; i++)
+                result.Add(new IntVec3(points[i], z));
+
+            return result;
+        }
+        static public List<IntVec3> Plot3dThickFrom2dOld(int x0, int y0, int x1, int y1, int z)
         {
             var points = Plot2dThick(x0, y0, x1, y1);
             return [.. points.Select(v => new IntVec3(v, z))];

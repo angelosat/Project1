@@ -187,27 +187,24 @@ public sealed class RegionManager
         if (sourceReg == null)
             return -1;
   var stopwatch = Stopwatch.StartNew();
-        //var adjRegions = new HashSet<Region>(
-        //    this.GetAdjacentRegions(reach, target));
-
-        //var stopwatch = Stopwatch.StartNew();
+    
 
         var adjRegions = new HashSet<Region>(
             this.GetAdjacentRegions(reach, target));
 
         stopwatch.Stop();
 
-        Debug.WriteLine(
-            $"GetAdjacentRegions: {stopwatch.Elapsed.TotalMilliseconds:F3} ms | " +
-            $"Targets: {adjRegions.Count}");
+        //Debug.WriteLine(
+        //    $"GetAdjacentRegions: {stopwatch.Elapsed.TotalMilliseconds:F3} ms | " +
+        //    $"Targets: {adjRegions.Count}");
         stopwatch.Restart();
         var distance = GetRegionDistance(sourceReg, adjRegions);
 
         stopwatch.Stop();
 
-        Debug.WriteLine(
-            $"GetRegionDistance: {stopwatch.Elapsed.TotalMilliseconds:F3} ms | " +
-            $"Targets: {adjRegions.Count}");
+        //Debug.WriteLine(
+        //    $"GetRegionDistance: {stopwatch.Elapsed.TotalMilliseconds:F3} ms | " +
+        //    $"Targets: {adjRegions.Count}");
 
         return distance;
     }
@@ -239,7 +236,7 @@ public sealed class RegionManager
         foreach (var room in this.Rooms.Values)
             room.Init();
         watch.Stop();
-        $"regions initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
+        //$"regions initialized in {watch.ElapsedMilliseconds} ms".ToConsole();
     }
     internal void RemoveRoom(int roomID)
     {
@@ -276,13 +273,13 @@ public sealed class RegionManager
 
                 if (targets.Contains(neighbor))
                 {
-                    $"GetRegionDistance visited: {visited.Count}".ToConsole();
+                    //$"GetRegionDistance visited: {visited.Count}".ToConsole();
                     return nextDistance;
                 }
                 queue.Enqueue((neighbor, nextDistance));
             }
         }
-        $"GetRegionDistance visited: {visited.Count}".ToConsole();
+        //$"GetRegionDistance visited: {visited.Count}".ToConsole();
         return -1;
         //var distances = new Dictionary<Region, int>
         //{

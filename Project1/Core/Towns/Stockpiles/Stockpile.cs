@@ -13,6 +13,7 @@ using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Project1.Core.Towns.Stockpiles;
@@ -99,24 +100,68 @@ public sealed class Stockpile : Zone, IStorageNew, IContextable, ISelectable, IU
     }
     internal int AvailableCapacityFor(Entity item)
     {
+        var stopwatch = Stopwatch.StartNew();
+
         if (!this.Accepts(item))
+        {
+            stopwatch.Stop();
+            //Debug.WriteLine($"Stockpile.AvailableCapacityFor: {stopwatch.Elapsed.TotalMilliseconds:F3} ms");
             return 0;
+        }
+
         var availableCapacity = 0;
-        foreach(var cell in this.Cells)
+
+        foreach (var cell in this.Cells)
         {
             var cellEntities = this.Map.GetEntitiesAt(cell.Above);
-            if (!cellEntities.Any())
+
+            if (cellEntities.Count == 0)
+            {
+                stopwatch.Stop();
+                //Debug.WriteLine($"Stockpile.AvailableCapacityFor: {stopwatch.Elapsed.TotalMilliseconds:F3} ms");
                 return item.StackMax;
+            }
+
             foreach (var entity in cellEntities)
+            {
                 if (entity.CanAbsorb(item))
                 {
                     availableCapacity += entity.StackMax - entity.StackSize;
+
                     if (availableCapacity >= entity.StackMax)
+                    {
+                        stopwatch.Stop();
+                        //Debug.WriteLine($"Stockpile.AvailableCapacityFor: {stopwatch.Elapsed.TotalMilliseconds:F3} ms");
                         return entity.StackMax;
+                    }
                 }
+            }
         }
+
+        stopwatch.Stop();
+        //Debug.WriteLine($"Stockpile.AvailableCapacityFor: {stopwatch.Elapsed.TotalMilliseconds:F3} ms");
         return availableCapacity;
     }
+    //internal int AvailableCapacityFor(Entity item)
+    //{
+    //    if (!this.Accepts(item))
+    //        return 0;
+    //    var availableCapacity = 0;
+    //    foreach(var cell in this.Cells)
+    //    {
+    //        var cellEntities = this.Map.GetEntitiesAt(cell.Above);
+    //        if (!cellEntities.Any())
+    //            return item.StackMax;
+    //        foreach (var entity in cellEntities)
+    //            if (entity.CanAbsorb(item))
+    //            {
+    //                availableCapacity += entity.StackMax - entity.StackSize;
+    //                if (availableCapacity >= entity.StackMax)
+    //                    return entity.StackMax;
+    //            }
+    //    }
+    //    return availableCapacity;
+    //}
     public void GetContextActions(GameObject playerEntity, ContextArgs a)
     {
     }

@@ -5,6 +5,7 @@ namespace Project1.Core.Systems.Pathing;
 
 internal sealed class PathingToken : IDisposable
 {
+    //internal long ReadyTimeTicks { get; set; }
     private readonly Action<Path?> OnDispose;
 
     public PathingToken(Action<Path?> onDispose)

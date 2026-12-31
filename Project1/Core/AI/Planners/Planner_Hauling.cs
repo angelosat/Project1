@@ -20,7 +20,9 @@ sealed class Planner_Hauling : Planner
         var carried = actor.Hauled;
         var map = actor.Map;
         var town = map.Town;
-        var stockpiles = map.Hauling.AllTargets.OrderByDescending(i => i.Priority);//  map.Town.ZoneManager.GetZones<Stockpile>().OrderByDescending(i => i.Priority);
+        var stockpiles = map.Hauling.AllTargets
+            .OrderByDescending(i => i.Priority)
+            .ToList();//  map.Town.ZoneManager.GetZones<Stockpile>().OrderByDescending(i => i.Priority);
 
         var stopwatchh = Stopwatch.StartNew();
 
@@ -32,15 +34,7 @@ sealed class Planner_Hauling : Planner
         var candidates = mapItems.ToList();
 
         stopwatchh.Stop();
-        Debug.WriteLine($"Hauling candidate filtering: {stopwatchh.Elapsed.TotalMilliseconds:F3} ms | Candidates: {candidates.Count}");
-        //var mapItems = map.Haulables
-        //    .Union(map.Hauling.InventoryItems)
-        //    .Where(actor.CanReachAndReserve)
-        //    .Where(i => !i.IsOwned && !town.IsClaimedBySystem(i));
-
-
-        //.SortByReachableRegionDistance(actor);
-        //.ToList();
+        //Debug.WriteLine($"Hauling candidate filtering: {stopwatchh.Elapsed.TotalMilliseconds:F3} ms | Candidates: {candidates.Count}");
 
         // if actor is currently carrying something and doesn't own it
         if (carried is not null)
@@ -67,7 +61,7 @@ sealed class Planner_Hauling : Planner
                         // emit godeliver task at place
                         var plan = new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
                         stopwatch.Stop();
-                        $"{plan} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+                        //$"{plan} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
                         return plan;
                         //return new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
                     }
@@ -94,7 +88,7 @@ sealed class Planner_Hauling : Planner
                             {
                                 var plann = new Plan(PlanDefOf.GoHaul, item) { AmountA = Math.Min(diff, item.StackSize) };
                                 stopwatch.Stop();
-                                $"{plann} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+                                //$"{plann} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
                                 return plann;
                             }
                         }
@@ -104,7 +98,7 @@ sealed class Planner_Hauling : Planner
                             // emit godeliver task at place
                             var plann = new Plan(PlanDefOf.HaulToStockpile, new InteractionTarget(actor.Map, cell)) { Continuation = PlanContinuationPolicy.Yield };
                             stopwatch.Stop();
-                            $"{plann} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+                            //$"{plann} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
                             return plann;
                         }
                     }
@@ -118,7 +112,7 @@ sealed class Planner_Hauling : Planner
             //return new Plan(PlanDefOf.GoPlace, new TargetArgs(actor.Map, actor.Cell));
             var plannnn = new Plan(PlanDefOf.GoPlace, new InteractionTarget(actor.Map, finalCell));
             stopwatch.Stop();
-            $"{plannnn} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
+            //$"{plannnn} returned in {stopwatch.ElapsedMilliseconds} ms".ToConsole();
             return plannnn;
         }
         // if actor has empty hands
@@ -134,7 +128,7 @@ sealed class Planner_Hauling : Planner
             var currentStockpile = stockpiles.FirstOrDefault(s => s.Contains(item));
 
             lookupStopwatch.Stop();
-            Debug.WriteLine($"Stockpile lookup: {lookupStopwatch.Elapsed.TotalMilliseconds:F3} ms");
+            //Debug.WriteLine($"Stockpile lookup: {lookupStopwatch.Elapsed.TotalMilliseconds:F3} ms");
 
             var capacityStopwatch = Stopwatch.StartNew();
 
@@ -159,7 +153,9 @@ sealed class Planner_Hauling : Planner
             }
 
             capacityStopwatch.Stop();
-            Debug.WriteLine($"Stockpile capacity checks: {capacityStopwatch.Elapsed.TotalMilliseconds:F3} ms");
+            //Debug.WriteLine($"Stockpile capacity checks: {capacityStopwatch.Elapsed.TotalMilliseconds:F3} ms");
+
+            /////////////////////
             //var currentStockpile = stockpiles.FirstOrDefault(s => s.Contains(item));
 
             //var availableCapacity = 0;
@@ -206,7 +202,7 @@ sealed class Planner_Hauling : Planner
             {
                 AmountA = Math.Min(unreservedAmount, bestCapacity)
             };
-            $"{plannnn} returned in {stopwatch.Elapsed.TotalMilliseconds} ms".ToConsole();
+            //$"{plannnn} returned in {stopwatch.Elapsed.TotalMilliseconds} ms".ToConsole();
             return plannnn;
         }
 

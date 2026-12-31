@@ -17,6 +17,7 @@ using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Project1.Core.Towns.Zones;
@@ -117,9 +118,20 @@ abstract public class Zone : Inspectable, ISelectable, ISaveable, ISaveableNewNe
             this.RemovePosition(pos);
         this.MarkDirty();
     }
+    //internal bool Contains(Entity obj)
+    //{
+    //    return this.Contains(obj.Cell - IntVec3.UnitZ);
+    //}
     internal bool Contains(Entity obj)
     {
-        return this.Contains(obj.Cell - IntVec3.UnitZ);
+        var stopwatch = Stopwatch.StartNew();
+
+        var result = this.Contains(obj.Cell - IntVec3.UnitZ);
+
+        stopwatch.Stop();
+        //Debug.WriteLine($"Zone.Contains(Entity): {stopwatch.Elapsed.TotalMilliseconds:F3} ms");
+
+        return result;
     }
     internal bool Contains(IntVec3 pos)
     {

@@ -5,20 +5,268 @@ using Project1.Framework;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Project1.Core.Systems.Pathing;
 
 public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
 {
+
     const int MaxWorkPerTick = 1000;
-    //const int WorkPerRequest = 10;
+    //const double PathingBudgetMs = 2.0;
+    const double PathingBudgetMs = 8.0;
     const int WorkPerRequest = 1;
-    const double PathingBudgetMs = 2.0;
+
     private readonly Queue<InternalRequest> Pending = new();
     long maxAdvanceTicks;
     long maxRegisterTicks;
     int advanceCount;
+
     public override void Tick()
+    {
+        //this.TickParallel();
+        this.TickSingleThreaded();
+    }
+
+    private long totalParallelTicks;
+
+
+    void TickParallel()
+    {
+        long tickStart = Stopwatch.GetTimestamp();
+        long start = tickStart;
+        long budget = (long)(PathingBudgetMs * Stopwatch.Frequency / 1000.0);
+
+        const int MaxConcurrentRequests = 4;
+
+        var batch = new List<InternalRequest>(MaxConcurrentRequests);
+        var results = new bool[MaxConcurrentRequests];
+
+        long advanceTicks = 0;
+        long parallelTicks = 0;
+        int advances = 0;
+
+        while (Stopwatch.GetTimestamp() - start < budget &&
+               this.Pending.Count > 0)
+        {
+            batch.Clear();
+
+            while (batch.Count < MaxConcurrentRequests &&
+                   this.Pending.Count > 0)
+            {
+                var request = this.Pending.Dequeue();
+
+                if (!request.Token.IsDisposed)
+                    batch.Add(request);
+            }
+
+            if (batch.Count == 0)
+                continue;
+
+            long parallelStart = Stopwatch.GetTimestamp();
+
+            Parallel.For(
+                0,
+                batch.Count,
+                new ParallelOptions
+                {
+                    MaxDegreeOfParallelism = MaxConcurrentRequests
+                },
+                i =>
+                {
+                    long advanceStart = Stopwatch.GetTimestamp();
+                    results[i] = batch[i].Advance();
+
+                    Interlocked.Add(
+                        ref advanceTicks,
+                        Stopwatch.GetTimestamp() - advanceStart);
+                });
+
+            parallelTicks += Stopwatch.GetTimestamp() - parallelStart;
+            advances += batch.Count;
+
+            for (int i = 0; i < batch.Count; i++)
+            {
+                var request = batch[i];
+
+                if (results[i])
+                    this.Pending.Enqueue(request);
+                else if (request.Token.Path is Path path)
+                    this.RegisterPath(request.Actor, path);
+            }
+        }
+
+        long tickTicks = Stopwatch.GetTimestamp() - tickStart;
+
+        this.totalAdvances += advances;
+        this.totalAdvanceTicks += advanceTicks;
+        this.totalParallelTicks += parallelTicks;
+        this.totalTickTicks += tickTicks;
+
+        if (tickTicks > this.maxTickTicks)
+            this.maxTickTicks = tickTicks;
+
+        if (++this.measuredTicks < MeasurementTicks)
+            return;
+
+        double toMs = 1000.0 / Stopwatch.Frequency;
+
+        double averageTickMs =
+            this.totalTickTicks * toMs / this.measuredTicks;
+
+        double averageParallelMs =
+            this.totalParallelTicks * toMs / this.measuredTicks;
+
+        double averageAdvanceMs = this.totalAdvances > 0
+            ? this.totalAdvanceTicks * toMs / this.totalAdvances
+            : 0;
+
+        double maxTickMs = this.maxTickTicks * toMs;
+
+        ($"Parallel ({this.measuredTicks} ticks): " +
+        $"{this.totalAdvances} advances, " +
+        $"{averageAdvanceMs:F4} ms/advance, " +
+        $"{averageParallelMs:F4} ms/parallel per tick, " +
+        $"{averageTickMs:F4} ms/tick average, " +
+        $"{maxTickMs:F3} ms max tick").ToConsole();
+
+        this.measuredTicks = 0;
+        this.totalAdvances = 0;
+        this.totalAdvanceTicks = 0;
+        this.totalParallelTicks = 0;
+        this.totalTickTicks = 0;
+        this.maxTickTicks = 0;
+    }
+    void TickParallelOld()
+    {
+        long tickStart = Stopwatch.GetTimestamp();
+        long start = tickStart;
+        long budget = (long)(PathingBudgetMs * Stopwatch.Frequency / 1000.0);
+
+        const int MaxConcurrentRequests = 4;
+
+        var batch = new List<InternalRequest>(MaxConcurrentRequests);
+        var results = new bool[MaxConcurrentRequests];
+
+        while (Stopwatch.GetTimestamp() - start < budget &&
+               this.Pending.Count > 0)
+        {
+            batch.Clear();
+
+            while (batch.Count < MaxConcurrentRequests &&
+                   this.Pending.Count > 0)
+            {
+                var request = this.Pending.Dequeue();
+
+                if (!request.Token.IsDisposed)
+                    batch.Add(request);
+            }
+
+            if (batch.Count == 0)
+                continue;
+
+            Parallel.For(
+                0,
+                batch.Count,
+                new ParallelOptions
+                {
+                    MaxDegreeOfParallelism = MaxConcurrentRequests
+                },
+                i => results[i] = batch[i].Advance());
+
+            for (int i = 0; i < batch.Count; i++)
+            {
+                var request = batch[i];
+
+                if (results[i])
+                {
+                    this.Pending.Enqueue(request);
+                }
+                else if (request.Token.Path is Path path)
+                {
+                    this.RegisterPath(request.Actor, path);
+                }
+            }
+        }
+
+        double elapsedTickMs =
+            (Stopwatch.GetTimestamp() - tickStart) * 1000.0 / Stopwatch.Frequency;
+
+        if (elapsedTickMs > 5.0)
+            $"WorldComp_Pathing.Tick took {elapsedTickMs:F3} ms".ToConsole();
+    }
+
+    private const int MeasurementTicks = 120;
+
+    private int measuredTicks;
+    private long totalAdvances;
+    private long totalAdvanceTicks;
+    private long totalTickTicks;
+    private long maxTickTicks;
+
+    void TickSingleThreaded()
+    {
+        long tickStart = Stopwatch.GetTimestamp();
+        long start = tickStart;
+        long budget = (long)(PathingBudgetMs * Stopwatch.Frequency / 1000.0);
+
+        long advanceTicks = 0;
+        int advances = 0;
+
+        while (Stopwatch.GetTimestamp() - start < budget &&
+               this.Pending.Count > 0)
+        {
+            var request = this.Pending.Dequeue();
+
+            if (request.Token.IsDisposed)
+                continue;
+
+            long advanceStart = Stopwatch.GetTimestamp();
+            bool working = request.Advance();
+            advanceTicks += Stopwatch.GetTimestamp() - advanceStart;
+            advances++;
+
+            if (working)
+                this.Pending.Enqueue(request);
+            else if (request.Token.Path is Path path)
+                this.RegisterPath(request.Actor, path);
+        }
+
+        long tickTicks = Stopwatch.GetTimestamp() - tickStart;
+
+        this.totalAdvances += advances;
+        this.totalAdvanceTicks += advanceTicks;
+        this.totalTickTicks += tickTicks;
+
+        if (tickTicks > this.maxTickTicks)
+            this.maxTickTicks = tickTicks;
+
+        if (++this.measuredTicks < MeasurementTicks)
+            return;
+
+        double toMs = 1000.0 / Stopwatch.Frequency;
+        double averageTickMs = this.totalTickTicks * toMs / this.measuredTicks;
+        double averageAdvanceMs = this.totalAdvances > 0
+            ? this.totalAdvanceTicks * toMs / this.totalAdvances
+            : 0;
+        double maxTickMs = this.maxTickTicks * toMs;
+
+        ($"Single-threaded ({this.measuredTicks} ticks): " +
+        $"{this.totalAdvances} advances, " +
+        $"{averageAdvanceMs:F4} ms/advance, " +
+        $"{averageTickMs:F4} ms/tick average, " +
+        $"{maxTickMs:F3} ms max tick").ToConsole();
+
+        this.measuredTicks = 0;
+        this.totalAdvances = 0;
+        this.totalAdvanceTicks = 0;
+        this.totalTickTicks = 0;
+        this.maxTickTicks = 0;
+    }
+
+
+    void TickSingleThreadedOld()
     {
         long tickStart = Stopwatch.GetTimestamp();
         long start = Stopwatch.GetTimestamp();
@@ -165,6 +413,7 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
 
     private sealed class InternalRequest
     {
+        public long ScheduledAt { get; }
         public Actor Actor { get; }
         public PathEndMode FinishMode { get; }
         public PathingSync PathFinder { get; }
@@ -178,6 +427,8 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
             PathEndMode finishMode,
             Action<Path?> callback)
         {
+            this.ScheduledAt = Stopwatch.GetTimestamp();
+
             this.Actor = actor;
             this.FinishMode = finishMode;
 
@@ -197,6 +448,11 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
 
                 this.Token.Path = result;
                 this.Token.IsReady = true;
+
+                var elapsed = Stopwatch.GetTimestamp() - this.ScheduledAt;
+                double elapsedMs = elapsed * 1000.0 / Stopwatch.Frequency;
+
+                $"Path ready for {this.Actor}: {elapsedMs:F3} ms".ToConsole();
             }
 
             return working;

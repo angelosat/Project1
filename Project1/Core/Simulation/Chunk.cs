@@ -344,9 +344,9 @@ public sealed class Chunk : Inspectable
         for (int i = 0; i < MapBase.MaxHeight; i++)
             this.Slices[i] = new Slice();
         this.BlockDamageSystem = new(this);
-        this.Controllers.Add(new FloraController(this));
-        this.Controllers.Add(new FlowerController(this));
-        this.Controllers.Add(new GrassController(this));
+        //this.Controllers.Add(new FloraController(this));
+        //this.Controllers.Add(new FlowerController(this));
+        //this.Controllers.Add(new GrassController(this));
         Array.Fill(this.Materials, MaterialDefOf.Air);
     }
 

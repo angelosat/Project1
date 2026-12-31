@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- make systems register the comp they want to be programmatically injected to map/world
 - interactions: make a negative canfinish return put the interaction on hold, draining patience in the process
 - plans: remove targets b and c and create a reservationtargets list
 - - planner_build place plan fails because it's set to require a construction designation and when the first material 

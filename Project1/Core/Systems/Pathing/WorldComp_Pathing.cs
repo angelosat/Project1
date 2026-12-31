@@ -4,34 +4,43 @@ using Project1.Core.Simulation;
 using Project1.Framework;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace Project1.Core.Systems.Pathing;
 
 public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
 {
     const int MaxWorkPerTick = 1000;
-    const int WorkPerRequest = 10;
+    //const int WorkPerRequest = 10;
+    const int WorkPerRequest = 1;
+    const double PathingBudgetMs = 2.0;
     private readonly Queue<InternalRequest> Pending = new();
-
+    long maxAdvanceTicks;
+    long maxRegisterTicks;
     public override void Tick()
     {
-        int remaining = MaxWorkPerTick;
-
-        while (remaining > 0 && this.Pending.Count > 0)
+        long start = Stopwatch.GetTimestamp();
+        long budget = (long)(PathingBudgetMs * Stopwatch.Frequency / 1000.0);
+        //while (remaining > 0 && this.Pending.Count > 0)
+        while (Stopwatch.GetTimestamp() - start < budget && this.Pending.Count > 0)
         {
             var request = this.Pending.Dequeue();
 
             if (request.Token.IsDisposed)
                 continue;
 
-            int work = Math.Min(WorkPerRequest, remaining);
-
+            //int work = Math.Min(WorkPerRequest, remaining);
+            int work = WorkPerRequest;
             bool working = true;
 
             for (int i = 0; i < work && working; i++)
             {
-                remaining--;
+                //remaining--;
+                long startt = Stopwatch.GetTimestamp();
                 working = request.Advance();
+                long elapsed = Stopwatch.GetTimestamp() - startt;
+                if (elapsed > this.maxAdvanceTicks)
+                    this.maxAdvanceTicks = elapsed;
             }
 
             if (working)
@@ -48,6 +57,7 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
 
     private void RegisterPath(Actor actor, Path path)
     {
+        long start = Stopwatch.GetTimestamp();
         foreach (var cell in path.CellsToTraverse)
         {
             if (!this.ActorsByPathCell.TryGetValue(cell, out var actors))
@@ -58,6 +68,15 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
 
             actors.Add(actor);
         }
+        long elapsed = Stopwatch.GetTimestamp() - start;
+
+        if (elapsed > this.maxRegisterTicks)
+            this.maxRegisterTicks = elapsed;
+        double advanceMs = this.maxAdvanceTicks * 1000.0 / Stopwatch.Frequency;
+        double registerMs = this.maxRegisterTicks * 1000.0 / Stopwatch.Frequency;
+        $"time spent in {nameof(RegisterPath)} = {registerMs} ms".ToConsole();
+        $"time spent in {nameof(InternalRequest.Advance)} = {advanceMs} ms".ToConsole();
+       
     }
     internal void UnregisterPath(Actor actor, Path path)
     {
@@ -123,7 +142,6 @@ public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
     path => this.UnregisterPath(actor, path));
 
         this.Pending.Enqueue(request);
-
         return request.Token;
     }
 

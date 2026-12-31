@@ -229,6 +229,10 @@ public sealed class PathingSync
     }
     float GetCostTheta(PathNodeBase current, PathNodeBase next)
     {
+        // get an 1-wide line between the two positions and sum the block pathing costs below the line
+        if (current.Global.Z != next.Global.Z)
+            throw new NotImplementedException();
+
         var z = next.Global.Z;
         var x1 = current.Global.X;
         var y1 = current.Global.Y;

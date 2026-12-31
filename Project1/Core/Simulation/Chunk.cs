@@ -27,59 +27,107 @@ public sealed class Chunk : Inspectable
 {
     public const int BlockHitPointsMax = 4;
     static readonly BitVector32.Section _valid = BitVector32.CreateSection(1); //1 bits
+    static readonly int _validMask = _valid.Mask << _valid.Offset;
+
     static readonly BitVector32.Section _discovered = BitVector32.CreateSection(1, _valid); //1 bits
     static readonly int _discoveredMask = _discovered.Mask << _discovered.Offset;
     static readonly BitVector32.Section _orientation = BitVector32.CreateSection(3, _discovered); //2 bits
-    static readonly BitVector32.Section _variation = BitVector32.CreateSection(3, _orientation); //2 bits
-    static readonly BitVector32.Section _luminance = BitVector32.CreateSection(15, _variation); //4 bits
-    static readonly BitVector32.Section _blockData = BitVector32.CreateSection(15, _luminance); //4 bits // sum: 14bits
-    static readonly BitVector32.Section _originx = BitVector32.CreateSection(2, _blockData); //2 bits // sum: 16bits
-    static readonly BitVector32.Section _originy = BitVector32.CreateSection(2, _originx); //2 bits // sum: 18bits
-    static readonly BitVector32.Section _originz = BitVector32.CreateSection(2, _originy); //2 bits // sum: 20bits
-    static readonly BitVector32.Section _damage = BitVector32.CreateSection(BlockHitPointsMax, _originz); //3 bits // sum: 23bits
-    //private bool SetCellValue(CellId index, BitVector32.Section section, int value, bool invalidate = false)
-    private bool SetCellValue(int index, BitVector32.Section section, int value, bool invalidate = false)
-    {
-        var data = new BitVector32(this.Data[index]);
+    static readonly int _orientationMask = _orientation.Mask << _orientation.Offset;
 
-        if (data[section] == value)
+    static readonly BitVector32.Section _variation = BitVector32.CreateSection(3, _orientation); //2 bits
+    static readonly int _variationMask = _variation.Mask << _variation.Offset;
+
+    static readonly BitVector32.Section _luminance = BitVector32.CreateSection(15, _variation); //4 bits
+    static readonly int _luminanceMask = _luminance.Mask << _luminance.Offset;
+
+    static readonly BitVector32.Section _blockData = BitVector32.CreateSection(15, _luminance); //4 bits // sum: 14bits
+    static readonly int _blockDataMask = _blockData.Mask << _blockData.Offset;
+
+    static readonly BitVector32.Section _originx = BitVector32.CreateSection(2, _blockData); //2 bits // sum: 16bits
+    static readonly int _originxMask = _originx.Mask << _originx.Offset;
+
+    static readonly BitVector32.Section _originy = BitVector32.CreateSection(2, _originx); //2 bits // sum: 18bits
+    static readonly int _originyMask = _originy.Mask << _originy.Offset;
+
+    static readonly BitVector32.Section _originz = BitVector32.CreateSection(2, _originy); //2 bits // sum: 20bits
+    static readonly int _originzMask = _originz.Mask << _originz.Offset;
+
+    static readonly BitVector32.Section _damage = BitVector32.CreateSection(BlockHitPointsMax, _originz); //3 bits // sum: 23bits
+    static readonly int _damageMask = _damage.Mask << _damage.Offset;
+
+    //private bool SetCellValue(CellId index, BitVector32.Section section, int value, bool invalidate = false)
+    //private bool SetCellValue(int index, BitVector32.Section section, int value, bool invalidate = false)
+    //{
+    //    var data = new BitVector32(this.Data[index]);
+
+    //    if (data[section] == value)
+    //        return false;
+
+    //    data[section] = value;
+    //    this.Data[index] = data.Data;
+    //    if(invalidate)
+    //        this.InvalidateFinal(GetLocalFromIndex(index));
+    //    return true;
+    //}
+    private bool SetCellValue(int index, int mask, int offset, int value, bool invalidate = false)
+    {
+        int data = this.Data[index];
+        int updated = (data & ~mask) | ((value << offset) & mask);
+
+        if (data == updated)
             return false;
 
-        data[section] = value;
-        this.Data[index] = data.Data;
-        if(invalidate)
+        this.Data[index] = updated;
+
+        if (invalidate)
             this.InvalidateFinal(GetLocalFromIndex(index));
+
+        return true;
+    }
+    private bool SetCellValue(int index, BitVector32.Section section, int value, bool invalidate = false)
+    {
+        int data = this.Data[index];
+        int mask = section.Mask << section.Offset;
+        int updated = (data & ~mask) | ((value & section.Mask) << section.Offset);
+
+        if (data == updated)
+            return false;
+
+        this.Data[index] = updated;
+
+        if (invalidate)
+            this.InvalidateFinal(GetLocalFromIndex(index));
+
         return true;
     }
     internal void SetOrientation(int index, int value)
-    => this.SetCellValue(index, _orientation, value);
+    => this.SetCellValue(index, _orientationMask, _orientation.Offset, value);
 
     internal void SetVariation(int index, int value)
-        => this.SetCellValue(index, _variation, value);
+        => this.SetCellValue(index, _variationMask, _variation.Offset, value);
 
     internal void SetLuminance(int index, byte value)
-        => this.SetCellValue(index, _luminance, value);
+        => this.SetCellValue(index, _luminanceMask, _luminance.Offset, value);
 
     internal void SetBlockData(int index, byte value)
-        => this.SetCellValue(index, _blockData, value);
+        => this.SetCellValue(index, _blockDataMask, _blockData.Offset, value);
 
     //internal void SetDiscovered(CellId index, bool value, bool invalidate)
     //    => this.SetCellValue(index, _discovered, value ? 1 : 0, invalidate);
     internal void SetDiscovered(int index, bool value, bool invalidate = false)
-     => this.SetCellValue(index, _discovered, value ? 1 : 0, invalidate);
+     => this.SetCellValue(index, _discoveredMask, _discovered.Offset, value ? 1 : 0, invalidate);
 
     internal void SetDamage(CellId index, int value)
-        => this.SetCellValue(index, _damage, value);
+        => this.SetCellValue(index, _damageMask, _damage.Offset, value);
 
     internal void SetValid(CellId index, bool value)
-        => this.SetCellValue(index, _valid, value ? 1 : 0);
+        => this.SetCellValue(index, _validMask, _valid.Offset, value ? 1 : 0);
 
     private static int EncodeOriginOffset(int value)
     => value == -1 ? 3 : value;
 
     private static int DecodeOriginOffset(int value)
         => value == 3 ? -1 : value;
-
     internal void SetOrigin(int index, IntVec3 origin)
     {
         if (origin.X < -1 || origin.X > 1 ||
@@ -89,29 +137,60 @@ public sealed class Chunk : Inspectable
 
         int data = this.Data[index];
 
-        if (((data >> _originx.Offset) & _originx.Mask) == EncodeOriginOffset(origin.X) &&
-            ((data >> _originy.Offset) & _originy.Mask) == EncodeOriginOffset(origin.Y) &&
-            ((data >> _originz.Offset) & _originz.Mask) == EncodeOriginOffset(origin.Z))
+        int x = EncodeOriginOffset(origin.X) << _originx.Offset;
+        int y = EncodeOriginOffset(origin.Y) << _originy.Offset;
+        int z = EncodeOriginOffset(origin.Z) << _originz.Offset;
+
+        int updated = (data & ~(_originxMask | _originyMask | _originzMask))
+                    | (x & _originxMask)
+                    | (y & _originyMask)
+                    | (z & _originzMask);
+
+        if (data == updated)
             return;
 
-        var bits = new BitVector32(data);
-        bits[_originx] = origin.X;
-        bits[_originy] = origin.Y;
-        bits[_originz] = origin.Z;
-
-        this.Data[index] = bits.Data;
+        this.Data[index] = updated;
     }
+    //internal void SetOrigin(int index, IntVec3 origin)
+    //{
+    //    if (origin.X < -1 || origin.X > 1 ||
+    //        origin.Y < -1 || origin.Y > 1 ||
+    //        origin.Z < -1 || origin.Z > 1)
+    //        throw new ArgumentOutOfRangeException(nameof(origin));
 
+    //    int data = this.Data[index];
+
+    //    if (((data >> _originx.Offset) & _originx.Mask) == EncodeOriginOffset(origin.X) &&
+    //        ((data >> _originy.Offset) & _originy.Mask) == EncodeOriginOffset(origin.Y) &&
+    //        ((data >> _originz.Offset) & _originz.Mask) == EncodeOriginOffset(origin.Z))
+    //        return;
+
+    //    var bits = new BitVector32(data);
+    //    bits[_originx] = origin.X;
+    //    bits[_originy] = origin.Y;
+    //    bits[_originz] = origin.Z;
+
+    //    this.Data[index] = bits.Data;
+    //}
+
+    //internal IntVec3 GetOriginOffset(int index)
+    //{
+    //    int data = this.Data[index];
+
+    //    return new IntVec3(
+    //        DecodeOriginOffset((data >> _originx.Offset) & _originx.Mask),
+    //        DecodeOriginOffset((data >> _originy.Offset) & _originy.Mask),
+    //        DecodeOriginOffset((data >> _originz.Offset) & _originz.Mask));
+    //}
     internal IntVec3 GetOriginOffset(int index)
     {
         int data = this.Data[index];
 
         return new IntVec3(
-            DecodeOriginOffset((data >> _originx.Offset) & _originx.Mask),
-            DecodeOriginOffset((data >> _originy.Offset) & _originy.Mask),
-            DecodeOriginOffset((data >> _originz.Offset) & _originz.Mask));
+            DecodeOriginOffset((data & _originxMask) >> _originx.Offset),
+            DecodeOriginOffset((data & _originyMask) >> _originy.Offset),
+            DecodeOriginOffset((data & _originzMask) >> _originz.Offset));
     }
-
 
     internal bool GetValid(CellId index)
         => new BitVector32(this.Data[index])[_valid] == 1;

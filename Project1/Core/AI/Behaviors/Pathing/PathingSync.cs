@@ -1,5 +1,6 @@
 ﻿using Project1.Core.Blocks;
 using Project1.Core.Entities.Actors;
+using Project1.Core.Helpers;
 using Project1.Core.Simulation;
 using Project1.Framework;
 using Project1.Framework.Helpers;
@@ -116,26 +117,37 @@ public sealed class PathingSync
                 this.Fail();
                 return false;
             }
-            var neighbors = currentNode.GetLinksLazy();
-            foreach (var n in neighbors) // put visibility check here
-            {
-                var nabove = n.Global.Above;
-                if (this.Handled.Contains(nabove))
-                    continue;
-                if (!this.CachedNodes.TryGetValue(nabove, out var nnode))
-                {
-                    nnode = new PathNode(this.Map, nabove, this.Finish) { RegionNodeGlobal = n };
-                    this.CachedNodes[n.Global.Above] = nnode;
+            if (currentNode.North != null)
+                ProcessNeighbor(current, currentNode.North);
 
-                }
+            if (currentNode.West != null)
+                ProcessNeighbor(current, currentNode.West);
 
-                if (!nnode.IsQueued)
-                {
-                    nnode.CostFromStart = float.MaxValue;
-                    nnode.Parent = null;
-                }
-                UpdateNoPathableCheck(this.Map, current, nnode);
-            }
+            if (currentNode.East != null)
+                ProcessNeighbor(current, currentNode.East);
+
+            if (currentNode.South != null)
+                ProcessNeighbor(current, currentNode.South);
+            //var neighbors = currentNode.GetLinksLazy();
+            //foreach (var n in neighbors) // put visibility check here
+            //{
+            //    var nabove = n.Global.Above;
+            //    if (this.Handled.Contains(nabove))
+            //        continue;
+            //    if (!this.CachedNodes.TryGetValue(nabove, out var nnode))
+            //    {
+            //        nnode = new PathNode(this.Map, nabove, this.Finish) { RegionNodeGlobal = n };
+            //        this.CachedNodes[n.Global.Above] = nnode;
+
+            //    }
+
+            //    if (!nnode.IsQueued)
+            //    {
+            //        nnode.CostFromStart = float.MaxValue;
+            //        nnode.Parent = null;
+            //    }
+            //    UpdateNoPathableCheck(this.Map, current, nnode);
+            //}
         }
 
         else
@@ -146,7 +158,7 @@ public sealed class PathingSync
         }
         return true;
     }
-
+    readonly List<IntVec2> _CostLine = [];
     static float Heuristic(IntVec3 start, IntVec3 finish)
     {
         var dx = (float)Math.Abs(finish.X - start.X);
@@ -177,8 +189,18 @@ public sealed class PathingSync
 
     void ComputeCostTheta(PathNodeBase current, PathNodeBase next)
     {
-        var passedcells = new List<IntVec3>();
-        var los = current.Parent != null && LineOfSight(current.Map, current.Parent.Global, next.Global, out passedcells);
+        //var passedcells = new List<IntVec3>();
+        //var los = current.Parent != null && LineOfSight(current.Map, current.Parent.Global, next.Global, out passedcells);
+        List<IntVec3> passedcells;
+        bool los;
+
+        if (current.Parent != null)
+            los = LineOfSight(current.Map, current.Parent.Global, next.Global, out passedcells);
+        else
+        {
+            los = false;
+            passedcells = null!;
+        }
         float cost, costCheck;
         if (los)
         {
@@ -201,32 +223,59 @@ public sealed class PathingSync
             {
                 next.Parent = current;
                 next.CostFromStart = costCheck;
-                next.CellsToTraverse = passedcells;
+                next.CellsToTraverse = [];// passedcells;
             }
         }
     }
     float GetCostTheta(PathNodeBase current, PathNodeBase next)
     {
-        // get an 1-wide line between the two positions and sum the block pathing costs below the line
-        if (current.Global.Z != next.Global.Z)
-            throw new NotImplementedException();
         var z = next.Global.Z;
-        var x1 = (int)(current.Global.X);
-        var y1 = (int)(current.Global.Y);
-        var x2 = (int)(next.Global.X);
-        var y2 = (int)(next.Global.Y);
+        var x1 = current.Global.X;
+        var y1 = current.Global.Y;
+        var x2 = next.Global.X;
+        var y2 = next.Global.Y;
 
-        var positions = LineHelper.Plot2D(x1, y1, x2, y2);
-        positions.RemoveAt(0);
-        var positionsVec3 = positions.Select(p => new IntVec3(p.X, p.Y, z));
+        //var positions = LineHelper.Plot2D(x1, y1, x2, y2);
+        //for (int i = 1; i < positions.Count; i++)
+        //{
+        //    var pos = new IntVec3(positions[i].X, positions[i].Y, z);
+        //    cost += GetCostThetaSingle(a, pos);
+        //    a = pos;
+        //}
+
+        LineHelper.Plot2D(x1, y1, x2, y2, this._CostLine);
         float cost = 0;
         var a = current.Global;
-        foreach (var pos in positionsVec3)
+        for (int i = 1; i < this._CostLine.Count; i++)
         {
+            var pos = new IntVec3(this._CostLine[i].X, this._CostLine[i].Y, z);
             cost += GetCostThetaSingle(a, pos);
             a = pos;
         }
         return cost;
+
+
+
+        //// get an 1-wide line between the two positions and sum the block pathing costs below the line
+        //if (current.Global.Z != next.Global.Z)
+        //    throw new NotImplementedException();
+        //var z = next.Global.Z;
+        //var x1 = (int)(current.Global.X);
+        //var y1 = (int)(current.Global.Y);
+        //var x2 = (int)(next.Global.X);
+        //var y2 = (int)(next.Global.Y);
+
+        //var positions = LineHelper.Plot2D(x1, y1, x2, y2);
+        //positions.RemoveAt(0);
+        //var positionsVec3 = positions.Select(p => new IntVec3(p.X, p.Y, z));
+        //float cost = 0;
+        //var a = current.Global;
+        //foreach (var pos in positionsVec3)
+        //{
+        //    cost += GetCostThetaSingle(a, pos);
+        //    a = pos;
+        //}
+        //return cost;
     }
     float GetCostThetaSingle(PathNodeBase current, PathNodeBase next)
     {
@@ -255,7 +304,8 @@ public sealed class PathingSync
         // for now we'll let it prefer jumping if it has to walk more than a semicircle around the block so the cost should be coststraight * 4.5 (???)
         return cost;
     }
-
+    static public bool IsNotPathable(MapBase map, IntVec3 global)
+        => !IsPathable(map, global);
     static public bool IsPathable(MapBase map, IntVec3 global)
     {
         // WARNING! can't check directly below in case the destination is a halbblock with air underneath.
@@ -286,12 +336,37 @@ public sealed class PathingSync
 
         //return true;
     }
+    void ProcessNeighbor(PathNode current, RegionNode n)
+    {
+        var nabove = n.Global.Above;
 
+        if (this.Handled.Contains(nabove))
+            return;
+
+        if (!this.CachedNodes.TryGetValue(nabove, out var nnode))
+        {
+            nnode = new PathNode(this.Map, nabove, this.Finish)
+            {
+                RegionNodeGlobal = n
+            };
+
+            this.CachedNodes[nabove] = nnode;
+        }
+
+        if (!nnode.IsQueued)
+        {
+            nnode.CostFromStart = float.MaxValue;
+            nnode.Parent = null;
+        }
+
+        UpdateNoPathableCheck(this.Map, current, nnode);
+    }
     static public bool LineOfSight(MapBase map, IntVec3 a, IntVec3 b, out List<IntVec3> cells)
     {
         if (a.Z == b.Z)
             //return LineHelper.LineOfSight(a.X, a.Y, a.Z, b.X, b.Y, b.Z, p => LosPathableFailCondition(map, p), out cells);
-            return LineHelper.LineOfSight(a.X, a.Y, a.Z, b.X, b.Y, b.Z, p => !IsPathable(map, p), out cells);
+            //return LineHelper.LineOfSight(a.X, a.Y, a.Z, b.X, b.Y, b.Z, p => !IsPathable(map, p), out cells);
+            return MapHelper.LineOfSight(map, a.X, a.Y, a.Z, b.X, b.Y, b.Z, IsNotPathable, out cells);
         cells = [];// new List<Vector3>();
         return false;
     }

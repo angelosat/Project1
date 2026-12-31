@@ -1,7 +1,6 @@
-﻿using System;
+﻿using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using Microsoft.Xna.Framework;
 
 namespace Project1.Framework.Helpers
 {
@@ -31,7 +30,68 @@ namespace Project1.Framework.Helpers
             }
             return true;
         }
+        static public void Plot2D(int x0, int y0, int x1, int y1, List<IntVec2> points)
+        {
+            points.Clear();
 
+            var dx = x1 - x0;
+            var dy = y1 - y0;
+            int sx, sy; //steps
+
+            if (dy < 0)
+            {
+                dy = -dy;
+                sy = -1;
+            }
+            else
+                sy = 1;
+
+            if (dx < 0)
+            {
+                dx = -dx;
+                sx = -1;
+            }
+            else
+                sx = 1;
+
+            int f = 0;
+            int x = x0, y = y0;
+            if (dx >= dy)
+            {
+                while (x != x1) // doesn't add last point?
+                {
+                    var p = new IntVec2(x, y);
+                    points.Add(p);
+
+                    f += dy;
+                    if (f > dx)
+                    {
+                        y += sy;
+                        f -= dx;
+                    }
+                    x += sx;
+                }
+            }
+            else
+            {
+                while (y != y1)
+                {
+                    var p = new IntVec2(x, y);
+                    points.Add(p);
+
+                    f += dx;
+                    if (f > dy)
+                    {
+                        x += sx;
+                        f -= dy;
+                    }
+                    y += sy;
+                }
+            }
+
+            points.Add(new IntVec2(x1, y1));
+
+        }
         static public List<IntVec2> Plot2D(int x0, int y0, int x1, int y1)
         {
             var points = new List<IntVec2>();

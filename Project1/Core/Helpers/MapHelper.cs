@@ -4,12 +4,25 @@ using Project1.Core.Simulation;
 using Project1.Framework;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using Project1.Framework.Helpers;
 
 namespace Project1.Core.Helpers
 {
     static public class MapHelper
     {
+        static public bool LineOfSight(MapBase map, int x0, int y0, int z0, int x1, int y1, int z1, Func<MapBase, IntVec3, bool> check, out List<IntVec3> points)
+        {
+            points = LineHelper.Plot3dThickFrom2d(x0, y0, x1, y1, z1);
+
+            foreach (var p in points)
+            {
+                // if blocked return false
+                if (check(map, p))
+                    return false;
+            }
+            return true;
+        }
+
         //static public IEnumerable<Vector3> FloodFill(this MapBase map, Vector3 begin)
         //{
         //    var discovered = new HashSet<Vector3>();

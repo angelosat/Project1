@@ -296,6 +296,45 @@ public sealed class StaticMap : MapBase, ITooltippable
         }
         return chunkstags;
     }
+    public IEnumerable<(string Label, Action Action)> LoadChunksNew(SaveTag tag)
+    {
+        ChunkSerializer.ResetLoadDiagnostics();
+
+        var list = tag.Value as List<SaveTag>;
+
+        var tasks = new List<(string Label, Action Action)>(list.Count + 2);
+
+        foreach (var item in list)
+        {
+            var key = item["Key"].LoadVector2();
+
+            tasks.Add((
+                $"Loading chunk {key}",
+                () =>
+                {
+                    var chunk = Chunk.Load(this, key, item["Chunk"]);
+                    this.ActiveChunks.Add(GetChunkKey(key), chunk);
+                }
+            ));
+        }
+
+        tasks.Add((
+            "Initializing chunks",
+            () =>
+            {
+                this.InitChunks();
+
+                foreach (var entity in this.Entities)
+                    entity.OnAttachedToMap();
+            }
+        ));
+
+        tasks.Add((
+            "Finalizing chunk loading",
+            () => ChunkSerializer.PrintLoadDiagnostics()));
+
+        return tasks;
+    }
     public void LoadChunks(SaveTag tag)
     {
         ChunkSerializer.ResetLoadDiagnostics();
@@ -383,6 +422,82 @@ public sealed class StaticMap : MapBase, ITooltippable
     internal override void OnHudCreated(Hud hud)
     {
         this.Town.OnHudCreated(hud);
+    }
+    public IEnumerable<(string Label, Action Action)> GetChunkLoadingTasks(SaveTag tag)
+    {
+        var list = tag.Value as List<SaveTag>;
+
+        var tasks = new List<(string Label, Action Action)>(list.Count + 4);
+
+        tasks.Add((
+            "Preparing chunk loading",
+            () => ChunkSerializer.ResetLoadDiagnostics()));
+
+        foreach (var item in list)
+        {
+            var key = item["Key"].LoadVector2();
+
+            tasks.Add((
+                $"Loading chunk {key}",
+                () =>
+                {
+                    var chunk = Chunk.Load(this, key, item["Chunk"]);
+                    this.ActiveChunks.Add(GetChunkKey(key), chunk);
+                }
+            ));
+        }
+
+        tasks.Add((
+            "Initializing chunks",
+            () => this.InitChunks()));
+
+        tasks.Add((
+            "Attaching entities",
+            () =>
+            {
+                foreach (var entity in this.Entities)
+                    entity.OnAttachedToMap();
+            }
+        ));
+
+        tasks.Add((
+            "Finalizing chunk loading",
+            () => ChunkSerializer.PrintLoadDiagnostics()));
+
+        return tasks;
+    }
+    public static (StaticMap Map, IEnumerable<(string Label, Action Action)> Tasks) LoadNew(StaticWorld world, Vector2 coords, SaveTag mapTag)
+    {
+        var map = new StaticMap(world, coords)
+        {
+            Name = (string)mapTag["Name"].Value,
+            Coordinates = new Vector2((int)mapTag["X"].Value, (int)mapTag["Y"].Value)
+        };
+
+        mapTag.TryGetTagValue<string>(
+            "Size",
+            txt => map.Size = MapSize.AllSizes.First(f => f.Name == txt));
+
+        var tasks = new List<(string Label, Action Action)>();
+
+        if (mapTag.TryGetTag("Chunks", out var chunksTag))
+            tasks.AddRange(map.LoadChunksNew(chunksTag));
+
+        tasks.Add((
+            "Loading town",
+            () => mapTag.TryGetTag("Town", tag => map.Town.Load(tag))));
+
+        tasks.Add((
+            "Loading undiscovered areas",
+            () => mapTag.TryGetTag("UndiscoveredAreas", map.UndiscoveredAreaManager.Load)));
+
+        tasks.Add((
+            "Loading random chunk indices",
+            () => mapTag.TryGetTag(
+                "_RandomOrderedChunkIndices",
+                t => map._randomOrderedChunkIndices = [.. new List<int>().Load(t)])));
+
+        return (map, tasks);
     }
     public static StaticMap Load(StaticWorld world, Vector2 coords, SaveTag mapTag)
     {

@@ -4,6 +4,7 @@ using Project1.Core.Simulation;
 using Project1.Core.UI;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
+using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -27,26 +28,65 @@ static class SaveFileManager
         Server.Start();
 
         StaticMap map = null!;
-        DialogLoading.AddTask(
-            "Loading map",
-            () => map = item.World.Map);
-        DialogLoading.AddTask(
-            "Initializing undiscovered areas",
-            () => map.InitUndiscoveredAreas());
-        DialogLoading.AddTask(
-           "Initializing",
-           () => map.Init());
-        DialogLoading.Start(() =>
+
+        var loadingTasks = new (string Label, Action Action)[]
         {
-            string localHost = "127.0.0.1";
-            UIConnecting.Create(localHost);
-            Server.Instance.SetWorld(item.World);
-            item.World.Events.Post(new WorldLoadedEvent(item.World));
-            Server.Instance.AddMap(map);
-            Server.Instance.ViewMap(map.ID).SnapToMapCenter();
-            Client.Instance.Connect(localHost, "host", a => { LobbyWindow.Instance.Console.Write("Connected to " + localHost); });
-        });
+        ("Loading map", () => map = item.World.Map),
+        ("Initializing undiscovered areas", () => map.InitUndiscoveredAreas()),
+        ("Initializing", () => map.Init())
+        };
+
+        var progress = new LoadingProgress();
+        var loadingDialog = new DialogLoading("Please wait...", progress);
+
+        loadingDialog.ShowDialog();
+
+        Game1.Instance.LoadingTasks = new LoadingTaskRunner(
+            loadingTasks,
+            progress,
+            () =>
+            {
+                loadingDialog.Close();
+
+                string localHost = "127.0.0.1";
+                UIConnecting.Create(localHost);
+
+                Server.Instance.SetWorld(item.World);
+                item.World.Events.Post(new WorldLoadedEvent(item.World));
+                Server.Instance.AddMap(map);
+                Server.Instance.ViewMap(map.ID).SnapToMapCenter();
+
+                Client.Instance.Connect(
+                    localHost,
+                    "host",
+                    a => LobbyWindow.Instance.Console.Write("Connected to " + localHost));
+            });
     }
+    //public static void Load(SaveFile item)
+    //{
+    //    Server.Start();
+
+    //    StaticMap map = null!;
+    //    DialogLoading.AddTask(
+    //        "Loading map",
+    //        () => map = item.World.Map);
+    //    DialogLoading.AddTask(
+    //        "Initializing undiscovered areas",
+    //        () => map.InitUndiscoveredAreas());
+    //    DialogLoading.AddTask(
+    //       "Initializing",
+    //       () => map.Init());
+    //    DialogLoading.Start(() =>
+    //    {
+    //        string localHost = "127.0.0.1";
+    //        UIConnecting.Create(localHost);
+    //        Server.Instance.SetWorld(item.World);
+    //        item.World.Events.Post(new WorldLoadedEvent(item.World));
+    //        Server.Instance.AddMap(map);
+    //        Server.Instance.ViewMap(map.ID).SnapToMapCenter();
+    //        Client.Instance.Connect(localHost, "host", a => { LobbyWindow.Instance.Console.Write("Connected to " + localHost); });
+    //    });
+    //}
 
     internal static Control InitGui()
     {

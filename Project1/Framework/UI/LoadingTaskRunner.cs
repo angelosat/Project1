@@ -18,6 +18,16 @@ class LoadingTaskRunner
         this.Tasks = tasks;
         this.Progress = progress;
         this.Callback = callback;
+
+        if (this.Tasks.Count > 0)
+        {
+            var firstTask = this.Tasks[0];
+
+            this.Progress.BeginTask(
+                string.Format(firstTask.Label, 0, this.Tasks.Count),
+                0,
+                this.Tasks.Count);
+        }
     }
 
     public bool Update()

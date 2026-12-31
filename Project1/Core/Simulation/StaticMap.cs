@@ -300,8 +300,8 @@ public sealed class StaticMap : MapBase, ITooltippable
     {
         ChunkSerializer.ResetLoadDiagnostics();
 
-        //this.LoadChunksSequential(tag);
-        this.LoadChunksParallel(tag);
+        this.LoadChunksSequential(tag);
+        //this.LoadChunksParallel(tag);
 
         ChunkSerializer.PrintLoadDiagnostics();
     }

@@ -380,9 +380,11 @@ namespace Project1.Framework
         static long CompoundCount;
         static long ListCount;
         static long TagCount;
+        static readonly long[] ReadTypeCounts = new long[17];
         static object Read(BinaryReader reader, byte type)
         {
             ReadCalls++;
+            ReadTypeCounts[type]++; 
             switch (type)
             {
                 case 0:
@@ -488,6 +490,11 @@ namespace Project1.Framework
             Debug.WriteLine($"[SAVE TAG] Tags: {TagCount:N0}");
             Debug.WriteLine($"[SAVE TAG] Lists: {ListCount:N0}");
             Debug.WriteLine($"[SAVE TAG] Compounds: {CompoundCount:N0}");
+            for (int i = 0; i < ReadTypeCounts.Length; i++)
+            {
+                if (ReadTypeCounts[i] > 0)
+                    Debug.WriteLine($"[SAVE TAG] Type {i}: {ReadTypeCounts[i]:N0}");
+            }
             return s;
         }
         public static SaveTag Read(BinaryReader r)

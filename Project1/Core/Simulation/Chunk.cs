@@ -558,24 +558,32 @@ public sealed class Chunk : Inspectable
         this.LightValid = chunktag.TagValueOrDefault<bool>("LightValid", false);
         this.EdgesValid = chunktag.TagValueOrDefault<bool>("EdgesValid", false);
 
-        var lightTag = chunktag["Light"].Value as List<SaveTag>;
+        //var lightTag = chunktag["Light"].Value as List<SaveTag>;
 
         var serializer = new ChunkSerializer();
         serializer.Deserialize(this, chunktag);
 
-        var n = 0;
-        for (int h = 0; h < MapBase.MaxHeight; h++)
-            for (int j = 0; j < Size; j++)
-                for (int i = 0; i < Size; i++)
-                {
-                    byte light = (byte)lightTag[n].Value;
-                    var sunlight = (byte)((light & 0xF0) >> 4);
-                    var blocklight = (byte)(light & 0x0F);
-                    //this.Light[n] = new() { Sky = sunlight, Block = blocklight };
-                    this.SkyLight[n] = sunlight;
-                    this.BlockLight[n] = blocklight;
-                    n++;
-                }
+        //var n = 0;
+        //for (int h = 0; h < MapBase.MaxHeight; h++)
+        //    for (int j = 0; j < Size; j++)
+        //        for (int i = 0; i < Size; i++)
+        //        {
+        //            byte light = (byte)lightTag[n].Value;
+        //            var sunlight = (byte)((light & 0xF0) >> 4);
+        //            var blocklight = (byte)(light & 0x0F);
+        //            //this.Light[n] = new() { Sky = sunlight, Block = blocklight };
+        //            this.SkyLight[n] = sunlight;
+        //            this.BlockLight[n] = blocklight;
+        //            n++;
+        //        }
+        byte[] lightData = (byte[])chunktag["Light"].Value;
+        for (int n = 0; n < Volume; n++)
+        {
+            byte light = lightData[n];
+
+            this.SkyLight[n] = (byte)(light >> 4);
+            this.BlockLight[n] = (byte)(light & 0x0F);
+        }
 
         var list = chunktag.LoadListEntityRefId("Entities");
         foreach (var refId in list)
@@ -583,7 +591,7 @@ public sealed class Chunk : Inspectable
 
         this.LoadBlockEntitiesDistinct(chunktag);
 
-        this._RandomOrderedCells = chunktag.LoadArrayIntVec3("RandomOrderedCells");
+        //this._RandomOrderedCells = chunktag.LoadArrayIntVec3("RandomOrderedCells");
 
         this.UpdateHeightMap();
         return this;
@@ -1281,8 +1289,8 @@ public sealed class Chunk : Inspectable
         var chunktag = new SaveTag(SaveTag.Types.Compound, "Chunk");
 
         var heightTag = new SaveTag(SaveTag.Types.List, "Heightmap", SaveTag.Types.Byte);
-        var visibleCells = new SaveTag(SaveTag.Types.List, "VisibleCells", SaveTag.Types.Int);
-        var lightTag = new SaveTag(SaveTag.Types.List, "Light", SaveTag.Types.Byte);
+        //var visibleCells = new SaveTag(SaveTag.Types.List, "VisibleCells", SaveTag.Types.Int);
+
 
         var sw = Stopwatch.StartNew();
 
@@ -1293,12 +1301,25 @@ public sealed class Chunk : Inspectable
         $"cells saved in {sw.ElapsedMilliseconds} ms".ToConsole();
 
         sw.Restart();
+        //var lightTag = new SaveTag(SaveTag.Types.List, "Light", SaveTag.Types.Byte); 
         //int n = 0;
+        //for (int n = 0; n < Volume; n++)
+        //{
+        //    byte light = (byte)((this.SkyLight[n] << 4) + this.BlockLight[n]);
+        //    lightTag.Add(new SaveTag(SaveTag.Types.Byte, "", light));
+        //}
+
+        byte[] lightData = new byte[Volume];
+
         for (int n = 0; n < Volume; n++)
         {
-            byte light = (byte)((this.SkyLight[n] << 4) + this.BlockLight[n]);
-            lightTag.Add(new SaveTag(SaveTag.Types.Byte, "", light));
+            lightData[n] = (byte)((this.SkyLight[n] << 4) | this.BlockLight[n]);
         }
+
+        chunktag.Add(new SaveTag(
+            SaveTag.Types.ByteArray,
+            "Light",
+            lightData));
 
         sw.Stop();
         $"light saved in {sw.ElapsedMilliseconds} ms".ToConsole();
@@ -1318,13 +1339,13 @@ public sealed class Chunk : Inspectable
 
         chunktag.Add(new SaveTag(SaveTag.Types.Bool, "LightValid", this.LightValid));
         chunktag.Add(new SaveTag(SaveTag.Types.Bool, "EdgesValid", this.EdgesValid));
-        chunktag.Add(lightTag);
+        //chunktag.Add(lightTag);
         chunktag.Add(heightTag);
-        chunktag.Add(visibleCells);
+        //chunktag.Add(visibleCells);
         //chunktag.Add(entitiestag);
         chunktag.Save("Entities", entityRefIds);
         chunktag.Add(blockEntitiesTag);
-        chunktag.Add(this.RandomOrderedCells.Save("RandomOrderedCells"));
+        //chunktag.Add(this.RandomOrderedCells.Save("RandomOrderedCells"));
         $"saved chunk {this.MapCoords}".ToConsole();
         return chunktag;
     }

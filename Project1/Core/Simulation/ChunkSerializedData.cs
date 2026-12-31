@@ -262,34 +262,60 @@ namespace Project1.Core.Simulation
 
             // --- BlockDef runs ---
             var blockTag = new SaveTag(SaveTag.Types.Compound, "IndicesByBlock");
+
             foreach (var blockRun in snapshot.BlockDefRuns)
             {
-                var blockNameTag = new SaveTag(SaveTag.Types.List, blockRun.Key.Name, SaveTag.Types.Compound);
-                foreach (var run in blockRun.Runs)
+                byte[] data = new byte[blockRun.Runs.Length * sizeof(int) * 2];
+
+                for (int i = 0; i < blockRun.Runs.Length; i++)
                 {
-                    var runTag = new SaveTag(SaveTag.Types.Compound);
-                    runTag.Add(new SaveTag(SaveTag.Types.Int, "StartIndex", run.StartIndex));
-                    runTag.Add(new SaveTag(SaveTag.Types.Int, "Count", run.Count));
-                    blockNameTag.Add(runTag);
+                    var run = blockRun.Runs[i];
+                    int offset = i * sizeof(int) * 2;
+
+                    System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(
+                        data.AsSpan(offset, sizeof(int)),
+                        run.StartIndex);
+
+                    System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(
+                        data.AsSpan(offset + sizeof(int), sizeof(int)),
+                        run.Count);
                 }
-                blockTag.Add(blockNameTag);
+
+                blockTag.Add(new SaveTag(
+                    SaveTag.Types.ByteArray,
+                    blockRun.Key.Name,
+                    data));
             }
+
             chunkTag.Add(blockTag);
 
             // --- Material runs ---
             var materialTag = new SaveTag(SaveTag.Types.Compound, "IndicesByMaterial");
+
             foreach (var matRun in snapshot.MaterialDefRuns)
             {
-                var matNameTag = new SaveTag(SaveTag.Types.List, matRun.Key.Name, SaveTag.Types.Compound);
-                foreach (var run in matRun.Runs)
+                byte[] data = new byte[matRun.Runs.Length * sizeof(int) * 2];
+
+                for (int i = 0; i < matRun.Runs.Length; i++)
                 {
-                    var runTag = new SaveTag(SaveTag.Types.Compound);
-                    runTag.Add(new SaveTag(SaveTag.Types.Int, "StartIndex", run.StartIndex));
-                    runTag.Add(new SaveTag(SaveTag.Types.Int, "Count", run.Count));
-                    matNameTag.Add(runTag);
+                    var run = matRun.Runs[i];
+                    int offset = i * sizeof(int) * 2;
+
+                    System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(
+                        data.AsSpan(offset, sizeof(int)),
+                        run.StartIndex);
+
+                    System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(
+                        data.AsSpan(offset + sizeof(int), sizeof(int)),
+                        run.Count);
                 }
-                materialTag.Add(matNameTag);
+
+                materialTag.Add(new SaveTag(
+                    SaveTag.Types.ByteArray,
+                    matRun.Key.Name,
+                    data));
             }
+
             chunkTag.Add(materialTag);
 
             //return chunkTag;
@@ -381,31 +407,62 @@ namespace Project1.Core.Simulation
             // --- BlockDef runs ---
             var blockRunsTag = chunkTag.GetCompound("IndicesByBlock");
             var blockRunList = new List<RunIndex<BlockDef>>();
-            int blockRunCount = 0;
+            var blockRunCount = 0;
             foreach (var kvp in blockRunsTag)
             {
                 if (string.IsNullOrWhiteSpace(kvp.Key))
                     continue;
 
                 var blockDef = Def.Get<BlockDef>(kvp.Key);
-                var runTags = kvp.Value.GetList();
-                var runs = new Run[runTags.Count];
-                blockRunCount += runs.Length;
-                for (int i = 0; i < runTags.Count; i++)
-                {
-                    runs[i] = new Run
-                    {
-                        StartIndex = runTags[i].GetInt("StartIndex"),
-                        Count = runTags[i].GetInt("Count")
-                    };
-                }
+                Run[] runs;
 
+                if (kvp.Value.Type == (byte)SaveTag.Types.ByteArray)
+                {
+                    // New compact format.
+                    byte[] data = (byte[])kvp.Value.Value;
+                    int runSize = sizeof(int) * 2;
+
+                    if (data.Length % runSize != 0)
+                        throw new InvalidDataException("Invalid block run data length.");
+
+                    runs = new Run[data.Length / runSize];
+                    for (int i = 0; i < runs.Length; i++)
+                    {
+                        int offset = i * runSize;
+
+                        runs[i] = new Run
+                        {
+                            StartIndex = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(
+                                data.AsSpan(offset, sizeof(int))),
+
+                            Count = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(
+                                data.AsSpan(offset + sizeof(int), sizeof(int)))
+                        };
+                    }
+                }
+                else
+                {
+                    // Backwards compatibility with existing saves.
+                    var runTags = kvp.Value.GetList();
+                    runs = new Run[runTags.Count];
+
+                    for (int i = 0; i < runs.Length; i++)
+                    {
+                        runs[i] = new Run
+                        {
+                            StartIndex = runTags[i].GetInt("StartIndex"),
+                            Count = runTags[i].GetInt("Count")
+                        };
+                    }
+                }
+                blockRunCount += runs.Length;
                 blockRunList.Add(new RunIndex<BlockDef>
                 {
                     Key = blockDef,
                     Runs = runs
                 });
             }
+
             snapshot.BlockDefRuns = blockRunList.ToArray();
             Interlocked.Add(ref _blockRunCount, blockRunCount);
             Interlocked.Add(ref _blockDefinitionCount, blockRunList.Count);
@@ -413,31 +470,63 @@ namespace Project1.Core.Simulation
             // --- MaterialDef runs ---
             var materialRunsTag = chunkTag.GetCompound("IndicesByMaterial");
             var materialRunList = new List<RunIndex<MaterialDef>>();
-            int materialRunCount = 0;
+            var materialRunCount = 0;
             foreach (var kvp in materialRunsTag)
             {
                 if (string.IsNullOrWhiteSpace(kvp.Key))
                     continue;
 
                 var matDef = Def.Get<MaterialDef>(kvp.Key);
-                var runTags = kvp.Value.GetList();
-                var runs = new Run[runTags.Count];
-                materialRunCount += runs.Length;
-                for (int i = 0; i < runTags.Count; i++)
-                {
-                    runs[i] = new Run
-                    {
-                        StartIndex = runTags[i].GetInt("StartIndex"),
-                        Count = runTags[i].GetInt("Count")
-                    };
-                }
+                Run[] runs;
 
+                if (kvp.Value.Type == (byte)SaveTag.Types.ByteArray)
+                {
+                    // New compact format.
+                    byte[] data = (byte[])kvp.Value.Value;
+                    int runSize = sizeof(int) * 2;
+
+                    if (data.Length % runSize != 0)
+                        throw new InvalidDataException("Invalid material run data length.");
+
+                    runs = new Run[data.Length / runSize];
+
+                    for (int i = 0; i < runs.Length; i++)
+                    {
+                        int offset = i * runSize;
+
+                        runs[i] = new Run
+                        {
+                            StartIndex = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(
+                                data.AsSpan(offset, sizeof(int))),
+
+                            Count = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(
+                                data.AsSpan(offset + sizeof(int), sizeof(int)))
+                        };
+                    }
+                }
+                else
+                {
+                    // Backwards compatibility with existing saves.
+                    var runTags = kvp.Value.GetList();
+                    runs = new Run[runTags.Count];
+
+                    for (int i = 0; i < runs.Length; i++)
+                    {
+                        runs[i] = new Run
+                        {
+                            StartIndex = runTags[i].GetInt("StartIndex"),
+                            Count = runTags[i].GetInt("Count")
+                        };
+                    }
+                }
+                materialRunCount += runs.Length;
                 materialRunList.Add(new RunIndex<MaterialDef>
                 {
                     Key = matDef,
                     Runs = runs
                 });
             }
+
             snapshot.MaterialDefRuns = materialRunList.ToArray();
             Interlocked.Add(ref _materialRunCount, materialRunCount);
             Interlocked.Add(ref _materialDefinitionCount, materialRunList.Count);

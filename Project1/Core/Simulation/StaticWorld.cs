@@ -20,6 +20,7 @@ using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -111,11 +112,21 @@ public class StaticWorld : WorldBase
 
         this.Population.TryLoad(save, "Population");
         var mapsList = save["Maps"].Value as List<SaveTag>;
+        var sw = Stopwatch.StartNew();
+
         foreach (var tag in mapsList)
         {
             var map = StaticMap.Load(this, Vector2.Zero, tag);
             this.AddMap(map);
         }
+
+        sw.Stop();
+        Debug.WriteLine($"[LOAD] Map loading: {sw.Elapsed.TotalMilliseconds:F2} ms");
+        //foreach (var tag in mapsList)
+        //{
+        //    var map = StaticMap.Load(this, Vector2.Zero, tag);
+        //    this.AddMap(map);
+        //}
 
     }
     public StaticWorld(IDataReader r)

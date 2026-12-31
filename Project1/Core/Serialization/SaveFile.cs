@@ -4,6 +4,7 @@ using Project1.Framework;
 using Project1.Framework.Serialization;
 using Project1.Framework.UI;
 using System;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 
@@ -25,6 +26,37 @@ namespace Project1.Core.Serialization
         long tagReaderPosition;
 
         StaticWorld ReadTag()
+        {
+            using var stream = new FileStream(this.File.FullName, FileMode.Open);
+
+            var sw = Stopwatch.StartNew();
+
+            using var decompressedStream = Chunk.Decompress(stream);
+
+            sw.Stop();
+            Debug.WriteLine($"[LOAD] Decompression: {sw.Elapsed.TotalMilliseconds:F2} ms");
+
+            using var reader = new BinaryReader(decompressedStream);
+            reader.BaseStream.Position = tagReaderPosition;
+
+            sw.Restart();
+
+            var worldTag = SaveTag.ReadWithRefs(reader);
+
+            sw.Stop();
+            Debug.WriteLine($"[LOAD] Binary deserialization: {sw.Elapsed.TotalMilliseconds:F2} ms");
+
+            sw.Restart();
+
+            var world = new StaticWorld(worldTag["World"]);
+
+            sw.Stop();
+            Debug.WriteLine($"[LOAD] StaticWorld construction: {sw.Elapsed.TotalMilliseconds:F2} ms");
+
+            return world;
+        }
+
+        StaticWorld ReadTagOld()
         {
             using var stream = new FileStream(this.File.FullName, FileMode.Open);
             using var decompressedStream = Chunk.Decompress(stream);

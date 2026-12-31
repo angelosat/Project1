@@ -25,6 +25,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Project1.Core.Simulation;
 
@@ -297,6 +298,42 @@ public sealed class StaticMap : MapBase, ITooltippable
     }
     public void LoadChunks(SaveTag tag)
     {
+        //this.LoadChunksSequential(tag);
+        this.LoadChunksParallel(tag);
+    }
+    void LoadChunksParallel(SaveTag tag)
+    {
+        var sw = Stopwatch.StartNew();
+        var list = tag.Value as List<SaveTag>;
+
+        var chunks = new (int key, Chunk chunk)[list.Count];
+
+        Parallel.For(0, list.Count, i =>
+        {
+            var item = list[i];
+            var key = item["Key"].LoadVector2();
+
+            chunks[i] = (
+                GetChunkKey(key),
+                Chunk.Load(this, key, item["Chunk"])
+            );
+        });
+
+        foreach (var (key, chunk) in chunks)
+            this.ActiveChunks.Add(key, chunk);
+
+        this.InitChunks();
+
+        foreach (var entity in this.Entities)
+            entity.OnAttachedToMap();
+
+        sw.Stop();
+        $"[PARALLEL] loaded {list.Count} chunks in {sw.Elapsed.TotalMilliseconds} ms".ToConsole();
+    }
+    void LoadChunksSequential(SaveTag tag)
+    {
+        var sw = Stopwatch.StartNew();
+
         var list = tag.Value as List<SaveTag>;
         foreach (var item in list)
         {
@@ -307,6 +344,8 @@ public sealed class StaticMap : MapBase, ITooltippable
         this.InitChunks();
         foreach (var entity in this.Entities)
             entity.OnAttachedToMap();
+        sw.Stop();
+        $"[SEQUENTIAL] loaded {list.Count} chunks in {sw.Elapsed.TotalMilliseconds} ms".ToConsole();
     }
     public override void GenerateThumbnails()
     {

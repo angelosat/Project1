@@ -4,6 +4,7 @@ using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
@@ -375,9 +376,13 @@ namespace Project1.Framework
                     break;
             }
         }
-
+        static long ReadCalls;
+        static long CompoundCount;
+        static long ListCount;
+        static long TagCount;
         static object Read(BinaryReader reader, byte type)
         {
+            ReadCalls++;
             switch (type)
             {
                 case 0:
@@ -400,6 +405,7 @@ namespace Project1.Framework
                 case 8:
                     return reader.ReadString();
                 case 9:
+                    ListCount++;
                     byte listtype = reader.ReadByte();
                     int length = reader.ReadInt32();
                     List<SaveTag> list = new List<SaveTag>(length);
@@ -412,21 +418,40 @@ namespace Project1.Framework
                     else
                         return listtype;
                 case 10:
+                    CompoundCount++;
                     int capacity = reader.ReadInt32();
-                    Dictionary<string, SaveTag> cmpdnlist = new Dictionary<string, SaveTag>(capacity + 1);
-                    // initialize dictionary to capacity + 1 because we add an empty escape item in the dictionary at the end 
-                    // can we avoid that? we already have the item count (capacity), so can we just iterate that many times? 
-                    byte nexttype;
-                    do
+                    Dictionary<string, SaveTag> cmpdnlist = new Dictionary<string, SaveTag>(capacity);
+
+                    for (int i = 0; i < capacity; i++)
                     {
-                        nexttype = reader.ReadByte();
-                        string nextname = "";
-                        if (nexttype != 0)
-                            nextname = reader.ReadString();
+                        byte nexttype = reader.ReadByte();
+                        string nextname = reader.ReadString();
+
                         var t = new SaveTag(nexttype, nextname, Read(reader, nexttype));
                         cmpdnlist.Add(nextname, t);
-                    } while (nexttype > 0);
+                    }
+
+                    if (reader.ReadByte() != 0)
+                        throw new InvalidDataException("Invalid compound terminator.");
+
                     return cmpdnlist;
+                //case 10:
+                //    CompoundCount++;
+                //    int capacity = reader.ReadInt32();
+                //    Dictionary<string, SaveTag> cmpdnlist = new Dictionary<string, SaveTag>(capacity + 1);
+                //    // initialize dictionary to capacity + 1 because we add an empty escape item in the dictionary at the end 
+                //    // can we avoid that? we already have the item count (capacity), so can we just iterate that many times? 
+                //    byte nexttype;
+                //    do
+                //    {
+                //        nexttype = reader.ReadByte();
+                //        string nextname = "";
+                //        if (nexttype != 0)
+                //            nextname = reader.ReadString();
+                //        var t = new SaveTag(nexttype, nextname, Read(reader, nexttype));
+                //        cmpdnlist.Add(nextname, t);
+                //    } while (nexttype > 0);
+                //    return cmpdnlist;
                 case 11:
                     return reader.ReadUInt16();
                 case 12:
@@ -459,10 +484,15 @@ namespace Project1.Framework
                 }
             }
             var s = Read(reader);
+            Debug.WriteLine($"[SAVE TAG] Read calls: {ReadCalls:N0}");
+            Debug.WriteLine($"[SAVE TAG] Tags: {TagCount:N0}");
+            Debug.WriteLine($"[SAVE TAG] Lists: {ListCount:N0}");
+            Debug.WriteLine($"[SAVE TAG] Compounds: {CompoundCount:N0}");
             return s;
         }
         public static SaveTag Read(BinaryReader r)
         {
+            TagCount++;
             byte type = r.ReadByte();
             string name = r.ReadString();
             return new SaveTag(type, name, Read(r, type));

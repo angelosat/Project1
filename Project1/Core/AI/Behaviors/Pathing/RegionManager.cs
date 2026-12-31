@@ -7,6 +7,7 @@ using Project1.Core.Simulation;
 using Project1.Framework;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Project1.Core.AI.Behaviors.Pathing;
@@ -185,11 +186,30 @@ public sealed class RegionManager
         var sourceReg = this.GetRegionAt(source);
         if (sourceReg == null)
             return -1;
+  var stopwatch = Stopwatch.StartNew();
+        //var adjRegions = new HashSet<Region>(
+        //    this.GetAdjacentRegions(reach, target));
+
+        //var stopwatch = Stopwatch.StartNew();
 
         var adjRegions = new HashSet<Region>(
             this.GetAdjacentRegions(reach, target));
 
-        return this.GetRegionDistance(sourceReg, adjRegions);
+        stopwatch.Stop();
+
+        Debug.WriteLine(
+            $"GetAdjacentRegions: {stopwatch.Elapsed.TotalMilliseconds:F3} ms | " +
+            $"Targets: {adjRegions.Count}");
+        stopwatch.Restart();
+        var distance = GetRegionDistance(sourceReg, adjRegions);
+
+        stopwatch.Stop();
+
+        Debug.WriteLine(
+            $"GetRegionDistance: {stopwatch.Elapsed.TotalMilliseconds:F3} ms | " +
+            $"Targets: {adjRegions.Count}");
+
+        return distance;
     }
     internal int GetRegionID()
     {
@@ -235,36 +255,63 @@ public sealed class RegionManager
         }
     }
 
-    int GetRegionDistance(Region source, IEnumerable<Region> targets)
+    static int GetRegionDistance(Region source, HashSet<Region> targets)
     {
-        var distances = new Dictionary<Region, int>
-        {
-            [source] = 0
-        };
-
-        var queue = new Queue<Region>();
-        queue.Enqueue(source);
+        if (targets.Contains(source))
+            return 0;
+        var visited = new HashSet<Region> { source };
+        var queue = new Queue<(Region Region, int Distance)>();
+        queue.Enqueue((source, 0));
 
         while (queue.Count > 0)
         {
-            var current = queue.Dequeue();
-            var distance = distances[current];
+            var (current, distance) = queue.Dequeue();
 
             foreach (var neighbor in current.Neighbors)
             {
-                if (distances.ContainsKey(neighbor))
+                if (!visited.Add(neighbor))
                     continue;
 
                 var nextDistance = distance + 1;
-                if (targets.Contains(neighbor))
-                    return nextDistance;
 
-                distances.Add(neighbor, nextDistance);
-                queue.Enqueue(neighbor);
+                if (targets.Contains(neighbor))
+                {
+                    $"GetRegionDistance visited: {visited.Count}".ToConsole();
+                    return nextDistance;
+                }
+                queue.Enqueue((neighbor, nextDistance));
             }
         }
-
+        $"GetRegionDistance visited: {visited.Count}".ToConsole();
         return -1;
+        //var distances = new Dictionary<Region, int>
+        //{
+        //    [source] = 0
+        //};
+
+        //var queue = new Queue<Region>();
+        //queue.Enqueue(source);
+
+        //while (queue.Count > 0)
+        //{
+        //    var current = queue.Dequeue();
+        //    var distance = distances[current];
+
+        //    foreach (var neighbor in current.Neighbors)
+        //    {
+        //        if (distances.ContainsKey(neighbor))
+        //            continue;
+
+        //        var nextDistance = distance + 1;
+        //        if (targets.Contains(neighbor))
+        //            return nextDistance;
+
+        //        distances.Add(neighbor, nextDistance);
+        //        queue.Enqueue(neighbor);
+        //    }
+        //}
+
+        //return -1;
     }
     void HandleBlocksChanged(CellsInvalidatedEvent e)
     {

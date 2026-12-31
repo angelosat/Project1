@@ -880,7 +880,10 @@ public abstract partial class Block : Inspectable, ISlottable, ITooltippable
     {
         return !this.IsSolid(blockData, blockCoords);
     }
-
+    internal virtual bool IsPathable(byte blockData)
+    {
+        return !this.IsSolid(blockData);
+    }
     public virtual void ShowUI(IntVec3 global)
     {
 

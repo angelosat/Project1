@@ -9,9 +9,8 @@ namespace Project1.Core.Systems.Pathing;
 
 public sealed class WorldComp_Pathing(WorldBase world) : WorldComp(world)
 {
-    const int MaxWorkPerTick = 100;//1000;
+    const int MaxWorkPerTick = 1000;
     const int WorkPerRequest = 10;
-
     private readonly Queue<InternalRequest> Pending = new();
 
     public override void Tick()

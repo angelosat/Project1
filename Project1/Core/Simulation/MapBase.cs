@@ -112,7 +112,6 @@ public abstract class MapBase : Inspectable
     //public ConversationSystem Conversations;
     internal DoorManager Doors;
     protected EntityTrackerPerCell EntityTracker;
-    public EventBus Events { get; } = new();
     //public StockpileManager Stockpiles;
     public HaulingManager Hauling;
     public MapId ID;
@@ -124,7 +123,6 @@ public abstract class MapBase : Inspectable
     protected Queue<IntVec3> RandomBlockUpdateQueue = new();
     int RandomChunkIndex, RandomCellIndex;
     public RegionManager Regions;
-    internal ReservationManagerNew Reservations { get; set; }
     internal List<SimulationSystem> SimulationSystems = [];
     //public Block GetBlock(IntVec3 global)
     //{
@@ -159,6 +157,7 @@ public abstract class MapBase : Inspectable
     //public TimeSpan Clock => this.World.Clock;
     public ulong CurrentTick => this.World.CurrentTick;
     public IEnumerable<Entity> Entities => this.ActiveChunks.Values.SelectMany(c => c.Entities);
+    public EventBus Events { get; } = new();
     public float Gravity => this.World.Gravity;
     //internal virtual void CameraRecenter() { }
     //public IEnumerable<Entity> Haulables => this.ActiveChunks.Values.SelectMany(c => c.Entities.Where(e => e.Def.IsHaulable)).Cast<Entity>();
@@ -181,6 +180,7 @@ public abstract class MapBase : Inspectable
             return this._randomOrderedChunkIndices;
         }
     }
+    internal ReservationManagerNew Reservations { get; set; }
     public int Volume => this.ActiveChunks.Count * this.ChunkVolume;
 
     public void AddBlockEntity(BlockEntity entity)
@@ -250,7 +250,6 @@ public abstract class MapBase : Inspectable
     }
     public T? GetBlockCompOrDefault<T>(IntVec3 global) where T : BlockComp
         => this.GetBlockEntity(global)?.GetCompOrDefault<T>();
-    
     public byte GetBlockData(IntVec3 global)
     {
         if (!this.TryGetChunk(global, out var chunk))
@@ -532,7 +531,7 @@ public abstract class MapBase : Inspectable
     //   => this.EntityTracker.GetEntitiesAt(pos);
     public bool IsCellEmpty(IntVec3 cell)// => !this.GetEntitiesAt(cell).Any();
         => this.GetEntitiesAt(cell).Count == 0;
-    public abstract bool IsInBounds(Vector3 global);
+    public abstract bool IsInBounds(IntVec3 global);
     public virtual bool IsPathable(Vector3 global)
     {
         if (this.IsInBounds(global))
@@ -544,6 +543,19 @@ public abstract class MapBase : Inspectable
             var data = chunk.GetBlockData(index);
             //var cell = this.GetCell(global);
             return block.Block.IsPathable(data, global.ToBlock());
+        }
+        return false;
+    }
+    public virtual bool IsPathable(IntVec3 cell)
+    {
+        if (this.IsInBounds(cell))
+        {
+            //var index = global.ToCellIndex();
+            this.TryGetAllInt(cell, out var chunk, out var index);
+            var block = chunk.GetBlockDef(index);
+            var data = chunk.GetBlockData(index);
+            //var cell = this.GetCell(global);
+            return block.Block.IsPathable(data);
         }
         return false;
     }
@@ -560,6 +572,16 @@ public abstract class MapBase : Inspectable
         var block = chunk.GetBlockDef(index);
         var data = chunk.GetBlockData(index);
         var issolid = block.Block.IsSolid(data, blockCoords);
+        return issolid;
+    }
+    public virtual bool IsSolid(IntVec3 global)
+    {
+        if (!this.TryGetAllInt(global, out var chunk, out var index))
+            return true; // return true to prevent crashing by trying to add object to missing chunk
+
+        var block = chunk.GetBlockDef(index);
+        var data = chunk.GetBlockData(index);
+        var issolid = block.Block.IsSolid(data);
         return issolid;
     }
     public bool LineOfSight(Vector3 a, Vector3 b)

@@ -501,15 +501,16 @@ public sealed class StaticMap : MapBase, ITooltippable
         this.Town.DrawBeforeWorld(mySB, ctx);
     }
 
-    public override bool IsInBounds(Vector3 global)
+    public override bool IsInBounds(IntVec3 global)
     {
-        var maxz = this.GetMaxHeight();
-        var maxside = this.Size.Chunks * Chunk.Size;
+        //var maxz = this.GetMaxHeight();
+        var maxside = this.Size.Blocks;
         return
             global.X >= 0 && global.X < maxside &&
             global.Y >= 0 && global.Y < maxside &&
-            global.Z >= 0 && global.Z < maxz;
+            global.Z >= 0 && global.Z < MaxHeight;
     }
+    
     public override void UpdateLight(IEnumerable<IntVec3> positions)
     {
         //this.LightingEngine.HandleImmediate(positions);

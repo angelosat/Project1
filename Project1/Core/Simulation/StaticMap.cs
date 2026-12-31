@@ -298,8 +298,12 @@ public sealed class StaticMap : MapBase, ITooltippable
     }
     public void LoadChunks(SaveTag tag)
     {
+        ChunkSerializer.ResetLoadDiagnostics();
+
         //this.LoadChunksSequential(tag);
         this.LoadChunksParallel(tag);
+
+        ChunkSerializer.PrintLoadDiagnostics();
     }
     void LoadChunksParallel(SaveTag tag)
     {

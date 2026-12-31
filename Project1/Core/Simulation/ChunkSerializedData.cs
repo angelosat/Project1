@@ -8,12 +8,38 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 namespace Project1.Core.Simulation
 {
 
     class ChunkSerializer
     {
+        static long _airRunCount;
+        static long _solidRunCount;
+        static long _blockRunCount;
+        static long _materialRunCount;
+        static long _blockDefinitionCount;
+        static long _materialDefinitionCount;
+
+        internal static void ResetLoadDiagnostics()
+        {
+            Interlocked.Exchange(ref _airRunCount, 0);
+            Interlocked.Exchange(ref _solidRunCount, 0);
+            Interlocked.Exchange(ref _blockRunCount, 0);
+            Interlocked.Exchange(ref _materialRunCount, 0);
+            Interlocked.Exchange(ref _blockDefinitionCount, 0);
+            Interlocked.Exchange(ref _materialDefinitionCount, 0);
+        }
+
+        internal static void PrintLoadDiagnostics()
+        {
+            $"[CHUNK RUNS] Air: {_airRunCount:N0}".ToConsole();
+            $"[CHUNK RUNS] Solid: {_solidRunCount:N0}".ToConsole();
+            $"[CHUNK RUNS] Block: {_blockRunCount:N0} ({_blockDefinitionCount:N0} definitions)".ToConsole();
+            $"[CHUNK RUNS] Material: {_materialRunCount:N0} ({_materialDefinitionCount:N0} definitions)".ToConsole();
+        }
+
         struct AirRun
         {
             public int StartIndex;
@@ -286,7 +312,7 @@ namespace Project1.Core.Simulation
                 };
             }
             snapshot.AirRuns = airRuns;
-
+            Interlocked.Add(ref _airRunCount, airRuns.Length);
             // --- Solid runs ---
             var solidRunsTag = chunkTag.GetList("Solid");
             var solidRuns = new SolidRun[solidRunsTag.Count];
@@ -330,7 +356,7 @@ namespace Project1.Core.Simulation
             }
 
             snapshot.SolidRuns = solidRuns;
-
+            Interlocked.Add(ref _solidRunCount, solidRuns.Length);
             //// --- Solid runs ---
             //var solidRunsTag = chunkTag.GetList("Solid");
             //var solidRuns = new SolidRun[solidRunsTag.Count];
@@ -355,6 +381,7 @@ namespace Project1.Core.Simulation
             // --- BlockDef runs ---
             var blockRunsTag = chunkTag.GetCompound("IndicesByBlock");
             var blockRunList = new List<RunIndex<BlockDef>>();
+            int blockRunCount = 0;
             foreach (var kvp in blockRunsTag)
             {
                 if (string.IsNullOrWhiteSpace(kvp.Key))
@@ -363,6 +390,7 @@ namespace Project1.Core.Simulation
                 var blockDef = Def.Get<BlockDef>(kvp.Key);
                 var runTags = kvp.Value.GetList();
                 var runs = new Run[runTags.Count];
+                blockRunCount += runs.Length;
                 for (int i = 0; i < runTags.Count; i++)
                 {
                     runs[i] = new Run
@@ -379,10 +407,13 @@ namespace Project1.Core.Simulation
                 });
             }
             snapshot.BlockDefRuns = blockRunList.ToArray();
+            Interlocked.Add(ref _blockRunCount, blockRunCount);
+            Interlocked.Add(ref _blockDefinitionCount, blockRunList.Count);
 
             // --- MaterialDef runs ---
             var materialRunsTag = chunkTag.GetCompound("IndicesByMaterial");
             var materialRunList = new List<RunIndex<MaterialDef>>();
+            int materialRunCount = 0;
             foreach (var kvp in materialRunsTag)
             {
                 if (string.IsNullOrWhiteSpace(kvp.Key))
@@ -391,6 +422,7 @@ namespace Project1.Core.Simulation
                 var matDef = Def.Get<MaterialDef>(kvp.Key);
                 var runTags = kvp.Value.GetList();
                 var runs = new Run[runTags.Count];
+                materialRunCount += runs.Length;
                 for (int i = 0; i < runTags.Count; i++)
                 {
                     runs[i] = new Run
@@ -407,7 +439,8 @@ namespace Project1.Core.Simulation
                 });
             }
             snapshot.MaterialDefRuns = materialRunList.ToArray();
-
+            Interlocked.Add(ref _materialRunCount, materialRunCount);
+            Interlocked.Add(ref _materialDefinitionCount, materialRunList.Count);
             // --- Apply snapshot to chunk ---
             this.ApplySnapshot(chunk, snapshot);
         }

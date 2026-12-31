@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- worldcomp_pathing.unregister throws when a behavior doesnt need a path, like sleep on ground
 - make systems register the comp they want to be programmatically injected to map/world
 - interactions: make a negative canfinish return put the interaction on hold, draining patience in the process
 - plans: remove targets b and c and create a reservationtargets list

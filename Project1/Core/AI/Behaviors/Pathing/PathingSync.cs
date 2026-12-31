@@ -261,33 +261,50 @@ public sealed class PathingSync
         // WARNING! can't check directly below in case the destination is a halbblock with air underneath.
         // so adjust the vector to above().floor() or below().ceiling() or just ceiling() ??
         //global = global.CeilingZ();
-        if (!map.IsSolid(global.Below))
+
+        if (!map.TryGetAllInt(global.X, global.Y, global.Z - 1, out var chunk, out int below))
             return false;
 
+        var blockBelow = chunk.GetBlockDef(below);
+        if (!blockBelow.Block.IsSolid(chunk.GetBlockData(below)))
+            return false;
+
+        //var cell = Chunk.GetCellIndexInt(global);
+        var cell = below + Chunk.CellIndexVerticalOffsetUnit;
+        var block = chunk.GetBlockDef(cell);
         // TODO: check both at the same time          
-        if (!map.IsPathable(global))
+        if (!block.Block.IsPathable(chunk.GetBlockData(cell)))
             return false;
-
         return true;
+
+        //if (!map.IsSolid(global.Below))
+        //    return false;
+
+        //// TODO: check both at the same time          
+        //if (!map.IsPathable(global))
+        //    return false;
+
+        //return true;
     }
 
     static public bool LineOfSight(MapBase map, IntVec3 a, IntVec3 b, out List<IntVec3> cells)
     {
         if (a.Z == b.Z)
-            return LineHelper.LineOfSight(a.X, a.Y, a.Z, b.X, b.Y, b.Z, p => LosPathableFailCondition(map, p), out cells);
+            //return LineHelper.LineOfSight(a.X, a.Y, a.Z, b.X, b.Y, b.Z, p => LosPathableFailCondition(map, p), out cells);
+            return LineHelper.LineOfSight(a.X, a.Y, a.Z, b.X, b.Y, b.Z, p => !IsPathable(map, p), out cells);
         cells = [];// new List<Vector3>();
         return false;
     }
-    public static bool LosPathableFailCondition(MapBase map, IntVec3 p)
-    {
-        var below = p - IntVec3.UnitZ;
-        var solidbelow = map.IsSolid(below);
-        if (!solidbelow)
-            return true;
+    //public static bool LosPathableFailCondition(MapBase map, IntVec3 p)
+    //{
+    //    var below = p - IntVec3.UnitZ;
+    //    var solidbelow = map.IsSolid(below);
+    //    if (!solidbelow)
+    //        return true;
 
-        var unpathablecurrent = !map.IsPathable(p);
-        return unpathablecurrent; // i'm testing returning here to make the ai prefer going around single height blocks instead of jumping over them 
-    }
+    //    var unpathablecurrent = !map.IsPathable(p);
+    //    return unpathablecurrent; // i'm testing returning here to make the ai prefer going around single height blocks instead of jumping over them 
+    //}
 }
 
 

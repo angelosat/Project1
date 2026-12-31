@@ -36,17 +36,17 @@ public sealed class Path : IEnumerator<IntVec3>
     }
     internal bool Contains(IntVec3 cell)
         => this._CellsToTraverse.Contains(cell);
-    public bool IsValid(Actor entity)
-    {
-        var global = entity.Cell;
-        this._CellsToTraverse.Remove(global);
-        foreach (var cell in this.CellsToTraverse)
-        {
-            if (PathingSync.LosPathableFailCondition(entity.Map, cell))
-                return false;
-        }
-        return true;
-    }
+    //public bool IsValid(Actor entity)
+    //{
+    //    var global = entity.Cell;
+    //    this._CellsToTraverse.Remove(global);
+    //    foreach (var cell in this.CellsToTraverse)
+    //    {
+    //        if (PathingSync.LosPathableFailCondition(entity.Map, cell))
+    //            return false;
+    //    }
+    //    return true;
+    //}
     public bool MoveNext()
     {
         this.CurrentWaypointIndex++;

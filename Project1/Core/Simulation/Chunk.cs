@@ -1119,6 +1119,8 @@ public sealed class Chunk : Inspectable
     public static int GetCellIndex(int x, int y, int z)
         => (z << 8) | ((y & 15) << 4) | (x & 15);
 
+    internal const int CellIndexVerticalOffsetUnit = 1 << 8;
+
     public static IntVec3Local GetLocalFromIndex(int index)
         => new(index % Size, (index / Size) % Size, index / (SizeSquared));
 

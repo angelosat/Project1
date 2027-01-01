@@ -17,6 +17,7 @@ using Project1.Core.Simulation.Physics;
 using Project1.Core.Systems.Doors;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Physics;
 using Project1.Core.Systems.Reservations;
 using Project1.Core.Systems.WorldGen;
 using Project1.Core.Towns;
@@ -630,7 +631,8 @@ public abstract class MapBase : Inspectable
                 this.SetBlockLuminance(p, 0);
                 // reenable physics of entities resting on block
                 foreach (var entity in this.GetObjects(p - new IntVec3(1, 1, 0), p + new IntVec3(1, 1, 2)))
-                    entity.Physics.Enable();
+                    //entity.Physics.Enable();
+                    PhysicsSystem.SetEnabled(entity, true);
                 //PhysicsComponent.Enable(entity);
 
                 var above = p.Above;

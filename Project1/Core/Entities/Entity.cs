@@ -9,6 +9,7 @@ using Project1.Core.Screens;
 using Project1.Core.Systems.Entities;
 using Project1.Core.Systems.Gear;
 using Project1.Core.Systems.Materials;
+using Project1.Core.Systems.Physics;
 using Project1.Core.Systems.Stats;
 using Project1.Core.Systems.Tools;
 using Project1.Framework;
@@ -252,7 +253,8 @@ public class Entity : GameObject
 
             nextChunk.Add(this);
         }
-        this.Physics.Enable();
+        //this.Physics.Enable();
+        PhysicsSystem.SetEnabled(this, true);
         return this;
     }
 

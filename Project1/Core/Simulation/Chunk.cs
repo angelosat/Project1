@@ -1410,7 +1410,6 @@ $"time: {ms:N1} ms").ToConsole();
         this.BlockLight = reader.ReadBytes(Volume);
         //this.Light.ReadImmutable(reader);
         swReadLight.Stop();
-
     }
     #endregion
 }

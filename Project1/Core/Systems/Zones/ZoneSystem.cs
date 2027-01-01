@@ -53,7 +53,7 @@ public static class ZoneSystem
 
         Registry.Register<EntitySpawnedNewEvent>(OnEntitySpawned);
         Registry.Register<EntityDespawnedNewEvent>(OnEntityDepawned);
-        Registry.Register<EntityAtRestStatusChangedEvent>(OnEntityAtRest);
+        Registry.Register<EntityPhysicsEnabledChangedEvent>(OnEntityPhysicsEnabledChanged);
         Registry.Register<ZoneCreatedEvent>(OnZoneCreated);
         Registry.Register<ZoneDeletedEvent>(OnZoneDeleted);
         Registry.Register<ZoneCellsChangedEvent>(OnZoneCellsChanged);
@@ -101,7 +101,7 @@ public static class ZoneSystem
             }
         }
     }
-    private static void OnEntityAtRest(EntityAtRestStatusChangedEvent e)
+    private static void OnEntityPhysicsEnabledChanged(EntityPhysicsEnabledChangedEvent e)
     {
         var entity = e.Entity;
         var manager = entity.Map.Town.ZoneManager;
@@ -109,7 +109,7 @@ public static class ZoneSystem
         var world = entity.World;
         if (manager.GetZoneAt(cell) is Zone zone)
         {
-            if (e.AtRest)
+            if (entity.AtRest)
                 world.Events.Post(new EntityEnteredZoneEvent(entity, zone));
             else
                 world.Events.Post(new EntityExitedZoneEvent(entity, zone));

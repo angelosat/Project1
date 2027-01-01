@@ -24,6 +24,7 @@ using Project1.Core.Systems.Magic;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Needs;
 using Project1.Core.Systems.Ownership;
+using Project1.Core.Systems.Physics;
 using Project1.Core.Systems.Plants;
 using Project1.Core.Systems.Quality;
 using Project1.Core.Systems.Resources;
@@ -996,7 +997,8 @@ public abstract class GameObject : Inspectable, ITransformAnchor, ITooltippable,
 
             this.Transform.Velocity = value;
             if (value != Vector3.Zero)
-                this.Physics.Enable();
+                PhysicsSystem.SetEnabled(this as Entity, true);
+                //this.Physics.Enable();
         }
     }
     public Vector3 Direction

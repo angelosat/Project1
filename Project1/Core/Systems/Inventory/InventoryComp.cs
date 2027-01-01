@@ -298,7 +298,7 @@ internal sealed class InventoryComp : EntityComp
         // TODO instantiate new obj as necessary
         newobj.Global = parent.Global + new Vector3(0, 0, parent.Physics.Height);
         newobj.Velocity = velocity;
-        newobj.Physics.Enable();
+        //newobj.Physics.Enable();
         EntitySystem.Spawn(newobj, parent.Map, newobj.Global, newobj.Velocity);
 
         //newobj.SyncSpawnNew(parent.Map);

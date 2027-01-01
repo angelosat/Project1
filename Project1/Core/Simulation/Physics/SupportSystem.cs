@@ -1,4 +1,5 @@
-﻿using Project1.Framework;
+﻿using Project1.Core.Systems.Physics;
+using Project1.Framework;
 using System.Linq;
 
 namespace Project1.Core.Simulation.Physics;
@@ -21,7 +22,8 @@ internal sealed class SupportSystem : SimulationSystem
                 if (entity.Physics.Enabled)
                     continue;
                 if (entity.Physics.CurrentAABB.GetCorners().Where(c => c.Z == above.Z).All(c => c.ToCell() == above))
-                    entity.Physics.Enable();
+                    //entity.Physics.Enable();
+                    PhysicsSystem.SetEnabled(entity, true);
             }
         }
     }

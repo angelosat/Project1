@@ -48,7 +48,7 @@ class LoadingTaskRunner
         task.Action();
 
         this.CurrentTask++;
-        this.Progress.Advance();
+        //this.Progress.Advance();
 
         if (this.CurrentTask < this.Tasks.Count)
         {

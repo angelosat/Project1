@@ -342,13 +342,13 @@ public abstract class MapBase : Inspectable
         //return chunk.GetOriginOffset(Chunk.GetCellIndex(global));
         return chunk.GetOriginOffset(Chunk.GetCellIndexInt(global));
     }
-    public bool GetCellValid(IntVec3 global)
-    {
-        if (!this.TryGetChunk(global, out var chunk))
-            return false;
+    //public bool GetCellValid(IntVec3 global)
+    //{
+    //    if (!this.TryGetChunk(global, out var chunk))
+    //        return false;
 
-        return chunk.GetValid(Chunk.GetCellIndex(global));
-    }
+    //    return chunk.GetValid(Chunk.GetCellIndex(global));
+    //}
     public int GetCellVariation(IntVec3 global)
     {
         if (!this.TryGetChunk(global, out var chunk))
@@ -691,7 +691,7 @@ public abstract class MapBase : Inspectable
         chunk.SetVariation(index, (byte)variation);
         chunk.SetBlockData(index, data);
         chunk.SetOrientation(index, orientation);
-        chunk.SetOrigin(index, source);
+        chunk.SetOriginOffset(index, source);
         if (block.Block.TryLinkToAdjacentBlockEntity(this, global) is not BlockEntity entity)
         {
             entity = block.CreateEntity(global);
@@ -782,7 +782,7 @@ public abstract class MapBase : Inspectable
             return false;
 
         var index = Chunk.GetCellIndexInt(global);
-        chunk.SetOrigin(index, origin);
+        chunk.SetOriginOffset(index, origin);
         return true;
     }
     public bool SetCellVariation(IntVec3 global, int value)

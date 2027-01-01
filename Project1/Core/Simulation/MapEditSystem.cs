@@ -144,7 +144,7 @@ public static class MapEditSystem
             chunk.SetMaterial(cell, args.Material);
             chunk.SetBlockData(cell, args.Data);
             chunk.SetOrientation(cell, args.Orientation);
-            chunk.SetOrigin(cell, args.Source);
+            chunk.SetOriginOffset(cell, args.Source);
             chunk.SetDamage(cell, 0);
             chunk.SetVariation(cell, 0);
           

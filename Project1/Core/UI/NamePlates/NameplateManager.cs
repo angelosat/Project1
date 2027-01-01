@@ -30,7 +30,7 @@ class NameplateManager : Control
 
     private static void OnEntitySpawned(EntitySpawnedNewEvent e)
     {
-        Ingame.Instance.NameplateManager.CreateNameplateFor(e.Entity);
+        Ingame.Instance.NameplateManager?.CreateNameplateFor(e.Entity);
     }
 
     static NameplateManager Instance;

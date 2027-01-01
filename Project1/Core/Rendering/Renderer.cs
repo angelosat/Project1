@@ -708,10 +708,13 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
     {
         Effect.Parameters["HideWalls"].SetValue(ctx.View.HideWalls);
         Stopwatch sw = null;
-        if (visibleChunks.Any(c => !c.Valid))
-            sw = Stopwatch.StartNew();
+        //if (visibleChunks.Any(c => !c.Valid))
+        //    sw = Stopwatch.StartNew();
         var chunksBuilt = 0;
-        var toValidate = visibleChunks.Where(c => !c.Valid);
+        //var toValidate = visibleChunks.Where(c => !c.Valid);
+        var toValidate = visibleChunks.Where(c => c.IsDirty);
+        if (toValidate.Any())
+            sw = Stopwatch.StartNew();
         foreach(var chunk in toValidate)
         {
             //chunk.Build(ctx);

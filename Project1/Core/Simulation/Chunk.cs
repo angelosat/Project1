@@ -5,7 +5,6 @@ using Project1.Core.Entities;
 using Project1.Core.Graphics;
 using Project1.Core.Helpers;
 using Project1.Core.Networking;
-using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation.Lighting;
 using Project1.Core.Systems.Materials;
@@ -15,7 +14,6 @@ using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -30,36 +28,6 @@ public sealed class Chunk : Inspectable
     public const int Size = 16;
     public const int SizeSquared = Size * Size;
 
-    // IMPORTANT: Declaration order matters. Each section depends on the previous one.
-    //static readonly BitVector32.Section _valid = BitVector32.CreateSection(1);
-    //static readonly int _validMask = _valid.Mask << _valid.Offset;
-
-    //static readonly BitVector32.Section _discovered = BitVector32.CreateSection(1, _valid);
-    //static readonly int _discoveredMask = _discovered.Mask << _discovered.Offset;
-
-    //static readonly BitVector32.Section _orientation = BitVector32.CreateSection(3, _discovered);
-    //static readonly int _orientationMask = _orientation.Mask << _orientation.Offset;
-
-    //static readonly BitVector32.Section _variation = BitVector32.CreateSection(3, _orientation);
-    //static readonly int _variationMask = _variation.Mask << _variation.Offset;
-
-    //static readonly BitVector32.Section _luminance = BitVector32.CreateSection(15, _variation);
-    //static readonly int _luminanceMask = _luminance.Mask << _luminance.Offset;
-
-    //static readonly BitVector32.Section _blockData = BitVector32.CreateSection(15, _luminance);
-    //static readonly int _blockDataMask = _blockData.Mask << _blockData.Offset;
-
-    //static readonly BitVector32.Section _originx = BitVector32.CreateSection(2, _blockData);
-    //static readonly int _originxMask = _originx.Mask << _originx.Offset;
-
-    //static readonly BitVector32.Section _originy = BitVector32.CreateSection(2, _originx);
-    //static readonly int _originyMask = _originy.Mask << _originy.Offset;
-
-    //static readonly BitVector32.Section _originz = BitVector32.CreateSection(2, _originy);
-    //static readonly int _originzMask = _originz.Mask << _originz.Offset;
-
-    //static readonly BitVector32.Section _damage = BitVector32.CreateSection(BlockHitPointsMax, _originz);
-    //static readonly int _damageMask = _damage.Mask << _damage.Offset;
     static readonly float BlockTokenDrawThreshold = Ticks.FromSeconds(2);
     public static long LightCacheInvalidationCount;
     public static long LightCacheInvalidationTicks;
@@ -89,18 +57,13 @@ public sealed class Chunk : Inspectable
     public bool EdgesValid = false;
     public readonly List<Entity> Entities = [];
     int[] HeightMap = new int[Chunk.Size * Chunk.Size];
-    //readonly Dictionary<IntVec3Local, LightToken> LightCache = [];
     readonly Dictionary<int, LightToken> LightCache = [];
     public bool LightValid = false;
     public MapBase Map;
     [InspectorHidden]
     public MaterialDef[] Materials = new MaterialDef[Volume];
     public int RectHeight;
-    //public int[][] HeightMap;
-    //public Light[] Light = new Light[Volume];
     public byte[] SkyLight = new byte[Volume];
-    [InspectorHidden]
-    public Slice[] Slices = new Slice[128];
     public IntVec2 Start;
     public bool Valid;
     internal bool IsDirty => this.DirtySlices.Count > 0;
@@ -108,8 +71,6 @@ public sealed class Chunk : Inspectable
 
     Chunk()
     {
-        for (int i = 0; i < MapBase.MaxHeight; i++)
-            this.Slices[i] = new Slice();
         this.BlockDamageSystem = new(this);
         //this.Controllers.Add(new FloraController(this));
         //this.Controllers.Add(new FlowerController(this));
@@ -128,8 +89,6 @@ public sealed class Chunk : Inspectable
         this.MapCoords = pos;
         this.InitCells();
     }
-
-    //public IEnumerable<BlockEntity> BlockEntities => this.BlockEntitiesByOrigin.Values.Distinct();
     public IEnumerable<BlockEntity> BlockEntities =>
         this.BlockEntitiesByOrigin.Values;
     static public IEnumerable<IntVec2> Columns
@@ -166,240 +125,14 @@ public sealed class Chunk : Inspectable
             throw new Exception();
         this.Entities.Add(obj);
     }
-    public void Build(RenderContext ctx)
-    {
-        this.ValidateSlicesNew(ctx);
-        this.Valid = true;
-    }
+    
     internal HashSet<int> DirtySlices = [.. Enumerable.Range(0, MapBase.MaxHeight)];
-    public void BuildSliceNew(Slice slice, RenderContext ctx, int z, (int x, int y) frontCells)
-    {
-        swBuildSlice.Start();
 
-        var map = this.Map;
-        var renderer = ctx.Renderer;
-        var view = ctx.View;
-        var gd = Game1.Instance.GraphicsDevice;
-
-        swCanvasAllocation.Start();
-        var canvas = new Canvas(gd, 0);
-        var topCover = new Canvas(gd, 0);
-        var frontCover = new Canvas(gd, 0);
-        swCanvasAllocation.Stop();
-
-        swClassification.Start();
-        for (int i = 0; i < Chunk.Size; i++)
-            for (int j = 0; j < Chunk.Size; j++)
-            {
-                var local = new IntVec3(i, j, z);
-                var block = this.GetBlock(local);
-                var global = local.ToGlobal(this);
-                var isair = block == BlockDefOf.Air.Block;
-
-                // Designations
-                if (isair && map.Town.ConstructionsManager.IsDesignatedConstruction(global))
-                    renderer.DrawBlock(canvas, view, BlockDefOf.Designation.Block, this, local);
-                var index = Chunk.GetCellIndexInt(local);
-                //var ismysterious = renderer.MysteriousBlocks && map.IsUndiscovered(global);
-                var ismysterious = renderer.MysteriousBlocks && !this.GetDiscovered(index);
-
-                // Frontmost cells
-                if (global.X == frontCells.x || global.Y == frontCells.y)
-                {
-                    if (ismysterious)
-                        renderer.DrawUnknown(frontCover, view, this, local);
-                    else if (!isair)
-                        renderer.DrawCell(frontCover, view, this, local);
-                }
-                // Regular cells
-                else
-                {
-                    if (ismysterious)
-                        renderer.DrawUnknown(topCover, view, this, local);
-                    else if (!isair)
-                    {
-                        swIsVisible.Start();
-                        bool isVisible = map.IsVisible(global);
-                        swIsVisible.Stop();
-
-                        if (!isVisible)
-                            renderer.DrawCell(topCover, view, this, local);
-                        else
-                            renderer.DrawCell(canvas, view, this, local);
-                    }
-                }
-            }
-        swClassification.Stop();
-        slice.Canvas = canvas;
-        slice.Cover = topCover;
-        slice.FrontCover = frontCover;
-        swBuildSlice.Stop();
-
-    }
-    public void BuildSliceNewOld(Slice slice, RenderContext ctx, int z, (int x, int y) frontCells)
-    {
-        swBuildSlice.Start();
-        var map = this.Map;
-        var renderer = ctx.Renderer;
-        var view = ctx.View;
-
-        var maxCapacity = SizeSquared;
-
-        swListAllocation.Start();
-        var obstructed = new List<IntVec3Local>(maxCapacity);
-        var mysterious = new List<IntVec3Local>(maxCapacity);
-        var visible = new List<IntVec3Local>(maxCapacity);
-        var frontmost = new List<IntVec3Local>(maxCapacity);
-        var frontmostMysterious = new List<IntVec3Local>(maxCapacity);
-        var designations = new List<IntVec3Local>(maxCapacity);
-        swListAllocation.Stop();
-
-        swClassification.Start();
-        for (int i = 0; i < Chunk.Size; i++)
-            for (int j = 0; j < Chunk.Size; j++)
-            {
-                var local = new IntVec3Local(i, j, z);
-                var block = this.GetBlock(local);
-                var global = local.ToGlobal(this);
-                var isair = block == BlockDefOf.Air.Block;
-
-                if (isair && this.Map.Town.ConstructionsManager.IsDesignatedConstruction(global))
-                    designations.Add(local);
-
-                var ismysterious = renderer.MysteriousBlocks && map.IsUndiscovered(global);
-
-                if (global.X == frontCells.x || global.Y == frontCells.y)
-                {
-                    if (ismysterious)
-                        frontmostMysterious.Add(local);
-                    else if (!isair)
-                        frontmost.Add(local);
-                }
-                else
-                {
-                    if (ismysterious)
-                        mysterious.Add(local);
-                    else
-                    {
-                        if (!isair)
-                        {
-                            if (!map.IsVisible(global))
-                                obstructed.Add(local);
-                            else
-                                visible.Add(local);
-                        }
-                    }
-                }
-            }
-        swClassification.Stop();
-        swCanvasAllocation.Start();
-        var canvas = new Canvas(Game1.Instance.GraphicsDevice, visible.Count + designations.Count);
-        var topCover = new Canvas(Game1.Instance.GraphicsDevice, obstructed.Count + mysterious.Count);
-        var frontCover = new Canvas(Game1.Instance.GraphicsDevice, frontmost.Count + frontmostMysterious.Count);
-        swCanvasAllocation.Stop();
-        foreach (var cell in designations)
-            renderer.DrawBlock(canvas, view, BlockDefOf.Designation.Block, this, cell);
-        foreach (var cell in obstructed)
-            renderer.DrawCell(topCover, view, this, cell);
-
-        foreach (var cell in mysterious)
-            renderer.DrawUnknown(topCover, view, this, cell);//);
-
-        foreach (var cell in visible)
-            renderer.DrawCell(canvas, view, this, cell);
-
-        foreach (var cell in frontmost)
-            renderer.DrawCell(frontCover, view, this, cell);
-
-        foreach (var cell in frontmostMysterious)
-            renderer.DrawUnknown(frontCover, view, this, cell);
-
-        slice.Canvas = canvas;
-        slice.Cover = topCover;
-        slice.FrontCover = frontCover;
-        swBuildSlice.Stop();
-    }
-    //public void BuildSliceNew(Slice slice, RenderContext ctx, int z, (int x, int y) frontCells)
-    //{
-    //    var map = this.Map;
-    //    var renderer = ctx.Renderer;
-    //    var view = ctx.View;
-    //    var maxCapacity = Size * Size;
-    //    var obstructed = new List<IntVec3Local>(maxCapacity);
-    //    var mysterious = new List<IntVec3Local>(maxCapacity);
-    //    var visible = new List<IntVec3Local>(maxCapacity);
-    //    var frontmost = new List<IntVec3Local>(maxCapacity);
-    //    var frontmostMysterious = new List<IntVec3Local>(maxCapacity);
-    //    var canvas = new Canvas(Game1.Instance.GraphicsDevice, visible.Count + frontmost.Count + frontmostMysterious.Count);
-    //    for (int i = 0; i < Chunk.Size; i++)
-    //        for (int j = 0; j < Chunk.Size; j++)
-    //        {
-    //            var local = new IntVec3(i, j, z);
-    //            var block = this.GetBlock(local);
-    //            var global = local.ToGlobal(this);
-    //            var isair = block == BlockDefOf.Air.Block;// BlockDefOf.Air;
-    //            // HACK
-    //            if (isair && this.Map.Town.ConstructionsManager.IsDesignatedConstruction(global))
-    //                //if (isair && this.Map.Town.DesignationManager.IsDesignation(global, DesignationDefOf.Construct)) // HACK
-    //                renderer.DrawBlock(canvas, view, BlockDefOf.Designation.Block, this, global);
-    //            var isobstructed = !map.IsVisible(global);// || !(global.X == frontCellX || global.Y == frontCellY);
-    //            var isundiscovered = map.IsUndiscovered(global);
-    //            var ismysterious = renderer.MysteriousBlocks && isundiscovered;
-    //            if (global.X == frontCells.x || global.Y == frontCells.y)
-    //            {
-    //                //if (ismysterious)
-    //                //    frontmostMysterious.Add(local);
-    //                //if (!isair)
-    //                //    frontmost.Add(local);
-    //                if (ismysterious)
-    //                    frontmostMysterious.Add(local);
-    //                else if (!isair)
-    //                    frontmost.Add(local);
-    //            }
-    //            else
-    //            {
-    //                if (ismysterious)
-    //                    mysterious.Add(local);
-    //                else
-    //                {
-    //                    if (!isair)
-    //                    {
-    //                        if (isobstructed)
-    //                            obstructed.Add(local);
-    //                        else
-    //                            visible.Add(local);
-    //                    }
-    //                }
-    //            }
-    //        }
-    //    var topCover = new Canvas(Game1.Instance.GraphicsDevice, obstructed.Count + mysterious.Count);
-    //    var frontCover = new Canvas(Game1.Instance.GraphicsDevice, frontmost.Count + frontmostMysterious.Count);
-    //    foreach (var cell in obstructed)
-    //        renderer.DrawCell(topCover, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
-    //    foreach (var cell in mysterious)
-    //        renderer.DrawUnknown(topCover, view, this, cell);//);
-    //    foreach (var cell in visible)
-    //        renderer.DrawCell(canvas, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
-    //    //foreach (var cell in frontmost)
-    //    //    renderer.DrawCell(canvas, view, this, cell);//, cell.LocalCoords.ToGlobal(this));
-    //    //foreach (var cell in frontmostMysterious)
-    //    //    renderer.DrawUnknown(canvas, view, this, cell);
-    //    foreach (var cell in frontmost)
-    //        renderer.DrawCell(frontCover, view, this, cell);
-    //    foreach (var cell in frontmostMysterious)
-    //        renderer.DrawUnknown(frontCover, view, this, cell);
-    //    slice.Canvas = canvas;
-    //    slice.Cover = topCover;
-    //    slice.FrontCover = frontCover;
-    //}
     public void CacheLight(int cellId, LightToken token)
     {
         this.LightCache[cellId] = token;
     }
-    //public void CacheLight(IntVec3Local local, LightToken token)
-    //{
-    //    this.LightCache[local] = token;
-    //}
+  
     public Chunk Clone()
     {
         Chunk chunk;
@@ -411,18 +144,7 @@ public sealed class Chunk : Inspectable
         chunk.Map = this.Map;
         return chunk;
     }
-    //public static Chunk Create(MapBase map, Vector2 pos)
-    //{
-    //    Chunk chunk = new(pos);
-    //    chunk.Map = map;
-    //    return chunk;
-    //}
-    //public static Chunk Create(MapBase map, int x, int y)
-    //{
-    //    Chunk chunk = new(new Vector2(x, y));
-    //    chunk.Map = map;
-    //    return chunk;
-    //}
+
     public static Chunk Create(MapBase map, Vector2 pos)
     {
         return new Chunk(map, pos);
@@ -439,99 +161,6 @@ public sealed class Chunk : Inspectable
             blockentity.Value.DrawUI(sb, viewport, blockentity.Key.ToGlobal(this));
         this.DrawBlockTokens(sb, viewport);
     }
-    public void DrawOpaqueLayersOld(MapView view)
-    {
-        int foglvel = view.FogLevel;
-        var drawlevel = view.GetMaxDrawLevel();
-        var covers = view.DrawOcclusionCovers;
-        covers = Game1.Renderer.DrawOcclusionCovers;
-        var hideWalls = view.HideWalls;
-        for (int i = foglvel; i <= drawlevel; i++)
-        {
-            var slice = this.Slices[i];
-            slice.Canvas.Opaque.Draw();
-            //if (i == drawlevel && covers)
-            //    slice.Cover.Opaque.Draw();
-            if (view.DrawOcclusionCovers)
-            {
-                slice.FrontCover.Opaque.Draw();
-
-                if (i == drawlevel)
-                    slice.Cover.Opaque.Draw();
-            }
-            if (!hideWalls)
-                slice.Canvas.WallHidable.Draw();
-            slice.Canvas.NonOpaque.Draw();
-            //if (i == drawlevel && covers)
-            //    slice.Cover.NonOpaque.Draw();
-            if (view.DrawOcclusionCovers)
-            {
-                slice.FrontCover.NonOpaque.Draw();
-
-                if (i == drawlevel)
-                    slice.Cover.NonOpaque.Draw();
-            }
-        }
-
-        //foreach (var blockentity in this.BlockEntitiesByPosition)
-        //    blockentity.Value.Draw(renderer, view.Camera, blockentity.Key.ToGlobal(this));
-    }
-    public void DrawTransparentLayersOld(Renderer renderer, MapView view, Effect effect)
-    {
-        //Coords.Iso(camera, this.MapCoords.X * Chunk.Size, this.MapCoords.Y * Chunk.Size, 0, out float x, out float y);
-        //Coords.Rotate(camera, this.MapCoords.X, this.MapCoords.Y, out int rotx, out int roty);
-        view.Iso(this.MapCoords.X * Chunk.Size, this.MapCoords.Y * Chunk.Size, 0, out float x, out float y);
-        view.Rotate(this.MapCoords.X, this.MapCoords.Y, out int rotx, out int roty);
-        var world = Matrix.CreateTranslation(new Vector3(x, y, ((rotx + roty) * Chunk.Size)));
-        effect.Parameters["World"].SetValue(world);
-        effect.CurrentTechnique.Passes["Pass1"].Apply();
-        // no need to apply pass?
-        int foglvel = (int)Math.Max(0, view.LastZTarget - Renderer.FogZOffset - Renderer.FogFadeLength);
-        //for (int i = foglvel; i <= renderer.MaxDrawZ; i++)
-        //{
-        //    var slice = this.Slices[i];
-        //    slice.Canvas.Transparent.Draw();
-        //    if (renderer.DrawZones)
-        //        slice.Canvas.Designations.Draw();
-        //}
-        for (int i = foglvel; i <= renderer.MaxDrawZ; i++)
-        {
-            var slice = this.Slices[i];
-
-            slice.Canvas.Transparent.Draw();
-
-            if (renderer.DrawZones)
-                slice.Canvas.Designations.Draw();
-
-            if (view.DrawOcclusionCovers)
-            {
-                slice.FrontCover.Transparent.Draw();
-
-                if (renderer.DrawZones)
-                    slice.FrontCover.Designations.Draw();
-
-                if (i == renderer.MaxDrawZ && !renderer.MysteriousBlocks)
-                {
-                    slice.Cover.Transparent.Draw();
-
-                    if (renderer.DrawZones)
-                        slice.Cover.Designations.Draw();
-                }
-            }
-        }
-        if (renderer.DrawOcclusionCovers && !renderer.MysteriousBlocks)
-        {
-            var slice = this.Slices[renderer.MaxDrawZ];
-            slice.Cover.Transparent.Draw();
-            if (renderer.DrawZones)
-                slice.Cover.Designations.Draw();
-        }
-    }
-    //public IEnumerable<(IntVec3Local local, BlockEntity entity)> GetBlockEntitiesByPosition()
-    //{
-    //    foreach (var be in this.BlockEntitiesByOrigin)
-    //        yield return (be.Key, be.Value);
-    //}
     public IEnumerable<(IntVec3Local local, BlockEntity entity)> GetBlockEntitiesByPosition()
     {
         foreach (var be in this.BlockEntitiesByPosition)
@@ -589,17 +218,15 @@ public sealed class Chunk : Inspectable
         => this.GetSkylight(index) / 15f;
     public void Invalidate()
     {
-        foreach (var slice in this.Slices)
-            slice?.Valid = false;
+        this.InvalidateSlices();
         this.Valid = false;
     }
-    //public void InvalidateCell(IntVec3Local cell)
-    //{
-    //    this.BlockDamageSystem.Delete(cell);
-    //    var pos = this.QueryPosition(cell);
-    //    this.InvalidateLight(pos.Global);
-    //    this.CellsToValidate.Add(pos);
-    //}
+
+    private void InvalidateSlices()
+    {
+        this.DirtySlices = [.. Enumerable.Range(0, MapBase.MaxHeight)];
+    }
+
     public void InvalidateCell(IntVec3Local cell)
     {
         this.BlockDamageSystem.Delete(cell);
@@ -648,13 +275,13 @@ public sealed class Chunk : Inspectable
             }
         }
         // invalidate top and bottom cells
-        if (this.Slices.Length != 0)
-        {
+        //if (this.Slices.Length != 0)
+        //{
             if (z > 0)
                 this.InvalidateSlice(z - 1);
             if (z < this.Map.GetMaxHeight() - 1)
                 this.InvalidateSlice(z + 1);
-        }
+        //}
     }
     public void InvalidateMesh()
     {
@@ -662,7 +289,7 @@ public sealed class Chunk : Inspectable
     }
     public void InvalidateSlice(byte z)
     {
-        this.Slices[z].Valid = false;
+        //this.Slices[z].Valid = false;
         this.DirtySlices.Add(z);
         this.InvalidateMesh();
     }
@@ -670,26 +297,9 @@ public sealed class Chunk : Inspectable
         => this.InvalidateSlice((byte)z);
     public bool IsAboveHeightMap(int x, int y, int z)
         => z > this.GetHeightMap(x, y);
-    //=> z > this.HeightMap[(y << 4) | x];
-    //=> z > this.HeightMap[x][y];
     public bool IsAboveHeightMap(IntVec3Local local)
         => this.IsAboveHeightMap(local.X, local.Y, local.Z);
-    //public bool IsAboveHeightMap(CellId cellIndex)
-    //{
-    //    int columnIndex = cellIndex & 0xFF;
-    //    int z = cellIndex >> 8;
-    //    return z > this.HeightMap[columnIndex];
-    //}
-    //public bool IsAboveHeightMap(CellId cellIndex)
-    //{
-    //    int columnIndex = cellIndex & 0xFF;
-    //    int z = cellIndex >> 8;
-    //    return z > this.HeightMap[columnIndex];
-    //}
-    //public bool IsAboveHeightMap(IntVec3Local local)
-    //    => local.Z > this.HeightMap[local.X][local.Y];
-    //public bool IsAboveHeightMap(int localx, int localy, int localz)
-    //    => localz > this.HeightMap[localx][localy];
+   
     public static Chunk Load(MapBase map, Vector2 key, SaveTag tag)
     {
         return new Chunk(map, key).LoadFromTag(tag);
@@ -785,15 +395,10 @@ $"time: {ms:N1} ms").ToConsole();
         //chunktag.Add(entitiestag);
         chunktag.Save("Entities", entityRefIds);
         chunktag.Add(blockEntitiesTag);
-        //chunktag.Add(this.RandomOrderedCells.Save("RandomOrderedCells"));
         $"saved chunk {this.MapCoords}".ToConsole();
         return chunktag;
     }
-    //public void SetBlockEntity(BlockEntity entity, IntVec3 local)
-    //{
-    //    entity.Map = this.Map;
-    //    this.BlockEntitiesByPosition[local] = entity;
-    //}
+    
     public void SetBlockEntity(BlockEntity entity, IntVec3 local)
     {
         entity.Map = this.Map;
@@ -926,15 +531,7 @@ $"time: {ms:N1} ms").ToConsole();
         sunlight = chunk.GetSkylight(x, y, global.Z);
         return true;
     }
-    //public bool TryRemoveBlockEntity(IntVec3 local, out BlockEntity entity)
-    //{
-    //    if (this.BlockEntitiesByOrigin.TryGetValue(local, out entity))
-    //    {
-    //        foreach (var cell in entity.CellsOccupied)
-    //            this.BlockEntitiesByOrigin.Remove(cell.ToLocal());
-    //    }
-    //    return entity is not null;
-    //}
+    
     public bool TryRemoveBlockEntity(IntVec3 local, out BlockEntity entity)
     {
         entity = null;
@@ -1069,32 +666,7 @@ $"time: {ms:N1} ms").ToConsole();
         }
         this.CellsToValidate.Clear();
     }
-    public void ValidateSlicesNew(RenderContext ctx)
-    {
-        if (ctx.Map != this.Map)
-            throw new Exception();
-        var sw = Stopwatch.StartNew();
-        var slicesBuilt = 0;
-        var frontmost = UpdateFrontmostXY(ctx.Camera);
-        var count = this.Slices.Length;
-        for (int i = 0; i < count; i++)
-        {
-            var slice = this.Slices[i];
-            if (slice is null)
-            {
-                slice = new Slice();
-                this.Slices[i] = slice;
-            }
-            if (slice.Valid)
-                continue;
-            this.BuildSliceNew(slice, ctx, i, frontmost);
-            slicesBuilt++;
-            slice.Valid = true;
-        }
-        sw.Stop();
-        //$"[chunk:{this.MapCoords}] {slicesBuilt} slices built in {sw.ElapsedMilliseconds} ms".ToConsole();
-    }
-
+    
     internal void ApplyBlockWork(IntVec3Local local, int work)
     {
         var result = this.BlockDamageSystem.ApplyDamage(local, work);
@@ -1245,20 +817,10 @@ $"time: {ms:N1} ms").ToConsole();
         this.SetBlockData(local.ToCellIndex(), blockData);
         if (invalidate)
             this.InvalidateFinal(local);
-
-        //this.GetLocalCell(local).BlockData = blockData;
-        //this.InvalidateFinal(local);
     }
 
-    //internal void SetBlockData(CellId cellIndex, byte blockData)
-    //{
-    //    this.GetLocalCell(cellIndex).BlockData = blockData;
-    //    var local = GetLocalFromIndex(cellIndex);
-    //    this.InvalidateFinal(local);
-    //}
     internal void SetData(CellId cellIndex, int data, bool invalidate = false)
     {
-        //this.Cells[cellIndex].Data = new(data);
         this.Data[cellIndex] = data;
         if (!invalidate)
             return;
@@ -1347,7 +909,6 @@ $"time: {ms:N1} ms").ToConsole();
         this.Map.Events.Post(new CellsInvalidatedEvent(this.Map, [local.ToGlobal(this)]));
     }
 
-
     private void DrawBlockTokens(SpriteBatch sb, MapView viewport)
     {
         this.BlockDamageSystem.DrawBlockTokens(sb, viewport);
@@ -1373,60 +934,16 @@ $"time: {ms:N1} ms").ToConsole();
         if (removed)
             LightCacheSuccessfulRemovals++;
     }
-    //void InvalidateLightCache(IntVec3Local local)
-    //    => this.LightCache.Remove(local);
     PositionQuery QueryPosition(IntVec3Local local)
     {
         var global = local.ToGlobal(this);
         var index = Chunk.GetCellIndex(local);
         return new() { Local = local, Chunk = this, /*Cell = this.GetLocalCell(index),*/ CellIndex = index, Global = global, GlobalCellId = global.Index };
     }
-    private bool SetCellValue(int index, int mask, int offset, int value, bool invalidate = false)
-    {
-        int data = this.Data[index];
-        int updated = (data & ~mask) | ((value << offset) & mask);
-
-        if (data == updated)
-            return false;
-
-        this.Data[index] = updated;
-
-        if (invalidate)
-            this.InvalidateFinal(GetLocalFromIndex(index));
-
-        return true;
-    }
+   
     private void SetHeightMap(int x, int y, int value)
         => this.HeightMap[GetHeightMapIndex(x, y)] = value;
-    private (int x, int y) UpdateFrontmostXY(Camera cam)
-    {
-        int frontCellX = 0, frontCellY = 0;
-        //var mapSizeInChunks = this.Map.GetSizeInChunks();
-        var mapSizeInBlocks = this.Map.Size.Blocks;
-        switch ((int)cam.Rotation)
-        {
-            case 0:
-                //frontCellX = frontCellY = mapSizeInChunks * Size - 1;
-                frontCellX = frontCellY = mapSizeInBlocks - 1;
-                break;
-            case 1:
-                //frontCellX = mapSizeInChunks * Size - 1;
-                frontCellX = mapSizeInBlocks - 1;
-                break;
-            case 2:
-                break;
-            case 3:
-                //frontCellY = mapSizeInChunks * Size - 1;
-                frontCellY = mapSizeInBlocks - 1;
-                break;
-            default:
-                break;
-        }
-        return (frontCellX, frontCellY);
-    }
-
    
-
     #region Initialization
     public double GetGradientAt(int localx, int localy, int localz)
     {
@@ -1688,30 +1205,7 @@ $"time: {ms:N1} ms").ToConsole();
 
         return blockEntitiesTag;
     }
-    //private SaveTag SaveBlockEntitiesDistinct()
-    //{
-    //    var blockEntitiesTag = new SaveTag(SaveTag.Types.List, "BlockEntities", SaveTag.Types.Compound);
-    //    var distinct = this.GetDistinctBlockEntities();
-    //    foreach (var ent in distinct)
-    //    {
-    //        var tag = new SaveTag(SaveTag.Types.Compound, "");
-    //        var origin = ent.Key.OriginGlobal;
-    //        origin.Save(tag, "OriginGlobal");
-
-    //        if (this.Contains(origin)) // ONLY SAVE BLOCKENTITY IF THE ORIGIN IS IN THIS CHUNK
-    //        {
-    //            var entitysavetag = ent.Key.Save("Entity");
-    //            if (entitysavetag is not null)
-    //                tag.Add(entitysavetag);
-    //        }
-    //        else
-    //            tag.Add(ent.Value.Save("PositionsLocal")); // all local positions where the entity is occupying (NOT INCLUDING POSITIONS IN NEIGHBORING CHUNKS)
-    //        blockEntitiesTag.Add(tag); // the block entity is saved ONCE in the chunk the origin is contained, and all occupied cells are saved with it (global positions)
-    //                                   // secondary blockentity positions save only the global origin position and retrieve the blockentity on chunk load,
-    //                                   // or if the origin chunk hasn't loaded yet, when it loads it registers the blockentity using the saved occupiedcells in the blockentity class
-    //    }
-    //    return blockEntitiesTag;
-    //}
+    
     private void LoadBlockEntitiesDistinct(SaveTag chunktag)
     {
         if (chunktag.TryGetTag("BlockEntities", out var blockEntitiesTag))
@@ -1743,59 +1237,7 @@ $"time: {ms:N1} ms").ToConsole();
             }
         }
     }
-    //private void LoadBlockEntitiesDistinct(SaveTag chunktag)
-    //{
-    //    if (chunktag.TryGetTag("BlockEntities", out var blentitiesjTag))
-    //        foreach (SaveTag tag in blentitiesjTag.Value as List<SaveTag>)
-    //        {
-    //            var origin = tag.LoadIntVec3("OriginGlobal");
-
-    //            if (this.Contains(origin))
-    //            {
-    //                var entity = BlockEntity.Create(tag["Entity"]);
-
-    //                foreach (var global in entity.CellsOccupied)
-    //                {
-    //                    if (this.Contains(global))
-    //                        this.SetBlockEntity(entity, global.ToLocal()); // TODO add chunk in map before finishing loading??
-    //                    else
-    //                    {
-    //                        if (this.Map.TryGetChunk(global, out var nchunk))
-    //                            nchunk.SetBlockEntity(entity, global.ToLocal());
-    //                    }
-    //                }
-    //            }
-    //            else
-    //            {
-    //                var positions = tag["PositionsLocal"].LoadListVector3();
-
-    //                if (this.Map.TryGetBlockEntity(origin, out var entity))
-    //                {
-    //                    foreach (var local in positions)
-    //                        this.BlockEntitiesByOrigin[local] = entity;
-    //                }
-    //            }
-    //        }
-    //}
-
-    //private void WriteBlockEntitiesDistinct(IDataWriter w)
-    //{
-    //    var distinct = this.GetDistinctBlockEntities();
-    //    w.Write(distinct.Count);
-    //    foreach (var ent in distinct)
-    //    {
-    //        var entity = ent.Key;
-    //        w.Write(entity.OriginGlobal);
-    //        if (this.Contains(entity.OriginGlobal))
-    //        {
-    //            ent.Key.Write(w);
-    //        }
-    //        else
-    //        {
-    //            w.Write(ent.Value); // if this chunk doesnt contain the blockentity origin, only write the local cells that the blockentity appears in
-    //        }
-    //    }
-    //}
+    
     private void WriteBlockEntitiesDistinct(IDataWriter w)
     {
         var distinct = this.GetDistinctBlockEntities();
@@ -1851,36 +1293,6 @@ $"time: {ms:N1} ms").ToConsole();
             }
         }
     }
-    //private void ReadBlockEntitiesDistinct(IDataReader r)
-    //{
-    //    int blockEntityCount = r.ReadInt32();
-    //    for (int i = 0; i < blockEntityCount; i++)
-    //    {
-    //        var originGlobal = r.ReadIntVec3();
-    //        if (this.Contains(originGlobal))
-    //        {
-    //            var entity = BlockEntity.Create(r);
-    //            foreach (var global in entity.CellsOccupied)
-    //            {
-    //                if (this.Contains(global))
-    //                    this.SetBlockEntity(entity, global.ToLocal());
-    //                else
-    //                {
-    //                    if (this.Map.TryGetChunk(global, out var nchunk))
-    //                        nchunk.SetBlockEntity(entity, global.ToLocal());
-    //                }
-    //            }
-    //        }
-    //        else
-    //        {
-    //            var positionsLocal = r.ReadListIntVec3();
-
-    //            if (this.Map.TryGetBlockEntity(originGlobal, out var entity))
-    //                foreach (var local in positionsLocal)
-    //                    this.BlockEntitiesByOrigin[local] = entity;
-    //        }
-    //    }
-    //}
 
     public static void Compress(Stream stream, string filename)
     {
@@ -2000,8 +1412,5 @@ $"time: {ms:N1} ms").ToConsole();
         swReadLight.Stop();
 
     }
-
-
     #endregion
-
 }

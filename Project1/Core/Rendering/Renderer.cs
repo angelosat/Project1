@@ -703,6 +703,7 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         fx.Parameters["PlayerBoundingBox"].SetValue(new Vector4(xxx, yyy, www, hhh));
         fx.Parameters["PlayerDepth"].SetValue(ctx.View.GetDrawDepth(actor.Global));
     }
+    Dictionary<Chunk, ChunkRenderer> ChunkRenderers = [];
     private void DrawOpaquePass(RenderContext ctx, IEnumerable<Chunk> visibleChunks)
     {
         Effect.Parameters["HideWalls"].SetValue(ctx.View.HideWalls);
@@ -713,7 +714,10 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         var toValidate = visibleChunks.Where(c => !c.Valid);
         foreach(var chunk in toValidate)
         {
-            chunk.Build(ctx);
+            //chunk.Build(ctx);
+            if (!this.ChunkRenderers.TryGetValue(chunk, out var renderer))
+                this.ChunkRenderers[chunk] = renderer = new(chunk);
+            renderer.Build(ctx);
             chunksBuilt++;
         }
         if (sw is not null)
@@ -729,21 +733,28 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             //$"time spent in map.IsUndiscovered()={StaticMap.swIsUndiscovered.ElapsedMilliseconds} ms".ToConsole();
             //$"indicesResizeCount={MySpriteBatch.indicesResizecount}, verticesResizeCount={MySpriteBatch.verticesResizecount}".ToConsole();
         }
-        foreach (var chunk in visibleChunks)
-        {
-            // TODO: DONT BUILD TOP SLICE TWICE!
-            //if (!chunk.Valid)
-            //{
-            //    chunk.Build(ctx);
-            //    chunksBuilt++;
-            //}
-            this.ApplyChunkTransform(chunk, ctx.View);
+        //foreach (var chunk in visibleChunks)
+        //{
+        //    // TODO: DONT BUILD TOP SLICE TWICE!
+        //    //if (!chunk.Valid)
+        //    //{
+        //    //    chunk.Build(ctx);
+        //    //    chunksBuilt++;
+        //    //}
+        //    this.ApplyChunkTransform(chunk, ctx.View);
  
+        //    Effect.CurrentTechnique.Passes["Pass1"].Apply();
+
+        //    chunk.DrawOpaqueLayers(ctx.View); // TODO: is it faster to pass only the effectparameters?
+        //}
+        foreach(var (chunk, renderer) in this.ChunkRenderers)
+        {
+            this.ApplyChunkTransform(chunk, ctx.View);
+
             Effect.CurrentTechnique.Passes["Pass1"].Apply();
 
-            chunk.DrawOpaqueLayers(ctx.View); // TODO: is it faster to pass only the effectparameters?
+            renderer.DrawOpaqueLayers(ctx.View); // TODO: is it faster to pass only the effectparameters?
         }
-       
     }
     private void DrawTransparentPass(
     GraphicsDevice gd,
@@ -764,13 +775,15 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
 
         PrepareShaderNew(view, "CombinedWater");
 
-        foreach (var chunk in visibleChunks)
-        {
-            if (!chunk.Valid)
-                continue;
+        //foreach (var chunk in visibleChunks)
+        //{
+        //    if (!chunk.Valid)
+        //        continue;
 
-            chunk.DrawTransparentLayers(this, ctx.View, Effect);
-        }
+        //    chunk.DrawTransparentLayers(this, ctx.View, Effect);
+        //}
+        foreach(var renderer in this.ChunkRenderers.Values)
+            renderer.DrawTransparentLayers(this, ctx.View, Effect);
     }
 
     private void ComposeMapPass(

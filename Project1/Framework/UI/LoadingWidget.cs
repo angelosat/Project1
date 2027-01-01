@@ -4,6 +4,7 @@ using Project1.Framework.UI;
 using Project1.Framework.UI.Primitives;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace Project1.Core.UI
 {
@@ -19,6 +20,8 @@ namespace Project1.Core.UI
         void UpdateProgress()
         {
             this.LblInfo.Text = this.Progress.CurrentTask;
+            //Debug.WriteLine($"[LOAD] Widget updated label: {this.LblInfo.Text}");
+            //Debug.WriteLine($"[LOAD] Widget {System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this.LblInfo)}: {this.LblInfo.Text}");
             this.MapLoadProgress.Percentage = this.Progress.Percentage;
         }
 

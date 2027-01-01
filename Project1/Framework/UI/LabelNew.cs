@@ -4,6 +4,7 @@ using Project1.Core.UI;
 using Project1.Framework.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Project1.Framework.UI;
@@ -63,6 +64,8 @@ public class LabelNew : ButtonBaseNew
         //if (UIManager.Font.LineSpacing + 4 != UIManager.DefaultLabelHeight)
         //    throw new Exception();
         int pressedOffset = (this.Active && this.Pressed) ? 1 : 0;
+        //Debug.WriteLine($"[LOAD] Painting label: {this.Text}");
+        //Debug.WriteLine($"[LOAD] Paint {System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this)}: {this.Text}");
         UIManager.DrawStringOutlined(
             sb,
             this.Text,

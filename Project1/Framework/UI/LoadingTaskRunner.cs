@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 class LoadingTaskRunner
 {
@@ -30,7 +31,6 @@ class LoadingTaskRunner
                 this.Tasks.Count);
         }
     }
-
     public bool Update()
     {
         if (this.WaitingForDraw)
@@ -38,6 +38,7 @@ class LoadingTaskRunner
 
         if (this.CurrentTask >= this.Tasks.Count)
         {
+            //Debug.WriteLine("[LOAD] All tasks finished");
             this.Progress.Complete();
             this.Callback?.Invoke();
             return true;
@@ -45,17 +46,21 @@ class LoadingTaskRunner
 
         var task = this.Tasks[this.CurrentTask];
 
+        //Debug.WriteLine($"[LOAD] Before action {this.CurrentTask}: {task.Label}");
+
         task.Action();
 
+        //Debug.WriteLine($"[LOAD] After action {this.CurrentTask}: {task.Label}");
+
         this.CurrentTask++;
-        //this.Progress.Advance();
 
         if (this.CurrentTask < this.Tasks.Count)
         {
             var nextTask = this.Tasks[this.CurrentTask];
 
+            //Debug.WriteLine($"[LOAD] Begin next task {this.CurrentTask}: {nextTask.Label}");
+
             this.Progress.BeginTask(
-                //string.Format(nextTask.Label, this.CurrentTask, this.Tasks.Count),
                 nextTask.Label,
                 this.CurrentTask,
                 this.Tasks.Count);
@@ -68,6 +73,48 @@ class LoadingTaskRunner
 
     public void OnDraw()
     {
+        //if (this.WaitingForDraw)
+        //    Debug.WriteLine($"[LOAD] OnDraw: CurrentTask={this.CurrentTask}");
+
         this.WaitingForDraw = false;
     }
+    //public bool Update()
+    //{
+    //    if (this.WaitingForDraw)
+    //        return false;
+
+    //    if (this.CurrentTask >= this.Tasks.Count)
+    //    {
+    //        this.Progress.Complete();
+    //        this.Callback?.Invoke();
+    //        return true;
+    //    }
+
+    //    var task = this.Tasks[this.CurrentTask];
+
+    //    task.Action();
+
+    //    this.CurrentTask++;
+    //    //this.Progress.Advance();
+
+    //    if (this.CurrentTask < this.Tasks.Count)
+    //    {
+    //        var nextTask = this.Tasks[this.CurrentTask];
+
+    //        this.Progress.BeginTask(
+    //            //string.Format(nextTask.Label, this.CurrentTask, this.Tasks.Count),
+    //            nextTask.Label,
+    //            this.CurrentTask,
+    //            this.Tasks.Count);
+    //    }
+
+    //    this.WaitingForDraw = true;
+
+    //    return false;
+    //}
+
+    //public void OnDraw()
+    //{
+    //    this.WaitingForDraw = false;
+    //}
 }

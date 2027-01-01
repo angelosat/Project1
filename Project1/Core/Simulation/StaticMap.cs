@@ -571,6 +571,13 @@ public sealed class StaticMap : MapBase, ITooltippable
         //        comp.Scan(be);
         //    this.Town.Scan(be);
         //}
+
+        //foreach (var entity in this.Entities)
+        //{
+        //    foreach (var comp in this.Comps)
+        //        comp.Scan(entity);
+        //    this.Town.Scan(entity);
+        //}
         yield return ("Scanning Entities", () =>
         {
             foreach (var entity in this.Entities)
@@ -581,12 +588,6 @@ public sealed class StaticMap : MapBase, ITooltippable
             }
         }
         );
-        //foreach (var entity in this.Entities)
-        //{
-        //    foreach (var comp in this.Comps)
-        //        comp.Scan(entity);
-        //    this.Town.Scan(entity);
-        //}
         yield return ("Scanning Cells", () =>
         {
             //foreach (var index in this.GetAllCellsWithIndex())

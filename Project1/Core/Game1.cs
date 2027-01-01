@@ -102,7 +102,7 @@ public class Game1 : Game
     double FpsTimer;
     int Fps;
     public static Renderer Renderer;// = new();
-    internal LoadingTaskRunner LoadingTasks;
+    internal LoadingTaskRunner? LoadingTasks;
 
     static public Rectangle Bounds => new(0, 0, Instance.graphics.PreferredBackBufferWidth, Instance.graphics.PreferredBackBufferHeight);
 
@@ -383,9 +383,10 @@ public class Game1 : Game
             Controller.Instance.Update(); 
 
             this.Network.Update(gameTime);
-            ScreenManager.Instance.Update(this, gameTime);
             if (this.LoadingTasks?.Update() == true)
                 this.LoadingTasks = null;
+            ScreenManager.Instance.Update(this, gameTime);
+          
             Log.Update();
             base.Update(gameTime);
             updatesOccured++;

@@ -24,7 +24,8 @@ class LoadingTaskRunner
             var firstTask = this.Tasks[0];
 
             this.Progress.BeginTask(
-                string.Format(firstTask.Label, 0, this.Tasks.Count),
+                //string.Format(firstTask.Label, 0, this.Tasks.Count),
+                firstTask.Label,
                 0,
                 this.Tasks.Count);
         }
@@ -54,7 +55,8 @@ class LoadingTaskRunner
             var nextTask = this.Tasks[this.CurrentTask];
 
             this.Progress.BeginTask(
-                string.Format(nextTask.Label, this.CurrentTask, this.Tasks.Count),
+                //string.Format(nextTask.Label, this.CurrentTask, this.Tasks.Count),
+                nextTask.Label,
                 this.CurrentTask,
                 this.Tasks.Count);
         }

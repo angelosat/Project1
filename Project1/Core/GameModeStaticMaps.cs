@@ -12,6 +12,7 @@ using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.UI;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -63,24 +64,54 @@ sealed class GameModeStaticMaps : GameMode
     }
     internal override void AllChunksReceived(NetEndpoint net, MapId mapid)
     {
-        // all chunks received, enter world
         "all chunks loaded!".ToConsole();
+
         net.Events.Post(new ChunksLoadedEvent());
-        var client = net as Client;
+
+        var client = (Client)net;
         var map = client.PendingMaps[mapid] as StaticMap;
         client.PendingMaps.Remove(mapid);
-        map.Regions.Init();
-        map.InitUndiscoveredAreas();
-        map.Init();
-        map.ResolveReferences();
-        client.AddMap(map);
-        client.ViewMap(map.ID).SnapToMapCenter();
 
-        var ingame = Ingame.Instance.Initialize(client);
+        var loadingTasks = this.GetClientInitTasks(map).ToList();
 
-        //map.CameraRecenter(); // TODO: save camera position
-        ScreenManager.Add(ingame); // TODO: find out why there's a freeze when ingame screen begins (and causing rendertargets during ingame.initialize() not work
+        var progress = new LoadingProgress();
+        var loadingDialog = new DialogLoading("Please wait...", progress);
+        loadingDialog.ShowDialog();
+
+        Game1.Instance.LoadingTasks = new LoadingTaskRunner(
+            loadingTasks,
+            progress,
+            () =>
+            {
+                loadingDialog.Close();
+
+                client.AddMap(map);
+                client.ViewMap(map.ID).SnapToMapCenter();
+
+                var ingame = Ingame.Instance.Initialize(client);
+                ScreenManager.Add(ingame);
+            });
     }
+    //internal override void AllChunksReceived(NetEndpoint net, MapId mapid)
+    //{
+    //    // all chunks received, enter world
+    //    "all chunks loaded!".ToConsole();
+    //    net.Events.Post(new ChunksLoadedEvent());
+    //    var client = net as Client;
+    //    var map = client.PendingMaps[mapid] as StaticMap;
+    //    client.PendingMaps.Remove(mapid);
+    //    map.Regions.Init();
+    //    map.InitUndiscoveredAreas();
+    //    map.Init();
+    //    map.ResolveReferences();
+    //    client.AddMap(map);
+    //    client.ViewMap(map.ID).SnapToMapCenter();
+
+    //    var ingame = Ingame.Instance.Initialize(client);
+
+    //    //map.CameraRecenter(); // TODO: save camera position
+    //    ScreenManager.Add(ingame); // TODO: find out why there's a freeze when ingame screen begins (and causing rendertargets during ingame.initialize() not work
+    //}
     internal override void ChunkReceived(Server server, int playerid, MapId mapid, IntVec2 chunkCoords)
     {
         var player = server.GetPlayer(playerid);
@@ -89,6 +120,14 @@ sealed class GameModeStaticMaps : GameMode
         player.SentChunks.Remove((server.World.Get(mapid), ch));
         if (player.SentChunks.Count == 0 && player.PendingChunks.Count == 0)
             player.SendSnapshots = true;
+    }
+    internal override IEnumerable<(string label, Action action)> GetClientInitTasks(MapBase mapBase)
+    {
+        var map = (StaticMap)mapBase;
+        yield return ("Initializing regions", () => map.Regions.Init());
+        yield return ("Initializing undiscovered areas", () => map.InitUndiscoveredAreas());
+        yield return ("Initializing map", () => map.Init());
+        yield return ("Resolving references", () => map.ResolveReferences());
     }
     internal override Control GetNewGameGui(Action cancelAction)
     {

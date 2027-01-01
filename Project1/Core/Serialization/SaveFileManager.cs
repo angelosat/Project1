@@ -47,24 +47,14 @@ static class SaveFileManager
         }
         ));
         //var taskss = new List<(string Label, Action Action)>();
+
         //taskss.Add(("Loading", () =>
         //{
-        //    foreach (var task in loadingTasks.ToList().Select(a => a.Action))
-        //        task.Invoke();
+        //    for (int i = 0; i < loadingTasks.Count; i++)
+        //        loadingTasks[i].Action();
         //}
         //));
 
-
-        //loadingTasks.Add(("Reading save file", () =>
-        //{
-        //    world = item.LoadWorld(loadingTasks);
-
-        //    loadingTasks.Add(
-        //        ("Initializing undiscovered areas", () => world.Map.InitUndiscoveredAreas()));
-
-        //    loadingTasks.Add(
-        //        ("Initializing", () => world.Map.Init()));
-        //}));
 
         var progress = new LoadingProgress();
         var loadingDialog = new DialogLoading("Please wait...", progress);

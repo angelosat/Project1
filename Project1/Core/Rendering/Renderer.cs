@@ -704,7 +704,46 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
         fx.Parameters["PlayerDepth"].SetValue(ctx.View.GetDrawDepth(actor.Global));
     }
     Dictionary<Chunk, ChunkRenderer> ChunkRenderers = [];
-    private void DrawOpaquePass(RenderContext ctx, IEnumerable<Chunk> visibleChunks)
+    private void DrawOpaquePass(RenderContext ctx, List<Chunk> visibleChunks)
+    {
+        Effect.Parameters["HideWalls"].SetValue(ctx.View.HideWalls);
+
+        Stopwatch sw = null;
+        var chunksBuilt = 0;
+
+        // First iteration: ensure renderers exist and build dirty chunks.
+        foreach (var chunk in visibleChunks)
+        {
+            if (!this.ChunkRenderers.TryGetValue(chunk, out var renderer))
+                this.ChunkRenderers[chunk] = renderer = new(chunk);
+
+            if (!chunk.IsDirty)
+                continue;
+
+            sw ??= Stopwatch.StartNew();
+
+            renderer.Build(ctx);
+            chunksBuilt++;
+        }
+
+        if (sw is not null)
+        {
+            sw.Stop();
+            $"{chunksBuilt} chunks built in {sw.ElapsedMilliseconds} ms".ToConsole();
+        }
+
+        // Second iteration: every visible chunk is guaranteed to have a renderer.
+        foreach (var chunk in visibleChunks)
+        {
+            var renderer = this.ChunkRenderers[chunk];
+
+            this.ApplyChunkTransform(chunk, ctx.View);
+            Effect.CurrentTechnique.Passes["Pass1"].Apply();
+
+            renderer.DrawOpaqueLayers(ctx.View);
+        }
+    }
+    private void DrawOpaquePassOld(RenderContext ctx, IEnumerable<Chunk> visibleChunks)
     {
         Effect.Parameters["HideWalls"].SetValue(ctx.View.HideWalls);
         Stopwatch sw = null;
@@ -759,12 +798,11 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             renderer.DrawOpaqueLayers(ctx.View); // TODO: is it faster to pass only the effectparameters?
         }
     }
-    private void DrawTransparentPass(
-    GraphicsDevice gd,
-    MapView view,
-    RenderContext ctx,
-    List<Chunk> visibleChunks,
-    Color clearcol)
+    private void DrawTransparentPass(GraphicsDevice gd,
+                                     MapView view,
+                                     RenderContext ctx,
+                                     List<Chunk> visibleChunks,
+                                     Color clearcol)
     {
         var fx = Effect;
 
@@ -778,15 +816,11 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
 
         PrepareShaderNew(view, "CombinedWater");
 
-        //foreach (var chunk in visibleChunks)
-        //{
-        //    if (!chunk.Valid)
-        //        continue;
-
-        //    chunk.DrawTransparentLayers(this, ctx.View, Effect);
-        //}
-        foreach(var renderer in this.ChunkRenderers.Values)
+        foreach (var chunk in visibleChunks)
+        {
+            var renderer = this.ChunkRenderers[chunk];
             renderer.DrawTransparentLayers(this, ctx.View, Effect);
+        }
     }
 
     private void ComposeMapPass(

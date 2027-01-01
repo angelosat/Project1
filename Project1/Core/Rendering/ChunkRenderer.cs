@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Project1.Core.AI.MetaRoles.Adventurer;
 using Project1.Core.Blocks;
 using Project1.Core.Graphics;
 using Project1.Core.Helpers;
@@ -268,8 +269,11 @@ internal class ChunkRenderer(Chunk chunk)
                 slice.Cover.Designations.Draw();
         }
     }
+
+
     internal void MousePick(MapView view, Vector2 mouse, ref PickerResultNew result)
     {
+        var best = result;
         var mousex = (int)mouse.X;
         var mousey = (int)mouse.Y;
         var chunkBounds = chunk.GetScreenBounds(view); // TODO: i already have this, cache it
@@ -300,19 +304,116 @@ internal class ChunkRenderer(Chunk chunk)
             if (slice.Canvas is null)
                 continue;
 
-            var arrays = slice.Canvas.GetMouseoverableMeshes()
-                    .Concat(slice.FrontCover.GetMouseoverableMeshes());
+            PickCanvas(slice.Canvas);
+            PickCanvas(slice.FrontCover);
 
             if (j == drawLevel)
-                arrays = arrays.Concat(slice.Cover.GetMouseoverableMeshes());
+                PickCanvas(slice.Cover);
+            //var arrays = slice.Canvas.GetMouseoverableMeshes()
+            //        .Concat(slice.FrontCover.GetMouseoverableMeshes());
 
-            foreach (var array in arrays)
+            //if (j == drawLevel)
+            //    arrays = arrays.Concat(slice.Cover.GetMouseoverableMeshes());
+
+            //foreach (var array in arrays)
+            //{
+            //    var count = array.Length;
+            //    for (int i = count - 4; i >= 0; i -= 4)
+            //    {
+            //        if (!EarlyOutMousePicking(zoom, array, i, mousex, mousey, chunkx, chunky, rectw, recth, out int rectx, out int recty, out Vector3 global))
+            //            continue;
+
+            //        //var intvec = global.ToCell();
+            //        //var block = map.GetBlock(intvec);
+            //        var cell = global.ToCell().ToCellIndex();
+            //        var block = this.Chunk.GetBlock(cell);
+
+            //        if (!block.IsTargetable(global))
+            //            continue;
+
+            //        //if (hidewalls)
+            //        //{
+            //        //    if (playerExists)
+            //        //    {
+            //        //        if (global.Z >= playerGlobal.Z)
+            //        //        {
+            //        //            if (global.X + global.Y > playerGlobal.X + playerGlobal.Y)
+            //        //            {
+            //        //                if (block.Opaque)
+            //        //                {
+            //        //                    //distance between mouse and center of screen normalized between -1,1
+            //        //                    var dx = mousex - width / 2f;
+            //        //                    var dy = mousey - height / 2f;
+            //        //                    var d = new Vector2(dx, dy);
+            //        //                    d.Y /= width / (float)height;
+            //        //                    d /= new Vector2(width / 2f, height / 2f);
+            //        //                    var l = d.LengthSquared();
+            //        //                    if (l < radius)
+            //        //                        continue;
+            //        //                }
+            //        //            }
+            //        //        }
+            //        //    }
+            //        //}
+
+            //        var xx = (int)((mousex - rectx) / zoom);
+            //        var yy = (int)((mousey - recty) / zoom);
+            //        if (!block.MouseMap.HitTestEarly(xx, yy))
+            //            continue;
+
+            //        view.Rotate(global.X, global.Y, out int rx, out int ry);
+
+            //        var currentDepth = rx + ry + global.Z;
+
+            //        //if (currentDepth > foundDepth)
+            //        //{
+            //        //    foundDepth = currentDepth;
+            //        //    foundGlobal = global;
+            //        //    foundMouse = mouse;
+            //        //    foundRect = new Rectangle(rectx, recty, rectw, recth);
+            //        //    foundBlock = block;
+            //        //    found = true;
+            //        //}
+
+            //        if(currentDepth > result.Depth)
+            //        {
+            //            result = new(
+            //                currentDepth,
+            //                global,
+            //                mouse,
+            //                new Rectangle(rectx, recty, rectw, recth),
+            //                block.BlockDef, 
+            //                true
+            //                );
+            //        }
+            //    }
+            //}
+        }
+        result = best;
+        void PickCanvas(Canvas canvas)
+        {
+            foreach (var array in canvas.GetMouseoverableMeshes())
             {
                 var count = array.Length;
+
                 for (int i = count - 4; i >= 0; i -= 4)
                 {
-                    if (!EarlyOutMousePicking(zoom, array, i, mousex, mousey, chunkx, chunky, rectw, recth, out int rectx, out int recty, out Vector3 global))
+                    if (!EarlyOutMousePicking(
+                            zoom,
+                            array,
+                            i,
+                            mousex,
+                            mousey,
+                            chunkx,
+                            chunky,
+                            rectw,
+                            recth,
+                            out int rectx,
+                            out int recty,
+                            out Vector3 global))
+                    {
                         continue;
+                    }
 
                     var intvec = global.ToCell();
                     var block = map.GetBlock(intvec);
@@ -320,33 +421,9 @@ internal class ChunkRenderer(Chunk chunk)
                     if (!block.IsTargetable(global))
                         continue;
 
-                    //if (hidewalls)
-                    //{
-                    //    if (playerExists)
-                    //    {
-                    //        if (global.Z >= playerGlobal.Z)
-                    //        {
-                    //            if (global.X + global.Y > playerGlobal.X + playerGlobal.Y)
-                    //            {
-                    //                if (block.Opaque)
-                    //                {
-                    //                    //distance between mouse and center of screen normalized between -1,1
-                    //                    var dx = mousex - width / 2f;
-                    //                    var dy = mousey - height / 2f;
-                    //                    var d = new Vector2(dx, dy);
-                    //                    d.Y /= width / (float)height;
-                    //                    d /= new Vector2(width / 2f, height / 2f);
-                    //                    var l = d.LengthSquared();
-                    //                    if (l < radius)
-                    //                        continue;
-                    //                }
-                    //            }
-                    //        }
-                    //    }
-                    //}
-
                     var xx = (int)((mousex - rectx) / zoom);
                     var yy = (int)((mousey - recty) / zoom);
+
                     if (!block.MouseMap.HitTestEarly(xx, yy))
                         continue;
 
@@ -354,31 +431,20 @@ internal class ChunkRenderer(Chunk chunk)
 
                     var currentDepth = rx + ry + global.Z;
 
-                    //if (currentDepth > foundDepth)
-                    //{
-                    //    foundDepth = currentDepth;
-                    //    foundGlobal = global;
-                    //    foundMouse = mouse;
-                    //    foundRect = new Rectangle(rectx, recty, rectw, recth);
-                    //    foundBlock = block;
-                    //    found = true;
-                    //}
-
-                    if(currentDepth > result.Depth)
+                    if (currentDepth > best.Depth)
                     {
-                        result = new(
+                        best = new(
                             currentDepth,
                             global,
                             mouse,
                             new Rectangle(rectx, recty, rectw, recth),
-                            block.BlockDef, 
+                            block.BlockDef,
                             true
-                            );
+                        );
                     }
                 }
             }
         }
-
     }
     public static bool EarlyOutMousePicking(float zoom,
                                      MyVertex[] array,

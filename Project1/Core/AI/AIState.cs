@@ -14,6 +14,7 @@ using Project1.Core.Systems.Reservations;
 using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -211,7 +212,7 @@ public sealed class AIState : EventOwner// Inspectable
     {
         this.ForcedTask = task;
     }
-    internal void Generate(GameObject npc, RandomThreaded random)
+    internal void Generate(GameObject npc, Random random)
     {
     }
     internal T1 GetBlackboardValue<T1>(string p)

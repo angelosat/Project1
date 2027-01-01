@@ -94,7 +94,6 @@ public class Server : NetEndpoint
         return this.Players.GetList();
     }
 
-    public static RandomThreaded Random;
 
     public static void Stop()
     {
@@ -635,7 +634,7 @@ public class Server : NetEndpoint
         var template = GameObject.Templates[templateID] as Entity;
         var entity = template.Clone(1) as Entity;
         entity.SetStackSize(entity.StackMax);
-        entity.Randomize(Random);
+        entity.Randomize(this.World.Random);
         entity.Validate();
         //target.Map = Instance.Map;
         //this.Map.World.Register(entity, immediate: true);
@@ -699,11 +698,9 @@ public class Server : NetEndpoint
         Registry.MapEventHooksServer.HookTo(map.Events);
         foreach (var obj in map.World.Entities)
             obj.OnMapLoaded(map);
-        map.ResolveReferences();
-        Random = new RandomThreaded(map.Random);
+        //map.ResolveReferences();
         map.Validate();
         map.World.Events.Post(new MapAttachedToWorldEvent(map));
-
     }
     internal void UnloadMap(MapId mapid)
     {
@@ -746,7 +743,6 @@ public class Server : NetEndpoint
     {
         return this.EntitiesChangedSinceLastSnapshot.Add(entity);// this.World.Entities[netID]);
     }
-    public RandomThreaded GetRandom() => Random;
 
     //public override void PopLoot(LootTable table, Vector3 startPosition, Vector3 startVelocity)
     //{

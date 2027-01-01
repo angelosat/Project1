@@ -173,7 +173,7 @@ internal static class MapGenerationSystem
         foreach (var a in finishCreatingNew())
             yield return a;
 
-        yield return ("Detecting undiscovered areas", () => map.InitUndiscoveredAreas(null));
+        yield return ("Detecting undiscovered areas", () => map.InitUndiscoveredAreas());
 
         IEnumerable<(string, Action)> finishCreatingNew()
         {

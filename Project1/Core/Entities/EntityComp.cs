@@ -55,7 +55,7 @@ public abstract class EntityComp : EventOwner
     public virtual void OnObjectSynced(GameObject parent) { }
     public virtual void OnSpawn(MapBase newMap) { }
     public virtual void OnTooltipCreated(Control tooltip) { }
-    public virtual void Randomize(GameObject parent, RandomThreaded random) { this.Initialize(parent); }
+    public virtual void Randomize(GameObject parent, Random random) { this.Initialize(parent); }
     public virtual void Read(IDataReader r) { }
     public virtual void SetMaterial(MaterialDef mat) { }
     public virtual void Tick() { }

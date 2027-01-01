@@ -45,7 +45,7 @@ public sealed class AIComp : EntityComp<AIComp.Spec>
         this.Meta = c.Meta.Def.CreateWrapper();
         this.Meta.Actor = this.Owner as Actor;
     }
-    public override void Randomize(GameObject parent, RandomThreaded random)
+    public override void Randomize(GameObject parent, Random random)
     {
         this.State.Generate(parent, random);
     }

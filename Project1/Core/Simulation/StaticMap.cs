@@ -528,6 +528,23 @@ public sealed class StaticMap : MapBase, ITooltippable
 
         return map;
     }
+    internal IEnumerable<(string Label, Action Action)> GetInitializationTasks()
+    {
+        yield return ("Initializing regions", this.Regions.Init);
+        yield return ("Initializing undiscovered areas", this.InitUndiscoveredAreas);
+
+        foreach (var task in this.GetReconstructionTasks())
+            yield return task;
+    }
+
+    internal IEnumerable<(string Label, Action Action)> GetReconstructionTasks()
+    {
+        yield return ("Initializing map", this.Init);
+
+        foreach (var task in this.GetResolveReferenceTasks())
+            yield return task;
+    }
+
     internal override IEnumerable<(string Label, Action Action)> GetResolveReferenceTasks()
     {
         var world = (StaticWorld)this.World;
@@ -998,9 +1015,9 @@ public sealed class StaticMap : MapBase, ITooltippable
         $"bucket light updated in {sw.ElapsedMilliseconds}ms".ToConsole();
     }
     
-    internal void InitUndiscoveredAreas(Action<string, float> callback = null)
+    internal void InitUndiscoveredAreas()
     {
-        callback?.Invoke("Detecing undiscovered areas", 0);
+        //callback?.Invoke("Detecing undiscovered areas", 0);
         this.UndiscoveredAreaManager.Init(); // TODO: send undiscovered areas to clients instead of them initializing them themselves?
     }
     public static Stopwatch swIsUndiscovered = new();

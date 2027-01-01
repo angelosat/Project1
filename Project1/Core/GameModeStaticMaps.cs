@@ -72,7 +72,7 @@ sealed class GameModeStaticMaps : GameMode
         var map = client.PendingMaps[mapid] as StaticMap;
         client.PendingMaps.Remove(mapid);
 
-        var loadingTasks = this.GetClientInitTasks(map).ToList();
+        var loadingTasks = this.GetMapInitializationTasks(map).ToList();
 
         var progress = new LoadingProgress();
         var loadingDialog = new DialogLoading("Please wait...", progress);
@@ -121,16 +121,20 @@ sealed class GameModeStaticMaps : GameMode
         if (player.SentChunks.Count == 0 && player.PendingChunks.Count == 0)
             player.SendSnapshots = true;
     }
-    internal override IEnumerable<(string label, Action action)> GetClientInitTasks(MapBase mapBase)
+    internal override IEnumerable<(string label, Action action)> GetMapInitializationTasks(MapBase mapBase)
     {
-        var map = (StaticMap)mapBase;
-        yield return ("Initializing regions", () => map.Regions.Init());
-        yield return ("Initializing undiscovered areas", () => map.InitUndiscoveredAreas());
-        yield return ("Initializing map", () => map.Init());
-        foreach (var task in map.GetResolveReferenceTasks())
-            yield return task;
-        //yield return ("Resolving references", () => map.ResolveReferences());
+        return ((StaticMap)mapBase).GetInitializationTasks();
     }
+    //internal override IEnumerable<(string label, Action action)> GetClientInitTasks(MapBase mapBase)
+    //{
+    //    var map = (StaticMap)mapBase;
+    //    yield return ("Initializing regions", () => map.Regions.Init());
+    //    yield return ("Initializing undiscovered areas", () => map.InitUndiscoveredAreas());
+    //    yield return ("Initializing map", () => map.Init());
+    //    foreach (var task in map.GetResolveReferenceTasks())
+    //        yield return task;
+    //    //yield return ("Resolving references", () => map.ResolveReferences());
+    //}
     internal override Control GetNewGameGui(Action cancelAction)
     {
         return new GuiNewGame(cancelAction);

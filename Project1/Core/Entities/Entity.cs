@@ -205,7 +205,8 @@ public class Entity : GameObject
         return this;
     }
 
-    public GameObject Randomize(RandomThreaded random)
+   
+    public GameObject Randomize(Random random)
     {
         //if (this.Def.CraftingProperties is not null) // HACK
         //    QualitySystem.Randomize(this);
@@ -213,7 +214,6 @@ public class Entity : GameObject
             comp.Randomize(this, random);
         return this;
     }
-
     /// <summary>
     /// Changes the objects global position, removing the object from the previous chunk's object list and adding it to the new one's accordingly.
     /// </summary>

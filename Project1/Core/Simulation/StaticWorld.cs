@@ -132,6 +132,8 @@ public class StaticWorld : WorldBase
             loadingTasks.Add((
                 $"Registering map {map.Name}",
                 () => this.AddMap(map)));
+
+            loadingTasks.AddRange(map.GetInitializationTasks());
         }
     }
 

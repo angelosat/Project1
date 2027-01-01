@@ -51,7 +51,7 @@ abstract class GameMode
 
     internal virtual void AllChunksReceived(NetEndpoint net, MapId mapid) { }
     internal virtual void ChunkReceived(Server server, int playerid, MapId mapid, IntVec2 chunkCoords) { }
-    internal virtual IEnumerable<(string label, Action action)> GetClientInitTasks(MapBase map) => [];
+    internal virtual IEnumerable<(string label, Action action)> GetMapInitializationTasks(MapBase map) => [];
     internal virtual IEnumerable<(string label, Action<WorldBase> world)> GetInitTasks() => [];
     internal virtual Control GetNewGameGui(Action cancelAction) { return null; }
     internal virtual void HandleEvent(NetEndpoint world, GameEvent e) { }

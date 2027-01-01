@@ -11,6 +11,7 @@ using Project1.Framework;
 using Project1.Framework.Helpers;
 using Project1.Framework.Serialization;
 using Project1.Framework.UI;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -44,7 +45,7 @@ public sealed class ToolComp : EntityComp<ToolComp.Spec>
     {
         tooltip.AddControlsBottomLeft(this.GetUI());
     }
-    public override void Randomize(GameObject parent, RandomThreaded random)
+    public override void Randomize(GameObject parent, Random random)
         => ToolSystem.Randomize(this.Owner);
     public override void Read(IDataReader r)
     {

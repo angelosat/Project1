@@ -4,6 +4,7 @@ using Project1.Core.Entities;
 using Project1.Core.Graphics;
 using Project1.Core.Helpers;
 using Project1.Core.Input;
+using Project1.Core.Rendering;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Framework;
@@ -25,7 +26,6 @@ internal sealed class MousePicker
             return;
         this.CreateMouseover(viewport, result.Value);
     }
-
     public PickerResult? MousePicking(MapView view, Vector2 mousePos, bool ignoreEntities = false)
     {
         var map = view.Map;
@@ -37,9 +37,11 @@ internal sealed class MousePicker
         //var renderer = ctx.Renderer;
         var visibleChunks = map.GetActiveChunks().Values.Where(ch => view.Viewport.Intersects(ch.GetScreenBounds(view)));
         if (!(ignoreEntities || Controller.IsBlockTargeting()))
+        {
             foreach (var chunk in visibleChunks)
                 chunk.HitTestEntities(view);
-
+            //return null;
+        }
         /// uncomment this to prefer targetting entities even when they are behind blocks
         //if (Controller.Instance.MouseoverNext.Object is not null)
         //    return;
@@ -68,6 +70,65 @@ internal sealed class MousePicker
 
         var rectw = (int)(Block.Width * zoom);
         var recth = (int)(Block.Height * zoom);
+        var pickerResult = new PickerResultNew() { Depth = int.MinValue };
+
+        foreach (var chunk in visibleChunks)
+            Game1.Renderer.MousePicking(chunk, view, mouse, ref pickerResult);
+
+        if (pickerResult.Found)
+        {
+            // create mouseover anyway even if air in case of undiscovered area? or check drawunknownblocks?
+            //return new(map, foundGlobal, foundRect, foundMouse, behind);
+            return new(map, pickerResult.Global, pickerResult.Rect, pickerResult.Mouse, behind);
+        }
+        return null;
+    }
+
+    public PickerResult? MousePickingOld(MapView view, Vector2 mousePos, bool ignoreEntities = false)
+    {
+        var map = view.Map;
+        var camera = view.Camera;
+        var width = camera.Width;
+        var height = camera.Height;
+        var zoom = camera.Zoom;
+        var origin = view.Origin;
+        //var renderer = ctx.Renderer;
+        var visibleChunks = map.GetActiveChunks().Values.Where(ch => view.Viewport.Intersects(ch.GetScreenBounds(view)));
+        if (!(ignoreEntities || Controller.IsBlockTargeting()))
+        {
+            foreach (var chunk in visibleChunks)
+                chunk.HitTestEntities(view);
+            return null;
+        }
+        /// uncomment this to prefer targetting entities even when they are behind blocks
+        //if (Controller.Instance.MouseoverNext.Object is not null)
+        //    return;
+
+        //if (!BlockTargeting)
+        //    return null;
+
+        var controller = Controller.Instance;
+        var hidewalls = Engine.HideWalls;
+        var actor = map.Net.GetPlayer()?.ControllingEntity;
+        var playerExists = actor != null;
+        var playerGlobal = playerExists ? actor.Global : default;
+        var radius = .01f * camera.Zoom * camera.Zoom; //occlusion radius
+        var found = false;
+        var foundDepth = float.MinValue;
+        var foundGlobal = Vector3.Zero;
+        var foundMouse = Vector2.Zero;
+        Block foundBlock;
+        var foundRect = Rectangle.Empty;
+        //var camx = camera.Coordinates.X - (width / 2f) / zoom;
+        //var camy = camera.Coordinates.Y - (height / 2f) / zoom;
+        var mouse = mousePos;// UIManager.Mouse;
+        var mousex = (int)mouse.X;
+        var mousey = (int)mouse.Y;
+        var behind = InputState.IsKeyDown(Keys.Menu);
+
+        var rectw = (int)(Block.Width * zoom);
+        var recth = (int)(Block.Height * zoom);
+        var pickerResult = new PickerResultNew() { Depth = int.MinValue }; 
         foreach (var chunk in visibleChunks)
         {
             var chunkBounds = chunk.GetScreenBounds(view); // TODO: i already have this, cache it

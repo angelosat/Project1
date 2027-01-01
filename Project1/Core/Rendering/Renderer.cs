@@ -1600,4 +1600,11 @@ public sealed class Renderer : IDrawContext, IInputEventHandler
             n--;
         }
     }
+
+    internal void MousePicking(Chunk chunk, MapView view, Vector2 mouse, ref PickerResultNew pickerResult)
+    //=> this.ChunkRenderers[chunk].MousePick(view, mouse, ref pickerResult);
+    {
+        if (this.ChunkRenderers.TryGetValue(chunk, out var renderer))
+            renderer.MousePick(view, mouse, ref pickerResult);
+    }
 }

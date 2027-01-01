@@ -3,11 +3,14 @@ using Microsoft.Xna.Framework.Graphics;
 using Project1.Core.Blocks;
 using Project1.Core.Graphics;
 using Project1.Core.Helpers;
+using Project1.Core.Rooms;
 using Project1.Core.Screens;
 using Project1.Core.Simulation;
 using Project1.Framework;
 using System;
 using System.Diagnostics;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace Project1.Core.Rendering;
 
@@ -265,7 +268,161 @@ internal class ChunkRenderer(Chunk chunk)
                 slice.Cover.Designations.Draw();
         }
     }
+    internal void MousePick(MapView view, Vector2 mouse, ref PickerResultNew result)
+    {
+        var mousex = (int)mouse.X;
+        var mousey = (int)mouse.Y;
+        var chunkBounds = chunk.GetScreenBounds(view); // TODO: i already have this, cache it
+        if (!chunkBounds.Contains(mousex, mousey))
+            return;
+
+        view.Iso(chunk.X * Chunk.Size, chunk.Y * Chunk.Size, 0, out float chunkx, out float chunky);
+        var origin = view.Origin;
+        var camera = view.Camera;
+        var width = camera.Width;
+        var height = camera.Height;
+        var zoom = camera.Zoom;
+
+        var rectw = (int)(Block.Width * zoom);
+        var recth = (int)(Block.Height * zoom);
+        var map = view.Map;
+        chunkx -= origin.X;
+        chunky -= origin.Y;
+
+        var foglvl = view.FogLevel;
+        var drawLevel = view.Settings.DrawLevel;
+        for (int j = drawLevel; j >= foglvl; j--)
+        {
+            var slice = this.Slices[j];
+            if (slice is null)
+                continue;
+
+            if (slice.Canvas is null)
+                continue;
+
+            var arrays = slice.Canvas.GetMouseoverableMeshes()
+                    .Concat(slice.FrontCover.GetMouseoverableMeshes());
+
+            if (j == drawLevel)
+                arrays = arrays.Concat(slice.Cover.GetMouseoverableMeshes());
+
+            foreach (var array in arrays)
+            {
+                var count = array.Length;
+                for (int i = count - 4; i >= 0; i -= 4)
+                {
+                    if (!EarlyOutMousePicking(zoom, array, i, mousex, mousey, chunkx, chunky, rectw, recth, out int rectx, out int recty, out Vector3 global))
+                        continue;
+
+                    var intvec = global.ToCell();
+                    var block = map.GetBlock(intvec);
+
+                    if (!block.IsTargetable(global))
+                        continue;
+
+                    //if (hidewalls)
+                    //{
+                    //    if (playerExists)
+                    //    {
+                    //        if (global.Z >= playerGlobal.Z)
+                    //        {
+                    //            if (global.X + global.Y > playerGlobal.X + playerGlobal.Y)
+                    //            {
+                    //                if (block.Opaque)
+                    //                {
+                    //                    //distance between mouse and center of screen normalized between -1,1
+                    //                    var dx = mousex - width / 2f;
+                    //                    var dy = mousey - height / 2f;
+                    //                    var d = new Vector2(dx, dy);
+                    //                    d.Y /= width / (float)height;
+                    //                    d /= new Vector2(width / 2f, height / 2f);
+                    //                    var l = d.LengthSquared();
+                    //                    if (l < radius)
+                    //                        continue;
+                    //                }
+                    //            }
+                    //        }
+                    //    }
+                    //}
+
+                    var xx = (int)((mousex - rectx) / zoom);
+                    var yy = (int)((mousey - recty) / zoom);
+                    if (!block.MouseMap.HitTestEarly(xx, yy))
+                        continue;
+
+                    view.Rotate(global.X, global.Y, out int rx, out int ry);
+
+                    var currentDepth = rx + ry + global.Z;
+
+                    //if (currentDepth > foundDepth)
+                    //{
+                    //    foundDepth = currentDepth;
+                    //    foundGlobal = global;
+                    //    foundMouse = mouse;
+                    //    foundRect = new Rectangle(rectx, recty, rectw, recth);
+                    //    foundBlock = block;
+                    //    found = true;
+                    //}
+
+                    if(currentDepth > result.Depth)
+                    {
+                        result = new(
+                            currentDepth,
+                            global,
+                            mouse,
+                            new Rectangle(rectx, recty, rectw, recth),
+                            block.BlockDef, 
+                            true
+                            );
+                    }
+                }
+            }
+        }
+
+    }
+    public static bool EarlyOutMousePicking(float zoom,
+                                     MyVertex[] array,
+                                     int i,
+                                     float mousex,
+                                     float mousey,
+                                     float chunkx,
+                                     float chunky,
+                                     int rectw,
+                                     int recth,
+                                     out int rectx,
+                                     out int recty,
+                                     out Vector3 global)
+    {
+        rectx = recty = 0;
+        var v = array[i];
+        global = v.BlockCoords;
+        var tl = v.Position;
+
+        var br = array[i + 2].Position;
+        if (br.X - tl.X == 0)
+            return false;
+
+        var xxx = tl.X + chunkx;
+        rectx = (int)(xxx * zoom);
+        if (mousex < rectx)
+            return false;
+
+        var yyy = tl.Y + chunky;
+        recty = (int)(yyy * zoom);
+        if (mousey < recty)
+            return false;
+
+        if (mousex >= rectx + rectw)
+            return false;
+
+        if (mousey >= recty + recth)
+            return false;
+
+        return true;
+    }
+
 }
+
 public class Slice
 {
     public Canvas Canvas;
@@ -274,3 +431,5 @@ public class Slice
     public MySpriteBatch Unknown;
     public bool Valid;
 }
+
+internal record struct PickerResultNew(float Depth, IntVec3 Global, Vector2 Mouse, Rectangle Rect, BlockDef Block, bool Found);

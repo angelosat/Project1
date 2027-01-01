@@ -528,7 +528,80 @@ public sealed class StaticMap : MapBase, ITooltippable
 
         return map;
     }
+    internal override IEnumerable<(string Label, Action Action)> GetResolveReferenceTasks()
+    {
+        var world = (StaticWorld)this.World;
+        foreach (var task in world.GetResolveReferenceTasks())
+            yield return task;
+        //this.World.ResolveReferences();
 
+        foreach (var task in this.Town.GetResolveReferenceTasks())
+            yield return task;
+        //this.Town.ResolveReferences();
+
+        foreach (var comp in this.Comps)
+            foreach (var task in comp.GetResolveReferenceTasks())
+                yield return task;
+        //    comp.ResolveReferences();
+
+        yield return ("Reconstructing Chunks", () =>
+        {
+            foreach (var chunk in this.ActiveChunks.Values)
+                chunk.ResolveReferences();
+        }
+        );
+        //foreach (var chunk in this.ActiveChunks.Values)
+        //{
+        //    chunk.ResolveReferences();
+        //}
+
+        yield return ("Scanning Block Entities", () =>
+        {
+            foreach (var be in this.BlockEntities)
+            {
+                foreach (var comp in this.Comps)
+                    comp.Scan(be);
+                this.Town.Scan(be);
+            }
+        }
+        );
+        //foreach (var be in this.BlockEntities)
+        //{
+        //    foreach (var comp in this.Comps)
+        //        comp.Scan(be);
+        //    this.Town.Scan(be);
+        //}
+        yield return ("Scanning Entities", () =>
+        {
+            foreach (var entity in this.Entities)
+            {
+                foreach (var comp in this.Comps)
+                    comp.Scan(entity);
+                this.Town.Scan(entity);
+            }
+        }
+        );
+        //foreach (var entity in this.Entities)
+        //{
+        //    foreach (var comp in this.Comps)
+        //        comp.Scan(entity);
+        //    this.Town.Scan(entity);
+        //}
+        yield return ("Scanning Cells", () =>
+        {
+            //foreach (var index in this.GetAllCellsWithIndex())
+            //{
+            //    this.Town.Scan(index);
+            //}
+            foreach (var chunk in this.ActiveChunks.Values)
+                this.Town.Scan(chunk);
+        }
+        );
+        //foreach (var index in this.GetAllCellsWithIndex())
+        //{
+        //    this.Town.Scan(index);
+        //}
+    }
     public override void LoadThumbnails()
     {
         this.LoadThumbnails(this.GetFullPath());

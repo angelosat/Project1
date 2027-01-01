@@ -85,6 +85,10 @@ namespace Project1.Core.Towns
         internal virtual void OnCitizenRemoved(int actorID) { }
         protected PlayerData Player { get { return this.Town.Map.Net.GetPlayer(); } }
         internal virtual void ResolveReferences() { }
+        internal virtual IEnumerable<(string Label, Action Action)> GetResolveReferenceTasks()
+        {
+            yield return ($"Initializing {this.Name}", this.ResolveReferences);
+        }
         internal virtual void OnBlocksChanged(IEnumerable<IntVec3> positions) { }
         internal virtual void OnHudCreated(Hud hud) { }
         internal virtual void OnCameraRotated() { }

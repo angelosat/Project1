@@ -1199,6 +1199,10 @@ public abstract class MapBase : Inspectable
         if (notify)
             this.NotifyBlocksChanged(nonAirPositions);
     }
+    internal virtual IEnumerable<(string Label, Action Action)> GetResolveReferenceTasks()
+    {
+        yield return ("Initializing Map", this.ResolveReferences);
+    }
     internal void ResolveReferences()
     {
         this.World.ResolveReferences();

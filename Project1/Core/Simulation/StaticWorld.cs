@@ -357,6 +357,10 @@ public class StaticWorld : WorldBase
             foreach (var comp in this.Comps)
                 comp.Scan(entity);
     }
+    internal IEnumerable<(string Label, Action Action)> GetResolveReferenceTasks()
+    {
+        yield return ("Initializing World", this.ResolveReferences);
+    }
     public override void Tick()
     {
         this.PopulationManager.Tick();

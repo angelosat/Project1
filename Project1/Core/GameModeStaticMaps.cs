@@ -127,7 +127,9 @@ sealed class GameModeStaticMaps : GameMode
         yield return ("Initializing regions", () => map.Regions.Init());
         yield return ("Initializing undiscovered areas", () => map.InitUndiscoveredAreas());
         yield return ("Initializing map", () => map.Init());
-        yield return ("Resolving references", () => map.ResolveReferences());
+        foreach (var task in map.GetResolveReferenceTasks())
+            yield return task;
+        //yield return ("Resolving references", () => map.ResolveReferences());
     }
     internal override Control GetNewGameGui(Action cancelAction)
     {

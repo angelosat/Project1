@@ -281,7 +281,19 @@ public sealed class Town : Inspectable, IDutyProvider
         foreach (var comp in this.TownComponents)
             comp.ResolveReferences();
     }
+    internal IEnumerable<(string Label, Action Action)> GetResolveReferenceTasks()
+    {
+        yield return ("Resolving town members", () =>
+        {
+            foreach (var member in this.Members)
+                member.Town = this;
+        }
+        );
 
+        foreach (var comp in this.TownComponents)
+            foreach (var task in comp.GetResolveReferenceTasks())
+                yield return task;
+    }
     public SaveTag Save(string name)
     {
         var tag = new SaveTag(SaveTag.Types.Compound, name);
@@ -486,5 +498,20 @@ public sealed class Town : Inspectable, IDutyProvider
         }
         foreach (var comp in this.TownComponents)
             comp.Scan(key);
+    }
+    public void Scan(Chunk chunk)
+    {
+        for (int i = 0; i < Chunk.Volume; i++)
+        {
+            if (chunk.GetBlockDef(i) == BlockDefOf.Waypoint)
+            {
+                //this.Waypoint = index.id.GetGlobal(index.chunk);
+                //var local = new CellId(key.index).Local;
+                //var global = local.ToGlobal(key.chunk);
+                this.Waypoint = CellId.ToGlobal(i, chunk);
+            }
+            foreach (var comp in this.TownComponents)
+                comp.Scan((chunk, i));
+        }
     }
 }

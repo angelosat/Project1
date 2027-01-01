@@ -293,6 +293,17 @@ public sealed class Town : Inspectable, IDutyProvider
         foreach (var comp in this.TownComponents)
             foreach (var task in comp.GetResolveReferenceTasks())
                 yield return task;
+
+        //yield return ($"Initializing TownComps",
+        //       () =>
+        //       {
+        //           foreach (var comp in this.TownComponents)
+        //               //foreach (var task in comp.GetResolveReferenceTasks())
+        //               //    yield return task;
+        //               foreach (var (_, action) in comp.GetResolveReferenceTasks())
+        //                   action.Invoke();
+        //       }
+        //);
     }
     public SaveTag Save(string name)
     {

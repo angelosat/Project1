@@ -559,8 +559,15 @@ public sealed class StaticMap : MapBase, ITooltippable
         foreach (var comp in this.Comps)
             foreach (var task in comp.GetResolveReferenceTasks())
                 yield return task;
-        //    comp.ResolveReferences();
 
+        //yield return ("Initializing Map Comps", () =>
+        //{
+        //    foreach (var comp in this.Comps)
+        //        foreach (var (_, task) in comp.GetResolveReferenceTasks())
+        //            task.Invoke();
+        //}
+        //);
+        //    comp.ResolveReferences();
         yield return ("Reconstructing Chunks", () =>
         {
             foreach (var chunk in this.ActiveChunks.Values)

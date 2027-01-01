@@ -46,6 +46,15 @@ static class SaveFileManager
             //loadingTasks.AddRange(world.Map.GetInitializationTasks());
         }
         ));
+        //var taskss = new List<(string Label, Action Action)>();
+        //taskss.Add(("Loading", () =>
+        //{
+        //    foreach (var task in loadingTasks.ToList().Select(a => a.Action))
+        //        task.Invoke();
+        //}
+        //));
+
+
         //loadingTasks.Add(("Reading save file", () =>
         //{
         //    world = item.LoadWorld(loadingTasks);
@@ -64,6 +73,7 @@ static class SaveFileManager
         var stopwatch = Stopwatch.StartNew();
         Game1.Instance.LoadingTasks = new LoadingTaskRunner(
             loadingTasks,
+            //taskss,
             progress,
             () =>
             {

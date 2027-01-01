@@ -118,6 +118,8 @@ public static class ZoneSystem
     private static void OnEntitySpawned(EntitySpawnedNewEvent e)
     {
         var entity = e.Entity;
+        if (!entity.AtRest)
+            return;
         var manager = entity.Map.Town.ZoneManager;
         if (manager.GetZoneAt(e.Entity.Cell.Below) is Zone zone)
             entity.World.Events.Post(new EntityEnteredZoneEvent(entity, zone));

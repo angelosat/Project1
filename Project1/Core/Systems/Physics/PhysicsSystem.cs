@@ -16,13 +16,20 @@ internal static class PhysicsSystem
     private static void OnEntityPhysicsToggled(EntityPhysicsSetEnableEvent e)
     {
         var entity = e.World.Resolve(e.EntityId);
+
+        if (entity.Physics.Enabled == e.Toggle)
+            return;
+
         entity.Physics.Enabled = e.Toggle;
         e.World.Events.Post(new EntityPhysicsEnabledChangedEvent(entity, e.Toggle));
     }
 
-    internal static void SetEnabled(Entity entity, bool toggle)
-        => entity.World.Events.Post(new EntityPhysicsSetEnableEvent(entity.World as StaticWorld, entity.RefId, toggle));
-
+    internal static void SetEnabled(Entity entity, bool enabled)
+    {
+        if (entity.Physics.Enabled == enabled)
+             return;
+        entity.World.Events.Post(new EntityPhysicsSetEnableEvent(entity.World as StaticWorld, entity.RefId, enabled));
+    }
     extension(Entity entity)
     {
         public bool AtRest => !entity.Physics.Enabled;

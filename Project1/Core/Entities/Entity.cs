@@ -253,8 +253,7 @@ public class Entity : GameObject
 
             nextChunk.Add(this);
         }
-        //this.Physics.Enable();
-        PhysicsSystem.SetEnabled(this, true);
+        //PhysicsSystem.SetEnabled(this, true);
         return this;
     }
 

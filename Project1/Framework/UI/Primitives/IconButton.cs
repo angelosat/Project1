@@ -108,7 +108,7 @@ namespace Project1.Framework.UI
         }
         public IconButton(char character, Action action = null) : this(character.ToString())
         {
-            this.Font = UIManager.Symbols;
+            //this.Font = UIManager.Symbols;
             this.LeftClickAction = action ?? this.LeftClickAction;
         }
         public IconButton(Icon icon) : this()

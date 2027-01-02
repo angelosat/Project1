@@ -29,6 +29,7 @@ public static class WorkSystem
         if (mainHand is null)
         {
             var unarmedStatValue = actor[StatDefOf.ToollessWork, capability];
+            return 10;
             return unarmedStatValue;
         }
         var profile = mainHand.Profile as GearProfileDef;

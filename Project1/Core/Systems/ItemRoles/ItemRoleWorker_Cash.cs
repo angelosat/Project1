@@ -19,8 +19,8 @@ sealed class ItemRoleWorker_Cash : ItemRoleWorker<ItemRoleWorker_Cash.Key>
 
     internal override IEnumerable<(ItemRoleKey key, float score)> GetRoleScores(Actor actor, Entity item)
     {
-        if (actor.IsTownMember)
-            yield break;
+        //if (actor.IsTownMember)
+        //    yield break;
         if (item.Def != ItemDefOf.Coins)
             yield break;
 

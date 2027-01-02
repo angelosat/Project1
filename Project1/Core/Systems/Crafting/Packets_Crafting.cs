@@ -254,9 +254,15 @@ static class Packets_Crafting
         if (net is Server server)
             SendPlayerDeletedOrder(map, order);
     }
-    internal static void SendPlayerModifiedOrder(MapBase map, CraftingOrder order, int priorityDelta, int amountDelta, CraftingOrder.CraftMode mode)
+    internal static void SendPlayerModifiedOrder(MapBase map, CraftingOrder order, int priorityDelta, int amountDelta, CraftMode mode)
     {
+        //CraftingSystem.Modify(order, priorityDelta, amountDelta, mode);
         var net = map.Net;
+        if (net.IsServer)
+        {
+            CraftingSystem.Modify(order, priorityDelta, amountDelta, mode);
+            return;
+        }
         var w = net.BeginPacketImmediate(_pPlayerModifiedOrder);
         w.Write(map.ID);
         w.Write(order.Id);
@@ -272,7 +278,9 @@ static class Packets_Crafting
         var order = map.Town.Crafting.Get(r.ReadInt32());
         var priorityDelta = r.ReadInt32();
         var amountDelta = r.ReadInt32();
-        var mode = (CraftingOrder.CraftMode)r.ReadInt32();
+        var mode = (CraftMode)r.ReadInt32();
+        CraftingSystem.Modify(order, priorityDelta, amountDelta, mode);
+        return;
         order.Amount += amountDelta;
 
         // todo reorder based on priority delta

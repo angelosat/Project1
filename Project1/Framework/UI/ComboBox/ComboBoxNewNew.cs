@@ -6,20 +6,13 @@ using System.Linq;
 
 namespace Project1.Framework.UI;
 
-class ComboBoxSelectionChangedEventArgs<T> : EventArgs
+class ComboBoxSelectionChangedEventArgs<T>(T previousItem,
+                                           T selectedItem,
+                                           bool hadPreviousItem) : EventArgs
 {
-    public T PreviousItem { get; }
-    public T SelectedItem { get; }
-    public bool HadPreviousItem { get; }
-    public ComboBoxSelectionChangedEventArgs(
-    T previousItem,
-    T selectedItem,
-    bool hadPreviousItem)
-    {
-        this.PreviousItem = previousItem;
-        this.SelectedItem = selectedItem;
-        this.HadPreviousItem = hadPreviousItem;
-    }
+    public T PreviousItem { get; } = previousItem;
+    public T SelectedItem { get; } = selectedItem;
+    public bool HadPreviousItem { get; } = hadPreviousItem;
 }
 
 class ComboBoxFinalFinal<T> : GroupBox

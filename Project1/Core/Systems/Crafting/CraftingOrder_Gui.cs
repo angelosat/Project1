@@ -7,13 +7,17 @@ internal sealed class CraftingOrder_Gui : GroupBox
 {
     readonly CraftingOrder Order;
     readonly LabelNew LabelAmount;
-    readonly ComboBoxFinalFinal<CraftingOrder.CraftMode> ModeCBox;
-    CraftingOrder.CraftMode _modePredicted;
+    readonly ComboBoxFinalFinal<CraftMode> ModeCBox;
+    CraftMode _modePredicted;
     int _amountPredicted;
     readonly ButtonFinal btnDetails;
     readonly IconButton btnClose;
-    public CraftingOrder_Gui(CraftingOrder order)
+    public CraftingOrder_Gui(CraftingOrder order, int availableWidth)
     {
+        this.AutoSize = false;
+        this.Width = availableWidth;
+        this.Height = BackgroundStyle.ButtonMedium.Left.Height * 2;
+
         order.Workstation.Map.Events.ListenTo<CraftOrderUpdatedEvent>(onCraftOrderModified);
 
         this.Order = order;
@@ -24,7 +28,7 @@ internal sealed class CraftingOrder_Gui : GroupBox
         this.MouseThrough = false;
 
         var orderName = new LabelNew(order.Source.GetLabel());// { Location = btnUp.TopRight };
-        this.ModeCBox = new ComboBoxFinalFinal<CraftingOrder.CraftMode>(CraftingOrder.AllModes, this._modePredicted, 100, c => c.ToString())
+        this.ModeCBox = new ComboBoxFinalFinal<CraftMode>(CraftingOrder.AllModes, this._modePredicted, this.Width / 2, c => c.ToString())
         {
             AnchorNew = Anchors.Bottom | Anchors.Left
         };
@@ -34,26 +38,29 @@ internal sealed class CraftingOrder_Gui : GroupBox
         {
             BackgroundTexture = UIManager.Icon16Background,
             LeftClickAction = RemoveOrder,
-            Anchor = new(1,0),
+            Anchor = new(1, 0),
             LocationFunc = () => this.TopRightLocal,
         };
         btnClose.ShowOnParentFocus(true);
 
-        var btnMinus = new ButtonFinal("-", Minus, Button.DefaultHeight) { Location = this.ModeCBox.TopRight };
-        var btnPlus = new ButtonFinal("+", Plus, Button.DefaultHeight) { Location = btnMinus.TopRight };
-        this.LabelAmount = new LabelNew(() => this._amountPredicted.ToString()) { Location = btnPlus.TopRight };
+        //var btnMinus = new ButtonFinal("-", Minus, Button.DefaultHeight);
+        //var btnPlus = new ButtonFinal("+", Plus, Button.DefaultHeight);
+        var btnMinus = new IconButton('-', Minus) { BackgroundTexture = UIManager.Icon16Background, };
+        var btnPlus = new IconButton('+', Plus) { BackgroundTexture = UIManager.Icon16Background, };
+        this.LabelAmount = new LabelNew(() => this._amountPredicted.ToString()) { Width = 20 };
         var amounts = new GroupBox();
-        amounts.AddControlsHorizontally(orderName, btnMinus, btnPlus, this.LabelAmount, this.ModeCBox);
+        //amounts.AddControlsHorizontally(orderName, btnMinus, btnPlus, this.LabelAmount, this.ModeCBox);
 
-        this.btnDetails = new ButtonFinal("Details", ToggleDetails, 50);
+        this.btnDetails = new ButtonFinal("Details", ToggleDetails, this.Width / 2);
        
-        this.AddControlsVertically(amounts, btnDetails);
+        //this.AddControlsVertically(amounts, btnDetails);
 
         this.AddControlsVertically(
             new GroupBox().AddControlsHorizontally(orderName, btnMinus, btnPlus, this.LabelAmount),
             new GroupBox().AddControlsHorizontally(this.ModeCBox, this.btnDetails)
             );
         this.AddControls(btnClose);
+        this.InvalidateOn(order.Notifier);
     }
     //public CraftingOrder_Gui(CraftingOrder order)
     //{
@@ -150,7 +157,7 @@ internal sealed class CraftingOrder_Gui : GroupBox
         this._amountPredicted++;
         Packets_Crafting.SendPlayerModifiedOrder(this.Order.Workstation.Parent.Map, this.Order, 0, 1, this.Order.Mode);
     }
-    void ChangeFinishMode(CraftingOrder.CraftMode mode)
+    void ChangeFinishMode(CraftMode mode)
     {
         this._modePredicted = mode;
         Packets_Crafting.SendPlayerModifiedOrder(this.Order.Workstation.Parent.Map, this.Order, 0, 0, mode);

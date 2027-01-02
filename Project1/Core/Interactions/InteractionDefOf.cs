@@ -51,7 +51,6 @@ internal static class InteractionDefOf
         ToolUse = ToolUseDefOf.Carpentry,
         Range = InteractionRange.InteractionSpot,
         SkillIncrease = SkillIncreaseType.OnWorkApplied
-
     };
     public static readonly InteractionDef CraftUnfinishedBegin = new("CraftingUnfinished", typeof(Interaction_CommitUnfinished))
     {

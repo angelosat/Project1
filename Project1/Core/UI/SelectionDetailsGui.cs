@@ -5,15 +5,15 @@ using System.Linq;
 
 namespace Project1.Core.UI;
 
-public class SelectionDetailsGui : SelectionBoundControl
+public sealed class SelectionDetailsGui : SelectionBoundControl
 {
     IEnumerable<Control> Contents;
     //PanelWithVerticalTabs<Label> PanelMain;
     //PanelWithVerticalTabs<Label> PanelMain;
-    PanelWithHorizontalTabs PanelMain;
+    readonly PanelWithHorizontalTabs PanelMain;
     public SelectionDetailsGui()
     {
-        this.PanelMain = new(400,400);
+        this.PanelMain = new(400, 400);
         this.AddControls(this.PanelMain);
     }
 

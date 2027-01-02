@@ -2,44 +2,43 @@
 using Project1.Framework.UI;
 using System;
 
-namespace Project1.Core.UI
+namespace Project1.Core.UI;
+
+public interface ISelectionBound
 {
-    public interface ISelectionBound
+    void OnBind(ISelectable selectable);
+    public ISelectable CurrentSelection { get; set; }
+}
+
+public abstract class SelectionBoundControl : GroupBox
+{
+    Action _unsub;
+    public ISelectable CurrentSelection { get; set; }
+
+    internal void Bind(ISelectable selectable)
     {
-        void OnBind(ISelectable selectable);
-        public ISelectable CurrentSelection { get; set; }
+        this.CurrentSelection = selectable;
+
+        _unsub?.Invoke();
+        _unsub = null;
+
+        this.OnBind(selectable);
+        this.RegisterInvalidations();
     }
 
-    public abstract class SelectionBoundControl : GroupBox
+    protected void InvalidateOn<TEvent>(Func<TEvent, bool> predicate) where TEvent : IEventPayload
     {
-        Action _unsub;
-        public ISelectable CurrentSelection { get; set; }
-
-        internal void Bind(ISelectable selectable)
+        var unsub = CurrentSelection.Map.Events.ListenTo<TEvent>(e =>
         {
-            this.CurrentSelection = selectable;
-
-            _unsub?.Invoke();
-            _unsub = null;
-
-            this.OnBind(selectable);
-            this.RegisterInvalidations();
-        }
-
-        protected void InvalidateOn<TEvent>(Func<TEvent, bool> predicate) where TEvent : IEventPayload
-        {
-            var unsub = CurrentSelection.Map.Events.ListenTo<TEvent>(e =>
+            if (predicate(e))
             {
-                if (predicate(e))
-                {
-                    _unsub?.Invoke();
-                    Window.Hide();
-                }
-            });
+                _unsub?.Invoke();
+                Window.Hide();
+            }
+        });
 
-            _unsub += unsub;
-        }
-        protected virtual void RegisterInvalidations() { }
-        protected internal abstract void OnBind(ISelectable selectable);
+        _unsub += unsub;
     }
+    protected virtual void RegisterInvalidations() { }
+    protected internal abstract void OnBind(ISelectable selectable);
 }

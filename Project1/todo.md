@@ -1,5 +1,6 @@
 # todo 2026
 ## urgent
+- fix orders gui
 - what if regions cache which entities they contain?
 - worldcomp_pathing.unregister throws when a behavior doesnt need a path, like sleep on ground
 - make systems register the comp they want to be programmatically injected to map/world

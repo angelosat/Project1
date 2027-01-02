@@ -18,22 +18,28 @@ using System.Linq;
 
 namespace Project1.Core.Systems.Crafting;
 
+public enum CraftMode
+{
+    FixedAmount,       // Craft X times
+    StockpileLimit,    // Craft until stockpile has at least X
+    Infinite           // Craft forever
+}
 public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, ISerializableNew<CraftingOrder>
 {
-    public enum CraftMode
-    {
-        FixedAmount,       // Craft X times
-        StockpileLimit,    // Craft until stockpile has at least X
-        Infinite           // Craft forever
-    }
     static public readonly CraftMode[] AllModes = [CraftMode.FixedAmount, CraftMode.StockpileLimit, CraftMode.Infinite];
     public CraftMode Mode;
     int _amount = 1;
     public int Amount//; // X for FixedAmount or StockpileLimit, ignored for Infinite
     {
-        get => this._amount;
-        set => this._amount = Math.Max(value, 0);
-    }
+        get => field;
+        set
+        {
+            var prevValue = field;
+            field = Math.Max(value, 0);
+            if (field != prevValue)
+                this.Notifier.Notify();
+        }
+    } = 1;
     public bool Enabled;
     public bool IsDisposed { get; private set; }
     public bool Pending => !this.IsDisposed && (this.Mode == CraftMode.Infinite || this.Mode == CraftMode.FixedAmount && this.Amount > 0);
@@ -454,8 +460,10 @@ public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, I
 
     public Control GetListControlGui()
     {
-        return new CraftingOrder_Gui(this);
+        return new CraftingOrder_Gui(this, 100);
     }
+    public Control GetListControlGui(int availableWidth)
+        => new CraftingOrder_Gui(this, availableWidth);
     public void ChangePriority(int priorityDelta)
     {
         if (priorityDelta > 0)

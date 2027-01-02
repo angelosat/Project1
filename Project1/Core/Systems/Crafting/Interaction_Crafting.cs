@@ -33,7 +33,7 @@ sealed class Interaction_Crafting : InteractionWorker<Interaction_Crafting.Conte
         //var product = order.WorkstationCapability.Worker.CreateProduct(actor, order, ingredients);
         var product = order.CreateProduct(actor, ingredients);
         //var product = map.Town.Crafting.CreateProductFromOrder(actor, order, ingredients);
-
+        EntitySystem.Register(product, map.World);
         EntitySystem.Spawn(product, map, workstation.Global.Above(), Vector3.Zero);
         //order.CompletedBy(actor);
         map.Town.Crafting.MarkCompleted(order, actor, product);

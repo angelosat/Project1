@@ -23,11 +23,12 @@ internal static class CraftingSystem
         var map = e.World.Get(e.MapId);
         var manager = map.Town.Crafting;
         var order = manager.Get(e.OrderId);
-        order.Amount += e.AmountDelta;
+        order.TargetAmount += e.AmountDelta;
         if (e.PriorityDelta > 0)
             order.Workstation.MoveDown(order);
         else if (e.PriorityDelta < 0)
             order.Workstation.MoveDown(order);
+        order.Mode = e.Mode;
         map.Events.Post(new CraftOrderUpdatedEvent(order));
     }
 

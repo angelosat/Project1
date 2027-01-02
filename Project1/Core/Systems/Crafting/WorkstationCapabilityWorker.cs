@@ -6,6 +6,7 @@ using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Resources;
 using Project1.Core.Systems.Skills;
 using Project1.Framework.Helpers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -30,6 +31,41 @@ public abstract class WorkstationCapabilityWorker
     internal virtual int GetOutputStackSize(Def recipe) => 1;
 
     internal virtual void PostProcess(Entity product, Actor author, AddOrderRequest parameters) { }
+
+    internal int? GetAmountInStockpilesByPath(CraftingOrder order)
+    {
+        if (order.ProductDef is not Def productDef)
+            return null;
+        var map = order.Workstation.Map;
+        if (this.GetStockpileCountPath(order) is Def[] path)
+            return map.Hauling.Count(productDef, path);
+        else
+            return map.Hauling.Count(productDef);
+    }
+    protected virtual Def[]? GetStockpileCountPath(CraftingOrder order)
+      => null;
+    internal int? GetAmountInStockpilesByFilter(CraftingOrder order)
+    {
+        if (order.ProductDef is not Def productDef)
+            return null;
+        var map = order.Workstation.Map;
+        //var filter = this.GetStockpileCountFilter(order);
+        //if (filter is null)
+        //    return map.Hauling.Count(productDef);
+
+        var count = 0;
+        var items = map.Hauling.GetItems(productDef);
+        foreach (var item in items)
+            //if (filter(item))
+            if (this.IsValidStockpileCountItem(order, item))
+                    count++;
+        return count;
+    }
+  
+    protected virtual Predicate<Entity>? GetStockpileCountFilter(CraftingOrder order)
+        => null;
+    protected virtual bool IsValidStockpileCountItem(CraftingOrder order, Entity item)
+        => true;
 
     internal virtual Entity CreateProduct(Actor actor, CraftingOrder order, IEnumerable<Entity> ingredients, QualityDef quality)
     {

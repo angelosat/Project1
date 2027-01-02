@@ -121,6 +121,18 @@ sealed class StockpileTracker
 
         return node.Items ?? Enumerable.Empty<Entity>();
     }
+    public int Count(Def firstKey, params Def[] path)
+    {
+        var node = this._root;
+
+        foreach (var key in path.Prepend(firstKey))
+        {
+            if (!node.Children.TryGetValue(key, out node))
+                return 0;
+        }
+
+        return node.Items?.Count ?? 0;
+    }
     public void Remove(Entity item)
     {
         if (!_itemToLeaf.TryGetValue(item, out var leaf))
@@ -204,6 +216,11 @@ sealed class StockpileTrackerManager
     => this.Trackers.TryGetValue(firstKey.GetType(), out var tracker)
         ? tracker.GetItems(firstKey, path)
         : [];
+    internal int Count(Def firstKey, params Def[] path)
+   => this.Trackers.TryGetValue(firstKey.GetType(), out var tracker)
+       ? tracker.Count(firstKey, path)
+       : 0;
+
     internal void Remove(Entity item)
     {
         if (this.Trackers.TryGetValue(GetKey(item), out var tracker))

@@ -281,7 +281,7 @@ static class Packets_Crafting
         var mode = (CraftMode)r.ReadInt32();
         CraftingSystem.Modify(order, priorityDelta, amountDelta, mode);
         return;
-        order.Amount += amountDelta;
+        order.TargetAmount += amountDelta;
 
         // todo reorder based on priority delta
         order.ChangePriority(priorityDelta);

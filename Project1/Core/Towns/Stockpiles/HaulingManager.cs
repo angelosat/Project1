@@ -61,6 +61,8 @@ public sealed class HaulingManager : MapComponent
     public IEnumerable<Entity> GetItems(ZoneId stockpileId) => stockpileId != ZoneId.Null ? this._allStockpilesById[stockpileId].Items : this.AllItems;
     public IEnumerable<Entity> GetItems(Def firstKey, params Def[] path)
         => this.TrackerManager.GetItems(firstKey, path);
+    public int Count(Def firstKey, params Def[] path)
+        => this.TrackerManager.Count(firstKey, path);
     public override void Tick() { }
 
     internal override void Scan(BlockEntity be)

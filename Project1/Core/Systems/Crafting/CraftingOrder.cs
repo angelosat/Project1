@@ -32,12 +32,26 @@ public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, I
     public HashSet<int> AllowedActors = [];
     public bool Enabled;
     public Dictionary<BoneDef, HashSet<MaterialDef>> Filters = [];
-    public CraftMode Mode;
+    public CraftMode Mode
+    {
+        get;
+        set
+        {
+            var prevMode = field;
+            field = value;
+            if (prevMode != field)
+                this.Notifier.Notify();
+        }
+    }
     internal ChangeNotifier Notifier = new();
     public Dictionary<BoneDef, CraftingRule> Rules = [];
     public int SkillFilter;
     public AddOrderRequest Source;
     internal Entity UnfinishedItem;
+
+    int? _currentAmount;
+    internal int CurrentAmount => _currentAmount ??= this.WorkstationCapability.Worker.GetAmountInStockpilesByFilter(this) ?? 0;
+    internal void MarkDirty() => this._currentAmount = null;
 
     CraftingOrder(Def recipe, WorkstationCapabilityDef capability)
     {
@@ -59,7 +73,7 @@ public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, I
         this.Workstation = owner;
     }
 
-    public int Amount//; // X for FixedAmount or StockpileLimit, ignored for Infinite
+    public int TargetAmount//; // X for FixedAmount or StockpileLimit, ignored for Infinite
     {
         get => field;
         set
@@ -93,7 +107,7 @@ public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, I
             this.Notifier.Notify();
         }
     }
-    public bool Pending => !this.IsDisposed && (this.Mode == CraftMode.Infinite || this.Mode == CraftMode.FixedAmount && this.Amount > 0);
+    public bool Pending => !this.IsDisposed && (this.Mode == CraftMode.Infinite || this.Mode == CraftMode.FixedAmount && this.TargetAmount > 0);
     public Def? ProductDef { get; internal set; }
     public MaterialRefinementDef Refinement { get; init; }
     public SkillDef Skill { get; init; }
@@ -131,7 +145,7 @@ public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, I
         if (tag.TryLoadDef<Def>("Product", out var product)) order.ProductDef = product;
 
         if (tag.TryLoadInt("Mode", out var mode)) order.Mode = (CraftMode)mode;
-        if (tag.TryLoadInt("Amount", out var amount)) order.Amount = amount;
+        if (tag.TryLoadInt("Amount", out var amount)) order.TargetAmount = amount;
         if (tag.TryLoadNew<AddOrderRequest>("Source", out var source))
             order.Source = source;
         return order;
@@ -341,7 +355,7 @@ public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, I
         //this.Id.Save(tag, "Id");
         tag.Save("Id", this.Id);
         ((int)this.Mode).Save(tag, "Mode");
-        this.Amount.Save(tag, "Amount");
+        this.TargetAmount.Save(tag, "Amount");
         this.ProductDef?.Save(tag, "Product");
         this.WorkstationCapability.Save(tag, "Domain");
         tag.Save("Source", this.Source);
@@ -351,8 +365,8 @@ public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, I
     {
         return this.Mode switch
         {
-            CraftMode.FixedAmount => this.Amount > 0,
-            CraftMode.StockpileLimit => currentStock < this.Amount,
+            CraftMode.FixedAmount => this.TargetAmount > 0,
+            CraftMode.StockpileLimit => currentStock < this.TargetAmount,
             CraftMode.Infinite => true,
             _ => false
         };
@@ -385,7 +399,7 @@ public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, I
     internal void CompletedBy(Actor actor)
     {
         //this.CurrentWorker = EntityRefId.Null;
-        if (this.Mode == CraftMode.FixedAmount) this.Amount--;
+        if (this.Mode == CraftMode.FixedAmount) this.TargetAmount--;
         this.Workstation.Map.Events.Post(new CraftOrderUpdatedEvent(this));
         this.Workstation.Map.Events.Post(new CraftOrderCompletedEvent(this, actor));
     }
@@ -405,14 +419,14 @@ public sealed class CraftingOrder : IListable, ISaveableNewNew<CraftingOrder>, I
     internal void Sync(IDataWriter w)
     {
         w.Write((int)this.Mode);
-        w.Write(this.Amount);
+        w.Write(this.TargetAmount);
         w.Write(this.MinMastery);
         w.Write(this.CurrentWorker);
     }
     internal void Sync(IDataReader r)
     {
         this.Mode = (CraftMode)r.ReadInt32();
-        this.Amount = r.ReadInt32();
+        this.TargetAmount = r.ReadInt32();
         this.MinMastery = r.ReadInt32();
         this.CurrentWorker = r.ReadId<EntityRefId>();
     }

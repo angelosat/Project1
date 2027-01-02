@@ -1,5 +1,6 @@
 ﻿using Project1.Core.UI;
 using Project1.Framework.UI;
+using System;
 
 namespace Project1.Core.Systems.Crafting;
 
@@ -22,7 +23,7 @@ internal sealed class CraftingOrder_Gui : GroupBox
 
         this.Order = order;
         this._modePredicted = order.Mode;
-        this._amountPredicted = order.Amount;
+        this._amountPredicted = order.TargetAmount;
 
         this.BackgroundColor = UIManager.DefaultListItemBackgroundColor;
         this.MouseThrough = false;
@@ -32,7 +33,7 @@ internal sealed class CraftingOrder_Gui : GroupBox
         {
             AnchorNew = Anchors.Bottom | Anchors.Left
         };
-        this.ModeCBox.SelectionChanged += (source, e) => this.ChangeFinishMode(e.PreviousItem);
+        this.ModeCBox.SelectionChanged += (source, e) => this.ChangeFinishMode(e.SelectedItem);
     
         this.btnClose = new IconButton(Icon.X)
         {
@@ -47,7 +48,8 @@ internal sealed class CraftingOrder_Gui : GroupBox
         //var btnPlus = new ButtonFinal("+", Plus, Button.DefaultHeight);
         var btnMinus = new IconButton('-', Minus) { BackgroundTexture = UIManager.Icon16Background, };
         var btnPlus = new IconButton('+', Plus) { BackgroundTexture = UIManager.Icon16Background, };
-        this.LabelAmount = new LabelNew(() => this._amountPredicted.ToString()) { Width = 20 };
+        //this.LabelAmount = new LabelNew(() => this._amountPredicted.ToString()) { Width = 20 };
+        this.LabelAmount = new LabelNew(() => this.GetCraftModeLabel(order)) { Width = 20 };
         var amounts = new GroupBox();
         //amounts.AddControlsHorizontally(orderName, btnMinus, btnPlus, this.LabelAmount, this.ModeCBox);
 
@@ -61,6 +63,16 @@ internal sealed class CraftingOrder_Gui : GroupBox
             );
         this.AddControls(btnClose);
         this.InvalidateOn(order.Notifier);
+    }
+    private string GetCraftModeLabel(CraftingOrder order)
+    {
+        return order.Mode switch
+        {
+            CraftMode.StockpileLimit => $"{order.CurrentAmount}/{this._amountPredicted}",
+            CraftMode.FixedAmount => $"{this._amountPredicted}x",
+            CraftMode.Infinite => string.Empty,
+            _ => throw new ArgumentOutOfRangeException()
+        };
     }
     //public CraftingOrder_Gui(CraftingOrder order)
     //{
@@ -128,7 +140,7 @@ internal sealed class CraftingOrder_Gui : GroupBox
         if (this.Order == e.Order)
         {
             this._modePredicted = e.Order.Mode;
-            this._amountPredicted = e.Order.Amount;
+            this._amountPredicted = e.Order.TargetAmount;
         }
     }
 

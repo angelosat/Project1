@@ -3,6 +3,7 @@ using Project1.Core.Blocks;
 using Project1.Core.Entities;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Skills;
+using System;
 using System.Collections.Generic;
 
 namespace Project1.Core.Systems.Crafting;
@@ -29,5 +30,14 @@ public sealed class WorkstationCapability_Carpentry : WorkstationCapabilityWorke
         {
             yield return new(BoneDefOf.Item, ItemDefOf.Ingredient, [matRefinement.Source], [matRefinement.Source.MaterialType], 1);
         }
+    }
+    protected override bool IsValidStockpileCountItem(CraftingOrder order, Entity item)
+    {
+        foreach(var (bone, materials) in order.Filters)
+        {
+            if (!materials.Contains(item.Body.FindBone(bone).Material))
+                return false;
+        }
+        return true;
     }
 }

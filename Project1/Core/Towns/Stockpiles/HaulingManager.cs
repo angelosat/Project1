@@ -32,7 +32,7 @@ public sealed class HaulingManager : MapComponent
         "Tools", typeof(GearProfileDef), [
             item => (GearProfileDef) item.Profile,
             item => item.Quality]),
-        ("Plants", typeof(PlantSpeciesDef), [item => item.Def, item => (PlantSpeciesDef)item.Profile]),
+        ("Plants", typeof(PlantSpeciesDef), [/*item => item.Def, */item => (PlantSpeciesDef)item.Profile]),
         ("Misc", typeof(Def), [])
         )
         ;
@@ -48,7 +48,7 @@ public sealed class HaulingManager : MapComponent
         map.Events.ListenTo<BlockEntityAddedEvent>(OnBlockEntityAdded);
         map.Events.ListenTo<BlockEntityRemovedEvent>(OnBlockEntityRemoved);
 
-        map.World.Events.ListenTo<EntityStackChangedEvent>(HandleEntityStackChanged);
+        //map.World.Events.ListenTo<EntityStackChangedEvent>(HandleEntityStackChanged);
     }
 
     public IEnumerable<Entity> AllItems => this._allStockpiles.SelectMany(s => s.Items);
@@ -79,11 +79,11 @@ public sealed class HaulingManager : MapComponent
             this.Register(entity, sp);
     }
 
-    private void HandleEntityStackChanged(EntityStackChangedEvent e)
-    {
-        //this.TrackerManager.Update(e.Entity, e.Entity.StackSize);
-        this.TrackerManager.Update(e.Entity, e.PrevValue);
-    }
+    //private void HandleEntityStackChanged(EntityStackChangedEvent e)
+    //{
+    //    //this.TrackerManager.Update(e.Entity, e.Entity.StackSize);
+    //    this.TrackerManager.Update(e.Entity, e.PrevValue);
+    //}
     private void OnBlockEntityAdded(BlockEntityAddedEvent e)
     {
         this.TryRegister(e.Entity);
@@ -117,10 +117,11 @@ public sealed class HaulingManager : MapComponent
             return;
         this.Unregister(stockpile);
     }
-    internal void Register(Entity item, Stockpile stockpile)
+    internal bool Register(Entity item, Stockpile stockpile)
     {
-        if (stockpile.AcceptedItems.Add(item))
-            this.TrackerManager.Add(item);
+        if (!stockpile.AcceptedItems.Add(item))
+            return false;
+        return this.TrackerManager.Add(item);
     }
     private bool TryRegister(BlockEntity be)
     {
@@ -144,10 +145,11 @@ public sealed class HaulingManager : MapComponent
         this._allStockpilesById.Remove(s.ID);
         this._allTargets.RemoveWhere(t => t is StockpileHaulingTarget target && target.Stockpile == s);
     }
-    internal void Unregister(Entity item, Stockpile stockpile)
+    internal bool Unregister(Entity item, Stockpile stockpile)
     {
-        if (stockpile.AcceptedItems.Remove(item))
-            this.TrackerManager.Remove(item);
+        if (!stockpile.AcceptedItems.Remove(item))
+            return false;
+        return this.TrackerManager.Remove(item);
     }
 
     protected internal override void ResolveReferences()

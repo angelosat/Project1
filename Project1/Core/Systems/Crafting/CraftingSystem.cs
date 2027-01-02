@@ -3,6 +3,7 @@ using Project1.Core.Events;
 using Project1.Core.Simulation;
 using Project1.Core.Systems.Materials;
 using Project1.Core.Systems.Resources;
+using Project1.Core.Systems.Zones.Stockpiles;
 using Project1.Framework;
 using Project1.Framework.Events;
 using Project1.Framework.Serialization;
@@ -16,6 +17,17 @@ internal static class CraftingSystem
     static CraftingSystem()
     {
         Registry.Register<CraftingOrderUpdatingEvent>(OnCraftingOrderChanging);
+        Registry.Register<StockpileContentsChangedEvent>(OnStockpileContentsChanged);
+    }
+
+    private static void OnStockpileContentsChanged(StockpileContentsChangedEvent e)
+    {
+        var item = e.Item;
+        var manager = item.Map.Town.Crafting;
+        var affectedOrders = manager.GetOrdersByProduct(item.Def);
+        foreach (var order in affectedOrders)
+            if (order.Mode == CraftMode.StockpileLimit)
+                order.MarkDirty();
     }
 
     private static void OnCraftingOrderChanging(CraftingOrderUpdatingEvent e)

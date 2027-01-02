@@ -24,6 +24,7 @@ public sealed class CraftingManager : TownComp
     readonly Dictionary<IntVec3, BlockWorkstationComp> _workstationsByPosition = [];
     readonly Dictionary<WorkstationDef, HashSet<BlockWorkstationComp>> _byType = [];
     readonly Dictionary<CraftingOrderId, CraftingOrder> _ordersById = [];
+    readonly Dictionary<Def, HashSet<CraftingOrder>> _ordersByProduct = [];
     readonly Dictionary<BlockEntity, CraftingOrder> _ordersByWorkstation = [];
 
     //readonly Dictionary<BlockWorkstationComp, Contract> _contractsByWorkstation = [];
@@ -250,10 +251,28 @@ public sealed class CraftingManager : TownComp
             if (this._workstationsByPosition.TryGetValue(i.Cell.Below, out var workstation))
                 yield return (i, workstation);
     }
-    void RegisterOrder(CraftingOrder order)
+    void Register(CraftingOrder order)
     {
         this._ordersById.Add(order.Id, order);
-        this._ordersByWorkstation.Add(order.Workstation.Parent, order);
+        if (order.ProductDef is not null)
+        {
+            if (!this._ordersByProduct.TryGetValue(order.ProductDef, out var list))
+                this._ordersByProduct[order.ProductDef] = list = [];
+            list.Add(order);
+        };
+        //this._ordersByWorkstation.Add(order.Workstation.Parent, order);
+    }
+    void Unregister(CraftingOrder order)
+    {
+        this._ordersById.Remove(order.Id);
+        var prod = order.ProductDef;
+        if (prod is not null)
+        {
+            var list = this._ordersByProduct[prod];
+            list.Remove(order);
+            if (list.Count == 0)
+                this._ordersByProduct.Remove(prod);
+        }
     }
     public IEnumerable<CraftingOrder> GetAllOrdersUnsorted()
     {
@@ -284,7 +303,8 @@ public sealed class CraftingManager : TownComp
             this._workstationsByPosition.Remove(pos);
         foreach (var order in comp.Orders)
         {
-            this._ordersById.Remove(order.Id);
+            //this._ordersById.Remove(order.Id);
+            this.Unregister(order);
             order.Dispose();
 
             if (this.commitersByOrder.Remove(order.Id, out var actor))
@@ -329,7 +349,8 @@ public sealed class CraftingManager : TownComp
         }
         var order = new CraftingOrder(this.NextOrderId++, comp, product, capability) { Source = req };
         comp.Orders.Add(order);
-        this._ordersById.Add(order.Id, order);
+        //this._ordersById.Add(order.Id, order);
+        this.Register(order);
 
         this.Map.Events.Post(new CraftOrderAddedEvent(comp, order));
         return order;
@@ -390,6 +411,9 @@ public sealed class CraftingManager : TownComp
         foreach (var i in commitment.Ingredients.Values)
             this.commitmentsByIngredients[i.Item] = commitment;
     }
+
+    internal IReadOnlySet<CraftingOrder> GetOrdersByProduct(Def def)
+        => this._ordersByProduct.TryGetValue(def, out var list) ? list : [];
 
     //internal Entity CreateProductFromOrder(Actor actor, CraftingOrder order, IEnumerable<Entity> ingredients)
     //{

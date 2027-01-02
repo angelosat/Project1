@@ -167,10 +167,10 @@ sealed class StockpileTracker
         }
     }
 
-    internal void Update(Entity item, int previousStackSize)
+    internal bool Update(Entity item, int previousStackSize)
     {
         if (!this._itemToLeaf.TryGetValue(item, out var leaf))
-            return;
+            return false;
         var oldQuantity = previousStackSize;
         var newQuantity = item.StackSize;
         var qty = newQuantity - oldQuantity;
@@ -180,6 +180,7 @@ sealed class StockpileTracker
             node.Quantity += qty;
             node = node.Parent;
         }
+        return true;
     }
 }
 sealed class StockpileTrackerManager
@@ -194,11 +195,13 @@ sealed class StockpileTrackerManager
         }
     }
 
-    internal void Add(Entity item)
+    internal bool Add(Entity item)
     {
         //this.Trackers[item.Profile?.GetType() ?? typeof(Def)].Add(item);
-        if (this.Trackers.TryGetValue(GetKey(item), out var tracker))
-            tracker.Add(item);
+        if (!this.Trackers.TryGetValue(GetKey(item), out var tracker))
+            return false;
+        tracker.Add(item);
+        return true;
     }
     internal IEnumerable<Entity> Get<T>() where T : Def
         => this.Trackers[typeof(T) ?? typeof(Def)].Items;
@@ -221,15 +224,19 @@ sealed class StockpileTrackerManager
        ? tracker.Count(firstKey, path)
        : 0;
 
-    internal void Remove(Entity item)
+    internal bool Remove(Entity item)
     {
-        if (this.Trackers.TryGetValue(GetKey(item), out var tracker))
-            tracker.Remove(item);
+        if (!this.Trackers.TryGetValue(GetKey(item), out var tracker))
+            return false;
+        tracker.Remove(item);
+        return true;
     }
-    internal void Update(Entity item, int previousStackSize)
+    internal bool Update(Entity item, int previousStackSize)
     {
-        if (this.Trackers.TryGetValue(GetKey(item), out var tracker))
-            tracker.Update(item, previousStackSize);
+        if (!this.Trackers.TryGetValue(GetKey(item), out var tracker))
+            return false;
+        tracker.Update(item, previousStackSize);
+        return true;
     }
 
     private static Type GetKey(Entity item)
